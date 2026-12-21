@@ -1,0 +1,37 @@
+{
+  "browser": "Chrome (headless) 158.0.8127.88",
+  "runs": [
+    {
+      "viewport": {
+        "width": 360,
+        "height": 640
+      },
+      "steps": [
+        "catcher: old PIN accepted once, login created, teacher area open",
+        "catcher: Next student cleared catcher-tutorial, status \"Ready…\"",
+        "catcher: lock, then keyboard (Enter) login reopens",
+        "bridge: wrong password refused; shared login (ID case-insensitive) opens settings",
+        "bridge: Next student cleared explorer-1, config kept",
+        "bridge: lock closes settings"
+      ],
+      "errors": [],
+      "externalRequests": []
+    },
+    {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "steps": [
+        "catcher: old PIN accepted once, login created, teacher area open",
+        "catcher: Next student cleared catcher-tutorial, status \"Ready…\"",
+        "catcher: lock, then keyboard (Enter) login reopens",
+        "bridge: wrong password refused; shared login (ID case-insensitive) opens settings",
+        "bridge: Next student cleared explorer-1, config kept",
+        "bridge: lock closes settings"
+      ],
+      "errors": [],
+      "externalRequests": []
+    }
+  ]
+}

@@ -123,3 +123,9 @@ Done in this pass, in Chrome only: headless Chrome with two real tabs (clear pro
 1. Concurrently, against the fingerprints above: **safety-privacy-reviewer** re-runs `implementation/2026-12-21-claude/safety/story-crosstab-clear.cjs` and marks SP-C-01, SP-C-03 and SP-C-03c Verified or Reopened. **accessibility-reviewer** re-checks A11Y-C-18..20 and the 200% zoom layout. **qa-tester** runs a regression of draft save, clear and restore.
 2. **Owner:** decide SP-C-02 and SP-C-03b in this file. **game-developer** implements the chosen option, then safety re-reviews.
 3. Real-device, browser and screen-reader pass. Then owner playtest and explicit release approval for an exact build.
+
+## Teacher login and Next student — 2026-12-21 (coordinator note, Game Director role, sequential)
+- Owner request 2026-12-21: teacher ID/password and a "Next student" reset. Implemented with the shared `teacher-auth.js` (byte-identical copy). Details, keys cleared/kept and limits: `implementation/2026-12-21-claude/TEACHER-LOGIN-AND-NEXT-STUDENT.md`. Checks 119/119 (`implementation/2026-12-21-claude/checks-auth-all.json`).
+- Owner decision recorded (quote: "3. that's fine."): described-route MathQuest answers stay out of "Secure".
+- Open: CC-BY-SA vowel audio (owner asked about AI-generated replacement; awaiting choice of AI tool with paid credits vs teacher self-recording). Separate student/teacher accounts: plan only (`STUDENT-ACCOUNTS-PLAN.md`), needs owner approval and privacy review.
+- Stage: not release-ready. QA, accessibility and safety re-reviews needed against current fingerprints; real-device, Firefox/Safari and screen-reader testing still untested. No approvals recorded.

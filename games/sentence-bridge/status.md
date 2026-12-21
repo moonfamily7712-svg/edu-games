@@ -79,3 +79,9 @@ Consolidated report: ../../audit/2026-12-21/GAME-IMPROVEMENT-REVIEW.md
 Ten specialist role agents contributed; coordinating assistant added limited browser smoke observations.
 All issues: OPEN. No implementation, approval, accepted exception, push or publication occurred.
 Next step: owner prioritizes fixes; then assign a concrete implementation batch and recheck new fingerprints. Full physical-device, screen-reader, child-learning and long-session coverage remains unverified.
+
+## Teacher login and Next student — 2026-12-21 (coordinator note, Game Director role, sequential)
+- Owner request 2026-12-21: teacher ID/password and a "Next student" reset. Implemented with the shared `teacher-auth.js` (byte-identical copy). Details, keys cleared/kept and limits: `implementation/2026-12-21-claude/TEACHER-LOGIN-AND-NEXT-STUDENT.md`. Checks 119/119 (`implementation/2026-12-21-claude/checks-auth-all.json`).
+- Owner decision recorded (quote: "3. that's fine."): described-route MathQuest answers stay out of "Secure".
+- Open: CC-BY-SA vowel audio (owner asked about AI-generated replacement; awaiting choice of AI tool with paid credits vs teacher self-recording). Separate student/teacher accounts: plan only (`STUDENT-ACCOUNTS-PLAN.md`), needs owner approval and privacy review.
+- Stage: not release-ready. QA, accessibility and safety re-reviews needed against current fingerprints; real-device, Firefox/Safari and screen-reader testing still untested. No approvals recorded.

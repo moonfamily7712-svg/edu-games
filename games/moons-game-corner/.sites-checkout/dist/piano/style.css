@@ -4,3 +4,5 @@
 
 /* Named note/chord cues remain readable on a small phone or with enlarged text. */
 #feedback{white-space:normal;max-width:calc(100% - 24px);width:max-content;text-align:center;line-height:1.4}#overlay{overflow:auto}.key:focus-visible{z-index:3}
+/* 2026-12-21 teacher controls in settings */
+.teacher-box{border-top:1px solid #e3def0;margin-top:14px;padding-top:6px}.teacher-box h3{margin:6px 0 2px;font-size:1rem}.teacher-box button{min-height:44px}.teacher-box .primary-small{background:#4c3c86;color:#fff;border-color:#4c3c86}.teacher-box [role=status]:empty{display:none}

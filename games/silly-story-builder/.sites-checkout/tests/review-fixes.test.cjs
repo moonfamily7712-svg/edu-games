@@ -9,21 +9,22 @@ const harness=new Function('require','fs','path','vm','root','html','__dirname',
 const KEY='silly-story-drafts-v1',stored=store=>store.get(KEY)||'';
 const notice=tab=>tab.get('game').children.filter(n=>n.id==='draftNotice').at(-1);
 const fire=(tab,type,event)=>{for(const f of tab.ctx.window.listeners[type]||[])f(event);};
+(async()=>{
 
 // SP-C-01: a stale second tab cannot write cleared drafts back, on render, on input, or via storage/pageshow events.
 {const store=new Map(),a=harness(store),b=harness(store);
  b.get('w-name').value='Zebrina';b.get('w-name').oninput();b.run("switchContext('space','advanced')");b.get('w-adjective').value='sparkly';b.get('w-adjective').oninput();
  assert(stored(store).includes('Zebrina')&&stored(store).includes('sparkly'));
- a.get('clearAllDrafts').onclick();assert(!stored(store).includes('Zebrina'));assert.equal(JSON.parse(stored(store)).generation,1);
+ await a.login();a.get('clearAllDrafts').onclick();assert(!stored(store).includes('Zebrina'));assert.equal(JSON.parse(stored(store)).generation,1);
  b.run('render()');assert(!stored(store).includes('Zebrina'),'stale render does not resurrect other contexts');assert(!stored(store).includes('sparkly'),'stale render does not resurrect its own context');assert.equal(b.run('words.adjective'),undefined);
  const reload=harness(store);reload.run("switchContext('school','beginner')");assert.equal(reload.run('words.name'),undefined);}
-{const store=new Map(),a=harness(store),b=harness(store);b.get('w-name').value='Zebrina';b.get('w-name').oninput();a.get('clearAllDrafts').onclick();
+{const store=new Map(),a=harness(store),b=harness(store);b.get('w-name').value='Zebrina';b.get('w-name').oninput();await a.login();a.get('clearAllDrafts').onclick();
  // Typing in the stale tab: the first save notices the clear instead of writing the old object.
  b.get('w-name').value='Zebrina2';b.get('w-name').oninput();assert(!stored(store).includes('Zebrina'));assert.equal(b.run('words.name'),undefined);assert.match(notice(b).textContent,/cleared in another window/);}
-{const store=new Map(),a=harness(store),b=harness(store);b.get('w-name').value='Zebrina';b.get('w-name').oninput();a.get('clearAllDrafts').onclick();
+{const store=new Map(),a=harness(store),b=harness(store);b.get('w-name').value='Zebrina';b.get('w-name').oninput();await a.login();a.get('clearAllDrafts').onclick();
  fire(b,'storage',{key:KEY});assert.equal(b.run('words.name'),undefined,'storage event reloads drafts');assert(!stored(store).includes('Zebrina'));
  fire(b,'storage',{key:'silly-config'});assert.equal(b.run('words.name'),undefined);}
-{const store=new Map(),a=harness(store),b=harness(store);b.get('w-name').value='Zebrina';b.get('w-name').oninput();a.get('clearAllDrafts').onclick();
+{const store=new Map(),a=harness(store),b=harness(store);b.get('w-name').value='Zebrina';b.get('w-name').oninput();await a.login();a.get('clearAllDrafts').onclick();
  fire(b,'pageshow',{persisted:false});assert.equal(b.run('words.name'),'Zebrina','a normal pageshow does nothing');
  fire(b,'pageshow',{persisted:true});assert.equal(b.run('words.name'),undefined,'bfcache restore reloads drafts');assert(!stored(store).includes('Zebrina'));}
 // Per-draft "Clear this draft" in one tab is respected by another tab on the same adventure and level.
@@ -31,17 +32,17 @@ const fire=(tab,type,event)=>{for(const f of tab.ctx.window.listeners[type]||[])
  notice(a).children[0].onclick();assert(!stored(store).includes('Zebrina'));assert.equal(JSON.parse(stored(store)).cleared['school:beginner'],1);
  b.get('w-adjective').value='sleepy';b.get('w-adjective').oninput();assert(!stored(store).includes('Zebrina'),'stale tab does not restore the cleared draft');}
 // A fresh edit after a clear in the same tab is saved normally, and other contexts written by other tabs are kept (merge, not overwrite).
-{const store=new Map(),a=harness(store),b=harness(store);a.get('clearAllDrafts').onclick();a.get('w-name').value='Pickle';a.get('w-name').oninput();
+{const store=new Map(),a=harness(store),b=harness(store);await a.login();a.get('clearAllDrafts').onclick();a.get('w-name').value='Pickle';a.get('w-name').oninput();
  b.run("switchContext('jungle','beginner')");b.get('w-adjective').value='muddy';b.get('w-adjective').oninput();a.get('w-name').value='Pickles';a.get('w-name').oninput();
  const data=JSON.parse(stored(store));assert.equal(data.drafts['school:beginner'].words.name,'Pickles');assert.equal(data.drafts['jungle:beginner'].words.adjective,'muddy');}
 // Older payloads without clear markers still load.
 {const old=new Map([[KEY,JSON.stringify({version:1,lastKey:'space:beginner',drafts:{'space:beginner':{chosen:'space',level:'beginner',index:0,words:{name:'Luna'},revealed:false}}})]]);const t=harness(old);assert.equal(t.run('chosen'),'space');assert.equal(t.run('words.name'),'Luna');assert.equal(t.run('draftGeneration'),0);}
 
 // A11Y-C-18/19: clear-all keeps the teacher dialog open (unsaved edits kept) and reports in its persistent status region; opening settings clears stale status.
-{const t=harness();t.get('settings').onclick();assert(t.get('teacher').open);t.get('customTitle').value='Unsaved title';t.get('clearAllDrafts').onclick();
+{const t=harness();await t.login();t.get('settings').onclick();assert(t.get('teacher').open);t.get('customTitle').value='Unsaved title';t.get('clearAllDrafts').onclick();
  assert(t.get('teacher').open,'dialog stays open');assert.equal(t.get('customTitle').value,'Unsaved title');assert.match(t.get('draftPrivacyStatus').textContent,/cleared for every adventure.*Unsaved changes in this window are still here/);
  t.get('close').onclick();t.get('settings').onclick();assert.equal(t.get('draftPrivacyStatus').textContent,'');
- const d=harness(new Map(),true);d.get('settings').onclick();d.get('clearAllDrafts').onclick();assert.match(d.get('draftPrivacyStatus').textContent,/No deletion is confirmed/);d.get('close').onclick();d.get('settings').onclick();assert.equal(d.get('draftPrivacyStatus').textContent,'','stale failure removed on open');}
+ const d=harness(new Map(),true);await d.login();d.get('settings').onclick();d.get('clearAllDrafts').onclick();assert.match(d.get('draftPrivacyStatus').textContent,/No deletion is confirmed/);d.get('close').onclick();d.get('settings').onclick();assert.equal(d.get('draftPrivacyStatus').textContent,'','stale failure removed on open');}
 assert(/<div class="toast hidden" id="toast" role="status">/.test(html));assert(/toastTimer=setTimeout\(\(\)=>el\.classList\.add\('hidden'\),8000\)/.test(html),'toast stays at least 8 s');
 
 // SP-C-03c: honest wording when the saved copy of "Clear this draft" could not be deleted.
@@ -62,3 +63,4 @@ assert(/<div class="toast hidden" id="toast" role="status">/.test(html));assert(
  voices=[...voices,{name:'Ben',lang:'en-GB',voiceURI:'ben',localService:true}];doc.activeElement=$('voiceChoice');changed();assert.equal(rebuilds,1,'deferred while the list is focused');
  doc.activeElement=null;$('voiceChoice').ls.blur.forEach(f=>f());assert.equal(rebuilds,2,'rebuilt once focus leaves');assert.equal($('voiceChoice').children.length,3);changed();assert.equal(rebuilds,2);}
 console.log('PASS: cross-tab/bfcache clear cannot resurrect drafts (generation + per-draft markers, storage/pageshow sync, merge-on-save, legacy payloads); clear-all keeps teacher dialog with persistent status; stale status reset; honest per-draft failure; made-up-name copy; voice list rebuilt only on real change and not while focused. VM harness, not a browser.');
+})().catch(e=>{console.error(e);process.exit(1)});

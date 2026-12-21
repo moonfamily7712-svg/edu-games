@@ -205,3 +205,9 @@ Done in this pass, in Chrome only: headless Chrome at 360×740 and 1280×800 (ma
 2. **learning-analyst** plus an educator: decide the A11Y-C-04/C-05 evidence policy and the described-route difficulty gap. Record the decision in reviews/learning-effectiveness.md.
 3. **game-developer** (after the reviews): the C-10 and C-12 residuals, and optionally SP-C-08, keeping the bundles in sync.
 4. **Owner:** decide SP-C-05 and SP-C-10 (bundled Catcher). Then the real-device, browser and screen-reader pass, then owner playtest and explicit release approval for an exact build.
+
+## Teacher login and Next student — 2026-12-21 (coordinator note, Game Director role, sequential)
+- Owner request 2026-12-21: teacher ID/password and a "Next student" reset. Implemented with the shared `teacher-auth.js` (byte-identical copy). Details, keys cleared/kept and limits: `implementation/2026-12-21-claude/TEACHER-LOGIN-AND-NEXT-STUDENT.md`. Checks 119/119 (`implementation/2026-12-21-claude/checks-auth-all.json`).
+- Owner decision recorded (quote: "3. that's fine."): described-route MathQuest answers stay out of "Secure".
+- Open: CC-BY-SA vowel audio (owner asked about AI-generated replacement; awaiting choice of AI tool with paid credits vs teacher self-recording). Separate student/teacher accounts: plan only (`STUDENT-ACCOUNTS-PLAN.md`), needs owner approval and privacy review.
+- Stage: not release-ready. QA, accessibility and safety re-reviews needed against current fingerprints; real-device, Firefox/Safari and screen-reader testing still untested. No approvals recorded.

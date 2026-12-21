@@ -43,7 +43,7 @@ const makeHarness=new Function('fs','vm','bank',helper+';return harness;')(fs,vm
  // Content sharing is deliberately separated from learner data.
  const exported=E.contentExport(saved,{config:saved.config,bank});
  assert.equal(exported.kind,'content');assert(!('profiles' in exported));assert(!('decks' in exported));assert(!('lastProfile' in exported));
- migrated.nodes.get('teacher').click();migrated.run("localStorage.setItem=()=>{throw Error('quota')}");
+ await migrated.run("StudioTeacherAuth._createLogin('teacher1','secret1')");migrated.nodes.get('teacher').click();migrated.run("localStorage.setItem=()=>{throw Error('quota')}");
  migrated.nodes.get('settingsForm').onsubmit({preventDefault(){}});
  assert(migrated.nodes.get('settingsNotice').textContent.includes('저장하지 못했어요'));
  assert(!migrated.nodes.get('settingsNotice').textContent.startsWith('저장했어요'));

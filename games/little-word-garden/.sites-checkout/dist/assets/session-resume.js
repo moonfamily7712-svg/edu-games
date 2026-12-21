@@ -131,5 +131,8 @@ const gardenResume=(()=>{
  remember.onchange=()=>{const next=!!remember.checked;if(!next&&memory){ask('Stop remembering and clear saved game progress? Teacher settings will stay.','Stop remembering',()=>{setRemember(false);},()=>{remember.checked=enabled;});return;}setRemember(next);};
  for(const event of ['click','input','change','keydown'])document.addEventListener(event,later,true);
  window.addEventListener('pagehide',save);window.addEventListener('beforeunload',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
- refresh();return {capture,validate,save,restore,clear,refresh,signature,KEY,ask};
+ // Teacher "Next student": delete the checkpoint and the Remember choice (the default is off). Reports honestly:
+ // checkpointDeleted is false when removal could not be confirmed; rememberOffSaved is false when the opt-out may return next visit.
+ function nextStudent(){const deleted=wipe(true);started=false;pauseKind=null;return {checkpointDeleted:deleted,rememberOffSaved:!prefWarning};}
+ refresh();return {capture,validate,save,restore,clear,refresh,signature,KEY,PREF,ask,nextStudent};
 })();

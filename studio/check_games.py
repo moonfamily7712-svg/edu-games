@@ -20,7 +20,7 @@ for repo in sorted((root/'games').glob('*/.sites-checkout')):
  for script in scripts:run(['node',str(script.relative_to(repo))],repo,'regression')
  for script in sorted((repo/'dist').rglob('*')):
   if script.is_file() and script.suffix in {'.js','.mjs'}:run(['node','--check',str(script.relative_to(repo))],repo,'syntax')
-for name in ['implementation/2026-12-21/check-speech-safety.cjs','implementation/2026-12-21/qa/check-rendered-assets.cjs']:
+for name in ['implementation/2026-12-21/check-speech-safety.cjs','implementation/2026-12-21/qa/check-rendered-assets.cjs','studio/shared/tests/teacher-auth.test.cjs','studio/shared/tests/sync.test.cjs']:
  if (root/name).is_file():run(['node',name],root,'integration')
 fingerprints={}
 for repo in sorted((root/'games').glob('*/.sites-checkout')):

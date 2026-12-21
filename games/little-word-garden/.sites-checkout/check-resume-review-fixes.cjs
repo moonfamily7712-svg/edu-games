@@ -49,10 +49,10 @@ function practiceWithHelp(h,skill='3'){
 
 // QA-C-02: an unchanged teacher Save keeps the saved game; no silent overwrite.
 {let h=harness();optIn(h);h.nodes.get('startAdventure').click();h.flush();h.run('room=2;loadRoom();found=true;seals[1]=true;updateSeals();gardenResume.save()');
- h.nodes.get('chooseMode').click();h.nodes.get('modeTeacher').click();h.nodes.get('save').click();const after=JSON.parse(h.storage.get(key));assert.equal(after.room,2);assert(after.seals[1]);
+ h.unlockTeacher();h.nodes.get('chooseMode').click();h.nodes.get('modeTeacher').click();h.nodes.get('save').click();const after=JSON.parse(h.storage.get(key));assert.equal(after.room,2);assert(after.seals[1]);
  h.run('gardenResume.save()');assert.equal(JSON.parse(h.storage.get(key)).room,2,'the teacher-started game does not autosave over the kept checkpoint');
  // A relevant change makes the old checkpoint stale; the new game is then saved normally.
- h.nodes.get('teacher').click();h.nodes.get('support').checked=!h.nodes.get('support').checked;h.nodes.get('save').click();assert.equal(JSON.parse(h.storage.get(key)).room,0);}
+ h.unlockTeacher();h.nodes.get('teacher').click();h.nodes.get('support').checked=!h.nodes.get('support').checked;h.nodes.get('save').click();assert.equal(JSON.parse(h.storage.get(key)).room,0);}
 
 // QA-C-03: opting out uses removeItem, so a failing setItem cannot keep remembering on.
 {let h=harness();optIn(h);assert.equal(h.storage.get(pref),'true');h.nodes.get('startAdventure').click();h.flush();h.run('gardenResume.save()');
@@ -76,9 +76,9 @@ function practiceWithHelp(h,skill='3'){
 
 // QA-C-07: an unsaved toggle of "Give some letters" is reverted on close and does not invalidate the checkpoint.
 {let h=harness();optIn(h);h.nodes.get('startAdventure').click();h.flush();h.run('room=3;loadRoom();gardenResume.save()');let r=harness(new Map(h.storage));const was=r.nodes.get('support').checked;
- r.nodes.get('teacher').click();r.nodes.get('support').checked=!was;r.nodes.get('closeTeacher').click();assert.equal(r.nodes.get('support').checked,was);assert(r.run('gardenResume.restore()'));assert.equal(r.run('room'),3);
+ r.unlockTeacher();r.nodes.get('teacher').click();r.nodes.get('support').checked=!was;r.nodes.get('closeTeacher').click();assert.equal(r.nodes.get('support').checked,was);assert(r.run('gardenResume.restore()'));assert.equal(r.run('room'),3);
  // Even while the dialog is still open with a draft toggle, the signature uses the active value.
- let t=harness(new Map(h.storage));t.nodes.get('teacher').click();t.nodes.get('support').checked=!was;assert(!t.nodes.get('resumeSavedGarden').hidden||t.run('gardenResume.validate(JSON.parse(localStorage.getItem("'+key+'")))'));}
+ let t=harness(new Map(h.storage));t.unlockTeacher();t.nodes.get('teacher').click();t.nodes.get('support').checked=!was;assert(!t.nodes.get('resumeSavedGarden').hidden||t.run('gardenResume.validate(JSON.parse(localStorage.getItem("'+key+'")))'));}
 
 // A11Y-C-14: after a successful Clear, focus moves to the Remember checkbox; after a failed Clear it stays on the visible button.
 {let h=harness();optIn(h);h.nodes.get('startAdventure').click();h.flush();h.run('gardenResume.save()');h.nodes.get('chooseMode').click();h.nodes.get('clearSavedGarden').focus();h.nodes.get('clearSavedGarden').click();

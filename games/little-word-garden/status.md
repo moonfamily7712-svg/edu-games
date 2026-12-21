@@ -166,3 +166,9 @@ Done in this pass, in Chrome only: headless Chrome smoke at 360×640 touch and 1
 1. Concurrently, against the fingerprints above: **qa-tester** re-runs `implementation/2026-12-21-claude/qa/garden-repro.cjs`, using the dialog-answering adapter `fixes/garden-repro-dialog.cjs` for QA-C-03/03b, and marks QA-C-01..07 Verified or Reopened. **accessibility-reviewer** re-checks A11Y-C-14..17 and the confirm dialog's appearance and focus. **safety-privacy-reviewer** confirms that resume storage holds no new identifiers.
 2. **learning-analyst**: confirm that helped/independent evidence is right after a resume.
 3. Real-device, browser and screen-reader pass. Then owner playtest and explicit release approval for an exact build.
+
+## Teacher login and Next student — 2026-12-21 (coordinator note, Game Director role, sequential)
+- Owner request 2026-12-21: teacher ID/password and a "Next student" reset. Implemented with the shared `teacher-auth.js` (byte-identical copy). Details, keys cleared/kept and limits: `implementation/2026-12-21-claude/TEACHER-LOGIN-AND-NEXT-STUDENT.md`. Checks 119/119 (`implementation/2026-12-21-claude/checks-auth-all.json`).
+- Owner decision recorded (quote: "3. that's fine."): described-route MathQuest answers stay out of "Secure".
+- Open: CC-BY-SA vowel audio (owner asked about AI-generated replacement; awaiting choice of AI tool with paid credits vs teacher self-recording). Separate student/teacher accounts: plan only (`STUDENT-ACCOUNTS-PLAN.md`), needs owner approval and privacy review.
+- Stage: not release-ready. QA, accessibility and safety re-reviews needed against current fingerprints; real-device, Firefox/Safari and screen-reader testing still untested. No approvals recorded.

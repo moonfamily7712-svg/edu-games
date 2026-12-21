@@ -8,14 +8,14 @@ assert.equal(h.run("grammarConcept(blankBank.find(q=>q[0]==='I ___ happy.'))"),'
 assert.equal(h.run("grammarConcept(blankBank.find(q=>q[0]==='I ___ seen that bird.'))"),'perfect');
 assert.equal(h.run("grammarConcept(blankBank.find(q=>q[0].includes('classroom is ___ painted')))"),'passive');
 assert.equal(h.run("grammarConcept(blankBank.find(q=>q[0]==='He can ___ quickly.'))"),'modal');
-h.nodes.get('teacher').click();h.nodes.get('conceptBeginner').click();h.nodes.get('save').click();
+h.unlockTeacher();h.nodes.get('teacher').click();h.nodes.get('conceptBeginner').click();h.nodes.get('save').click();
 assert.equal(h.run('skillOptions.concepts.join()'),'word-choice,quantity,basic-be');
 assert(h.run("filterSentences(blankBank).some(q=>q[0]==='I ___ happy.')"));
 assert(!h.run("filterSentences(blankBank).some(q=>q[0]==='I ___ seen that bird.')"));
 assert(h.run("blankBank.some(q=>q[0]==='I ___ seen that bird.')"),'advanced content is retained');
 const saved=JSON.parse(h.storage.get('little-word-garden-categories-v1'));
 h=harness(saved);assert.equal(h.run('skillOptions.concepts.join()'),'word-choice,quantity,basic-be');
-h.nodes.get('teacher').click();h.nodes.get('conceptAll').click();h.nodes.get('save').click();
+h.unlockTeacher();h.nodes.get('teacher').click();h.nodes.get('conceptAll').click();h.nodes.get('save').click();
 assert(h.run("filterSentences(blankBank).some(q=>q[0]==='I ___ seen that bird.')"));
 // Short practice remains a real 5-question session and counts assistance honestly.
 h.nodes.get('chooseMode').click();h.nodes.get('practiceChoice').value='3';h.nodes.get('practiceLength').value='5';h.nodes.get('startPractice').click();
