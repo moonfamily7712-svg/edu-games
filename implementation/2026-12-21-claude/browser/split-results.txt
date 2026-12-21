@@ -1,0 +1,57 @@
+storage http://127.0.0.1:8000/ ok
+storage http://127.0.0.1:8000/mathquest/ ok
+storage http://127.0.0.1:8000/piano/ ok
+storage http://127.0.0.1:8000/mystery-rescue/ ok
+storage http://127.0.0.1:8000/letter-catcher/ ok
+storage http://127.0.0.1:8000/sentence-bridge/ ok
+storage http://127.0.0.1:8001/ ok
+storage http://127.0.0.1:8002/ ok
+nospeech http://127.0.0.1:8000/ ok
+nospeech http://127.0.0.1:8000/mathquest/ ok
+nospeech http://127.0.0.1:8000/piano/ ok
+nospeech http://127.0.0.1:8000/mystery-rescue/ ok
+nospeech http://127.0.0.1:8000/letter-catcher/ ok
+nospeech http://127.0.0.1:8000/sentence-bridge/ ok
+nospeech http://127.0.0.1:8001/ ok
+nospeech http://127.0.0.1:8002/ ok
+[
+  'ASIDE.panel sidebar# r=705',
+  'P.label# r=689',
+  'DIV.themes#themes r=689',
+  'BUTTON.theme # r=689',
+  'DIV.theme-note# r=689',
+  'SECTION.panel#game r=705'
+]
+[
+  'skillToggle0 Spelling lab:0',
+  'skillToggle1 Syllables lab:0',
+  'skillToggle2 Parts of speech lab:0',
+  'skillToggle3 Tricky words lab:0',
+  'skillToggle4 Verb tense lab:0',
+  'skillToggle5 Compound words lab:0',
+  'syllableToggle1 1 syllable lab:0',
+  'syllableToggle2 2 syllables lab:0',
+  'syllableToggle3 3 syllables lab:0',
+  'syllableToggle4 4 syllables lab:0',
+  'sentenceToggleshort Short: 1–5 words lab:0',
+  'sentenceTogglemedium Medium: 6–8 words lab:0',
+  'sentenceTogglelong Long: 9+ words lab:0',
+  'conceptToggle-word-choice Word meaning & homophones lab:0',
+  'conceptToggle-quantity Quantity & countability lab:0',
+  'conceptToggle-basic-be Basic be verbs lab:0',
+  'conceptToggle-simple-do Do / does / did lab:0',
+  'conceptToggle-continuous Be + -ing lab:0',
+  'conceptToggle-modal Modal + base verb lab:0',
+  'conceptToggle-perfect Perfect forms lab:0',
+  'conceptToggle-passive Passive forms lab:0',
+  'support Give some letters in longer words lab:0',
+  'gardenEffectsEnabled Play success bells, retry buzzers, and t lab:0',
+  'illustratedBoard Use illustrated room backgrounds lab:0',
+  'mixSkill0 Spelling lab:0',
+  'mixSkill1 Syllables lab:0',
+  'mixSkill2 Parts of speech lab:0',
+  'mixSkill3 Tricky words lab:0',
+  'mixSkill4 Verb tense lab:0',
+  'mixSkill5 Compound words lab:0',
+  'rememberGarden Remember this game on this device lab:20'
+]

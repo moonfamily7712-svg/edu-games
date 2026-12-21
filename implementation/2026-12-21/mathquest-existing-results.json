@@ -1,0 +1,86 @@
+[
+  {
+    "script": "tests/mathquest-art.test.cjs",
+    "exit_code": 0,
+    "seconds": 0.37,
+    "stdout": "PASS: eight isolated character crop regions, unique clip IDs, contained proportions, and safe padding.\n",
+    "stderr": ""
+  },
+  {
+    "script": "tests/mathquest-audio.test.cjs",
+    "exit_code": 0,
+    "seconds": 0.45,
+    "stdout": "PASS: gesture unlock, shared suspended-context resume, sound/mute settings, music start/stop, synchronous bilingual speech, matching-language voice fallback, retained utterances, story completion, explicit audio test, and background cleanup.\n",
+    "stderr": ""
+  },
+  {
+    "script": "tests/mathquest-audit-state.test.cjs",
+    "exit_code": 0,
+    "seconds": 0.68,
+    "stdout": "PASS: refreshed built-in checkpoints/review, unchanged score and completion counters, preserved teacher content, question-specific charts, missing-data masking, and two-graph comparison.\n",
+    "stderr": ""
+  },
+  {
+    "script": "tests/mathquest-content-audit.test.cjs",
+    "exit_code": 0,
+    "seconds": 2.61,
+    "stdout": "PASS: independently recomputed 19200 generated answers from prompts/data, 36 manually cross-checked authored answers, incorrect-answer rejection, sequence indexing, and polygon validity.\n",
+    "stderr": ""
+  },
+  {
+    "script": "tests/mathquest-expansion.test.cjs",
+    "exit_code": 0,
+    "seconds": 2.42,
+    "stdout": "PASS: 10,800 unique generated variations, 36 authored items, 1,800 solved puzzle cases, math invariants, supplementary rewards, analytics, checkpoints, story isolation, rotation, village movement and saving.\n",
+    "stderr": ""
+  },
+  {
+    "script": "tests/mathquest-learning.test.cjs",
+    "exit_code": 0,
+    "seconds": 0.84,
+    "stdout": "PASS: one-time introductions, replay/help, timer pause/resume, lesson and generated topic exclusions, no-reward story skips, incorrect-answer animation, interactive puzzle flow, collision-only automatic exits, short bilingual scenes, and saved settings.\n",
+    "stderr": ""
+  },
+  {
+    "script": "tests/mathquest-levels.test.cjs",
+    "exit_code": 0,
+    "seconds": 0.63,
+    "stdout": "PASS: five-question gates, checkpoint migration, all three player difficulties, fixed set difficulty after reload, teacher count overrides, beginner consistency, 600 accurate generated polygons, and 181 angle rays.\n",
+    "stderr": ""
+  },
+  {
+    "script": "tests/mathquest-overworld.test.cjs",
+    "exit_code": 0,
+    "seconds": 0.24,
+    "stdout": "PASS: movement, jump physics/no double jump, platform landings, touch auto-walk to elevated quests, story routing, side-quest routing, sequential locks, automatic next-world exit, final village exit, saved positions, and cleanup.\n",
+    "stderr": ""
+  },
+  {
+    "script": "tests/mathquest-place.test.cjs",
+    "exit_code": 0,
+    "seconds": 0.22,
+    "stdout": "PASS: 7 versus 7,000 rejection/acceptance, zero, 180 digit/value questions, bilingual hints and solutions, distinct teaching examples, saved-checkpoint refresh, and recovered prototype wording.\n",
+    "stderr": ""
+  },
+  {
+    "script": "tests/mathquest-progression.test.cjs",
+    "exit_code": 0,
+    "seconds": 2.17,
+    "stdout": "PASS: 102 generated pool progressions, overlapping small steps, five first-try mastery gate, mistakes/hints, level caps, saved progression/rewards, bounded automatic review, teacher filters, and 18 mathematically checked place-value transition questions.\n",
+    "stderr": ""
+  },
+  {
+    "script": "tests/mathquest-story.test.cjs",
+    "exit_code": 0,
+    "seconds": 0.28,
+    "stdout": "PASS: 32 scenes, bilingual content, 28 unique lesson gates, six crystals, full story completion, locked progression, interaction choices, rewards, resume before/after answers, multi-question scenes, free-practice isolation, and village preservation.\n",
+    "stderr": ""
+  },
+  {
+    "script": "tests/mathquest.test.cjs",
+    "exit_code": 0,
+    "seconds": 0.29,
+    "stdout": "PASS: 8,400 pool items, geometry validity, answer formats, rewards, penalties, rotation, progression, village inventory, crafting, and question validation.\n",
+    "stderr": ""
+  }
+]

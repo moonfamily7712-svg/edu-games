@@ -1,0 +1,234 @@
+{
+ "api_hits": [
+  "little-letter-catcher/.sites-checkout/dist/app.js:171: mediaDevices :: ){stop();return;}cancelled=false;try{stream=await navigator.mediaDevices.getUserMedia({audio:true});if(cancelled||!modal.open){strea",
+  "little-letter-catcher/.sites-checkout/dist/app.js:171: getUserMedia :: rn;}cancelled=false;try{stream=await navigator.mediaDevices.getUserMedia({audio:true});if(cancelled||!modal.open){stream.getTracks()",
+  "little-letter-catcher/.sites-checkout/dist/app.js:183: mediaDevices :: cording'){recorder.stop();return}try{stream=await navigator.mediaDevices.getUserMedia({audio:true});let chunks=[];recorder=new Media",
+  "little-letter-catcher/.sites-checkout/dist/app.js:183: getUserMedia :: order.stop();return}try{stream=await navigator.mediaDevices.getUserMedia({audio:true});let chunks=[];recorder=new MediaRecorder(stre",
+  "moons-game-corner/.sites-checkout/dist/letter-catcher/app.js:171: mediaDevices :: ){stop();return;}cancelled=false;try{stream=await navigator.mediaDevices.getUserMedia({audio:true});if(cancelled||!modal.open){strea",
+  "moons-game-corner/.sites-checkout/dist/letter-catcher/app.js:171: getUserMedia :: rn;}cancelled=false;try{stream=await navigator.mediaDevices.getUserMedia({audio:true});if(cancelled||!modal.open){stream.getTracks()",
+  "moons-game-corner/.sites-checkout/dist/letter-catcher/app.js:183: mediaDevices :: cording'){recorder.stop();return}try{stream=await navigator.mediaDevices.getUserMedia({audio:true});let chunks=[];recorder=new Media",
+  "moons-game-corner/.sites-checkout/dist/letter-catcher/app.js:183: getUserMedia :: order.stop();return}try{stream=await navigator.mediaDevices.getUserMedia({audio:true});let chunks=[];recorder=new MediaRecorder(stre",
+  "moons-game-corner/.sites-checkout/dist/sentence-bridge/app.js:39: fetch( :: async function init(){try{const r=await fetch('bank.json');if(!r.ok)throw Error('\ubb38\uc7a5 \uc740\ud589\uc744 \ubd88\ub7ec\uc62c \uc218 \uc5c6\uc5b4\uc694. \uc0c8\ub85c\uace0\uce68\ud574 \uc8fc",
+  "moons-game-corner/.sites-checkout/dist/sentence-bridge/app.js:39: fetch( :: ');builtIn=E.validateBank(await r.json());const prior=await fetch('bank-v1.json');if(!prior.ok)throw Error('\ubb38\uc7a5 \uc5c5\ub370\uc774\ud2b8\ub97c \ubd88\ub7ec\uc624\uc9c0 \ubabb\ud588\uc5b4\uc694",
+  "sentence-bridge/.sites-checkout/dist/app.js:39: fetch( :: async function init(){try{const r=await fetch('bank.json');if(!r.ok)throw Error('\ubb38\uc7a5 \uc740\ud589\uc744 \ubd88\ub7ec\uc62c \uc218 \uc5c6\uc5b4\uc694. \uc0c8\ub85c\uace0\uce68\ud574 \uc8fc",
+  "sentence-bridge/.sites-checkout/dist/app.js:39: fetch( :: ');builtIn=E.validateBank(await r.json());const prior=await fetch('bank-v1.json');if(!prior.ok)throw Error('\ubb38\uc7a5 \uc5c5\ub370\uc774\ud2b8\ub97c \ubd88\ub7ec\uc624\uc9c0 \ubabb\ud588\uc5b4\uc694"
+ ],
+ "urls": {
+  "little-letter-catcher/.sites-checkout/dist/app.js": [
+   "https://moons-game-corner.leveljasmine3.chatgpt.site/"
+  ],
+  "little-letter-catcher/.sites-checkout/dist/audio-credits.html": [
+   "https://commons.wikimedia.org/wiki/File:Near-close_near-front_unrounded_vowel.ogg",
+   "https://commons.wikimedia.org/wiki/File:Near-open_front_unrounded_vowel.ogg",
+   "https://commons.wikimedia.org/wiki/File:Open-mid_back_unrounded_vowel.ogg",
+   "https://commons.wikimedia.org/wiki/File:Open-mid_front_unrounded_vowel.ogg",
+   "https://commons.wikimedia.org/wiki/File:Open_back_unrounded_vowel.ogg",
+   "https://creativecommons.org/licenses/by-sa/3.0/"
+  ],
+  "little-letter-catcher/.sites-checkout/dist/index.html": [
+   "https://moons-game-corner.leveljasmine3.chatgpt.site/"
+  ],
+  "little-letter-catcher/.sites-checkout/dist/word-list-notes.html": [
+   "https://www.readwritethink.org/sites/default/files/resources/lesson_images/lesson301/dolchwordlist.pdf"
+  ],
+  "little-word-garden/.sites-checkout/dist/index.html": [
+   "https://moons-game-corner.leveljasmine3.chatgpt.site"
+  ],
+  "moons-game-corner/.sites-checkout/dist/index.html": [
+   "https://little-word-garden-moon-k7p.leveljasmine3.chatgpt.site",
+   "https://silly-story-builder-moon.leveljasmine3.chatgpt.site"
+  ],
+  "moons-game-corner/.sites-checkout/dist/letter-catcher/app.js": [
+   "https://moons-game-corner.leveljasmine3.chatgpt.site/"
+  ],
+  "moons-game-corner/.sites-checkout/dist/letter-catcher/audio-credits.html": [
+   "https://commons.wikimedia.org/wiki/File:Near-close_near-front_unrounded_vowel.ogg",
+   "https://commons.wikimedia.org/wiki/File:Near-open_front_unrounded_vowel.ogg",
+   "https://commons.wikimedia.org/wiki/File:Open-mid_back_unrounded_vowel.ogg",
+   "https://commons.wikimedia.org/wiki/File:Open-mid_front_unrounded_vowel.ogg",
+   "https://commons.wikimedia.org/wiki/File:Open_back_unrounded_vowel.ogg",
+   "https://creativecommons.org/licenses/by-sa/3.0/"
+  ],
+  "moons-game-corner/.sites-checkout/dist/letter-catcher/index.html": [
+   "https://moons-game-corner.leveljasmine3.chatgpt.site/"
+  ],
+  "moons-game-corner/.sites-checkout/dist/letter-catcher/word-list-notes.html": [
+   "https://www.readwritethink.org/sites/default/files/resources/lesson_images/lesson301/dolchwordlist.pdf"
+  ],
+  "moons-game-corner/.sites-checkout/dist/sentence-bridge/index.html": [
+   "https://moons-game-corner.leveljasmine3.chatgpt.site/"
+  ],
+  "sentence-bridge/.sites-checkout/dist/index.html": [
+   "https://moons-game-corner.leveljasmine3.chatgpt.site/"
+  ],
+  "silly-story-builder/.sites-checkout/dist/index.html": [
+   "https://moons-game-corner.leveljasmine3.chatgpt.site"
+  ]
+ },
+ "script_srcs": {
+  "little-letter-catcher/.sites-checkout/dist/audio-credits.html": [],
+  "little-letter-catcher/.sites-checkout/dist/index.html": [
+   "<script src=\"speech-safety.js\">",
+   "<script src=\"audio-player.js\">",
+   "<script src=\"word-lists.js\">",
+   "<script src=\"app.js\">"
+  ],
+  "little-letter-catcher/.sites-checkout/dist/word-list-notes.html": [],
+  "little-word-garden/.sites-checkout/dist/index.html": [
+   "<script src=\"./speech-safety.js\">",
+   "<script src=\"assets/compound-crops.js\">",
+   "<script src=\"assets/compound-words.js\">",
+   "<script src=\"assets/skill-options.js\">",
+   "<script src=\"assets/garden-feedback.js\">",
+   "<script>",
+   "<script>",
+   "<script>",
+   "<script>",
+   "<script>",
+   "<script>",
+   "<script>",
+   "<script>",
+   "<script>",
+   "<script>",
+   "<script>",
+   "<script src=\"assets/skill-menu.js?v=continuous1\">",
+   "<script src=\"assets/continuous-practice.js?v=1\">",
+   "<script>",
+   "<script src=\"assets/session-resume.js\">"
+  ],
+  "moons-game-corner/.sites-checkout/dist/index.html": [
+   "<script>"
+  ],
+  "moons-game-corner/.sites-checkout/dist/letter-catcher/audio-credits.html": [],
+  "moons-game-corner/.sites-checkout/dist/letter-catcher/index.html": [
+   "<script src=\"speech-safety.js\">",
+   "<script src=\"audio-player.js\">",
+   "<script src=\"word-lists.js\">",
+   "<script src=\"app.js\">"
+  ],
+  "moons-game-corner/.sites-checkout/dist/letter-catcher/word-list-notes.html": [],
+  "moons-game-corner/.sites-checkout/dist/piano/index.html": [
+   "<script src=\"songs.js?v=keyboard60-2\">",
+   "<script src=\"engine.js?v=keyboard60-2\">",
+   "<script src=\"input.js?v=keyboard60-2\">",
+   "<script src=\"app.js?v=keyboard60-2\">"
+  ],
+  "moons-game-corner/.sites-checkout/dist/sentence-bridge/index.html": [
+   "<script src=\"engine.js\">",
+   "<script src=\"app.js\">"
+  ],
+  "moons-game-corner/.sites-checkout/dist/mystery-rescue/index.html": [
+   "<script src=\"./speech-safety.js\">",
+   "<script type=\"module\" src=\"./app.js\">"
+  ],
+  "moons-game-corner/.sites-checkout/dist/mathquest/index.html": [
+   "<script src=\"./speech-safety.js\">",
+   "<script src=\"engine.js\">",
+   "<script src=\"prototype.js\">",
+   "<script src=\"adventure.js\">",
+   "<script src=\"story-data.js\">",
+   "<script src=\"story-state.js\">",
+   "<script src=\"story.js\">",
+   "<script src=\"expansion-engine.js\">",
+   "<script src=\"authored.js\">",
+   "<script src=\"expansion-art.js\">",
+   "<script src=\"expansion.js\">",
+   "<script src=\"painted-art.js\">",
+   "<script src=\"learning.js\">",
+   "<script src=\"audio.js\">",
+   "<script src=\"geometry.js\">",
+   "<script src=\"levels.js\">",
+   "<script src=\"overworld.js\">",
+   "<script src=\"content-audit.js\">",
+   "<script src=\"place-support.js\">",
+   "<script src=\"progression-engine.js\">",
+   "<script src=\"progression.js\">",
+   "<script src=\"accessibility.js\">"
+  ],
+  "moons-game-corner/.sites-checkout/dist/mathquest/original/MathQuest.html": [
+   "<script>"
+  ],
+  "sentence-bridge/.sites-checkout/dist/index.html": [
+   "<script src=\"engine.js\">",
+   "<script src=\"app.js\">"
+  ],
+  "silly-story-builder/.sites-checkout/dist/index.html": [
+   "<script src=\"./speech-safety.js\">",
+   "<script src=\"story-tools.js\">",
+   "<script src=\"stories.js\">",
+   "<script src=\"speech.js\">",
+   "<script src=\"narrator.js\">",
+   "<script>"
+  ]
+ },
+ "link_hrefs": {
+  "little-letter-catcher/.sites-checkout/dist/audio-credits.html": [],
+  "little-letter-catcher/.sites-checkout/dist/index.html": [
+   "<link rel=\"stylesheet\" href=\"style.css\">"
+  ],
+  "little-letter-catcher/.sites-checkout/dist/word-list-notes.html": [],
+  "little-word-garden/.sites-checkout/dist/index.html": [
+   "<link rel=\"stylesheet\" href=\"assets/compound-pictures.css\">",
+   "<link rel=\"stylesheet\" href=\"assets/uniform-icons.css\">"
+  ],
+  "moons-game-corner/.sites-checkout/dist/index.html": [],
+  "moons-game-corner/.sites-checkout/dist/letter-catcher/audio-credits.html": [],
+  "moons-game-corner/.sites-checkout/dist/letter-catcher/index.html": [
+   "<link rel=\"stylesheet\" href=\"style.css\">"
+  ],
+  "moons-game-corner/.sites-checkout/dist/letter-catcher/word-list-notes.html": [],
+  "moons-game-corner/.sites-checkout/dist/piano/index.html": [
+   "<link rel=\"stylesheet\" href=\"style.css?v=keyboard60-2\">"
+  ],
+  "moons-game-corner/.sites-checkout/dist/sentence-bridge/index.html": [
+   "<link rel=\"stylesheet\" href=\"style.css\">"
+  ],
+  "moons-game-corner/.sites-checkout/dist/mystery-rescue/index.html": [
+   "<link rel=\"stylesheet\" href=\"./style.css\">"
+  ],
+  "moons-game-corner/.sites-checkout/dist/mathquest/index.html": [
+   "<link rel=\"stylesheet\" href=\"style.css\">"
+  ],
+  "moons-game-corner/.sites-checkout/dist/mathquest/original/MathQuest.html": [],
+  "sentence-bridge/.sites-checkout/dist/index.html": [
+   "<link rel=\"stylesheet\" href=\"style.css\">"
+  ],
+  "silly-story-builder/.sites-checkout/dist/index.html": []
+ },
+ "first_script": {
+  "little-letter-catcher/.sites-checkout/dist/audio-credits.html": null,
+  "little-letter-catcher/.sites-checkout/dist/index.html": "<script src=\"speech-safety.js\">",
+  "little-letter-catcher/.sites-checkout/dist/word-list-notes.html": null,
+  "little-word-garden/.sites-checkout/dist/index.html": "<script src=\"./speech-safety.js\">",
+  "moons-game-corner/.sites-checkout/dist/index.html": "<script>",
+  "moons-game-corner/.sites-checkout/dist/letter-catcher/audio-credits.html": null,
+  "moons-game-corner/.sites-checkout/dist/letter-catcher/index.html": "<script src=\"speech-safety.js\">",
+  "moons-game-corner/.sites-checkout/dist/letter-catcher/word-list-notes.html": null,
+  "moons-game-corner/.sites-checkout/dist/piano/index.html": "<script src=\"songs.js?v=keyboard60-2\">",
+  "moons-game-corner/.sites-checkout/dist/sentence-bridge/index.html": "<script src=\"engine.js\">",
+  "moons-game-corner/.sites-checkout/dist/mystery-rescue/index.html": "<script src=\"./speech-safety.js\">",
+  "moons-game-corner/.sites-checkout/dist/mathquest/index.html": "<script src=\"./speech-safety.js\">",
+  "moons-game-corner/.sites-checkout/dist/mathquest/original/MathQuest.html": "<script>",
+  "sentence-bridge/.sites-checkout/dist/index.html": "<script src=\"engine.js\">",
+  "silly-story-builder/.sites-checkout/dist/index.html": "<script src=\"./speech-safety.js\">"
+ },
+ "bundle_parity": {
+  "letter-catcher": {
+   "bundled_files": 18,
+   "standalone_files": 18,
+   "identical": true,
+   "only_bundled": [],
+   "only_standalone": [],
+   "differ": []
+  },
+  "sentence-bridge": {
+   "bundled_files": 6,
+   "standalone_files": 6,
+   "identical": true,
+   "only_bundled": [],
+   "only_standalone": [],
+   "differ": []
+  }
+ },
+ "speech_safety_hashes": {}
+}

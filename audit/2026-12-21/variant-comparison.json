@@ -1,0 +1,44 @@
+[
+  {
+    "standalone": "sentence-bridge",
+    "bundled_path": "games/moons-game-corner/.sites-checkout/dist/sentence-bridge",
+    "identical_files": [
+      "app.js",
+      "bank-v1.json",
+      "bank.json",
+      "engine.js",
+      "index.html",
+      "style.css"
+    ],
+    "different_files": [],
+    "standalone_only": [],
+    "bundle_only": []
+  },
+  {
+    "standalone": "little-letter-catcher",
+    "bundled_path": "games/moons-game-corner/.sites-checkout/dist/letter-catcher",
+    "identical_files": [],
+    "different_files": [
+      "app.js",
+      "index.html",
+      "style.css"
+    ],
+    "standalone_only": [
+      "audio-credits.html",
+      "audio-player.js",
+      "audio/short-a.mp3",
+      "audio/short-a.ogg",
+      "audio/short-e.mp3",
+      "audio/short-e.ogg",
+      "audio/short-i.mp3",
+      "audio/short-i.ogg",
+      "audio/short-o.mp3",
+      "audio/short-o.ogg",
+      "audio/short-u.mp3",
+      "audio/short-u.ogg",
+      "word-list-notes.html",
+      "word-lists.js"
+    ],
+    "bundle_only": []
+  }
+]

@@ -1,0 +1,327 @@
+{
+ "date": "2026-12-21T13:28:57.706Z",
+ "browser": "Google Chrome for Testing 158.0.8127.88 headless via Playwright",
+ "viewports": [
+  "360x640 touch/mobile",
+  "1366x768"
+ ],
+ "timings": [
+  {
+   "game": "garden",
+   "viewport": "360px",
+   "createLoginMs": 90
+  },
+  {
+   "game": "story",
+   "viewport": "360px",
+   "createLoginMs": 65
+  },
+  {
+   "game": "garden",
+   "viewport": "1366px",
+   "createLoginMs": 104
+  },
+  {
+   "game": "story",
+   "viewport": "1366px",
+   "createLoginMs": 69
+  }
+ ],
+ "results": [
+  {
+   "name": "360px Garden: speech guard then teacher-auth are the first two scripts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Garden: checkpoint saved before hand-over",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Garden: Teacher button asks for a grown-up check, settings stay closed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Garden: login created; Teacher settings open",
+   "ok": true,
+   "detail": "90 ms to create (PBKDF2 120k)"
+  },
+  {
+   "name": "360px Garden: only a salted hash is stored",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Garden: Next student / Lock targets at least 44 px",
+   "ok": true,
+   "detail": "48"
+  },
+  {
+   "name": "360px Garden: Lock closes settings and locks",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Garden: wrong password refused with a message",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Garden: login with Enter key (ID case-insensitive) opens settings",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Garden: Next student asks in-page with Cancel focused",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Garden: Next student cleared checkpoint and Remember, kept login and decks, fresh mode menu",
+   "ok": true,
+   "detail": "{\"cp\":null,\"pref\":null,\"auth\":true,\"decks\":true,\"teacherOpen\":false,\"note\":\"Ready for the next student. The saved game was cleared and the teacher area is locked.\",\"remember\":false,\"room\":0,\"playMode\":\"adventure\"}"
+  },
+  {
+   "name": "360px Garden: locked after Next student",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Garden: reload offers no saved game",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Garden: mode-menu Teacher settings asks for login after reload",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Garden: Escape cancels the login",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Story: speech guard then teacher-auth are the first two scripts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Story: draft saved before hand-over",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Story: Teacher settings asks for a grown-up check",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Story: login created; Teacher settings open",
+   "ok": true,
+   "detail": "65 ms"
+  },
+  {
+   "name": "360px Story: Next student / Lock targets at least 44 px",
+   "ok": true,
+   "detail": "45"
+  },
+  {
+   "name": "360px Story: after expiry, avatar upload opens no file picker and settings close",
+   "ok": true,
+   "detail": "filechooser events: 0"
+  },
+  {
+   "name": "360px Story: log in again with Enter",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Story: Lock closes settings and locks",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Story: Next student asks in-page with Cancel focused",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Story: Next student cleared drafts, kept login, fresh story, intro shown",
+   "ok": true,
+   "detail": "{\"drafts\":\"{\\\"version\\\":1,\\\"lastKey\\\":\\\"school:beginner\\\",\\\"drafts\\\":{\\\"school:beginner\\\":{\\\"chosen\\\":\\\"school\\\",\\\"level\\\":\\\"beginner\\\",\\\"index\\\":4,\\\"words\\\":{},\\\"revealed\\\":false,\\\"reflection\\\":null}},\\\"generation\\\":1,\\\"cleared\\\":{}}\",\"auth\":true,\"teacherOpen\":false,\"intro\":true,\"name\":\"\",\"notice\":\"Ready for the next student. Saved story drafts were cleared and teacher settings are locked.Clear this draft\"}"
+  },
+  {
+   "name": "360px Story: locked after Next student",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Story: reload shows no previous words",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Story: login required after reload",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px no page errors or failed requests",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Garden: speech guard then teacher-auth are the first two scripts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Garden: checkpoint saved before hand-over",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Garden: Teacher button asks for a grown-up check, settings stay closed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Garden: login created; Teacher settings open",
+   "ok": true,
+   "detail": "104 ms to create (PBKDF2 120k)"
+  },
+  {
+   "name": "1366px Garden: only a salted hash is stored",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Garden: Next student / Lock targets at least 44 px",
+   "ok": true,
+   "detail": "48"
+  },
+  {
+   "name": "1366px Garden: Lock closes settings and locks",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Garden: wrong password refused with a message",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Garden: login with Enter key (ID case-insensitive) opens settings",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Garden: Next student asks in-page with Cancel focused",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Garden: Next student cleared checkpoint and Remember, kept login and decks, fresh mode menu",
+   "ok": true,
+   "detail": "{\"cp\":null,\"pref\":null,\"auth\":true,\"decks\":true,\"teacherOpen\":false,\"note\":\"Ready for the next student. The saved game was cleared and the teacher area is locked.\",\"remember\":false,\"room\":0,\"playMode\":\"adventure\"}"
+  },
+  {
+   "name": "1366px Garden: locked after Next student",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Garden: reload offers no saved game",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Garden: mode-menu Teacher settings asks for login after reload",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Garden: Escape cancels the login",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Story: speech guard then teacher-auth are the first two scripts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Story: draft saved before hand-over",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Story: Teacher settings asks for a grown-up check",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Story: login created; Teacher settings open",
+   "ok": true,
+   "detail": "69 ms"
+  },
+  {
+   "name": "1366px Story: Next student / Lock targets at least 44 px",
+   "ok": true,
+   "detail": "45"
+  },
+  {
+   "name": "1366px Story: after expiry, avatar upload opens no file picker and settings close",
+   "ok": true,
+   "detail": "filechooser events: 0"
+  },
+  {
+   "name": "1366px Story: log in again with Enter",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Story: Lock closes settings and locks",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Story: Next student asks in-page with Cancel focused",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Story: Next student cleared drafts, kept login, fresh story, intro shown",
+   "ok": true,
+   "detail": "{\"drafts\":\"{\\\"version\\\":1,\\\"lastKey\\\":\\\"school:beginner\\\",\\\"drafts\\\":{\\\"school:beginner\\\":{\\\"chosen\\\":\\\"school\\\",\\\"level\\\":\\\"beginner\\\",\\\"index\\\":3,\\\"words\\\":{},\\\"revealed\\\":false,\\\"reflection\\\":null}},\\\"generation\\\":1,\\\"cleared\\\":{}}\",\"auth\":true,\"teacherOpen\":false,\"intro\":true,\"name\":\"\",\"notice\":\"Ready for the next student. Saved story drafts were cleared and teacher settings are locked.Clear this draft\"}"
+  },
+  {
+   "name": "1366px Story: locked after Next student",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Story: reload shows no previous words",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Story: login required after reload",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px no page errors or failed requests",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no requests left 127.0.0.1",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

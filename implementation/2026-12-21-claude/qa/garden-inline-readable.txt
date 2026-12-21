@@ -1,0 +1,1119 @@
+
+//==== SCRIPT 1  src="./speech-safety.js"
+
+//==== SCRIPT 2  src="assets/compound-crops.js"
+
+//==== SCRIPT 3  src="assets/compound-words.js"
+
+//==== SCRIPT 4  src="assets/skill-options.js"
+
+//==== SCRIPT 5  src="assets/garden-feedback.js"
+
+//==== SCRIPT 6 
+// Store IDs rather than object references so queues survive reloads.
+const gardenDeckStorageKey='little-word-garden-shuffled-decks-v1';
+function fisherYates(items){let result=items.slice();
+for(let i=result.length-1;
+i>0;
+i--){let j=Math.floor(Math.random()*(i+1));
+[result[i],result[j]]=[result[j],result[i]]}return result}
+function createGardenDecks(storage){let state={};
+try{let saved=JSON.parse(storage.getItem(gardenDeckStorageKey)||'{}');
+if(saved&&typeof saved==='object'&&!Array.isArray(saved))state=saved}catch(e){}return {draw(name,rows,idFor,exclude=[]){if(!rows.length)throw Error('This question category has no entries.');
+let lookup=new Map(rows.map(row=>[idFor(row),row])),ids=Array.from(lookup.keys()),signature=JSON.stringify(ids.slice().sort());
+let deck=state[name];
+if(!deck||deck.signature!==signature||!Array.isArray(deck.remaining)){deck={signature,remaining:fisherYates(ids),last:deck?.last||null};
+state[name]=deck}deck.remaining=Array.from(new Set(deck.remaining.filter(id=>lookup.has(id))));
+if(!deck.remaining.length){deck.remaining=fisherYates(ids);
+if(ids.length>1&&deck.remaining[0]===deck.last){let i=deck.remaining.findIndex(id=>id!==deck.last);
+[deck.remaining[0],deck.remaining[i]]=[deck.remaining[i],deck.remaining[0]]}}let blocked=new Set(exclude.map(idFor)),index=deck.remaining.findIndex(id=>!blocked.has(id));
+if(index<0)index=0;
+let id=deck.remaining.splice(index,1)[0];
+deck.last=id;
+try{storage.setItem(gardenDeckStorageKey,JSON.stringify(state))}catch(e){}return lookup.get(id)}}}
+const gardenDecks=createGardenDecks({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
+function vocabularyId(row){return row[0].toLowerCase()}
+function grammarQuestionId(row){if(row.questionId)return row.questionId;
+return row[0].replace(/<[^>]*>/g,'').toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim()+'|'+(Array.isArray(row[1])?'':row[1].toLowerCase())}
+function chooseAdventureWords(vocabulary,level){let groups=[1,2,3,4].map(n=>vocabulary.filter(w=>w[2].split(' ').length===n));
+let available=groups.map((g,i)=>g.length?i+1:0).filter(Boolean);
+if(level!=='all')available=available.filter(n=>n===Number(level));
+if(!available.length)return [];
+let counts=available.slice();
+while(counts.length<5)counts.push(available[Math.floor(Math.random()*available.length)]);
+counts=fisherYates(counts).slice(0,5);
+let chosen=[];
+for(let n of counts){let pool=groups[n-1],prior=chosen.filter(w=>w[2].split(' ').length===n);
+chosen.push(gardenDecks.draw('vocabulary-'+n,pool,vocabularyId,prior))}return chosen}
+
+//==== SCRIPT 7 
+
+const $=id=>document.getElementById(id);
+const defaults=[["boat", "⛵", "boat", "You can sail in this on water."], ["cake", "🎂", "cake", "A sweet treat often eaten on birthdays."], ["ball", "⚽", "ball", "You can throw, catch, or kick this."], ["rain", "🌧️", "rain", "Water that falls from clouds."], ["duck", "🦆", "duck", "A bird that swims and says quack."], ["star", "⭐", "star", "A bright object you can see in the night sky."], ["bed", "🛏️", "bed", "You sleep in this at night."], ["hat", "🎩", "hat", "You wear this on your head."], ["pig", "🐷", "pig", "A farm animal that says oink."], ["shoe", "👟", "shoe", "You wear this on your foot."], ["cat", "🐱", "cat", "A pet that says meow."], ["dog", "🐶", "dog", "A pet that barks."], ["fish", "🐟", "fish", "An animal with fins that lives in water."], ["sun", "☀️", "sun", "The bright star that gives Earth light and warmth."], ["moon", "🌙", "moon", "The round object that travels around Earth."], ["tree", "🌳", "tree", "A tall plant with a trunk and branches."], ["book", "📖", "book", "You open this to read a story."], ["chair", "🪑", "chair", "A seat with a back for one person."], ["frog", "🐸", "frog", "An animal that hops and says ribbit."], ["school", "🏫", "school", "A place where children go to learn."], ["tiger", "🐯", "ti ger", "A large wild cat with stripes."], ["sunset", "🌇", "sun set", "The time when the sun disappears below the horizon."], ["turtle", "🐢", "tur tle", "An animal with a hard shell on its back."], ["robot", "🤖", "ro bot", "A machine that can be programmed to do tasks."], ["cookie", "🍪", "cook ie", "A small, sweet baked treat."], ["carrot", "🥕", "car rot", "A crunchy orange vegetable that grows underground."], ["balloon", "🎈", "bal loon", "You fill this with air to make it round."], ["playground", "🛝", "play ground", "A place with swings and slides."], ["sandwich", "🥪", "sand wich", "Food with a filling between slices of bread."], ["toothbrush", "🪥", "tooth brush", "You use this to clean your teeth."], ["apple", "🍎", "ap ple", "A crunchy fruit that can be red or green."], ["basket", "🧺", "bas ket", "A container you can use to carry picnic food."], ["monkey", "🐒", "mon key", "An animal with hands that often climbs trees."], ["kitten", "🐱", "kit ten", "A baby cat."], ["window", "🪟", "win dow", "You look through this to see outside."], ["happy", "😊", "hap py", "How you feel when something makes you smile."], ["sister", "👧", "sis ter", "A girl who has the same parent or parents as you."], ["garden", "🌷", "gar den", "A place where people grow flowers or vegetables."], ["rabbit", "🐰", "rab bit", "An animal with long ears that hops."], ["pencil", "✏️", "pen cil", "You write with this and can erase its marks."], ["potato", "🥔", "po ta to", "A vegetable used to make fries and mashed dishes."], ["tomato", "🍅", "to ma to", "A juicy red fruit often used in salads and sauces."], ["umbrella", "☂️", "um brel la", "You hold this over your head to stay dry."], ["pineapple", "🍍", "pine ap ple", "A tropical fruit with rough skin and a leafy top."], ["coconut", "🥥", "co co nut", "A fruit with a hard shell and white flesh inside."], ["kangaroo", "🦘", "kan ga roo", "An Australian animal that hops and carries its baby in a pouch."], ["daffodil", "🌼", "daf fo dil", "A spring flower with a trumpet-shaped center."], ["basketball", "🏀", "bas ket ball", "A game in which players shoot a ball through a high hoop."], ["computer", "💻", "com pu ter", "An electronic device used for work, learning, and games."], ["spaghetti", "🍝", "spa ghet ti", "Long, thin pasta often served with sauce."], ["elephant", "🐘", "el e phant", "A large animal with a long trunk."], ["banana", "🍌", "ba na na", "A long fruit with a yellow peel."], ["butterfly", "🦋", "but ter fly", "An insect with colorful wings that was once a caterpillar."], ["dinosaur", "🦕", "di no saur", "A prehistoric animal such as a T. rex."], ["hamburger", "🍔", "ham bur ger", "A cooked patty served inside a bun."], ["ladybug", "🐞", "la dy bug", "A small beetle often shown with a red back and black spots."], ["afternoon", "🌇", "af ter noon", "The part of the day after noon and before evening."], ["september", "📅", "sep tem ber", "The ninth month of the year."], ["octopus", "🐙", "oc to pus", "A sea animal with eight arms."], ["motorcycle", "🏍️", "mo tor cy cle", "A vehicle with two wheels and an engine."], ["rhinoceros", "🦏", "rhi noc er os", "A large animal with thick skin and one or two horns on its nose."], ["supermarket", "🛒", "su per mar ket", "A large shop that sells food and household supplies."], ["kindergarten", "🏫", "kin der gar ten", "A class for young children before first grade."], ["education", "🎓", "ed u ca tion", "Learning and developing knowledge and skills."], ["information", "ℹ️", "in for ma tion", "Facts or details that help you learn about something."], ["invitation", "💌", "in vi ta tion", "A message asking someone to come to an event."], ["celebration", "🎉", "cel e bra tion", "A special event for something happy or important."], ["decoration", "🎀", "dec o ra tion", "Something added to make a place or object look festive."], ["activity", "🎨", "ac tiv i ty", "Something you do, such as painting or playing a game."], ["alligator", "🐊", "al li ga tor", "A large reptile with a broad snout and a powerful tail."], ["helicopter", "🚁", "hel i cop ter", "A flying machine with spinning blades above it."], ["watermelon", "🍉", "wa ter mel on", "A large fruit with green skin and juicy flesh."], ["avocado", "🥑", "av o ca do", "A fruit with creamy green flesh and a large seed."], ["macaroni", "🍝", "mac a ro ni", "Small pasta often shaped like curved tubes."], ["caterpillar", "🐛", "cat er pil lar", "The young form of a butterfly or moth."], ["calculator", "🧮", "cal cu la tor", "A device that helps you work out math problems."], ["television", "📺", "tel e vi sion", "A device with a screen for watching shows."], ["elevator", "🛗", "el e va tor", "A moving compartment that carries people between floors."], ["binoculars", "🔭", "bi noc u lars", "You look through these with both eyes to see distant things."]];
+const rooms=[['The Potting Shed','🪴','🧰'],['The Cozy Kitchen','🧺','🎁'],['The Cloud Library','📚','🧳'],['The Moonlight Room','🔭','🎁'],['The Secret Garden Gate','🌻','🧰']];
+let words=defaults.slice(),adventure=[],room=0,found=false,solved=false,collected=false,letters=[],locked=[],active=0,tries=0,finished=false,extraHelp=false,clapToken=0;
+const current=()=>adventure[room];
+function speak(t){stopGardenSyllables();
+if(!('speechSynthesis'in window)){ $('status').textContent='Sound is unavailable here. Use the picture and syllable guide.';
+return}speechSynthesis.cancel();
+let u=new SpeechSynthesisUtterance(t);
+configureGardenSpeech(u);
+speechSynthesis.speak(u)}
+function silence(){stopGardenSyllables();
+clapToken++;
+if('speechSynthesis'in window)speechSynthesis.cancel()}
+function newAdventure(){silence();
+setCompoundSealName();
+let picked=chooseAdventureWords(filteredVocabulary(words),'all');
+if(!picked.length){$('settingsError').textContent='There are no words with that syllable count. Choose another setting.';
+return false}adventure=picked;
+room=0;
+loadRoom();
+return true}
+function loadRoom(){found=solved=collected=finished=extraHelp=false;
+tries=0;
+letters=[];
+locked=[];
+$('roomNumber').textContent='ROOM '+(room+1)+' OF 5';
+$('roomTitle').textContent=rooms[room][0];
+$('scene').dataset.room=room;
+$('searchArt').textContent=rooms[room][1];
+$('chestArt').textContent=rooms[room][2];
+$('doorArt').textContent='🔒';
+$('doorLabel').textContent='Locked gate';
+$('door').classList.remove('open');
+$('keyCount').textContent='🗝️ '+room+' / 5 keys';
+$('inventory').textContent='🎒 Your clue bag is empty.';
+$('guide').textContent='Let’s explore! Tap “Look here” to find a hidden picture clue.';
+$('route').innerHTML=rooms.map((r,i)=>'<span class="step '+(i<room?'complete':i===room?'current':'')+'"></span>').join('')}
+function setupLetters(){const w=current()[0];
+letters=Array(w.length).fill('');
+locked=letters.map(()=>false);
+if(($('support').checked&&w.length>4)||extraHelp){for(let i=0;
+i<w.length;
+i+=(extraHelp?2:3)){letters[i]=w[i];
+locked[i]=true}}active=locked.findIndex(v=>!v);
+if(active<0){active=w.length-1;
+locked[active]=false;
+letters[active]=''}tries=0;
+finished=false;
+$('status').textContent='Tap letters to spell the picture.';
+$('syllables').textContent='';
+render()}
+function render(){const hadSlotFocus=[...$('slots').children].includes(document.activeElement);
+$('slots').replaceChildren();
+letters.forEach((l,i)=>{let b=document.createElement('button');
+b.className='tile'+(locked[i]?' locked':'')+(!finished&&active===i?' selected':'');
+b.textContent=l;
+b.disabled=locked[i]||finished;
+b.setAttribute('aria-label','Letter '+(i+1)+': '+(l||'empty')+(locked[i]?', given or matched':''));
+b.onclick=()=>{active=i;
+render()};
+$('slots').append(b)});
+$('attempts').innerHTML=Array.from({length:6},(_,i)=>'<span class="seed '+(i<tries?'used':'')+'"></span>').join('');
+$('tries').textContent=solved?'The chest is unlocked!':(6-tries)+' tries left';
+$('check').hidden=finished;
+$('retry').hidden=!finished||solved;
+$('claim').hidden=!solved; $('erase').disabled=finished;
+document.querySelectorAll('.letter').forEach(b=>b.disabled=finished);
+if(hadSlotFocus&&!finished){const next=$('slots').children[active];
+if(next&&!next.disabled)next.focus()}if(solved)$('claim').focus();
+else if(finished)$('retry').focus()}
+function enter(c){if(finished||active<0)return;
+letters[active]=c;
+let n=letters.findIndex((v,i)=>i>active&&!locked[i]&&!v);
+if(n<0)n=letters.findIndex((v,i)=>!locked[i]&&!v);
+if(n>=0)active=n;
+render()}
+function erase(){if(finished)return;
+if(!letters[active]){for(let i=active-1;
+i>=0;
+i--)if(!locked[i]){active=i;
+break}}if(!locked[active])letters[active]='';
+render()}
+function check(){if(finished)return;
+if(letters.some(l=>!l)){$('status').textContent='Fill every empty box first. You can do it!';
+return}tries++;
+let answer=current()[0];
+if(letters.join('')===answer){solved=finished=true;
+gardenFeedback.answer(true);
+$('status').textContent='Wonderful! You unlocked the chest!';
+$('syllables').textContent=current()[2].replaceAll(' ',' • ');
+speak('Wonderful! '+answer)}else if(tries===6){gardenFeedback.answer(false);
+finished=true;
+$('status').textContent='Let’s practice '+answer+'. Try again with extra help!';
+$('syllables').textContent=current()[2].replaceAll(' ',' • ');
+speak(answer)}else{gardenFeedback.answer(false);
+letters.forEach((l,i)=>{if(l===answer[i])locked[i]=true;
+else letters[i]=''});
+active=locked.findIndex(v=>!v);
+$('status').textContent='Matching letters stay. Try the empty boxes again!'}render()}
+$('search').onclick=()=>{found=true;
+$('searchArt').textContent='📜';
+$('inventory').textContent='🎒 Picture clue: '+current()[1];
+$('guide').textContent='You found a picture clue! Now tap the word chest.'};
+$('chest').onclick=()=>{if(!found){$('guide').textContent='The chest needs a picture clue. Tap “Look here” first!';
+return}if(collected){$('guide').textContent='You already have this key. Tap the gate to use it!';
+return}$('picture').textContent=current()[1];
+$('clue').textContent=current()[3];
+if(!letters.length)setupLetters();
+$('puzzleDialog').showModal()};
+$('closePuzzle').onclick=()=>{silence();
+$('puzzleDialog').close()};
+$('claim').onclick=()=>{silence();
+collected=true;
+$('puzzleDialog').close();
+$('keyCount').textContent='🗝️ '+(room+1)+' / 5 keys';
+$('chestArt').textContent='🗝️';
+$('inventory').textContent='🎒 Picture clue '+current()[1]+' · Gate key 🗝️';
+$('guide').textContent='You found the key! Tap the gate to open it.';
+$('doorArt').textContent='🗝️';
+$('doorLabel').textContent='Use your key';
+$('door').classList.add('open')};
+$('door').onclick=()=>{if(!collected){$('guide').textContent='This gate is locked. Find the clue and solve the word chest to get a key.';
+return}silence();
+if(room===4){$('winDialog').showModal();
+gardenFeedback.win();
+$('guide').textContent='You did it! All five gates are open!';
+$('doorArt').textContent='🌈';
+$('doorLabel').textContent='Garden unlocked';
+$('route').innerHTML=rooms.map(()=>'<span class="step complete"></span>').join('')}else{room++;
+loadRoom()}};
+$('again').onclick=()=>{gardenFeedback.stop();
+$('winDialog').close();
+newAdventure()};
+$('retry').onclick=()=>{extraHelp=true;
+setupLetters()};
+$('listen').onclick=()=>speak(current()[0]);
+$('clap').onclick=async()=>{let token=++clapToken,parts=current()[2].split(' ');
+$('syllables').textContent=parts.join(' • ')+' ('+parts.length+' '+(parts.length===1?'clap':'claps')+')';
+speak(current()[0]);
+for(let i=0;
+i<parts.length;
+i++){if(token!==clapToken)return;
+$('picture').animate([{transform:'scale(1)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:400});
+await new Promise(r=>setTimeout(r,650))}};
+'abcdefghijklmnopqrstuvwxyz'.split('').forEach(c=>{let b=document.createElement('button');
+b.className='letter';
+b.textContent=c;
+b.onclick=()=>enter(c);
+$('keyboard').append(b)});
+$('check').onclick=check;
+$('erase').onclick=erase;
+$('teacher').onclick=()=>$('teacherDialog').showModal();
+$('closeTeacher').onclick=()=>$('teacherDialog').close();
+$('instructions').onclick=()=>$('helpDialog').showModal();
+$('closeHelp').onclick=()=>$('helpDialog').close();
+$('save').onclick=()=>{let raw=$('custom').value.trim(),parsed=raw?raw.split('\n').filter(l=>l.trim()).map(l=>l.split('|').map(p=>p.trim())):defaults.slice();
+if(parsed.some(w=>w.length!==4||! /^[a-z]{2,16}$/i.test(w[0])||!w[1]||!w[3]||!w[2]||w[2].split(/\s+/).length>4||w[2].replace(/\s/g,'').toLowerCase()!==w[0].toLowerCase())){$('settingsError').textContent='Use 4 fields per line. Words need 2–16 English letters and 1–4 syllable parts that spell the word.';
+return}let previous=words;
+words=parsed.map(w=>[w[0].toLowerCase(),w[1],w[2].toLowerCase().replace(/\s+/g,' '),w[3]]);
+if(newAdventure()){$('settingsError').textContent='';
+$('teacherDialog').close()}else words=previous};
+document.addEventListener('keydown',e=>{if(!$('puzzleDialog').open||e.ctrlKey||e.metaKey||e.altKey)return;
+if(/^[a-z]$/i.test(e.key)){e.preventDefault();
+enter(e.key.toLowerCase())}else if(e.key==='Backspace'){e.preventDefault();
+erase()}else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();
+check()}});
+$('puzzleDialog').addEventListener('close',silence);
+
+//==== SCRIPT 8 
+
+const sealNames=['Spelling','Syllables','Parts of speech','Tricky words','Verb tense','Compound words'];
+let seals=[false,false,false,false,false,false],qType=0,qDone=false,qAnswer='',qExplanation='',qHint='',qRead='',qAttempts=0,qUsedHint=false;
+let posBank=[['The <strong>cat</strong> sleeps.','What kind of word is “cat” here?','Noun','A noun names a person, place, animal, or thing.'],['The bunny <strong>jumps</strong>.','What kind of word is “jumps” here?','Verb','A verb can tell an action. Jumping is an action.'],['The apple is <strong>red</strong>.','What kind of word is “red” here?','Adjective','An adjective describes a noun. Red describes the apple.'],['The <strong>teacher</strong> reads.','What kind of word is “teacher” here?','Noun','Teacher names a person, so it is a noun.'],['The dog <strong>runs</strong>.','What kind of word is “runs” here?','Verb','Runs tells what the dog does. It is an action verb.']];
+const addedposBank=[["The rabbit hides behind the tall tree.", "What kind of word is “rabbit” here?", "Noun", "A noun names a person, place, animal, or thing. Rabbit names an animal."], ["My little sister dances in the kitchen.", "What kind of word is “dances” here?", "Verb", "A verb can tell an action. Dances tells what the sister does."], ["The hungry horse eats grass near the fence.", "What kind of word is “hungry” here?", "Adjective", "An adjective describes a noun. Hungry describes the horse."], ["Our teacher carries books into the classroom.", "What kind of word is “teacher” here?", "Noun", "Teacher names a person, so it is a noun."], ["The children swim in the warm pool.", "What kind of word is “swim” here?", "Verb", "Swim tells what the children do. It is an action verb."], ["A tiny mouse sleeps under my bed.", "What kind of word is “tiny” here?", "Adjective", "An adjective describes a noun. Tiny describes the mouse."], ["My family visits the park every Sunday.", "What kind of word is “park” here?", "Noun", "Park names a place, so it is a noun."], ["The happy baby claps during the song.", "What kind of word is “claps” here?", "Verb", "Claps tells what the baby does. It is an action verb."], ["We found a shiny coin beside the river.", "What kind of word is “shiny” here?", "Adjective", "An adjective describes a noun. Shiny describes the coin."], ["The yellow bus stops outside our school.", "What kind of word is “bus” here?", "Noun", "Bus names a thing, so it is a noun."], ["My father cooks dinner for our family.", "What kind of word is “cooks” here?", "Verb", "A verb can tell an action. Cooks tells what the father does."], ["The brave firefighter rescued a little kitten.", "What kind of word is “brave” here?", "Adjective", "An adjective describes a noun. Brave describes the firefighter."], ["A colorful butterfly landed on the flower.", "What kind of word is “butterfly” here?", "Noun", "Butterfly names an animal, so it is a noun."], ["The young girl kicks the soccer ball.", "What kind of word is “kicks” here?", "Verb", "Kicks tells what the girl does. It is an action verb."], ["The soft blanket keeps my brother warm.", "What kind of word is “soft” here?", "Adjective", "An adjective describes a noun. Soft describes the blanket."], ["We put the sandwiches inside the basket.", "What kind of word is “basket” here?", "Noun", "Basket names a thing, so it is a noun."], ["The brown dog digs beside the fence.", "What kind of word is “digs” here?", "Verb", "Digs tells what the dog does. It is an action verb."], ["A loud bell rings before our lesson.", "What kind of word is “loud” here?", "Adjective", "An adjective describes a noun. Loud describes the bell."], ["The farmer grows carrots behind his house.", "What kind of word is “farmer” here?", "Noun", "Farmer names a person, so it is a noun."], ["My best friend draws pictures after lunch.", "What kind of word is “draws” here?", "Verb", "Draws tells what the friend does. It is an action verb."]];
+posBank.push(...addedposBank);
+let blankBank=[['<strong>Look!</strong> ___ is a bird in the tree.',['There','Their','They’re'],'There','There introduces something that exists: a bird is in the tree.','Use There is to introduce something that exists.'],['The children put on ___ coats.',['their','there','they’re'],'their','Their shows that the coats belong to the children.','Whose coats are they?'],['___ playing in the garden.',['They’re','Their','There'],'They’re','They’re means they are. They are playing in the garden.','Try saying “they are” in the blank.'],['Yesterday, I ___ to the park.',['went','when','want'],'went','Went is the past tense of go. When asks about time.','Yesterday tells us this already happened.'],['I have ___ eyes.',['two','to','too'],'two','Two is the number 2.','The missing word tells how many.']];
+const addedblankBank=[["___ is a little frog beside the pond.", ["There", "Their", "They’re"], "There", "There introduces something that exists: a little frog is beside the pond.", "The sentence tells us where a frog is."], ["The students put ___ books on the shelf.", ["there", "their", "they’re"], "their", "Their shows that the books belong to the students.", "Whose books are they?"], ["___ building a tall tower with wooden blocks.", ["Their", "They’re", "There"], "They’re", "They’re means they are. They are building a tower.", "Try saying “they are” in the blank."], ["Please put your muddy boots over ___.", ["their", "there", "they’re"], "there", "There points to a place.", "Where should you put your boots?"], ["The puppies are sleeping beside ___ mother.", ["their", "they’re", "there"], "their", "Their shows whose mother she is.", "Whose mother is beside the puppies?"], ["I think ___ ready for the school trip.", ["there", "their", "they’re"], "they’re", "They’re means they are. They are ready for the trip.", "Try saying “they are” in the blank."], ["Last Saturday, we ___ to the beach.", ["when", "went", "want"], "went", "Went is the past tense of go.", "Last Saturday tells us this already happened."], ["Please tell me ___ the movie starts.", ["went", "want", "when"], "when", "When refers to the time something happens.", "The missing word asks about time."], ["I ___ to read another story tonight.", ["want", "went", "when"], "want", "Want tells what someone wishes to do or have.", "The speaker wishes to read another story."], ["My brother ___ home after soccer practice yesterday.", ["want", "when", "went"], "went", "Went is the past tense of go.", "Yesterday tells us to use the past tense."], ["___ will your cousins arrive at our house?", ["When", "Went", "Want"], "When", "When asks about the time something will happen.", "The question asks what time the cousins will arrive."], ["The children ___ a chance to play outside after lunch.", ["went", "want", "when"], "want", "Want tells what the children wish to have.", "The children wish to have a chance to play."], ["We saw ___ ducks swimming in the pond.", ["too", "two", "to"], "two", "Two is the number 2.", "The missing word tells how many ducks."], ["Our class is going ___ the museum tomorrow.", ["to", "too", "two"], "to", "To shows where someone or something is going.", "The museum is where the class is going."], ["This heavy box is ___ big for my bag.", ["two", "to", "too"], "too", "Too means more than is suitable or needed.", "The box will not fit because of its size."], ["My sister wants to come with us, ___.", ["to", "too", "two"], "too", "Too can mean also.", "The sister also wants to come."], ["I packed ___ sandwiches for our picnic today.", ["two", "too", "to"], "two", "Two tells us the number of sandwiches.", "The missing word tells how many sandwiches."], ["Please give this colorful picture ___ your teacher.", ["too", "two", "to"], "to", "To shows who receives something.", "Who should receive the picture?"], ["The soup is ___ hot for me to eat.", ["too", "to", "two"], "too", "Too means more than is suitable or needed.", "The soup needs to cool before the speaker can eat it."], ["We need ___ pencils for this drawing activity.", ["to", "two", "too"], "two", "Two is the number 2.", "The missing word tells how many pencils."], ["I ate a ___ of bread with my soup.", ["peace", "piece", "peas"], "piece", "Piece means a part of something.", "The missing word names a part of the bread."], ["Please ___ your name at the top of the page.", ["right", "write", "white"], "write", "Write means to form letters or words.", "What do you do with a pencil?"], ["I can ___ the birds singing outside my window.", ["here", "hear", "hair"], "hear", "Hear means to notice a sound with your ears.", "Think about which word describes listening."], ["We watched a boat sail across the ___.", ["see", "sea", "she"], "sea", "Sea names a large body of salt water.", "Where can a boat sail?"], ["Our dog wagged its ___ when we came home.", ["tale", "tall", "tail"], "tail", "Tail names the body part at the back of many animals.", "Which word names part of a dog?"], ["The recipe says to add a cup of ___.", ["flower", "flour", "floor"], "flour", "Flour is a powder used to make bread and cakes.", "Which ingredient would you use for baking?"], ["We stayed inside because of the heavy ___.", ["rain", "reign", "rein"], "rain", "Rain is water that falls from clouds.", "Which word describes weather?"], ["Please ___ until the light turns green before crossing.", ["weight", "wait", "wet"], "wait", "Wait means to let time pass before doing something.", "You should stop until it is safe."], ["The ___ rode his horse toward the castle.", ["night", "knight", "neat"], "knight", "A knight is a person who traditionally wears armor and serves a ruler.", "Which word names a person?"], ["I bought a ___ of gloves for winter.", ["pear", "pair", "peer"], "pair", "Pair means two matching things used together.", "How do we describe two matching gloves?"], ["___ going to visit Grandma after lunch today.", ["Were", "Where", "We’re"], "We’re", "We’re means we are. We are going to visit Grandma.", "Try saying “we are” in the blank."], ["___ did you put my blue pencil case?", ["Where", "Were", "Wear"], "Where", "Where asks about a place.", "The question asks for the pencil case’s location."], ["The children ___ very tired after the long walk.", ["where", "were", "we’re"], "were", "Were is a past tense form of be.", "The sentence describes how the children felt earlier."], ["___ backpack is sitting beside the classroom door?", ["Who’s", "Whose", "Who"], "Whose", "Whose asks who something belongs to.", "The question asks who owns the backpack."], ["___ coming to your birthday party on Saturday?", ["Whose", "Who", "Who’s"], "Who’s", "Who’s means who is.", "Try saying “who is” in the blank."], ["The kitten licked ___ paws after eating dinner.", ["it’s", "its", "is"], "its", "Its shows that something belongs to an animal or thing.", "The paws belong to the kitten."], ["___ a beautiful day for playing outside with friends.", ["Its", "It’s", "Is"], "It’s", "It’s means it is.", "Try saying “it is” in the blank."], ["Please put ___ lunchbox inside your school bag.", ["you’re", "your", "you"], "your", "Your shows that something belongs to the person being spoken to.", "Whose lunchbox should go in the bag?"], ["___ doing a great job with this difficult puzzle.", ["Your", "You", "You’re"], "You’re", "You’re means you are.", "Try saying “you are” in the blank."], ["Be careful not to ___ your new house key.", ["loose", "lose", "lost"], "lose", "Lose means to become unable to find something.", "Which word means to misplace something?"], ["The strange noise made me feel ___.", ["scary", "scared"], "scared", "Scared describes how someone feels when afraid.", "How did the person feel?"], ["We heard a ___ story about a haunted house.", ["scared", "scary"], "scary", "Scary describes something that makes someone feel afraid.", "Does the story feel afraid or cause fear?"], ["We had lots of ___ playing board games with our family.", ["funny", "fun"], "fun", "Fun names enjoyment. Lots of fun means lots of enjoyment.", "Which word means enjoyment?"], ["The clown told a ___ joke that made everyone laugh.", ["fun", "funny"], "funny", "Funny describes something that makes people laugh.", "What kind of joke makes people laugh?"], ["I felt ___ because there was nothing to do.", ["boring", "bored"], "bored", "Bored describes how someone feels when nothing interests them.", "How did the person feel?"], ["The movie was ___, so we stopped watching it.", ["bored", "boring"], "boring", "Boring describes something that does not hold your interest.", "Does the movie have feelings or make people lose interest?"], ["The children were ___ about their trip to the zoo.", ["exciting", "excited"], "excited", "Excited describes how someone feels when eagerly looking forward to something.", "How did the children feel?"], ["Riding the roller coaster was an ___ experience.", ["excited", "exciting"], "exciting", "Exciting describes something that makes people feel excited.", "The ride causes the feeling."], ["I am ___ in learning more about wild animals.", ["interesting", "interested"], "interested", "Interested describes someone who wants to learn or know more.", "Which word describes the learner’s feeling?"], ["We read an ___ book about life under the ocean.", ["interested", "interesting"], "interesting", "Interesting describes something that holds your attention and makes you want to learn more.", "Which word describes the book?"]];
+blankBank.push(...addedblankBank);
+let tenseBank=[['Yesterday, the bunny ___ over a log.',['jumped','jumps','jump'],'jumped','Jumped tells about an action that already happened.','Yesterday means the past. Add -ed to jump.'],['Every day, she ___ an apple.',['eats','eat','ate'],'eats','We use eats with she for a regular habit in the present.','Every day is a habit. She needs the verb eats.'],['Yesterday, we ___ a tiger.',['saw','see','seeing'],'saw','Saw is the past tense of see.','See changes to saw in the past.'],['Look! The cat is ___ now.',['running','ran','run'],'running','Is running tells about an action happening now.','After is, choose the -ing form.'],['Yesterday, I ___ a banana.',['ate','eat','eating'],'ate','Ate is the past tense of eat.','Eat changes to ate in the past.']];
+const addedtenseBank=[["Last night, my brother ___ his bedroom.", ["cleans", "cleaned", "cleaning"], "cleaned", "Cleaned tells about an action that already happened.", "Last night means the past. Add -ed to clean."], ["Every morning, Dad ___ breakfast for our family.", ["cook", "cooked", "cooks"], "cooks", "We use cooks with Dad for a regular habit in the present.", "Every morning is a habit. Dad needs the verb cooks."], ["Yesterday, the children ___ to the park.", ["went", "go", "going"], "went", "Went is the past tense of go.", "Go changes to went in the past."], ["Look! The baby is ___ her hands.", ["clapped", "clap", "clapping"], "clapping", "Is clapping tells about an action happening now.", "After is, choose the -ing form. Double the p in clap."], ["Tomorrow, we ___ our grandparents after lunch.", ["visited", "will visit", "visits"], "will visit", "Will visit tells about an action that will happen in the future.", "Tomorrow means the future. Use will followed by visit."], ["Last Sunday, we ___ cookies for our neighbors.", ["baked", "bake", "baking"], "baked", "Baked tells about an action that already happened.", "Last Sunday means the past. Add -d to bake."], ["My sister ___ her teeth every night.", ["brush", "brushed", "brushes"], "brushes", "We use brushes with my sister for a regular habit in the present.", "With one person, add -es to brush."], ["Yesterday, I ___ a letter to my cousin.", ["write", "wrote", "writing"], "wrote", "Wrote is the past tense of write.", "Write changes to wrote in the past."], ["Right now, the ducks are ___ across the pond.", ["swimming", "swam", "swim"], "swimming", "Are swimming tells about an action happening now.", "After are, choose the -ing form. Double the m in swim."], ["Next week, our class ___ a new project.", ["started", "starting", "will start"], "will start", "Will start tells about an action that will happen in the future.", "Next week means the future. Use will followed by start."], ["Yesterday, the little girl ___ her favorite toy.", ["drops", "dropping", "dropped"], "dropped", "Dropped tells about an action that already happened.", "Yesterday means the past. Double the p before adding -ed."], ["The boys ___ soccer after school every Friday.", ["plays", "play", "played"], "play", "We use play with the boys for a regular habit in the present.", "The boys means more than one person. Use play."], ["Last night, my father ___ an interesting story.", ["tells", "telling", "told"], "told", "Told is the past tense of tell.", "Tell changes to told in the past."], ["Listen! Someone is ___ at the front door.", ["knocking", "knocked", "knock"], "knocking", "Is knocking tells about an action happening now.", "After is, choose the -ing form."], ["Tomorrow, I ___ my library books to school.", ["brought", "will bring", "brings"], "will bring", "Will bring tells about an action that will happen in the future.", "Tomorrow means the future. Use will followed by bring."], ["Last weekend, we ___ in the mountains.", ["hike", "hiking", "hiked"], "hiked", "Hiked tells about an action that already happened.", "Last weekend means the past. Add -d to hike."], ["My little brother ___ to school every morning.", ["walks", "walk", "walked"], "walks", "We use walks with my little brother for a regular habit in the present.", "Every morning is a habit. One brother needs walks."], ["Yesterday, she ___ a beautiful picture of a butterfly.", ["draw", "drew", "drawing"], "drew", "Drew is the past tense of draw.", "Draw changes to drew in the past."], ["Right now, I am ___ my homework.", ["did", "do", "doing"], "doing", "Am doing tells about an action happening now.", "After am, choose the -ing form."], ["Next Saturday, they ___ the classroom windows.", ["will wash", "washed", "washes"], "will wash", "Will wash tells about an action that will happen in the future.", "Next Saturday means the future. Use will followed by wash."]];
+tenseBank.push(...addedtenseBank);
+function updateSeals(){const enabled=activeSkillIndices();
+$('seals').replaceChildren();
+enabled.forEach(i=>{let b=document.createElement('span');
+b.className='sealbadge'+(seals[i]?' done':'');
+b.textContent=(seals[i]?'✓ ':'○ ')+sealNames[i];
+$('seals').append(b)});
+skillIds.forEach((id,i)=>{$(id).classList.toggle('itemdone',seals[i]);
+$(id).classList.toggle('skillDisabled',!enabled.includes(i))});
+let n=enabled.filter(i=>seals[i]).length;
+if(n===enabled.length&&!collected){collected=true;
+$('keyCount').textContent='🗝️ '+(room+1)+' / 5 keys';
+$('doorArt').textContent='🗝️';
+$('doorLabel').textContent='Use your key';
+$('door').classList.add('open');
+$('inventory').textContent='🎒 All selected seals complete · Gate key 🗝️';
+$('guide').textContent='You earned the key. Tap the gate!'}else if(!collected){$('inventory').textContent='🎒 '+(found?'Picture clue '+current()[1]+' · ':'')+n+' / '+enabled.length+' seals';
+}}
+
+const originalLoadRoom=loadRoom;
+loadRoom=function(){seals=[false,false,false,false,false,false];
+originalLoadRoom();
+updateSeals();
+$('guide').textContent='Search the room for a picture clue. '+skillMission()};
+const originalSearch=$('search').onclick;
+$('search').onclick=()=>{originalSearch();
+updateSeals();
+$('guide').textContent='Picture clue found! '+skillMission()};
+const originalChest=$('chest').onclick;
+$('chest').onclick=()=>{if(!activeSkillIndices().includes(0))return;
+if(seals[0]){$('guide').textContent='Spelling seal complete! Explore the other challenge objects.';
+return}originalChest();
+$('claim').textContent='✓ Collect spelling seal'};
+$('claim').onclick=()=>{silence();
+seals[0]=true;
+$('puzzleDialog').close();
+$('guide').textContent='Spelling seal collected! Keep exploring for the other seals.';
+updateSeals()};
+$('basket').onclick=()=>{$('guide').textContent=found?'Inside the basket is a note: “A noun names. A verb acts. An adjective describes.”':'You found a note: “The picture clue is hidden under Look here.”';
+};
+function highlightWordPicture(q){
+ const quoted=q[1].match(/[“"]([^”"]+)[”"]/)||q[1].match(/‘([^’]+)’/)||q[1].match(/'([^']+)'/)||q[0].match(/<strong>(.*?)<\/strong>/i);
+ if(!quoted)return;
+const target=quoted[1].trim();
+if(!target)return;
+ const host=$('qtext'),text=host.textContent,lower=text.toLowerCase(),needle=target.toLowerCase(),nodes=[];
+let from=0,search=0,index;
+ const append=(content,marked)=>{if(!content)return;
+let span=document.createElement(marked?'strong':'span');
+span.textContent=content;
+if(marked)span.className='wordPictureKeyword';
+nodes.push(span)};
+ while((index=lower.indexOf(needle,search))!==-1){const end=index+needle.length;
+search=end;
+if(/[a-z0-9]/i.test(text[index-1]||'')||/[a-z0-9]/i.test(text[end]||''))continue;
+append(text.slice(from,index),false);
+append(text.slice(index,end),true);
+from=end;
+}
+ if(!nodes.length)return;
+append(text.slice(from),false);
+host.replaceChildren(...nodes);
+}
+function openQuestion(type){if(!activeSkillIndices().includes(type))return;
+if(!found){$('guide').textContent='Find the hidden picture clue first. Tap “Look here”.';
+return}if(seals[type]){$('guide').textContent=sealNames[type]+' seal complete! Find another challenge.';
+return}qType=type;
+qDone=false;
+qAttempts=0;
+qUsedHint=false;
+$('qtext').classList.toggle('wordPictureText',type===2);
+$('qpicture').classList.remove('compoundPicture');
+$('qtitle').textContent=['','📚 Clap book','🖼️ Word picture','✉️ Secret letter','⏰ Time clock','🧩 Compound words'][type];
+$('qtopic').textContent=sealNames[type].toUpperCase();
+$('qfeedback').textContent='Choose your answer.';
+$('qhint').hidden=true;
+$('finishQuestion').hidden=true;
+$('hintQuestion').hidden=false;
+let options=[];
+if(type===1){qAnswer=String(current()[2].split(' ').length);
+qExplanation=current()[0]+': '+current()[2].replaceAll(' ',' • ')+'. '+qAnswer+' '+(qAnswer==='1'?'syllable.':'syllables.');
+qHint='Say the word slowly. Clap once for each syllable: '+current()[2].replaceAll(' ',' • ');
+$('qpicture').textContent=current()[1];
+$('qtext').textContent='How many syllables are in “'+current()[0]+'”?';
+options=['1','2','3','4'];
+qRead='How many syllables are in '+current()[0]+'?';
+}else if(type===2||type===5){let q=drawRoomQuestion(type===5?3:0);
+if(q.compound)renderCompoundPictures($('qpicture'),q);
+else $('qpicture').textContent='🔎';
+$('qtopic').textContent=q.compound?'COMPOUND WORDS':'PARTS OF SPEECH';
+$('qtext').textContent=q[0].replace(/<[^>]*>/g,'')+(q.compound?' ':'\n\n')+q[1];
+options=q.choices||['Noun','Verb','Adjective'];
+qAnswer=q[2];
+qExplanation=q[3];
+qHint=q.hint||'Noun: a name. Verb: an action. Adjective: a describing word.';
+qRead=$('qtext').textContent;
+if(!q.compound)highlightWordPicture(q);
+}else{let q=drawRoomQuestion(type===3?1:2);
+if(type===3)$('qtopic').textContent='TRICKY WORDS · '+grammarConceptLabels[grammarConcept(q)];
+$('qpicture').textContent=type===3?'✉️':'⏰';
+$('qtext').textContent=q[0].replace(/<[^>]*>/g,'');
+options=q[1];
+qAnswer=q[2];
+qExplanation=q[3];
+qHint=q[4];
+qRead='Choose the missing word. '+$('qtext').textContent.replace('___','blank')+'. Choices: '+options.join(', ');
+}$('choices').replaceChildren();
+fisherYates(options).forEach(answer=>{let b=document.createElement('button');
+b.textContent=answer;
+b.onclick=()=>{if(qDone)return;
+qAttempts++;
+if(answer===qAnswer){qDone=true;
+gardenFeedback.answer(true);
+b.classList.add('right');
+$('qfeedback').textContent='Correct! '+qExplanation;
+$('finishQuestion').hidden=false;
+$('hintQuestion').hidden=true;
+for(let c of $('choices').children)c.disabled=true;
+$('finishQuestion').focus();
+}else{gardenFeedback.answer(false);
+b.classList.add('wrong');
+b.disabled=true;
+$('qfeedback').textContent='Not quite. '+qHint+' Try another answer.';
+const next=[...$('choices').children].find(c=>!c.disabled);
+if(next)next.focus();
+}};
+$('choices').append(b)});
+$('questionDialog').showModal();
+$('qtitle').focus()}
+$('compoundItem').onclick=()=>openQuestion(5);
+$('syllableItem').onclick=()=>openQuestion(1);
+$('posItem').onclick=()=>openQuestion(2);
+$('blankItem').onclick=()=>openQuestion(3);
+$('tenseItem').onclick=()=>openQuestion(4);
+$('readQuestion').onclick=()=>speak(qRead);
+$('closeQuestion').onclick=()=>{$('questionDialog').close();
+silence()};
+$('questionDialog').addEventListener('close',silence);
+$('hintQuestion').onclick=()=>{qUsedHint=true;
+$('qhint').textContent=qHint;
+$('qhint').hidden=false};
+$('finishQuestion').onclick=()=>{if(!qDone)return;
+seals[qType]=true;
+$('questionDialog').close();
+silence();
+$('guide').textContent=sealNames[qType]+' seal collected! Keep exploring.';
+updateSeals()};
+const originalDoor=$('door').onclick;
+$('door').onclick=()=>{if(!collected){let missing=requiredSealNames().filter(n=>!seals[sealNames.indexOf(n)]);
+$('guide').textContent='This gate needs all selected seals. Still to solve: '+missing.join(', ')+'.';
+return}originalDoor()};
+
+//==== SCRIPT 9 
+const cleanText=s=>String(s).replace(/<[^>]*>/g,'');
+const longpos=[["Before the rain began, the children carried their books into the classroom.", "What kind of word is “children” here?", "Noun", "Children names people, so it is a noun."], ["The cheerful gardener planted colorful flowers beside the old wooden fence.", "What kind of word is “cheerful” here?", "Adjective", "Cheerful describes the gardener. It is an adjective."], ["After finishing her homework, my sister carefully packed her school bag.", "What kind of word is “packed” here?", "Verb", "Packed tells what the sister did. It is an action verb."], ["Although the path was muddy, the brave explorers continued toward the waterfall.", "What kind of word is “brave” here?", "Adjective", "Brave describes the explorers. It is an adjective."], ["During our visit to the museum, the guide explained how fossils form.", "What kind of word is “museum” here?", "Noun", "Museum names a place, so it is a noun."]];
+addedposBank.push(...longpos);
+posBank.push(...longpos);
+const longblank=[["The children carefully put ___ muddy boots outside before entering the classroom.", ["their", "there", "they’re"], "their", "Their shows that the boots belong to the children.", "Whose boots are they?"], ["Please ___ your name clearly before you hand the worksheet to your teacher.", ["write", "right", "white"], "write", "Write means to form letters or words.", "Which word tells what to do with a pencil?"], ["We could ___ the birds singing even though the windows were closed.", ["hear", "here", "hair"], "hear", "Hear means to notice sounds with your ears.", "Which word describes listening?"], ["My little brother felt ___ when he heard thunder during the storm.", ["scared", "scary"], "scared", "Scared describes how someone feels when afraid.", "Does this describe a feeling or something causing fear?"], ["The museum guide told an ___ story about a discovery beneath the ocean.", ["interesting", "interested"], "interesting", "Interesting describes a story that holds your attention.", "The story causes interest; it does not have feelings."]];
+addedblankBank.push(...longblank);
+blankBank.push(...longblank);
+const longtense=[["Yesterday afternoon, the children ___ a tall sandcastle before the tide came in.", ["built", "build", "building"], "built", "Built is the past tense of build. The building happened yesterday.", "Yesterday tells us the action happened in the past."], ["Every Saturday morning, my sister ___ the flowers before she eats breakfast.", ["waters", "water", "watered"], "waters", "Waters agrees with my sister for a regular habit.", "Every Saturday describes a habit. My sister needs waters."], ["Look! The little puppy is ___ around the garden with a red ball.", ["running", "ran", "runs"], "running", "Is running describes an action happening now.", "After is, use the -ing form."], ["Last winter, our family ___ to the mountains to see the snow.", ["went", "go", "going"], "went", "Went is the past tense of go.", "Last winter tells us to use the past tense."], ["Tomorrow morning, the students will ___ their new science projects to the class.", ["present", "presented", "presents"], "present", "Use the base form present after will.", "After will, use the base form of the verb."]];
+addedtenseBank.push(...longtense);
+tenseBank.push(...longtense);
+const teacherCategoryNames=['1 syllable','2 syllables','3 syllables','4 syllables','Parts of speech','Tricky words','Verb tense'];
+const storageKey='little-word-garden-categories-v1';
+let teacherDrafts=[],editorIndex=0;
+function normalizeWords(bank){return bank.map(w=>[w[0].toLowerCase(),w[1],w[2].toLowerCase(),w[3]])}
+words=normalizeWords(defaults);
+const quantifierBlankBank=[["How ___ apples?", ["much", "many"], "many", "Use many with plural things we can count one by one, such as apples.", "Can you count these things one by one, or are you asking about an amount?"], ["How ___ water?", ["much", "many"], "much", "Use much with an amount we do not count one by one, such as water.", "Can you count these things one by one, or are you asking about an amount?"], ["How ___ pencils are in your bag?", ["much", "many"], "many", "Use many with plural things we can count one by one, such as pencils.", "Can you count these things one by one, or are you asking about an amount?"], ["We do not have ___ milk left.", ["much", "many"], "much", "Use much with an amount we do not count one by one, such as milk.", "Can you count these things one by one, or are you asking about an amount?"], ["How ___ children are playing outside in the garden?", ["much", "many"], "many", "Use many with plural things we can count one by one, such as children.", "Can you count these things one by one, or are you asking about an amount?"], ["There is not ___ rice left in the big bowl.", ["much", "many"], "much", "Use much with an amount we do not count one by one, such as rice.", "Can you count these things one by one, or are you asking about an amount?"], ["How ___ books did you borrow from the school library?", ["much", "many"], "many", "Use many with plural things we can count one by one, such as books.", "Can you count these things one by one, or are you asking about an amount?"], ["How ___ time do we have before the bus arrives?", ["much", "many"], "much", "Use much with an amount we do not count one by one, such as time.", "Can you count these things one by one, or are you asking about an amount?"], ["Add ___ salt.", ["a little", "a few"], "a little", "Use a little with an amount, such as salt. It means a small amount.", "Is this a small number of things or a small amount?"], ["Pick ___ flowers.", ["a little", "a few"], "a few", "Use a few with plural things we can count, such as flowers. It means a small number.", "Is this a small number of things or a small amount?"], ["I poured ___ juice into my cup.", ["a little", "a few"], "a little", "Use a little with an amount, such as juice. It means a small amount.", "Is this a small number of things or a small amount?"], ["We saw ___ birds in the tree.", ["a little", "a few"], "a few", "Use a few with plural things we can count, such as birds. It means a small number.", "Is this a small number of things or a small amount?"], ["Please add ___ flour to the bowl before you stir.", ["a little", "a few"], "a little", "Use a little with an amount, such as flour. It means a small amount.", "Is this a small number of things or a small amount?"], ["I packed ___ sandwiches for our picnic at the park.", ["a little", "a few"], "a few", "Use a few with plural things we can count, such as sandwiches. It means a small number.", "Is this a small number of things or a small amount?"], ["We have ___ time to play before we go home.", ["a little", "a few"], "a little", "Use a little with an amount, such as time. It means a small amount.", "Is this a small number of things or a small amount?"], ["There are ___ empty chairs near the classroom window.", ["a little", "a few"], "a few", "Use a few with plural things we can count, such as chairs. It means a small number.", "Is this a small number of things or a small amount?"], ["Use ___ sugar.", ["less", "fewer"], "less", "Use less for a smaller amount of something, such as sugar.", "Are you comparing a number of things or an amount?"], ["Pack ___ toys.", ["less", "fewer"], "fewer", "Use fewer for a smaller number of things we can count, such as toys.", "Are you comparing a number of things or an amount?"], ["This bottle holds ___ water than that one.", ["less", "fewer"], "less", "Use less for a smaller amount of something, such as water.", "Are you comparing a number of things or an amount?"], ["I have ___ stickers than my sister.", ["less", "fewer"], "fewer", "Use fewer for a smaller number of things we can count, such as stickers.", "Are you comparing a number of things or an amount?"], ["Our class used ___ paper after we began writing on both sides.", ["less", "fewer"], "less", "Use less for a smaller amount of something, such as paper.", "Are you comparing a number of things or an amount?"], ["There are ___ cars on the road today than yesterday.", ["less", "fewer"], "fewer", "Use fewer for a smaller number of things we can count, such as cars.", "Are you comparing a number of things or an amount?"], ["Please make ___ noise while the baby is sleeping upstairs.", ["less", "fewer"], "less", "Use less for a smaller amount of something, such as noise.", "Are you comparing a number of things or an amount?"], ["We found ___ shells on the beach than last summer.", ["less", "fewer"], "fewer", "Use fewer for a smaller number of things we can count, such as shells.", "Are you comparing a number of things or an amount?"]];
+blankBank.push(...quantifierBlankBank);
+const helpingVerbBlankBank=[["I ___ happy.", ["am", "is", "are"], "am", "Use am with I in the present.", "Find the subject. Is it I, one person or thing, or more than one?"], ["She ___ kind.", ["am", "is", "are"], "is", "Use is with she in the present.", "Find the subject. Is it I, one person or thing, or more than one?"], ["They ___ friends.", ["am", "is", "are"], "are", "Use are with they in the present.", "Find the subject. Is it I, one person or thing, or more than one?"], ["You ___ helpful.", ["am", "is", "are"], "are", "Use are with you in the present.", "Find the subject. Is it I, one person or thing, or more than one?"], ["The little kitten ___ sleeping beside its mother right now.", ["am", "is", "are"], "is", "Use is with one kitten. Is helps sleeping describe what is happening now.", "Find the subject. Is it I, one person or thing, or more than one?"], ["We ___ drawing pictures in our classroom right now.", ["am", "is", "are"], "are", "Use are with we. Are helps drawing describe what is happening now.", "Find the subject. Is it I, one person or thing, or more than one?"], ["I ___ tired yesterday.", ["was", "were"], "was", "Use was with I for the past.", "Yesterday tells you this happened in the past. Look at the subject too."], ["They ___ late yesterday.", ["was", "were"], "were", "Use were with they for the past.", "Yesterday tells you this happened in the past. Look at the subject too."], ["The puppy ___ playing in the garden yesterday afternoon.", ["was", "were"], "was", "Use was with one puppy. Was playing describes an action in the past.", "Yesterday tells you this happened in the past. Look at the subject too."], ["Please ___ quiet.", ["be", "been", "being"], "be", "Use the base form be after please in this instruction.", "Which form of be can begin an instruction?"], ["She has ___ very helpful all morning.", ["be", "been", "being"], "been", "Use been, the past participle of be, after has.", "Has needs the past participle of be."], ["The classroom is ___ painted by our teacher today.", ["be", "been", "being"], "being", "Is being painted means the painting is happening now. Use being between is and painted.", "The words is and painted need the -ing form of be between them."], ["___ you like apples?", ["Do", "Does"], "Do", "Use do to ask a present-time question with you.", "Look at the subject and the time words. After do, does, or did, use the base verb."], ["___ she like apples?", ["Do", "Does"], "Does", "Use does with she in a present-time question. Like stays in its base form.", "Look at the subject and the time words. After do, does, or did, use the base verb."], ["I ___ not like peas.", ["do", "does"], "do", "Use do not with I. The main verb like stays in its base form.", "Look at the subject and the time words. After do, does, or did, use the base verb."], ["He ___ not eat meat.", ["do", "does"], "does", "Use does not with he. Eat stays in its base form.", "Look at the subject and the time words. After do, does, or did, use the base verb."], ["___ the children play outside after lunch every day?", ["Do", "Does"], "Do", "Use do with the plural subject the children in a present-time question.", "Look at the subject and the time words. After do, does, or did, use the base verb."], ["___ your little sister walk to school every morning?", ["Do", "Does"], "Does", "Use does with one sister in a present-time question.", "Look at the subject and the time words. After do, does, or did, use the base verb."], ["___ you visit Grandma yesterday after you finished your homework?", ["Do", "Does", "Did"], "Did", "Yesterday tells us to use did for a past-time question. Visit stays in its base form.", "Look at the subject and the time words. After do, does, or did, use the base verb."], ["We ___ not go to the park yesterday because it rained.", ["do", "does", "did"], "did", "Use did not for the past. Go stays in its base form.", "Look at the subject and the time words. After do, does, or did, use the base verb."], ["She ___ finished her work.", ["has", "have", "having"], "has", "Use has with she before the past participle finished.", "Look for the subject and any past-time clues. Has, have, or had can help a past participle."], ["They ___ finished their work.", ["has", "have", "having"], "have", "Use have with they before the past participle finished.", "Look for the subject and any past-time clues. Has, have, or had can help a past participle."], ["I ___ seen that bird.", ["has", "have", "having"], "have", "Use have with I before the past participle seen.", "Look for the subject and any past-time clues. Has, have, or had can help a past participle."], ["He ___ eaten his lunch.", ["has", "have", "having"], "has", "Use has with he before the past participle eaten.", "Look for the subject and any past-time clues. Has, have, or had can help a past participle."], ["The children ___ already put their books on the shelf.", ["has", "have", "having"], "have", "Use have with the plural subject the children. Put is the past participle here.", "Look for the subject and any past-time clues. Has, have, or had can help a past participle."], ["My little sister ___ just written a letter to Grandma.", ["has", "have", "having"], "has", "Use has with one sister before the past participle written.", "Look for the subject and any past-time clues. Has, have, or had can help a past participle."], ["By noon yesterday, we ___ already finished our class project.", ["has", "have", "had"], "had", "Use had finished for an action completed before another time in the past: noon yesterday.", "Look for the subject and any past-time clues. Has, have, or had can help a past participle."], ["She ___ already left before I arrived at her house yesterday.", ["has", "have", "had"], "had", "Use had left because leaving happened before another past action, my arrival.", "Look for the subject and any past-time clues. Has, have, or had can help a past participle."], ["She ___ swim well.", ["can", "cans", "canning"], "can", "Can is a helping verb. Do not add s to can with she. Swim stays in its base form.", "A modal helping verb such as can, will, should, must, may, or could uses a base verb."], ["Birds ___ fly.", ["can", "cans", "canning"], "can", "Use can before the base verb fly to describe an ability.", "A modal helping verb such as can, will, should, must, may, or could uses a base verb."], ["We will ___ tomorrow.", ["go", "goes", "going"], "go", "Use the base verb go after will.", "A modal helping verb such as can, will, should, must, may, or could uses a base verb."], ["He can ___ quickly.", ["run", "runs", "running"], "run", "Use the base verb run after can, even with he.", "A modal helping verb such as can, will, should, must, may, or could uses a base verb."], ["You should ___ your hands before you start eating lunch.", ["wash", "washes", "washing"], "wash", "Should is a helping verb. Use the base verb wash after it.", "A modal helping verb such as can, will, should, must, may, or could uses a base verb."], ["All students must ___ their seat belts before the bus moves.", ["wear", "wears", "wearing"], "wear", "Must is a helping verb. Use the base verb wear after it.", "A modal helping verb such as can, will, should, must, may, or could uses a base verb."], ["May I ___ your blue pencil for my drawing, please?", ["borrow", "borrows", "borrowing"], "borrow", "May helps ask permission. Use the base verb borrow after the subject I.", "A modal helping verb such as can, will, should, must, may, or could uses a base verb."], ["When she was younger, she could ___ across the pool.", ["swim", "swims", "swimming"], "swim", "Could is a helping verb. Use the base verb swim after it.", "A modal helping verb such as can, will, should, must, may, or could uses a base verb."]];
+blankBank.push(...helpingVerbBlankBank);
+posBank=posBank.map(q=>q.map(cleanText));
+blankBank=blankBank.map(q=>[cleanText(q[0]),q[1],q[2],q[3],q[4]]);
+tenseBank=tenseBank.map(q=>[cleanText(q[0]),q[1],q[2],q[3],q[4]]);
+function makeDrafts(){return [1,2,3,4].map(n=>words.filter(w=>w[2].split(' ').length===n).map(w=>w.join(' | ')).join('\n')).concat([posBank.map(q=>[cleanText(q[0]),q[1],q[2],q[3]].join(' | ')).join('\n'),... [blankBank,tenseBank].map(bank=>bank.map(q=>[cleanText(q[0]),q[1].join(' ; '),q[2],q[3],q[4]].join(' | ')).join('\n'))])}
+function parseTeacherDrafts(drafts,level){if(!Array.isArray(drafts)||drafts.length!==7||drafts.some(d=>typeof d!=='string'))throw Error('The backup must contain all seven categories.');
+let vocabulary=[],seen=new Set();
+let banks=[];
+drafts.forEach((text,index)=>{let rows=text.split('\n').filter(l=>l.trim()).map(l=>l.split('|').map(s=>s.trim()));
+if(index<4){rows.forEach((w,row)=>{let prefix=teacherCategoryNames[index]+', line '+(row+1)+': ';
+if(w.length!==4||w.some(v=>!v))throw Error(prefix+'use word | emoji | syllable parts | clue.');
+if(!/^[a-z]{2,16}$/i.test(w[0]))throw Error(prefix+'words need 2–16 English letters.');
+let parts=w[2].split(/\s+/);
+if(parts.length!==index+1||parts.join('').toLowerCase()!==w[0].toLowerCase())throw Error(prefix+'use '+(index+1)+' syllable parts that join to spell the word.');
+let key=w[0].toLowerCase();
+if(seen.has(key))throw Error(prefix+'“'+w[0]+'” is already in the vocabulary.');
+seen.add(key);
+vocabulary.push([key,w[1],parts.join(' ').toLowerCase(),w[3]])})}else{if(!rows.length)throw Error(teacherCategoryNames[index]+' needs at least one question.');
+banks.push(rows.map((q,row)=>{let prefix=teacherCategoryNames[index]+', line '+(row+1)+': ';
+let size=index===4?4:5;
+if(q.length!==size||q.some(v=>!v))throw Error(prefix+'fill all '+size+' fields using the format shown.');
+if(q.some(v=>/[<>]/.test(v)))throw Error(prefix+'use plain text, without HTML tags.');
+if(index===4){let answer=['Noun','Verb','Adjective'].find(a=>a.toLowerCase()===q[2].toLowerCase());
+if(!answer)throw Error(prefix+'answer must be Noun, Verb, or Adjective.');
+return [q[0],q[1],answer,q[3]]}let options=q[1].split(';
+').map(v=>v.trim());
+if(options.length<2||options.length>4||options.some(v=>!v)||new Set(options.map(v=>v.toLowerCase())).size!==options.length)throw Error(prefix+'give 2–4 distinct choices, separated by semicolons.');
+if(!options.includes(q[2]))throw Error(prefix+'the answer must exactly match one of the choices.');
+return [q[0],options,q[2],q[3],q[4]]}))}});
+if(!vocabulary.length)throw Error('Add at least one vocabulary word.');
+if(level!=='all'&&!vocabulary.some(w=>w[2].split(' ').length===Number(level)))throw Error('The selected syllable count has no words. Choose All syllable counts or add words.');
+return {words:vocabulary,pos:banks[0],blank:banks[1],tense:banks[2]}}
+function stashEditor(){teacherDrafts[editorIndex]=$('categoryText').value}
+function showEditor(index){editorIndex=index;
+$('categoryText').value=teacherDrafts[index];
+$('editorHeading').textContent=teacherCategoryNames[index];
+$('editorFormat').textContent=index<4?'One word per line: word | picture emoji | syllable parts | clue. Use spaces between '+(index+1)+' syllable parts.':index===4?'One question per line: sentence | question about a specific word | answer (Noun, Verb, or Adjective) | explanation':'One question per line: sentence with ___ | choice 1 ; choice 2 ; choice 3 | correct answer | explanation | hint';
+Array.from($('editorTabs').children).forEach((b,i)=>{b.setAttribute('aria-selected',String(i===index));
+b.tabIndex=i===index?0:-1});
+$('editorPanel').setAttribute('aria-labelledby','categoryTab'+index);
+updateEditorCount()}
+function updateEditorCount(){let n=$('categoryText').value.split('\n').filter(l=>l.trim()).length;
+$('editorCount').textContent=n+(editorIndex<4?' words':' questions')+' in this category'}
+function questionKey(q){return q[0].replace(/<[^>]*>/g,'').toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim()+'|'+(Array.isArray(q[1])?'':q[1].toLowerCase())}
+function mergeQuestionRows(existing,added){let rows=existing.slice(),keys=new Set(rows.map(questionKey));
+for(let q of added){let k=questionKey(q);
+if(!keys.has(k)){rows.push(q);
+keys.add(k)}}return rows}
+function setBanks(parsed){words=parsed.words;
+posBank=parsed.pos;
+blankBank=parsed.blank;
+tenseBank=parsed.tense}
+teacherDrafts=makeDrafts();
+try{let saved=JSON.parse(localStorage.getItem(storageKey)||'null');
+if(saved){let parsed=parseTeacherDrafts(saved.drafts,saved.level),changed=false;
+if(saved.bankRevision!==2){parsed.pos=mergeQuestionRows(parsed.pos,addedposBank);
+parsed.blank=mergeQuestionRows(parsed.blank,addedblankBank);
+parsed.tense=mergeQuestionRows(parsed.tense,addedtenseBank);
+saved.bankRevision=2;
+changed=true}if(saved.quantifierRevision!==1){parsed.blank=mergeQuestionRows(parsed.blank,quantifierBlankBank);
+saved.quantifierRevision=1;
+changed=true}if(saved.helpingVerbRevision!==1){parsed.blank=mergeQuestionRows(parsed.blank,helpingVerbBlankBank);
+saved.helpingVerbRevision=1;
+changed=true}setBanks(parsed);
+if(changed){saved.drafts=makeDrafts();
+try{localStorage.setItem(storageKey,JSON.stringify(saved))}catch(e){}}$('level').value=saved.level;
+$('support').checked=!!saved.support;
+teacherDrafts=saved.drafts}}catch(e){$('guide').textContent='Saved teacher settings could not be loaded. The default word list is ready.'}
+teacherCategoryNames.forEach((name,i)=>{let b=document.createElement('button');
+b.textContent=name;
+b.id='categoryTab'+i;
+b.setAttribute('role','tab');
+b.setAttribute('aria-controls','editorPanel');
+b.onclick=()=>{stashEditor();
+showEditor(i)};
+b.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();
+stashEditor();
+let n=(editorIndex+(e.key==='ArrowRight'?1:6))%7;
+showEditor(n);
+$('editorTabs').children[n].focus()}};
+$('editorTabs').append(b)});
+$('categoryText').oninput=updateEditorCount;
+$('teacher').onclick=()=>{teacherDrafts=makeDrafts();
+$('settingsError').textContent='';
+showEditor(editorIndex);
+showCompoundEditor();
+showSkillOptions();
+$('teacherDialog').showModal()};
+$('save').onclick=()=>{stashEditor();
+try{let parsed=parseTeacherDrafts(teacherDrafts,'all');
+compoundDraft=readCompoundDraft();
+let nextSkills=readSkillOptions();
+validateSkillPools(parsed,compoundDraft,nextSkills);
+let settings={schema:1,bankRevision:2,quantifierRevision:1,helpingVerbRevision:1,skillOptions:readSkillOptions(),compound:readCompoundDraft(),appearance:validateAppearance(appearanceDraft),speech:validateSpeechSettings(voiceDraft),avatar:validatePipAvatar(pipAvatarDraft),illustratedBoard:validateIllustratedBoard(illustratedBoardDraft),roomArtwork:validateRoomArtwork(roomArtworkDraft),drafts:teacherDrafts,level:'all',support:$('support').checked};
+let saved=true;
+try{localStorage.setItem(storageKey,JSON.stringify(settings))}catch(e){saved=false}setBanks(parsed);
+skillOptions=nextSkills;
+if(!skillOptions.skills[practiceSkill])playMode='adventure';
+$('level').value='all';
+compoundActive=validateCompoundSettings(compoundDraft);
+appearanceActive=validateAppearance(appearanceDraft);
+voiceActive=validateSpeechSettings(voiceDraft);
+pipAvatarActive=validatePipAvatar(pipAvatarDraft);
+applyPipAvatar();
+illustratedBoardActive=validateIllustratedBoard(illustratedBoardDraft);
+roomArtworkActive=validateRoomArtwork(roomArtworkDraft);
+newAdventure();
+if(saved){$('teacherDialog').close();
+$('guide').textContent='Teacher categories saved. Your new adventure is ready!'}else $('settingsError').textContent='Settings work for this session, but this browser could not save them. Export a backup before closing.'}catch(e){$('settingsError').textContent=e.message}};
+$('exportSettings').onclick=()=>{stashEditor();
+try{let parsed=parseTeacherDrafts(teacherDrafts,'all');
+validateSkillPools(parsed,readCompoundDraft(),readSkillOptions());
+let blob=new Blob([JSON.stringify({schema:1,bankRevision:2,quantifierRevision:1,helpingVerbRevision:1,skillOptions:readSkillOptions(),compound:readCompoundDraft(),appearance:validateAppearance(appearanceDraft),speech:validateSpeechSettings(voiceDraft),avatar:validatePipAvatar(pipAvatarDraft),illustratedBoard:validateIllustratedBoard(illustratedBoardDraft),roomArtwork:validateRoomArtwork(roomArtworkDraft),drafts:teacherDrafts,level:'all',support:$('support').checked},null,2)],{type:'application/json'});
+let url=URL.createObjectURL(blob),a=document.createElement('a');
+a.href=url;
+a.download='little-word-garden-settings.json';
+a.click();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+$('settingsError').textContent='Backup exported. Keep it to restore these categories on another device.'}catch(e){$('settingsError').textContent=e.message}};
+$('importSettings').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{let file=e.target.files[0];
+if(!file)return;
+try{if(file.size>5000000)throw Error('Choose a settings backup smaller than 5 MB.');
+let saved=JSON.parse(await file.text());
+if(saved.schema!==1||!['all','1','2','3','4'].includes(saved.level))throw Error('This is not a supported game settings backup.');
+let imported=parseTeacherDrafts(saved.drafts,saved.skillOptions?'all':saved.level);
+if(saved.quantifierRevision!==1){imported.blank=mergeQuestionRows(imported.blank,quantifierBlankBank);
+saved.drafts=saved.drafts.slice();
+saved.drafts[5]=imported.blank.map(q=>[q[0],q[1].join(' ; '),q[2],q[3],q[4]].join(' | ')).join('\n')}if(saved.helpingVerbRevision!==1){imported.blank=mergeQuestionRows(imported.blank,helpingVerbBlankBank);
+saved.drafts=saved.drafts.slice();
+saved.drafts[5]=imported.blank.map(q=>[q[0],q[1].join(' ; '),q[2],q[3],q[4]].join(' | ')).join('\n')}let importedCompound=validateCompoundSettings(saved.compound);
+let importedSkills=validateSkillOptions(saved.skillOptions,saved.level);
+validateSkillPools(imported,importedCompound,importedSkills);
+showCompoundEditor(importedCompound);
+showSkillOptions(importedSkills);
+appearanceDraft=validateAppearance(saved.appearance);
+voiceDraft=validateSpeechSettings(saved.speech);
+pipAvatarDraft=validatePipAvatar(saved.avatar);
+illustratedBoardDraft=validateIllustratedBoard(saved.illustratedBoard);
+roomArtworkDraft=validateRoomArtwork(saved.roomArtwork);
+$('illustratedBoard').checked=illustratedBoardDraft;
+refreshAvatarPreview();
+refreshGardenVoices();
+renderAppearanceEditor();
+teacherDrafts=saved.drafts.slice();
+$('level').value=saved.level;
+$('support').checked=!!saved.support;
+showEditor(0);
+updateSkillCounts();
+$('settingsError').textContent='Backup loaded for review. Choose Save and start adventure to apply it.'}catch(e){$('settingsError').textContent=e.message}e.target.value=''};
+
+let roomQuestions=[[],[],[],[]];
+function drawRoomQuestion(index){if(roomQuestions[index][room])return roomQuestions[index][room];
+let bank=[filterSentences(posBank),filterSentences(blankBank),filterSentences(tenseBank),compoundQuestionRows()][index];
+let drawn=roomQuestions[index].filter(Boolean);
+let next=gardenDecks.draw(['parts-of-speech','tricky-words','verb-tense','compound-words'][index]+'-'+skillOptions.sentences.join('-'),bank,grammarQuestionId,drawn);
+roomQuestions[index][room]=next;
+return next}
+const startWithVocabulary=newAdventure;
+newAdventure=function(){roomQuestions=[[],[],[],[]];
+return startWithVocabulary()};
+showEditor(0);
+
+//==== SCRIPT 10 
+const appearanceThemes={original:{label:'Original room',background:''},forest:{label:'Forest',background:'radial-gradient(ellipse at 10% 18%,#376f4d 0 16%,transparent 17%),radial-gradient(ellipse at 90% 15%,#4b8652 0 20%,transparent 21%),linear-gradient(#bce5cb 0 65%,#6e9b59 65%)'},castle:{label:'Castle',background:'repeating-linear-gradient(0deg,transparent 0 58px,#72818d35 59px 61px),repeating-linear-gradient(90deg,transparent 0 115px,#72818d35 116px 118px),linear-gradient(#dbe1eb 0 65%,#9ba4b2 65%)'},ocean:{label:'Under the sea',background:'radial-gradient(ellipse at 20% 100%,#448f85 0 14%,transparent 15%),radial-gradient(circle at 75% 25%,#ffffff80 0 8px,transparent 9px),linear-gradient(#abe5ef,#398caf 65%,#d5c58d 66%)'},space:{label:'Space',background:'radial-gradient(circle at 15% 18%,white 0 2px,transparent 3px),radial-gradient(circle at 45% 35%,#ffdc88 0 3px,transparent 4px),radial-gradient(circle at 80% 13%,white 0 2px,transparent 3px),radial-gradient(circle at 70% 45%,#8e9bdb 0 25px,transparent 26px),linear-gradient(#18294d 0 65%,#566680 65%)'},winter:{label:'Winter',background:'radial-gradient(circle at 15% 25%,white 0 4px,transparent 5px),radial-gradient(circle at 55% 18%,white 0 4px,transparent 5px),radial-gradient(circle at 80% 38%,white 0 3px,transparent 4px),linear-gradient(#bcdaef 0 65%,#f6fcff 65%)'}};
+function initialAppearance(){return {rooms:rooms.map(r=>({name:r[0],theme:'original',image:'',fit:'cover'})),ending:{title:'You opened the secret garden!',message:'You explored five rooms, completed your selected challenges, and collected all five keys.\nWhat wonderful word work!',theme:'original',image:'',fit:'cover',icon:'🌈 🏡'}}}
+function validateAppearance(value){if(value==null)return initialAppearance();
+if(!value||!Array.isArray(value.rooms)||value.rooms.length!==5||!value.ending)throw Error('Appearance settings need five rooms and an ending card.');
+let total=0;
+const field=(v,label,max)=>{if(typeof v!=='string'||!v.trim()||v.length>max)throw Error(label+' needs 1–'+max+' characters.');
+return v.trim()};
+const common=v=>{if(!v||!Object.hasOwn(appearanceThemes,v.theme)||!['cover','contain'].includes(v.fit))throw Error('Choose a valid background theme and image fit.');
+if(typeof v.image!=='string'||(v.image&&!/^data:image\/(png|jpeg|webp);
+base64,[a-zA-Z0-9+/=]+$/.test(v.image))||v.image.length>700000)throw Error('Choose a supported background image under the game image limit.');
+total+=v.image.length;
+return {theme:v.theme,fit:v.fit,image:v.image}};
+let result={rooms:value.rooms.map((v,i)=>({...common(v),name:field(v.name,'Room '+(i+1)+' name',80)})),ending:{...common(value.ending),title:field(value.ending.title,'Ending title',120),message:field(value.ending.message,'Ending message',600),icon:field(value.ending.icon,'Ending symbol',30)}};
+if(total>3000000)throw Error('Background images are too large together. Remove an image or choose smaller files.');
+return result}
+let appearanceActive=initialAppearance(),appearanceDraft=initialAppearance(),appearanceTarget=0;
+try{let settings=JSON.parse(localStorage.getItem(storageKey)||'null');
+if(settings?.appearance)appearanceActive=validateAppearance(settings.appearance)}catch(e){}appearanceDraft=structuredClone(appearanceActive);
+function appearanceRow(){return appearanceTarget===5?appearanceDraft.ending:appearanceDraft.rooms[appearanceTarget]}
+function paintAppearance(element,row){element.style.background=row.theme==='original'?'':appearanceThemes[row.theme].background;
+if(row.image){element.style.backgroundImage='url("'+row.image+'")';
+element.style.backgroundSize=row.fit;
+element.style.backgroundRepeat='no-repeat';
+element.style.backgroundPosition='center';
+element.style.backgroundColor='#e7eee5'}else{element.style.backgroundSize='';
+element.style.backgroundPosition='';
+element.style.backgroundRepeat='';
+element.style.backgroundColor=''}}
+function renderAppearanceEditor(){let row=appearanceRow(),end=appearanceTarget===5;
+$('roomAppearanceFields').hidden=end;
+$('endAppearanceFields').hidden=!end;
+$('appearanceName').value=end?'':row.name;
+$('appearanceTitle').value=end?row.title:'';
+$('appearanceMessage').value=end?row.message:'';
+$('appearanceIcon').value=end?row.icon:'';
+$('appearanceTheme').value=row.theme;
+$('appearanceFit').value=row.fit;
+$('removeAppearanceImage').disabled=!row.image;
+$('appearanceImageState').textContent=row.image?'Custom image selected.':'Using a built-in background.';
+paintAppearance($('appearancePreview'),row);
+$('appearancePreviewTitle').textContent=end?row.title:row.name;
+$('appearancePreviewMessage').textContent=end?row.message:'Room background preview';
+$('appearancePreviewIcon').textContent=end?row.icon:'🔒';
+$('appearancePreview').classList.toggle('photo',!!row.image)}
+function applyAppearance(){const visual=appearanceActive.rooms[room];
+$('roomTitle').textContent=visual.name;
+$('scene').classList.toggle('themed',visual.theme!=='original'||!!visual.image);
+paintAppearance($('scene'),visual);
+let end=appearanceActive.ending;
+const win=$('winDialog');
+win.querySelector('h1').textContent=end.title;
+win.querySelector('.win > p').textContent=end.message;
+win.querySelector('.big').textContent=end.icon;
+paintAppearance($('endingArt'),end);
+$('endingArt').hidden=end.theme==='original'&&!end.image;
+win.querySelector('.big').hidden=!$('endingArt').hidden;
+$('endingArt').textContent=end.image?'':end.icon}
+const roomBeforeAppearance=loadRoom;
+loadRoom=function(){roomBeforeAppearance();
+applyAppearance()};
+const openTeacherBeforeAppearance=$('teacher').onclick;
+$('teacher').onclick=()=>{appearanceDraft=structuredClone(appearanceActive);
+openTeacherBeforeAppearance();
+renderAppearanceEditor()};
+$('appearanceTarget').onchange=()=>{appearanceTarget=Number($('appearanceTarget').value);
+renderAppearanceEditor()};
+[['appearanceName','name'],['appearanceTitle','title'],['appearanceMessage','message'],['appearanceIcon','icon']].forEach(([id,key])=>{$(id).oninput=()=>{appearanceRow()[key]=$(id).value;
+paintPreviewText()}});
+function paintPreviewText(){let row=appearanceRow();
+$('appearancePreviewTitle').textContent=appearanceTarget===5?row.title:row.name;
+$('appearancePreviewMessage').textContent=appearanceTarget===5?row.message:'Room background preview';
+$('appearancePreviewIcon').textContent=appearanceTarget===5?row.icon:'🔒'}
+$('appearanceTheme').onchange=()=>{appearanceRow().theme=$('appearanceTheme').value;
+renderAppearanceEditor()};
+$('appearanceFit').onchange=()=>{appearanceRow().fit=$('appearanceFit').value;
+renderAppearanceEditor()};
+$('removeAppearanceImage').onclick=()=>{appearanceRow().image='';
+renderAppearanceEditor()};
+let imageReading=false;
+$('appearanceImage').onchange=async e=>{let file=e.target.files[0];
+if(!file)return;
+let target=appearanceTarget;
+imageReading=true;
+$('save').disabled=true;
+$('appearanceImageState').textContent='Preparing image…';
+try{if(!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error('Choose a PNG, JPG, or WebP image.');
+if(file.size>15000000)throw Error('Choose an image smaller than 15 MB.');
+let url=URL.createObjectURL(file);
+let img=new Image();
+try{await new Promise((resolve,reject)=>{img.onload=resolve;
+img.onerror=()=>reject(Error('This image could not be opened.'));
+img.src=url});
+let scale=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight));
+let canvas=document.createElement('canvas');
+canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+let context=canvas.getContext('2d');
+context.fillStyle='#edf4ea';
+context.fillRect(0,0,canvas.width,canvas.height);
+context.drawImage(img,0,0,canvas.width,canvas.height);
+let data=canvas.toDataURL('image/jpeg',.78);
+if(data.length>700000){canvas.width=Math.max(1,Math.round(canvas.width*.65));
+canvas.height=Math.max(1,Math.round(canvas.height*.65));
+context=canvas.getContext('2d');
+context.drawImage(img,0,0,canvas.width,canvas.height);
+data=canvas.toDataURL('image/jpeg',.65)}let candidate=structuredClone(appearanceDraft);
+(target===5?candidate.ending:candidate.rooms[target]).image=data;
+validateAppearance(candidate);
+appearanceDraft=candidate;
+$('settingsError').textContent='';
+renderAppearanceEditor()}finally{URL.revokeObjectURL(url)}}catch(err){$('settingsError').textContent=err.message;
+renderAppearanceEditor()}finally{imageReading=false;
+$('save').disabled=false;
+e.target.value=''}};
+renderAppearanceEditor();
+applyAppearance();
+
+//==== SCRIPT 11 
+const pipArt=`<svg viewBox="0 0 240 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pip, a friendly rabbit explorer"><ellipse cx="120" cy="243" rx="70" ry="9" fill="#255843" opacity=".12"/><ellipse cx="89" cy="69" rx="23" ry="59" fill="#f8f4e9" stroke="#335b4d" stroke-width="4" transform="rotate(-14 89 69)"/><ellipse cx="151" cy="67" rx="23" ry="59" fill="#f8f4e9" stroke="#335b4d" stroke-width="4" transform="rotate(14 151 67)"/><ellipse cx="89" cy="65" rx="10" ry="39" fill="#e9b6b5" transform="rotate(-14 89 65)"/><ellipse cx="151" cy="63" rx="10" ry="39" fill="#e9b6b5" transform="rotate(14 151 63)"/><ellipse cx="120" cy="203" rx="53" ry="42" fill="#e4ad55" stroke="#335b4d" stroke-width="4"/><path d="M99 165l21 24 21-24 14 62H85z" fill="#3e8064"/><path d="M120 189v45" stroke="#f4d887" stroke-width="4"/><rect x="91" y="204" width="17" height="16" rx="3" fill="#f0d799"/><circle cx="144" cy="197" r="8" fill="#f6d271"/><path d="M144 192v10m-5-5h10" stroke="#826828" stroke-width="2"/><ellipse cx="120" cy="126" rx="68" ry="58" fill="#f8f4e9" stroke="#335b4d" stroke-width="4"/><ellipse cx="77" cy="143" rx="13" ry="8" fill="#efc8bd"/><ellipse cx="163" cy="143" rx="13" ry="8" fill="#efc8bd"/><ellipse cx="96" cy="123" rx="5" ry="8" fill="#254d40"/><ellipse cx="144" cy="123" rx="5" ry="8" fill="#254d40"/><path d="M113 140q7-7 14 0l-7 7z" fill="#c97c82"/><path d="M120 147v5m-14 0q14 18 28 0" fill="none" stroke="#335b4d" stroke-width="3" stroke-linecap="round"/><path d="M74 192q-31-14-40-43" fill="none" stroke="#335b4d" stroke-width="24" stroke-linecap="round"/><path d="M74 192q-31-14-40-43" fill="none" stroke="#f8f4e9" stroke-width="18" stroke-linecap="round"/><ellipse cx="83" cy="238" rx="23" ry="10" fill="#f8f4e9" stroke="#335b4d" stroke-width="3"/><ellipse cx="156" cy="238" rx="23" ry="10" fill="#f8f4e9" stroke="#335b4d" stroke-width="3"/></svg>`;
+let narratorCards=[],narratorPage=0,narratorVoice=false,narratorIntro=true,narratorReturnFocus=null;
+function introCards(){return [{heading:'Oh no! The gates are locked!',text:'We’re trapped in here! I’m Pip, your adventure buddy. Let’s find a way out together!'},{heading:'Five rooms. Five keys.',text:playMode==='practice'?'Practice '+sealNames[practiceSkill]+' with five puzzles, one in each room. Earn five keys to open the garden!':'Each room has a locked gate. '+skillMission()},{heading:'Let’s explore!',text:'First, find the hidden picture clue. Then explore the other objects and solve their puzzles. You can ask for hints, and there’s no timer. We can do this!'}]}
+function roomCard(){return [{heading:'A new room to explore!',text:'We made it to '+$('roomTitle').textContent+'! There are '+(5-room)+' gates left. Find the picture clue, solve all selected challenges, and collect the next key.'}]}
+function narratorSpeech(){if(!('speechSynthesis' in window))return;
+stopGardenSyllables();
+let utterance=new SpeechSynthesisUtterance(narratorCards[narratorPage].heading+' '+narratorCards[narratorPage].text);
+configureGardenSpeech(utterance);
+$('pipPortrait').classList.add('talking');
+utterance.onend=utterance.onerror=()=>$('pipPortrait').classList.remove('talking');
+speechSynthesis.speak(utterance)}
+function stopNarratorSpeech(){if('speechSynthesis'in window)speechSynthesis.cancel();
+$('pipPortrait').classList.remove('talking')}
+function renderNarrator(){let card=narratorCards[narratorPage];
+$('narratorHeading').textContent=card.heading;
+$('narratorText').textContent=card.text;
+$('narratorStep').textContent=narratorCards.length>1?'Message '+(narratorPage+1)+' of '+narratorCards.length:'Pip’s adventure tip';
+$('narratorNext').textContent=narratorPage===narratorCards.length-1?'Let’s explore!':'Next';
+$('narratorSkip').hidden=narratorCards.length===1||narratorPage===narratorCards.length-1;
+if(narratorVoice)narratorSpeech()}
+function openNarrator(cards){if($('narratorDialog').open)$('narratorDialog').close();
+narratorReturnFocus=document.activeElement;
+narratorCards=cards;
+narratorPage=0;
+renderNarrator();
+$('narratorDialog').showModal()}
+function closeNarrator(){stopNarratorSpeech();
+$('narratorDialog').close();
+if(narratorReturnFocus&&narratorReturnFocus.isConnected&&narratorReturnFocus!==document.body)narratorReturnFocus.focus();
+else $('search').focus()}
+$('pipPortrait').innerHTML=pipArt;
+document.querySelector('.guide-icon').innerHTML=pipArt;
+document.querySelector('.guide-icon').setAttribute('aria-label','Pip, your guide');
+let talkButton=document.createElement('button');
+talkButton.id='talkToPip';
+talkButton.textContent='Talk to Pip';
+talkButton.onclick=()=>{let remaining=requiredSealNames().filter(n=>!seals[sealNames.indexOf(n)]);
+openNarrator(collected?[{heading:'You earned the key!',text:'Great teamwork! Tap the gate to use your key and see what’s waiting on the other side.'}]:!found?[{heading:'Let’s look for a clue!',text:'Try the object marked “Look here.” The hidden picture clue will help us unlock the word challenges.'}]:[{heading:'You’re making progress!',text:'We still need these seals: '+remaining.join(', ')+'. Try their objects in the room. If a question feels tricky, use a hint or listen to it.'}])};
+document.querySelector('.guide').append(talkButton);
+$('narratorNext').onclick=()=>{if(narratorPage===narratorCards.length-1)closeNarrator();
+else{stopNarratorSpeech();
+narratorPage++;
+renderNarrator()}};
+$('narratorSkip').onclick=closeNarrator;
+$('narratorListen').onclick=()=>{narratorVoice=true;
+narratorSpeech()};
+$('narratorMute').onclick=()=>{narratorVoice=false;
+stopNarratorSpeech()};
+$('narratorDialog').addEventListener('close',stopNarratorSpeech);
+$('narratorDialog').addEventListener('cancel',()=>stopNarratorSpeech());
+if(!('speechSynthesis'in window)){$('narratorListen').disabled=true;
+$('narratorListen').title='Speech is unavailable in this browser. Read Pip’s message on the screen.'}
+const loadRoomBeforeNarrator=loadRoom;
+loadRoom=function(){loadRoomBeforeNarrator();
+const intro=narratorIntro;
+narratorIntro=false;
+queueMicrotask(()=>{if(!window.gardenResumeRestoring&&!document.querySelector('dialog[open]'))openNarrator(intro?introCards():roomCard())})};
+const startBeforeNarrator=newAdventure;
+newAdventure=function(){narratorIntro=true;
+return startBeforeNarrator()};
+let congrats=document.createElement('p');
+congrats.className='pipCongrats';
+congrats.textContent='🐰 Pip says: “You did it! All five gates are open. Thank you for helping us find the way out!”';
+document.querySelector('#winDialog .win').insertBefore(congrats,$('again'));
+
+//==== SCRIPT 12 
+const defaultSpeechSettings={uri:'',rate:.85,pause:450};
+function validateSpeechSettings(value){if(value==null)return {...defaultSpeechSettings};
+if(typeof value.uri!=='string'||value.uri.length>500||typeof value.rate!=='number'||value.rate<.55||value.rate>1.2||typeof value.pause!=='number'||value.pause<200||value.pause>1200)throw Error('Choose a valid voice, reading speed, and syllable pause.');
+return {uri:value.uri,rate:value.rate,pause:value.pause}}
+let voiceActive={...defaultSpeechSettings},voiceDraft={...defaultSpeechSettings},gardenVoiceList=[],syllableSpeechToken=0,syllableTimer=null,syllableContainers=[];
+try{let saved=JSON.parse(localStorage.getItem(storageKey)||'null');
+voiceActive=validateSpeechSettings(saved?.speech)}catch(e){}voiceDraft={...voiceActive};
+function configureGardenSpeech(utterance,settings=voiceActive){let voices='speechSynthesis'in window?speechSynthesis.getVoices():[];
+let voice=voices.find(v=>v.voiceURI===settings.uri);
+if(voice){utterance.voice=voice;
+utterance.lang=voice.lang}else utterance.lang='en-US';
+utterance.rate=settings.rate;
+utterance.pitch=1;
+return utterance}
+function refreshGardenVoices(){let select=$('speakerVoice');
+gardenVoiceList='speechSynthesis'in window?speechSynthesis.getVoices().filter(v=>/^en(?:[-_]|$)/i.test(v.lang)):[];
+select.replaceChildren();
+let base=document.createElement('option');
+base.value='';
+base.textContent='Device default English voice';
+select.append(base);
+gardenVoiceList.forEach(v=>{let option=document.createElement('option');
+option.value=v.voiceURI;
+option.textContent=v.name+' ('+v.lang+')';
+select.append(option)});
+if(voiceDraft.uri&&!gardenVoiceList.some(v=>v.voiceURI===voiceDraft.uri)){let saved=document.createElement('option');
+saved.value=voiceDraft.uri;
+saved.textContent='Saved voice unavailable here — use device default';
+select.append(saved)}select.value=voiceDraft.uri;
+$('voiceAvailability').textContent=!('speechSynthesis'in window)?'Speech is unavailable in this browser. Written clues still work.':gardenVoiceList.length?gardenVoiceList.length+' English voices available. Voice choices can differ between devices.':'No named English voices loaded yet. You can still try the device default voice.';
+$('voiceSpeed').value=String(voiceDraft.rate);
+$('syllablePause').value=String(voiceDraft.pause)}
+const openTeacherBeforeVoice=$('teacher').onclick;
+$('teacher').onclick=()=>{voiceDraft={...voiceActive};
+openTeacherBeforeVoice();
+refreshGardenVoices()};
+$('speakerVoice').onchange=()=>voiceDraft.uri=$('speakerVoice').value;
+$('voiceSpeed').onchange=()=>voiceDraft.rate=Number($('voiceSpeed').value);
+$('syllablePause').onchange=()=>voiceDraft.pause=Number($('syllablePause').value);
+$('testSpeakerVoice').onclick=()=>{stopGardenSyllables();
+if(!('speechSynthesis'in window))return;
+speechSynthesis.cancel();
+speechSynthesis.speak(configureGardenSpeech(new SpeechSynthesisUtterance('Hello! I’m Pip. Let’s find the keys and solve some word puzzles together.'),voiceDraft))};
+if('speechSynthesis'in window)speechSynthesis.addEventListener('voiceschanged',refreshGardenVoices);
+const syllablePronunciations={tiger:['tie','ger'],turtle:['tur','tul'],robot:['row','bot'],cookie:['cook','ee'],carrot:['care','ut'],balloon:['buh','loon'],apple:['ap','ul'],basket:['bas','kit'],monkey:['mun','key'],kitten:['kit','un'],window:['win','doh'],happy:['hap','ee'],sister:['sis','ter'],garden:['gar','dun'],rabbit:['rab','it'],pencil:['pen','sul'],potato:['puh','tay','toh'],tomato:['tuh','may','toh'],umbrella:['um','brell','uh'],pineapple:['pine','ap','ul'],coconut:['koh','kuh','nut'],kangaroo:['kang','guh','roo'],daffodil:['daf','uh','dill'],basketball:['bas','kit','ball'],computer:['kum','pyoo','ter'],spaghetti:['spuh','get','ee'],elephant:['el','uh','funt'],banana:['buh','nan','uh'],butterfly:['but','er','fly'],dinosaur:['dye','nuh','sore'],hamburger:['ham','bur','ger'],ladybug:['lay','dee','bug'],afternoon:['af','ter','noon'],september:['sep','tem','ber'],octopus:['ock','tuh','pus'],motorcycle:['moh','ter','sigh','kul'],rhinoceros:['rye','nos','er','us'],supermarket:['soo','per','mar','kit'],kindergarten:['kin','der','gar','tun'],education:['ed','yoo','kay','shun'],information:['in','fer','may','shun'],invitation:['in','vi','tay','shun'],celebration:['sel','uh','bray','shun'],decoration:['dek','uh','ray','shun'],activity:['ak','tiv','uh','tee'],alligator:['al','uh','gay','ter'],helicopter:['hel','ih','cop','ter'],watermelon:['wah','ter','mel','un'],avocado:['av','uh','kah','doh'],macaroni:['mak','uh','roh','nee'],caterpillar:['kat','er','pill','er'],calculator:['kal','kyoo','lay','ter'],television:['tel','uh','vi','zhun'],elevator:['el','uh','vay','ter'],binoculars:['bih','nock','yuh','lers']};
+function stopGardenSyllables(){syllableSpeechToken++;
+if(syllableTimer!==null){clearTimeout(syllableTimer);
+syllableTimer=null}for(let container of syllableContainers)container.querySelectorAll('.syllableChip').forEach(c=>c.classList.remove('reading'));
+syllableContainers=[];
+if('speechSynthesis'in window)speechSynthesis.cancel()}
+function speakGardenSyllables(target){stopGardenSyllables();
+const token=syllableSpeechToken,entry=current(),parts=entry[2].split(' ');
+target.replaceChildren();
+syllableContainers=[target];
+let label=document.createElement('span');
+label.className='syllableWord';
+label.textContent=entry[0]+': ';
+target.append(label);
+parts.forEach(part=>{let chip=document.createElement('span');
+chip.className='syllableChip';
+chip.textContent=part;
+target.append(chip)});
+if(!('speechSynthesis'in window)){let note=document.createElement('span');
+note.textContent=' Say each part and clap once.';
+target.append(note);
+return}let pronunciation=syllablePronunciations[entry[0].toLowerCase()];
+if(!pronunciation||pronunciation.length!==parts.length)pronunciation=parts;
+const chips=Array.from(target.querySelectorAll('.syllableChip'));
+function readPart(index){if(token!==syllableSpeechToken)return;
+chips.forEach((chip,i)=>chip.classList.toggle('reading',i===index));
+if(index>=parts.length)return;
+let utterance=configureGardenSpeech(new SpeechSynthesisUtterance(pronunciation[index]));
+let continued=false;
+const next=()=>{if(continued||token!==syllableSpeechToken)return;
+continued=true;
+syllableTimer=setTimeout(()=>{syllableTimer=null;
+readPart(index+1)},voiceActive.pause)};
+utterance.onend=next;
+utterance.onerror=()=>{if(token===syllableSpeechToken){chips.forEach(c=>c.classList.remove('reading'));
+$('speechFeedback').textContent='Speech could not play. Try Hear syllables again or clap the written syllables.'}};
+speechSynthesis.speak(utterance)}readPart(0)}
+$('hearSyllables').onclick=()=>{$('speechFeedback').textContent='';
+speakGardenSyllables($('spokenSyllables'))};
+$('stopSyllables').onclick=stopGardenSyllables;
+$('clap').onclick=()=>speakGardenSyllables($('syllables'));
+const questionBeforeSyllables=openQuestion;
+openQuestion=function(type){stopGardenSyllables();
+$('spokenSyllables').replaceChildren();
+$('speechFeedback').textContent='';
+$('clapBookSpeech').hidden=type!==1;
+questionBeforeSyllables(type)};
+$('questionDialog').addEventListener('close',stopGardenSyllables);
+$('puzzleDialog').addEventListener('close',stopGardenSyllables);
+$('teacherDialog').addEventListener('close',stopGardenSyllables);
+refreshGardenVoices();
+
+newAdventure();
+//==== SCRIPT 13 
+function validatePipAvatar(value){if(value==null)return {image:''};
+if(!value||typeof value.image!=='string'||value.image.length>400000||(value.image&&!/^data:image\/(png|jpeg|webp);
+base64,[a-zA-Z0-9+/=]+$/.test(value.image)))throw Error('Choose a PNG, JPG, or WebP avatar within the image limit.');
+return {image:value.image}}
+let pipAvatarActive={image:''},pipAvatarDraft={image:''},avatarUploadToken=0;
+try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');
+pipAvatarActive=validatePipAvatar(saved?.avatar)}catch(e){}pipAvatarDraft={...pipAvatarActive};
+function paintPipAvatar(container,settings){container.replaceChildren();
+{const img=document.createElement('img');
+img.src=settings.image||'assets/pip-mouse.webp';
+img.alt='Pip, your adventure buddy';
+img.className='pipCustomAvatar';
+container.append(img)}}
+function refreshAvatarPreview(){paintPipAvatar($('pipAvatarPreview'),pipAvatarDraft);
+$('restorePipAvatar').disabled=!pipAvatarDraft.image;
+$('pipAvatarStatus').textContent=pipAvatarDraft.image?'Custom avatar selected. Save and start adventure to apply it.':'Using Pip’s default mouse avatar.'}
+function applyPipAvatar(){paintPipAvatar($('pipPortrait'),pipAvatarActive);
+const guide=document.querySelector('.guide-icon');
+guide.removeAttribute('aria-label');
+paintPipAvatar(guide,pipAvatarActive);
+let header=document.querySelector('.pipHeader > span:first-child');
+header.replaceChildren();
+let icon=document.createElement('span');
+icon.className='pipHeaderAvatar';
+paintPipAvatar(icon,pipAvatarActive);
+let text=document.createElement('span');
+text.textContent='Pip · Your adventure buddy';
+header.append(icon,text);
+let ending=document.querySelector('.pipCongrats');
+if(ending){ending.replaceChildren();
+let icon=document.createElement('span');
+icon.className='pipEndAvatar';
+paintPipAvatar(icon,pipAvatarActive);
+let text=document.createElement('span');
+text.textContent='Pip says: “You did it! All five gates are open. Thank you for helping us find the way out!”';
+ending.append(icon,text)}}
+const openTeacherBeforeAvatar=$('teacher').onclick;
+$('teacher').onclick=()=>{avatarUploadToken++;
+$('save').disabled=imageReading;
+pipAvatarDraft={...pipAvatarActive};
+openTeacherBeforeAvatar();
+refreshAvatarPreview()};
+$('restorePipAvatar').onclick=()=>{avatarUploadToken++;
+$('save').disabled=imageReading;
+pipAvatarDraft={image:''};
+$('pipAvatarFile').value='';
+refreshAvatarPreview()};
+$('pipAvatarFile').onchange=async e=>{const file=e.target.files[0];
+if(!file)return;
+const token=++avatarUploadToken;
+$('save').disabled=true;
+$('pipAvatarStatus').textContent='Preparing avatar…';
+try{if(!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error('Choose a PNG, JPG, or WebP avatar.');
+if(file.size>15000000)throw Error('Choose an image smaller than 15 MB.');
+let url=URL.createObjectURL(file);
+try{const img=new Image();
+await new Promise((resolve,reject)=>{img.onload=resolve;
+img.onerror=()=>reject(Error('This avatar image could not be opened.'));
+img.src=url});
+let size=Math.min(1,640/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement('canvas');
+canvas.width=Math.max(1,Math.round(img.naturalWidth*size));
+canvas.height=Math.max(1,Math.round(img.naturalHeight*size));
+canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+let data=canvas.toDataURL('image/webp',.85);
+if(data.length>400000){canvas.width=Math.max(1,Math.round(canvas.width*.65));
+canvas.height=Math.max(1,Math.round(canvas.height*.65));
+canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+data=canvas.toDataURL('image/webp',.7)}const next=validatePipAvatar({image:data});
+if(token===avatarUploadToken){pipAvatarDraft=next;
+$('settingsError').textContent='';
+refreshAvatarPreview()}}finally{URL.revokeObjectURL(url)}}catch(err){if(token===avatarUploadToken){$('pipAvatarStatus').textContent=err.message;
+$('settingsError').textContent=err.message}}finally{if(token===avatarUploadToken)$('save').disabled=false;
+e.target.value=''}};
+refreshAvatarPreview();
+applyPipAvatar();
+
+//==== SCRIPT 14 
+function validateIllustratedBoard(value){if(value==null)return true;
+if(typeof value!=='boolean')throw Error('Choose whether to use the illustrated garden scene.');
+return value}
+let illustratedBoardActive=true,illustratedBoardDraft=true;
+try{let saved=JSON.parse(localStorage.getItem(storageKey)||'null');
+illustratedBoardActive=validateIllustratedBoard(saved?.illustratedBoard)}catch(e){}illustratedBoardDraft=illustratedBoardActive;
+const sceneViewport=document.createElement('div');
+sceneViewport.className='gardenViewport';
+sceneViewport.tabIndex=0;
+sceneViewport.setAttribute('role','region');
+sceneViewport.setAttribute('aria-label','Game scene. On small screens, scroll sideways to explore all objects.');
+$('scene').before(sceneViewport);
+sceneViewport.append($('scene'));
+const gardenTools=document.createElement('div');
+gardenTools.className='gardenScrollTools';
+gardenTools.innerHTML='<button type="button" id="gardenLeft">Left side</button><span>Swipe sideways to explore the garden</span><button type="button" id="gardenRight">Right side</button>';
+sceneViewport.after(gardenTools);
+$('gardenLeft').onclick=()=>sceneViewport.scrollTo({left:0,behavior:'smooth'});
+$('gardenRight').onclick=()=>sceneViewport.scrollTo({left:sceneViewport.scrollWidth,behavior:'smooth'});
+const artObjectNames={compoundItem:'Compound words',syllableItem:'Clap book',posItem:'Word picture',blankItem:'Secret letter',tenseItem:'Time clock',basket:'Search basket',search:'Look here',chest:'Word chest',door:'Locked gate'};
+function syncGardenHotspots(){for(let [id,name]of Object.entries(artObjectNames)){let button=$(id);
+if(illustratedBoardActive){let label=id==='door'&&collected?'Use your key to open the gate':name;
+if(button.classList.contains('itemdone'))label+=' — completed';
+if(id==='search'&&found)label+=' — picture clue found';
+button.setAttribute('aria-label',label);
+button.title=label}else{button.removeAttribute('aria-label');
+button.removeAttribute('title')}}$('search').classList.toggle('foundClue',found);
+$('scene').classList.toggle('illustratedScene',illustratedBoardActive);
+gardenTools.hidden=!illustratedBoardActive;
+sceneViewport.classList.toggle('illustratedViewport',illustratedBoardActive)}
+const applyAppearanceBeforeArt=applyAppearance;
+applyAppearance=function(){applyAppearanceBeforeArt();
+syncGardenHotspots()};
+const sealsBeforeArt=updateSeals;
+updateSeals=function(){sealsBeforeArt();
+syncGardenHotspots()};
+const openTeacherBeforeArt=$('teacher').onclick;
+$('teacher').onclick=()=>{illustratedBoardDraft=illustratedBoardActive;
+openTeacherBeforeArt();
+$('illustratedBoard').checked=illustratedBoardDraft;
+renderAppearanceEditor()};
+const renderAppearanceBeforeArt=renderAppearanceEditor;
+renderAppearanceEditor=function(){renderAppearanceBeforeArt();
+if(illustratedBoardDraft&&appearanceTarget<5){let preview=$('appearancePreview');
+preview.style.background='url("assets/uniform-garden.webp") center / contain no-repeat #eaf3dd';
+$('appearancePreviewIcon').textContent='';
+$('appearancePreviewMessage').textContent='Illustrated garden scene with clickable objects'}};
+$('illustratedBoard').checked=illustratedBoardDraft;
+$('illustratedBoard').onchange=()=>{illustratedBoardDraft=$('illustratedBoard').checked;
+renderAppearanceEditor()};
+applyAppearance();
+renderAppearanceEditor();
+
+//==== SCRIPT 15 
+const roomArtFiles={potting:'assets/uniform-potting.webp',kitchen:'assets/uniform-kitchen.webp',library:'assets/uniform-library.webp',moon:'assets/uniform-moon.webp',garden:'assets/uniform-garden.webp'};
+const defaultRoomArtOrder=['potting','kitchen','library','moon','garden'];
+function validateRoomArtwork(value){if(value==null)return Array(5).fill('auto');
+if(!Array.isArray(value)||value.length!==5||value.some(v=>v!=='auto'&&!Object.hasOwn(roomArtFiles,v)))throw Error('Choose a valid illustrated background for each of the five rooms.');
+return value.slice()}
+function roomArtworkPath(settings,index){const choice=settings[index]==='auto'?defaultRoomArtOrder[index]:settings[index];
+return roomArtFiles[choice]}
+let roomArtworkActive=validateRoomArtwork(null),roomArtworkDraft=validateRoomArtwork(null);
+try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');
+roomArtworkActive=validateRoomArtwork(saved?.roomArtwork)}catch(e){}roomArtworkDraft=roomArtworkActive.slice();
+const syncGardenBeforeRoomThemes=syncGardenHotspots;
+syncGardenHotspots=function(){syncGardenBeforeRoomThemes();
+$('scene').style.setProperty('--room-art','url("'+roomArtworkPath(roomArtworkActive,room)+'")')};
+const renderAppearanceBeforeRoomThemes=renderAppearanceEditor;
+renderAppearanceEditor=function(){renderAppearanceBeforeRoomThemes();
+const show=appearanceTarget<5;
+$('roomArtworkFields').hidden=!show;
+if(show){$('roomArtworkChoice').value=roomArtworkDraft[appearanceTarget];
+$('roomArtworkChoice').disabled=!illustratedBoardDraft;
+if(illustratedBoardDraft){const path=roomArtworkPath(roomArtworkDraft,appearanceTarget);
+$('appearancePreview').style.background='url("'+path+'") center / contain no-repeat #eaf3dd';
+$('appearancePreviewMessage').textContent='Illustrated background for this room'}}};
+const teacherBeforeRoomThemes=$('teacher').onclick;
+$('teacher').onclick=()=>{roomArtworkDraft=roomArtworkActive.slice();
+teacherBeforeRoomThemes();
+renderAppearanceEditor()};
+$('roomArtworkChoice').onchange=()=>{if(appearanceTarget<5){roomArtworkDraft[appearanceTarget]=$('roomArtworkChoice').value;
+renderAppearanceEditor()}};
+applyAppearance();
+renderAppearanceEditor();
+
+//==== SCRIPT 16 
+
+let discoveryReturn=null,discoverySpeech='',basketHintType=0;
+const discoveryDialog=$('discoveryDialog');
+function discoveryParagraph(text){let p=document.createElement('p');
+p.textContent=text;
+return p}
+function closeDiscovery(){silence();
+discoveryDialog.close();
+if(discoveryReturn?.isConnected)discoveryReturn.focus()}
+function openDiscovery(kind){$('discoveryPicture').classList.remove('compoundPicture');
+silence();
+discoveryReturn=document.activeElement;
+paintPipAvatar($('discoveryAvatar'),pipAvatarActive);
+$('discoveryTabs').replaceChildren();
+$('discoveryNote').replaceChildren();
+if(kind==='picture'){
+ $('discoveryTitle').textContent='You found the picture clue!';
+$('discoveryPicture').textContent=current()[1];
+$('discoveryKicker').textContent='Explorer discovery · Room '+(room+1);
+$('discoveryIntro').textContent=current()[3];
+ const notes=['This picture is the mystery word for two puzzles in this room.','Word chest: spell the name of the picture. Clap book: say that same word and count its syllables.'];
+notes.forEach(t=>$('discoveryNote').append(discoveryParagraph(t)));
+ $('discoveryMission').textContent=skillMission()+' Need a helpful clue? Search the basket.';
+ const next=activeSkillIndices().find(i=>!seals[i]);
+$('discoveryAction').textContent=next==null?'Keep exploring':'Try '+sealNames[next];
+$('discoveryAction').onclick=()=>{closeDiscovery();
+if(next!=null)$(skillIds[next]).click()};
+ discoverySpeech='You found the picture clue! '+current()[3]+' '+notes.join(' ')+' '+$('discoveryMission').textContent;
+ }else{basketHintType=activeSkillIndices().find(i=>!seals[i])??activeSkillIndices()[0];
+renderBasketCard();
+}
+ discoveryDialog.showModal();
+}
+function renderBasketCard(){
+ $('discoveryPicture').classList.remove('compoundPicture');
+$('discoveryTitle').textContent='The secret basket’s explorer notes';
+$('discoveryPicture').textContent='🧺';
+$('discoveryKicker').textContent='A little help for your adventure';
+$('discoveryTabs').replaceChildren();
+$('discoveryNote').replaceChildren();
+ if(!found){$('discoveryIntro').textContent='A note inside says: “Start with the hidden picture!”';
+const t='Tap Look here to discover this room’s picture clue. You will use that picture to spell a word and count its syllables.';
+$('discoveryNote').append(discoveryParagraph(t));
+$('discoveryMission').textContent='Then return to this basket for hints about each selected puzzle.';
+$('discoveryAction').textContent='Find the picture clue';
+$('discoveryAction').onclick=()=>{closeDiscovery();
+$('search').click()};
+discoverySpeech=$('discoveryIntro').textContent+' '+t+' '+$('discoveryMission').textContent;
+return;
+}
+ $('discoveryIntro').textContent=collected?'Your selected seals have made a key. You’re ready for the gate!':'Choose a puzzle below. These notes will help you solve the puzzles in this room.';
+ const names=sealNames;
+activeSkillIndices().forEach(i=>{const name=names[i];
+const b=document.createElement('button');
+b.textContent=(seals[i]?'✓ ':'')+name;
+b.setAttribute('aria-pressed',String(i===basketHintType));
+b.onclick=()=>{silence();
+basketHintType=i;
+renderBasketCard();
+$('discoveryTabs').children[activeSkillIndices().indexOf(i)].focus()};
+$('discoveryTabs').append(b)});
+ let note=[],prompt='',type=basketHintType;
+ if(type===0){note=['Look at the picture clue and say its name. The name begins with '+current()[0][0].toUpperCase()+' and has '+current()[0].length+' letters.','In the word chest, matching letters stay in place after an incorrect try. Work on the empty boxes next.'];
+}
+ else if(type===1){note=['The clap book uses the same picture word as the word chest. Say the word slowly, and clap once for each syllable you hear.','Tap Hear syllables in the clap book to hear the word in parts. Count the spoken beats, not the letters.'];
+}
+ else if(type===2||type===5){let q=drawRoomQuestion(type===5?3:0);
+prompt=q[0].replace(/<[^>]*>/g,'')+(q.compound?' ':'\n\n')+q[1];
+if(q.compound)renderCompoundPictures($('discoveryPicture'),q);
+note=q.compound?[q.hint,'A compound word joins two smaller words into a new word. Word parts are different from syllables.']:['A noun names a person, place, animal, or thing. A verb can tell an action. An adjective describes a noun.','Find the word named in the question. Think about the job it does in this sentence.'];
+}
+ else{let q=drawRoomQuestion(type===3?1:2);
+prompt=q[0].replace(/<[^>]*>/g,'');
+note=[q[4],type===3?'Read the whole sentence with each choice in the blank. Check the meaning, not just the sound.':'Look for a time clue, such as yesterday, every day, right now, or tomorrow. The verb must fit that time.'];
+}
+ if(prompt)$('discoveryNote').append(discoveryParagraph('Your room’s puzzle: '+prompt));
+note.forEach(t=>$('discoveryNote').append(discoveryParagraph(t)));
+ if(seals[type])$('discoveryNote').append(discoveryParagraph('You have already earned this seal. Choose another note, or keep exploring.'));
+ $('discoveryMission').textContent=collected?'All selected seals are complete. Use your key on the locked gate.':skillMission();
+ const ids=skillIds;
+$('discoveryAction').textContent=collected?'Open the gate':seals[type]?'Keep exploring':'Try this puzzle';
+$('discoveryAction').onclick=()=>{closeDiscovery();
+if(collected)$('door').click();
+else if(!seals[type])$(ids[type]).click()};
+ discoverySpeech=$('discoveryIntro').textContent+' '+names[type]+'. '+(prompt?'Your room’s puzzle: '+prompt+' ':'')+note.join(' ')+' '+$('discoveryMission').textContent;
+}
+const searchBeforeDiscovery=$('search').onclick;
+$('search').onclick=()=>{searchBeforeDiscovery();
+openDiscovery('picture')};
+$('basket').onclick=()=>openDiscovery('basket');
+$('closeDiscovery').onclick=closeDiscovery;
+$('readDiscovery').onclick=()=>speak(discoverySpeech);
+discoveryDialog.addEventListener('close',silence);
+discoveryDialog.addEventListener('cancel',()=>{silence();
+if(discoveryReturn?.isConnected)queueMicrotask(()=>discoveryReturn.focus())});
+
+//==== SCRIPT 17  src="assets/skill-menu.js?v=continuous1"
+
+//==== SCRIPT 18  src="assets/continuous-practice.js?v=1"
+
+//==== SCRIPT 19 
+
+for(const id of ['conceptBeginner','conceptAll'])document.getElementById(id).onclick=()=>{const selected=id==='conceptBeginner'?beginnerConcepts:grammarConcepts;
+grammarConcepts.forEach(c=>document.getElementById('conceptToggle-'+c).checked=selected.includes(c));
+updateSkillCounts()};
+for(const c of grammarConcepts)document.getElementById('conceptToggle-'+c).onchange=updateSkillCounts;
+
+//==== SCRIPT 20  src="assets/session-resume.js"

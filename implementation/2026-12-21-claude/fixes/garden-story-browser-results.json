@@ -1,0 +1,151 @@
+{
+ "date": "2026-12-21T12:59:32.718Z",
+ "browser": "Chrome headless via Playwright 1.63.0",
+ "results": [
+  {
+   "name": "360px Garden: Resume saved game visible after reload",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Garden: restored item keeps attempt, hint, disabled wrong choice and practice labels",
+   "ok": true,
+   "detail": "{\"attempts\":1,\"hint\":true,\"wrongDisabled\":true,\"label\":\"Next question\",\"progress\":\"Question 1 of 5 · Tricky words\"}"
+  },
+  {
+   "name": "360px Garden: helped answer is not independent",
+   "ok": true,
+   "detail": "{\"skill\":3,\"independent\":false,\"attempts\":2,\"hint\":true}"
+  },
+  {
+   "name": "360px Garden: in-page confirm opens with Cancel focused",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Garden: Escape cancels and keeps the menu",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Garden: Clear removes checkpoint and preference, focus moves to Remember",
+   "ok": true,
+   "detail": "{\"saved\":null,\"pref\":null,\"focus\":\"rememberGarden\"}"
+  },
+  {
+   "name": "360px Garden: in sandboxed iframe (no allow-modals) a saved game can still be replaced",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Garden (sandboxed cross-origin iframe): browser focus notices recorded, not game errors",
+   "ok": true,
+   "detail": "Blocked autofocusing on a <button> element in a cross-origin subframe. | Permissions policy violation: focus-without-user-activation is not allowed in this document."
+  },
+  {
+   "name": "360px Story: draft saved from tab B",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Story: clear-all keeps the teacher dialog open with a persistent status",
+   "ok": true,
+   "detail": "Saved story drafts cleared for every adventure and level. Teacher settings kept. Unsaved changes in this window are still here; choose Save to keep them."
+  },
+  {
+   "name": "360px Story: real storage event clears the stale tab",
+   "ok": true,
+   "detail": "{\"name\":\"\",\"stored\":\"{\\\"version\\\":1,\\\"lastKey\\\":\\\"school:beginner\\\",\\\"drafts\\\":{\\\"school:beginner\\\":{\\\"chosen\\\":\\\"school\\\",\\\"level\\\":\\\"beginner\\\",\\\"index\\\":4,\\\"words\\\":{},\\\"revealed\\\":false,\\\"reflection\\\":null}},\\\"generation\\\":1,\\\"cleared\\\":{}}\"}"
+  },
+  {
+   "name": "360px Story: typing in the other tab after clear does not restore the old draft",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px Story: narrator intro says made-up names",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360px no page errors or console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Garden: Resume saved game visible after reload",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Garden: restored item keeps attempt, hint, disabled wrong choice and practice labels",
+   "ok": true,
+   "detail": "{\"attempts\":1,\"hint\":true,\"wrongDisabled\":true,\"label\":\"Next question\",\"progress\":\"Question 1 of 5 · Tricky words\"}"
+  },
+  {
+   "name": "1366px Garden: helped answer is not independent",
+   "ok": true,
+   "detail": "{\"skill\":3,\"independent\":false,\"attempts\":2,\"hint\":true}"
+  },
+  {
+   "name": "1366px Garden: in-page confirm opens with Cancel focused",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Garden: Escape cancels and keeps the menu",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Garden: Clear removes checkpoint and preference, focus moves to Remember",
+   "ok": true,
+   "detail": "{\"saved\":null,\"pref\":null,\"focus\":\"rememberGarden\"}"
+  },
+  {
+   "name": "1366px Garden: in sandboxed iframe (no allow-modals) a saved game can still be replaced",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Garden (sandboxed cross-origin iframe): browser focus notices recorded, not game errors",
+   "ok": true,
+   "detail": "Blocked autofocusing on a <button> element in a cross-origin subframe. | Permissions policy violation: focus-without-user-activation is not allowed in this document."
+  },
+  {
+   "name": "1366px Story: draft saved from tab B",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Story: clear-all keeps the teacher dialog open with a persistent status",
+   "ok": true,
+   "detail": "Saved story drafts cleared for every adventure and level. Teacher settings kept. Unsaved changes in this window are still here; choose Save to keep them."
+  },
+  {
+   "name": "1366px Story: real storage event clears the stale tab",
+   "ok": true,
+   "detail": "{\"name\":\"\",\"stored\":\"{\\\"version\\\":1,\\\"lastKey\\\":\\\"school:beginner\\\",\\\"drafts\\\":{\\\"school:beginner\\\":{\\\"chosen\\\":\\\"school\\\",\\\"level\\\":\\\"beginner\\\",\\\"index\\\":1,\\\"words\\\":{},\\\"revealed\\\":false,\\\"reflection\\\":null}},\\\"generation\\\":1,\\\"cleared\\\":{}}\"}"
+  },
+  {
+   "name": "1366px Story: typing in the other tab after clear does not restore the old draft",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px Story: narrator intro says made-up names",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1366px no page errors or console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no requests outside 127.0.0.1",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

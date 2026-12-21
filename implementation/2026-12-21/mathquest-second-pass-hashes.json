@@ -1,0 +1,6 @@
+{
+  "dist/mathquest/accessibility.js": "b70b72e01c24fcf9b6e4661798c4adfcd17f022770f61304d300adebd50cd3a4",
+  "dist/mathquest/index.html": "c7d4e3c4320c8222e10bdbde115dabb354a0b22e87371f6469ec05b482042151",
+  "dist/mathquest/style.css": "8895bb144f24cb7ff734c1b97c74241363a2a8cae416b84371616eb5ca30f2f8",
+  "tests/mathquest-described.test.cjs": "622f5929b6ece7f54920f4129adb51a597275939ea83a8c9837647f62db49998"
+}

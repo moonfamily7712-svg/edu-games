@@ -1,0 +1,662 @@
+'use strict';
+const $=s=>document.querySelector(s), bank={cat:'🐱',hat:'🎩',bat:'🦇',mat:'🟫',rat:'🐀',sat:'🪑',map:'🗺️',cap:'🧢',bag:'🎒',rag:'🧽',jam:'🍓',ham:'🍖',fan:'🪭',pan:'🍳',can:'🥫',man:'👨',van:'🚐',bed:'🛏️',red:'🔴',hen:'🐔',pen:'🖊️',ten:'🔟',net:'🥅',pet:'🐕',wet:'💧',leg:'🦵',peg:'📌',pig:'🐷',big:'🐘',dig:'⛏️',wig:'💇',pin:'📍',bin:'🗑️',fin:'🦈',win:'🏆',sit:'🪑',hit:'🏏',kit:'🧰',lid:'🫙',kid:'🧒',lip:'👄',dog:'🐕',log:'🪵',fog:'🌫️',jog:'🏃',hot:'🥵',pot:'🍲',cot:'🛏️',dot:'🔵',top:'🪀',hop:'🐇',mop:'🧹',fox:'🦊',box:'📦',sun:'☀️',bun:'🥖',run:'🏃',fun:'🎉',cup:'☕',pup:'🐶',bus:'🚌',bug:'🐞',hug:'🫂',rug:'🟫',jug:'🏺',mud:'🟤',bud:'🌱',tub:'🛁',cut:'✂️',nut:'🥜'};
+const beginner='cat hat bat mat map cap bag fan pan can bed red hen pen ten net pig dig pin bin sit dog log hot pot top hop fox box sun bun run cup pup bus bug hug rug jug tub nut'.split(' ');
+const defaults={case:'lower',colors:true,audio:'sounds',picture:'always',spoken:true,written:true,reveal:true,lives:true,count:5,falling:'one',simultaneous:3,spawnInterval:1.6,speed:55,progress:false,wrongChoices:false,check:'auto',invalid:'keep',repeat:false,streak:true,end:'words',goal:10,seconds:180,feedback:'blend',review:'detailed',group:'beginner',custom:'',excluded:'',background:'meadow',tutorial:true,narrator:'Pip',instruction:'Catch the letters in order. You can do it!',pin:'',characterImage:'',face:false,narratorImage:'',media:{},soundMedia:{},listEdits:{}};
+let cfg;
+try{cfg={...defaults,...JSON.parse(localStorage.getItem('catcher-settings')||'{}')}}catch{cfg={...defaults}}let presets;
+try{presets=JSON.parse(localStorage.getItem('catcher-presets')||'{}')}catch{presets={}}let tutorialSeen=false,untimed=false;
+cfg.soundMedia=CatcherAudio.soundMap(cfg.soundMedia);
+function hasSeenTutorial(){try{return tutorialSeen||!!sessionStorage.getItem('catcher-tutorial')}catch{return tutorialSeen}}
+function rememberTutorial(){tutorialSeen=true;
+try{sessionStorage.setItem('catcher-tutorial','1')}catch{/* Persistence is optional. */}}
+let muted=false,mode='guided',running=false,paused=false,busy=false,letters=[],collected=[],target='',score=0,lives=5,completed=[],attempts={},repeats=new Set(),x=.5,keys={},last=0,spawn=0,elapsed=0,wordIndex=0,streak=0,tutorialActive=false,sessionPractice=false;
+const canvas=$('#canvas'),ctx=canvas.getContext('2d'),modal=$('#modal');
+let W=900,H=600,uploadImage=null;
+function normalizeDropSettings(){
+ cfg.speed=Math.max(20,Math.min(240,Number(cfg.speed)||55));
+ cfg.simultaneous=Math.max(2,Math.min(4,Math.round(Number(cfg.simultaneous)||3)));
+ cfg.spawnInterval=Math.max(.5,Math.min(5,Number(cfg.spawnInterval)||1.6));
+ cfg.falling=cfg.falling==='several'?'several':'one';
+}
+normalizeDropSettings();
+function persist(){normalizeDropSettings();
+try{localStorage.setItem('catcher-settings',JSON.stringify(cfg));
+localStorage.setItem('catcher-presets',JSON.stringify(presets));
+return true}catch{alert('Storage is full. Changes apply to this tab only. Try smaller uploaded images.');
+return false}}
+function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;
+','<':'&lt;
+','>':'&gt;
+','"':'&quot;
+',"'":'&#39;
+'}[c]))}
+function display(s){return cfg.case==='upper'?s.toUpperCase():s}
+function words(){const excluded=new Set(looseWordList(cfg.excluded));
+return [...new Set([...Object.keys(bank),...Object.keys(extraWordGroups).flatMap(groupWords),...looseWordList(cfg.custom)])].filter(w=>!excluded.has(w))}
+function pool(){
+ const allowed=new Set(words());
+const custom=looseWordList(cfg.custom);
+ let list;
+ if(extraWordGroups[cfg.group]||combinedWordGroups[cfg.group])list=groupWords(cfg.group);
+ else if(cfg.group==='custom')list=custom;
+ else if(cfg.group==='everything')list=[...allowed];
+ else{list=[...new Set([...Object.keys(bank),...custom])].filter(w=>/^[a-z][aeiou][a-z]$/.test(w));
+ if(cfg.group==='beginner')list=list.filter(w=>beginner.includes(w)||!bank[w]);
+ else if(cfg.group.startsWith('vowel'))list=list.filter(w=>w[1]===cfg.group.slice(-1));
+ else if(cfg.group.startsWith('family'))list=list.filter(w=>w.endsWith(cfg.group.slice(-2)));
+}
+ return [...new Set(list)].filter(w=>allowed.has(w));
+}
+function tone(ok=true){if(muted)return;
+try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();
+o.connect(g);
+g.connect(a.destination);
+o.frequency.setValueAtTime(ok?620:180,a.currentTime);
+o.frequency.exponentialRampToValueAtTime(ok?900:100,a.currentTime+.15);
+g.gain.setValueAtTime(.07,a.currentTime);
+g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.25);
+o.start();
+o.stop(a.currentTime+.25);
+o.onended=()=>a.close()}catch{}}
+function speak(text){return CatcherAudio.speak(text)}
+async function wordAudio(w){const audio=cfg.media[w]?.audio;
+if(audio)await CatcherAudio.clip(audio);
+else await speak(w)}
+function soundOptions(word=target){return {word,recordings:cfg.soundMedia,group:cfg.group,shortVowels:usesShortVowelPhonics()}}
+function soundLetter(l){return CatcherAudio.progress(target,collected.length,cfg.audio,soundOptions())}
+function show(html){$('#modalBody').innerHTML=html;
+if(!modal.open)modal.showModal();
+$('#modalBody button, #modalBody input, #modalBody select')?.focus?.()}
+$('#closeModal').onclick=()=>modal.close();
+modal.onclose=()=>{if(running)paused=false};
+function message(t){$('#message').textContent=t}
+function update(){updateSelection(); $('#score').textContent=score+' points';
+$('#lives').textContent=(cfg.lives&&!sessionPractice&&!untimed?'♥ '+Math.max(0,lives)+' lives':'∞ Practice')+(cfg.end==='time'&&!untimed?' · '+Math.max(0,Math.ceil(cfg.seconds-elapsed))+'s':'');
+$('#slots').innerHTML=slotsHTML()}
+// No timing, drag or nonvisual canvas interpretation is required in this mode.
+function updateSelection(){
+ const instruction=$('#selectionInstruction');
+ if(!instruction||!untimed)return;
+ const selected=collected.length?display(collected.join('')):'none yet';
+ instruction.textContent='Spell '+wordLabel(target)+'. Selected letters: '+selected+'. '+collected.length+' of '+collectionLimit()+'.'+(cfg.reveal&&collected.length<collectionLimit()?' Next letter: '+display(spelling(target)[collected.length])+'.':'');
+}
+document.querySelectorAll('[data-letter]').forEach(button=>button.onclick=()=>{if(untimed&&running&&!paused&&!busy)catchLetter(button.dataset.letter)});
+function picture(w){const media=cfg.media[w]?.picture;
+$('#picture').innerHTML=media?`<img src="${media}" class="avatar" alt="${escapeHTML(w)}">`:bank[w]||'🖼️'}
+async function nextWord(){const session=sessionId,round=++roundId;
+CatcherAudio.stop();
+letters=[];
+collected=[];
+spawn=0;
+singleTargetStreak=0;
+busy=false;
+message('');
+let p=pool();
+if(!p.length){finish('Choose another word list to keep playing.');
+return}target=p[wordIndex++%p.length];
+$('#prompt').textContent=mode==='free'?'Make a word from your list':cfg.written?display(wordLabel(target)):'Catch the word';
+$('#picture').innerHTML='';
+if(mode==='guided'&&cfg.picture==='always')picture(target);
+$('#hear').hidden=mode==='free';
+$('#target').hidden=mode==='free';
+update();
+if(mode==='guided'&&cfg.spoken){busy=true;
+try{await roundAudio(()=>wordAudio(target),4000,session,round)}finally{if(session===sessionId&&round===roundId&&running)busy=false}}}
+
+let sessionId=0,roundId=0;
+// Speech completion events are not reliable on every browser. Bound the whole
+// phase, including queued catch sounds, and prevent old callbacks touching a new round.
+async function roundAudio(task,budget,session=sessionId,round=roundId){
+ let expired=false,timer;
+ const current=()=>!expired&&running&&session===sessionId&&round===roundId;
+ const timeout=new Promise(resolve=>{timer=setTimeout(()=>{expired=true;
+if(running&&session===sessionId&&round===roundId)CatcherAudio.stop();
+resolve();
+},budget)});
+ try{await Promise.race([Promise.resolve().then(()=>current()?task(current):undefined),timeout]);
+}catch{/* Audio failure must never stop gameplay. */}finally{expired=true;
+clearTimeout(timer);
+}
+}
+
+function start(m,practice=false){untimed=m==='untimed';
+m=untimed?'guided':m;
+if(!pool().length){show('<h2>This word list is empty</h2><p>Choose another word set or add words in Teacher settings.</p>');
+return;
+}sessionId++;
+CatcherAudio.stop();
+normalizeDropSettings();
+mode=m;
+running=true;
+paused=false;
+busy=false;
+score=0;
+lives=cfg.count;
+completed=[];
+attempts={};
+repeats=new Set();
+elapsed=0;
+streak=0;
+wordIndex=0;
+x=.5;
+tutorialActive=practice;
+sessionPractice=false;
+$('#welcome').hidden=true;
+$('#game').hidden=false;
+$('#modeLabel').textContent=untimed?'🌱 Untimed spelling':practice?'Practice round':m==='guided'?'🌼 Follow a word':'🦋 Make your own';
+$('#remove').hidden=$('#clear').hidden=m!=='free'&&!untimed;
+$('#check').hidden=m!=='free';
+$('#narratorText').textContent=cfg.instruction;
+$('#narratorAvatar').innerHTML=cfg.narratorImage?`<img class="avatar" src="${cfg.narratorImage}" alt="${escapeHTML(cfg.narrator)}">`:'🦉';
+$('#narratorAvatar').title=cfg.narrator;
+$('#field').style.background=cfg.background==='forest'?'linear-gradient(#bddbd3,#c9e3bc 70%,#528864 71%)':cfg.background==='night'?'linear-gradient(#526783,#98b4bc 70%,#6b987b 71%)':'';
+uploadImage=null;
+if(cfg.characterImage){uploadImage=new Image();
+uploadImage.src=cfg.characterImage}canvas.hidden=untimed;
+$('#selection').hidden=!untimed;
+$('#left').hidden=$('#right').hidden=untimed;
+resize();
+nextWord();
+if(untimed)$('#selectionInstruction').focus?.();
+else $('#modeLabel').focus?.()}
+function miss(){const session=sessionId,round=roundId;
+streak=0;
+attempts[target||collected.join('')]=(attempts[target||collected.join('')]||0)+1;
+tone(false);
+if(cfg.lives&&!tutorialActive&&!sessionPractice&&!untimed)lives--;
+message('Try another letter. You can do it!');
+update();
+busy=true;
+setTimeout(()=>{if(session!==sessionId||round!==roundId||!running)return;
+busy=false;
+message('');
+if(lives<=0&&cfg.lives&&!tutorialActive&&!sessionPractice&&!untimed)finish('Keep growing!')},1200)}
+function catchLetter(l){if(!running||paused||busy)return;
+if(collected.length>=collectionLimit())return;
+if(mode==='guided'&&l!==spelling(target)[collected.length]){miss();
+return}collected.push(l);
+tone();
+soundLetter(l);
+update();
+if((mode==='guided'&&collected.length===collectionLimit())||(mode==='free'&&cfg.check==='auto'&&freeAutoComplete()))checkWord()}
+async function checkWord(){const session=sessionId,round=roundId;
+if(busy||!running)return;
+if(!collected.length||(mode==='guided'&&collected.length!==collectionLimit())){message(mode==='guided'?'Catch all '+collectionLimit()+' letters first.':'Catch some letters first.');
+return}let w=pool().find(word=>spelling(word)===collected.join(''));
+if(!w){w=collected.join('');
+if(cfg.invalid.includes('clear'))collected=[];
+if(cfg.invalid.includes('life'))miss();
+else{tone(false);
+message('Try a different word.');
+attempts[w]=(attempts[w]||0)+1}update();
+return}busy=true;
+letters=[];
+const repeat=repeats.has(w);
+if(!repeat||cfg.repeat)score+=spelling(w).length;
+repeats.add(w);
+completed.push(w);
+streak++;
+message(repeat&&!cfg.repeat?'You already found '+w+'!':'You made '+display(wordLabel(w))+'!'+(cfg.streak&&streak%3===0?' ✨ Three in a row!':''));
+tone();
+update();
+try{if(cfg.feedback!=='none'){picture(w);
+$('#target').hidden=false;
+$('#prompt').textContent=display(wordLabel(w));
+await roundAudio(async current=>{await CatcherAudio.idle();
+if(!current())return;
+if(cfg.feedback==='blend'&&cfg.audio!=='effects'){await CatcherAudio.blend(w,cfg.audio,soundOptions(w));
+if(!current())return;
+}if(current())await wordAudio(w)},Math.max(6000,Math.min(12000,spelling(w).length*1200+2000)),session,round)}await new Promise(r=>setTimeout(r,800));
+if(!running||session!==sessionId||round!==roundId)return;
+if(tutorialActive){finish('Practice complete!');
+return}if(!sessionPractice&&(cfg.end==='words'||untimed)&&completed.length>=cfg.goal){finish('Wonderful word catching!');
+return}await nextWord()}finally{if(running&&session===sessionId&&round===roundId)busy=false}}
+
+function finish(title){sessionId++;
+CatcherAudio.stop();
+running=false;
+busy=false;
+letters=[];
+show(`<h2>${title}</h2><p>${escapeHTML($('#playerName').value)}, you earned <strong>${score} points</strong> and completed <strong>${completed.length} words</strong>.</p><p>${completed.map(escapeHTML).join(' · ')||'Every try helps you learn.'}</p>${cfg.review==='detailed'?'<h3>Words to revisit</h3><p>'+ (Object.entries(attempts).map(([w,n])=>escapeHTML(w)+': '+n+' attempt'+(n===1?'':'s')).join(' · ')||'No extra attempts this round.')+'</p>':''}<div class="actions"><button id="again">Try again</button><button id="practice">Keep practising</button><button id="endHome">Home</button></div>`);
+$('#again').onclick=()=>{modal.close();
+start(untimed?'untimed':mode)};
+$('#practice').onclick=()=>{modal.close();
+lives=cfg.count;
+tutorialActive=false;
+sessionPractice=true;
+running=true;
+busy=false;
+nextWord()};
+$('#endHome').onclick=()=>{modal.close();
+home()}}
+function home(){sessionId++;
+CatcherAudio.stop();
+running=false;
+busy=false;
+$('#game').hidden=true;
+$('#welcome').hidden=false}
+$('#home').onclick=e=>{e.preventDefault();
+if(running){paused=true;
+show('<h2>Back to the meadow?</h2><p>Your current session will end.</p><button id="leave">Go home</button>');
+$('#leave').onclick=()=>{modal.close();
+home()}}else home()};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{const m=b.dataset.mode;
+if(m==='untimed')start(m);
+else if(cfg.tutorial&&!hasSeenTutorial())tutorial(m);
+else start(m)});
+function tutorial(m='guided'){show('<h2>A basket full of possibilities</h2><p>Move left and right using the arrow keys, buttons, or by dragging across the sky.</p><p>Catch letters when they reach your basket. In guided mode, catch them in spelling order. Word length follows your selected list. Spaces, apostrophes and hyphens appear automatically. Let unwanted letters fall past.</p><p>In free mode, press Check word to finish a shorter word that could grow into a longer one. Missing a letter never costs a life. This practice round has no penalties.</p><div class="actions"><button id="tryTutorial">Try a practice word</button><button id="skipTutorial">Skip and play</button></div>');
+$('#tryTutorial').onclick=()=>{rememberTutorial();
+modal.close();
+start(m,true)};
+$('#skipTutorial').onclick=()=>{rememberTutorial();
+modal.close();
+start(m)}}$('#tutorial').onclick=()=>tutorial();
+$('#pause').onclick=()=>{paused=true;
+show('<h2>A little breather</h2><p>Your letters are waiting for you.</p><button id="resume">Continue playing</button><a class="pause-home" href="https://moons-game-corner.leveljasmine3.chatgpt.site/">⌂ Home</a>');
+$('#resume').onclick=()=>modal.close()};
+$('#sound').onclick=()=>{muted=!muted;
+$('#sound').textContent=muted?'♫ Sound off':'♫ Sound on';
+if(muted)CatcherAudio.stop()};
+$('#hear').onclick=async()=>{if(busy||!running)return;
+const session=sessionId,round=roundId;
+busy=true;
+try{if(cfg.picture==='hint')picture(target);
+await roundAudio(()=>wordAudio(target),4000,session,round)}finally{if(running&&session===sessionId&&round===roundId)busy=false}};
+$('#remove').onclick=()=>{if(busy)return;
+collected.pop();
+message('');
+update()};
+$('#clear').onclick=()=>{if(busy)return;
+collected=[];
+message('');
+update()};
+$('#check').onclick=()=>{if(!busy)checkWord()};
+function resize(){const r=canvas.getBoundingClientRect();
+if(r.width<=0||r.height<=0)return;
+W=r.width;
+H=r.height;
+canvas.width=W*devicePixelRatio;
+canvas.height=H*devicePixelRatio;
+ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+reflowFallingLetters()}window.addEventListener('resize',resize);
+window.addEventListener('keydown',e=>{if(!untimed&&running&&!modal.open&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();
+keys[e.key]=true}});
+window.addEventListener('keyup',e=>keys[e.key]=false);
+window.addEventListener('blur',()=>{keys={};
+if(running&&!modal.open){paused=true;
+$('#pause').click()}});
+for(const [id,key]of [['left','ArrowLeft'],['right','ArrowRight']]){const b=$('#'+id);
+b.onpointerdown=e=>{e.preventDefault();
+keys[key]=true;
+b.setPointerCapture(e.pointerId)};
+b.onpointerup=b.onpointercancel=()=>keys[key]=false}
+let dragging=false;
+canvas.onpointerdown=e=>{dragging=true;
+canvas.setPointerCapture(e.pointerId);
+move(e)};
+canvas.onpointermove=e=>{if(dragging||e.pointerType==='mouse')move(e)};
+canvas.onpointerup=canvas.onpointercancel=()=>dragging=false;
+function move(e){if(!running||paused||busy)return;
+x=Math.max(.05,Math.min(.95,(e.clientX-canvas.getBoundingClientRect().left)/W))}
+const alphabet='abcdefghijklmnopqrstuvwxyz';
+let singleTargetStreak=0;
+function nonTargetLetters(){const targetSet=new Set(spelling(target));
+return [...alphabet].filter(letter=>!targetSet.has(letter))}
+function pickLetter(list){return list[Math.floor(Math.random()*list.length)]}
+function chooseFallingLetter(excludeNext=false){
+ if(mode==='guided'){
+  const next=spelling(target)[collected.length];
+  const targetLetters=[...new Set(spelling(target))];
+  const otherTargets=targetLetters.filter(l=>l!==next);
+  const distractors=[...alphabet].filter(l=>!targetLetters.includes(l));
+  const chance=Math.random();
+  // Every alphabet letter is eligible; each target letter is much more frequent.
+  if(excludeNext&&otherTargets.length)return pickLetter(chance<.65?otherTargets:distractors);
+  if(chance<.45)return next;
+  if(chance<.70)return pickLetter(otherTargets.length?otherTargets:targetLetters);
+  return pickLetter(distractors);
+ }
+ const choices=pool(),word=spelling(choices[Math.floor(Math.random()*choices.length)]);
+ return Math.random()<.70?word[Math.floor(Math.random()*word.length)]:pickLetter(alphabet);
+}
+const LETTER_WIDTH=46,LETTER_LANE_GAP=26;
+function letterLanes(){
+ const margin=LETTER_WIDTH/2+11;
+ const left=W<600?margin:Math.max(margin,W*.27);
+ const right=Math.max(left,W-margin);
+ const capacity=Math.max(1,Math.floor((right-left)/(LETTER_WIDTH+LETTER_LANE_GAP))+1);
+ return Array.from({length:capacity},(_,i)=>capacity===1?(left+right)/2:left+i*(right-left)/(capacity-1));
+}
+function reflowFallingLetters(){
+ if(!letters.length)return;
+ const lanes=letterLanes(),needed=mode==='guided'?spelling(target)[collected.length]:null;
+ // On very narrow screens retain the needed letter before removing excess choices.
+ if(letters.length>lanes.length){
+  const neededTile=letters.find(t=>t.l===needed);
+  const retained=letters.slice(0,lanes.length);
+  if(neededTile&&!retained.includes(neededTile))retained[retained.length-1]=neededTile;
+  letters=retained;
+ }
+ const sorted=letters.slice().sort((a,b)=>a.x-b.x);
+ sorted.forEach((tile,i)=>{const index=sorted.length===1?Math.floor(lanes.length/2):Math.round(i*(lanes.length-1)/(sorted.length-1));
+tile.x=lanes[index];
+});
+}
+function spawnLetter(letter,position){
+ const free=letterLanes().filter(lane=>letters.every(tile=>Math.abs(tile.x-lane)>=LETTER_WIDTH+LETTER_LANE_GAP-1e-6));
+ if(!free.length)return false;
+ const chosen=position===undefined?pickLetter(free):free.reduce((best,lane)=>Math.abs(lane-position)<Math.abs(best-position)?lane:best,free[0]);
+ letters.push({l:letter||chooseFallingLetter(),x:chosen,y:-35});
+ return true;
+}
+function spawnWave(){
+ const lanes=letterLanes().filter(lane=>letters.every(tile=>Math.abs(tile.x-lane)>=LETTER_WIDTH+LETTER_LANE_GAP-1e-6));
+ const requested=cfg.falling==='one'?1:cfg.simultaneous;
+ const count=Math.min(requested,lanes.length);
+ if(!count)return;
+ if(count===1){
+  let letter=chooseFallingLetter();
+  if(mode==='guided'){
+   if(singleTargetStreak>=2)letter=pickLetter(nonTargetLetters());
+   singleTargetStreak=spelling(target).includes(letter)?singleTargetStreak+1:0;
+  }
+  spawnLetter(letter);
+return;
+ }
+ const selected=Array.from({length:count},(_,i)=>lanes[Math.round(i*(lanes.length-1)/(count-1))]);
+ // Shuffle which letters use each lane, while keeping their tiles separated.
+ for(let i=selected.length-1;
+i>0;
+i--){const j=Math.floor(Math.random()*(i+1));
+[selected[i],selected[j]]=[selected[j],selected[i]];
+}
+ const next=spelling(target)[collected.length];
+ if(mode==='guided'){
+  // Every wave visibly mixes the next needed letter with an unrelated alphabet letter.
+  const wave=[next,pickLetter(nonTargetLetters())];
+  const otherTargets=[...new Set(spelling(target))].filter(letter=>letter!==next);
+  if(count>=3)wave.push(otherTargets.length?pickLetter(otherTargets):next);
+  if(count>=4)wave.push(chooseFallingLetter());
+  for(let i=wave.length-1;
+i>0;
+i--){const j=Math.floor(Math.random()*(i+1));
+[wave[i],wave[j]]=[wave[j],wave[i]];
+}
+  wave.forEach((letter,i)=>spawnLetter(letter,selected[i]));
+ }else for(let i=0;
+i<count;
+i++)spawnLetter(chooseFallingLetter(),selected[i]);
+}
+function dropVelocity(){return Number(cfg.speed)+(cfg.progress?Math.min(80,completed.length*4):0)}
+function draw(dt){ctx.clearRect(0,0,W,H);
+ctx.fillStyle='#ffffffa0';
+for(let i=0;
+i<4;
+i++){let cx=(i*W/3+elapsed*3)% (W+120)-60;
+ctx.beginPath();
+ctx.ellipse(cx,100+i%2*80,58,19,0,0,Math.PI*2);
+ctx.fill()}ctx.fillStyle='#ffffff44';
+for(let i=0;
+i<15;
+i++){ctx.beginPath();
+ctx.arc((i*83)%W,H*.77+(i%3)*22,3,0,7);
+ctx.fill()}let active=!untimed&&running&&!paused&&!busy&&collected.length<collectionLimit();
+if(active){x=Math.max(.05,Math.min(.95,x+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*dt*.65));
+spawn+=dt;
+if(!letters.length&&spawn>=cfg.spawnInterval){spawn=0;
+spawnWave()}}let basketY=H-105;
+let bx=x*W;
+for(let i=letters.length-1;
+i>=0;
+i--){let t=letters[i];
+if(!t)continue;
+let prev=t.y;
+if(active)t.y+=dt*dropVelocity();
+ctx.fillStyle='#fff9e9';
+ctx.strokeStyle='#d6b779';
+ctx.lineWidth=2;
+ctx.beginPath();
+ctx.roundRect(t.x-23,t.y-25,46,50,12);
+ctx.fill();
+ctx.stroke();
+ctx.fillStyle=cfg.colors&&/[aeiou]/.test(t.l)?'#b76648':'#244a40';
+ctx.font='900 33px Nunito, sans-serif';
+ctx.textAlign='center';
+ctx.textBaseline='middle';
+ctx.fillText(display(t.l),t.x,t.y);
+if(active&&!busy&&collected.length<collectionLimit()&&prev+25<basketY&&t.y+25>=basketY&&Math.abs(t.x-bx)<45){letters.splice(i,1);
+catchLetter(t.l)}else if(t.y>H+40)letters.splice(i,1)}ctx.textAlign='center';
+ctx.fillStyle='#244a40';
+ctx.font='70px sans-serif';
+if(uploadImage?.complete&&uploadImage.naturalWidth){if(cfg.face){ctx.fillText($('#character').value,bx,H-38);
+ctx.drawImage(uploadImage,bx-22,H-87,44,44)}else ctx.drawImage(uploadImage,bx-40,H-89,80,80)}else ctx.fillText($('#character').value,bx,H-40);
+ctx.fillStyle='#be8956';
+ctx.strokeStyle='#8b623d';
+ctx.lineWidth=3;
+ctx.beginPath();
+ctx.moveTo(bx-40,basketY);
+ctx.lineTo(bx-30,basketY+28);
+ctx.lineTo(bx+30,basketY+28);
+ctx.lineTo(bx+40,basketY);
+ctx.closePath();
+ctx.fill();
+ctx.stroke();
+ctx.beginPath();
+ctx.ellipse(bx,basketY,40,7,0,0,7);
+ctx.fillStyle='#795a3b';
+ctx.fill();
+ctx.stroke();
+ctx.strokeStyle='#e0b277';
+ctx.lineWidth=2;
+for(let i=-20;
+i<=20;
+i+=10){ctx.beginPath();
+ctx.moveTo(bx+i,basketY+8);
+ctx.lineTo(bx+i,basketY+25);
+ctx.stroke()}}
+function frame(t){let dt=Math.min(.04,(t-last)/1000||0);
+last=t;
+if(running){if(!paused&&!busy){elapsed+=dt;
+if(!sessionPractice&&!untimed&&cfg.end==='time'&&elapsed>=Number(cfg.seconds)){finish('Time for a little celebration!')}}draw(dt);
+if(cfg.end==='time')update()}requestAnimationFrame(frame)}requestAnimationFrame(frame);
+const settingFields=[['Learning support','group','Word set','beginner:Beginner words|all:All CVC words|vowela:Short a|vowele:Short e|voweli:Short i|vowelo:Short o|vowelu:Short u|familyat:–at family|familyan:–an family|familyin:–in family|familyog:–og family|familyug:–ug family|custom:My custom words|everything:All learning lists|'+wordGroupOptions()],['','case','Letter case','lower:Lowercase|upper:Uppercase'],['','picture','Pictures','always:Always show|hint:Show when Hear word is pressed|off:Off'],['','spoken','Speak target word','bool'],['','written','Show written target','bool'],['','reveal','Reveal next needed letter','bool'],['','colors','Color vowels differently','bool'],['','audio','Catch audio','sounds:Reviewed sound recordings + letter-name support|names:Letter names|effects:Effects only'],['','feedback','Completed word feedback','blend:Supported letter audio then word|word:Whole word|none:Continue immediately'],['Play and difficulty','lives','Enable lives','bool'],['','count','Starting lives','number'],['','falling','Letter drops','one:One letter at a time|several:Simultaneous letter waves'],['','simultaneous','Letters in each wave','2:2 letters|3:3 letters|4:4 letters'],['','speed','Letter drop speed','speed'],['','spawnInterval','Minimum time between waves (seconds)','interval'],['','progress','Gradually increase speed','bool'],['','check','Free mode checking','auto:Automatic|button:Check word button'],['','invalid','Invalid free-mode word','keep:Keep letters, no life lost|clear:Clear letters, no life lost|keeplife:Keep letters, lose a life|clearlife:Clear letters, lose a life'],['','repeat','Award points for repeated words','bool'],['','streak','Celebrate streaks without bonus points','bool'],['Session and presentation','end','Session ends','words:Word goal|time:Time limit|ongoing:Player stops or lives run out'],['','goal','Completed word goal','number'],['','seconds','Time limit in seconds','number'],['','review','Results screen','simple:Simple child view|detailed:Detailed review'],['','background','Background','meadow:Meadow|forest:Forest|night:Twilight'],['','tutorial','Offer tutorial','bool'],['','narrator','Narrator name','text'],['','instruction','Narrator instructions (blank to disable)','text']];
+$('#teacher').onclick=()=>{paused=running;
+if(!cfg.pin){show('<h2>Create your teacher PIN</h2><p>Choose a PIN with at least four digits. Settings are saved on this browser. If you forget it, clear this site’s browser data to reset settings.</p><input id="pinEntry" type="password" inputmode="numeric" placeholder="New PIN"><button id="unlock">Create PIN</button><p id="pinError"></p>');
+$('#unlock').onclick=()=>{const p=$('#pinEntry').value;
+if(!/^\d{4,12}$/.test(p)){$('#pinError').textContent='Use 4–12 digits.';
+return}cfg.pin=p;
+persist();
+settings()}}else{show('<h2>Teacher settings</h2><p>Enter your PIN.</p><input id="pinEntry" type="password" inputmode="numeric"><button id="unlock">Unlock</button><p id="pinError"></p>');
+$('#unlock').onclick=()=>{if($('#pinEntry').value===cfg.pin)settings();
+else $('#pinError').textContent='That PIN did not match.'}}};
+let stopSoundCapture=()=>{},soundEditorEpoch=0;
+function soundSettingsHTML(){return '<h3 class="wide">Checked sound recordings</h3><p class="notice wide">Adult-only sound library. Choose a spelling pattern such as sh, ai or a_e. Use the selected word above for patterns with more than one sound, such as ea in bread versus sea. Preview the recording and check its pronunciation before saving. These recordings stay on this device. This is teacher review, not automatic pronunciation assessment.</p><label class="setting">Letter or spelling pattern<input id="soundUnit" maxlength="4" value="sh" list="soundPatterns"><datalist id="soundPatterns">'+('a b c d e f g h i j k l m n o p q r s t u v w x y z sh ch th ng ck ph wh qu ai ay ee ea oa ow oe ie ue ew ei ey ou oi oy oo au aw igh eigh a_e e_e i_e o_e u_e').split(' ').map(u=>'<option value="'+u+'">').join('')+'</datalist></label><label class="setting">Use this recording<select id="soundScope"><option value="word">Only for the selected word above</option><option value="general">For this pattern in any word</option></select><small>Word-specific is safer for accent and pronunciation differences.</small></label><label class="setting wide">Upload a sound clip<input id="soundFile" type="file" accept="audio/webm,audio/ogg,audio/mpeg,audio/mp4,audio/wav"><small>Up to 500 KB. Record only the sound, without an added vowel.</small></label><div class="actions wide"><button type="button" id="recordSound">Record sound</button><button type="button" id="previewSound">Preview sound</button><button type="button" id="deleteSound">Delete selected sound</button></div><label class="setting wide"><span><input type="checkbox" id="soundReviewed"> I listened and checked that this sound is appropriate for the selected word or pattern.</span></label><button type="button" class="wide" id="saveSound">Save checked sound</button><p id="soundStatus" class="notice wide" role="status">No new clip selected. Saved sound patterns: '+Object.keys(cfg.soundMedia).map(escapeHTML).join(', ')+'</p>';
+}
+function initSoundEditor(){
+ let draft='',recorder,stream,chunks=[],timer,cancelled=false;
+const editorEpoch=++soundEditorEpoch;
+ const active=()=>!cancelled&&modal.open&&editorEpoch===soundEditorEpoch;
+ const note=t=>{if(!active())return;
+const el=$('#soundStatus');
+if(el)el.textContent=t};
+ const currentKey=()=>{const unit=$('#soundUnit').value.trim().toLowerCase(),word=spelling($('#mediaWord').value);
+return ($('#soundScope').value==='word'?word+':':'')+unit;
+};
+ const selected=()=>{const key=currentKey();
+return cfg.soundMedia[key]?.audio||''};
+ const pending=data=>{if(!active())return;
+if(!CatcherAudio.validAudio(data)){note('Choose a supported sound recording smaller than 500 KB.');
+return;
+}draft=data;
+$('#soundReviewed').checked=false;
+note('Clip ready. Preview it, check its pronunciation, then save.');
+};
+ $('#soundFile').onchange=()=>{const f=$('#soundFile').files[0];
+if(!f)return;
+if(f.size>500*1024||!/^audio\/(webm|ogg|mpeg|mp3|mp4|wav|x-wav)(;
+|$)/i.test(f.type)){note('Use a WebM, Ogg, MP3, MP4 or WAV sound file smaller than 500 KB.');
+return;
+}const reader=new FileReader();
+reader.onload=()=>{if(active())pending(reader.result)};
+reader.onerror=()=>note('This file could not be read. No sound was changed.');
+reader.readAsDataURL(f);
+};
+ $('#previewSound').onclick=()=>{const clip=draft||selected();
+if(!clip){note('Upload or record a clip first.');
+return;
+}if(muted){note('Turn Sound on to preview.');
+return;
+}CatcherAudio.stop();
+CatcherAudio.clip(clip).then(ok=>note(ok?'Listen for the intended sound without an extra vowel.':'The clip could not play. Try another supported file.'));
+};
+ $('#saveSound').onclick=()=>{const key=currentKey();
+if(!CatcherAudio.validKey(key)){note('Use one to four letters, or a split-vowel pattern such as a_e.');
+return;
+}if(!draft){note('Upload or record a new sound first.');
+return;
+}if(!$('#soundReviewed').checked){note('Preview and check the pronunciation before saving.');
+return;
+}const candidate={...cfg.soundMedia,[key]:{audio:draft,reviewed:true}},safe=CatcherAudio.soundMap(candidate);
+if(Object.keys(safe).length!==Object.keys(candidate).length){note('The sound library is full. Delete an older sound and try again.');
+return;
+}cfg.soundMedia=safe;
+const saved=persist();
+draft='';
+$('#soundReviewed').checked=false;
+note(saved?'Checked sound saved for '+key+'.':'Checked sound applies to this tab only; storage is unavailable.');
+};
+ $('#deleteSound').onclick=()=>{const key=currentKey();
+if(!cfg.soundMedia[key]){note('No saved sound for this selection.');
+return;
+}if(!confirm('Delete the local sound recording for '+key+'?'))return;
+delete cfg.soundMedia[key];
+draft='';
+const saved=persist();
+note(saved?'Selected sound deleted. Letter-name support remains available.':'Selected sound removed for this tab only. Saved deletion could not be confirmed; it may return after reload.');
+};
+ const stop=()=>{clearTimeout(timer);
+if(recorder?.state==='recording')recorder.stop();
+stream?.getTracks().forEach(t=>t.stop());
+};
+ $('#recordSound').onclick=async()=>{if(recorder?.state==='recording'){stop();
+return;
+}cancelled=false;
+try{stream=await navigator.mediaDevices.getUserMedia({audio:true});
+if(cancelled||!modal.open){stream.getTracks().forEach(t=>t.stop());
+return;
+}chunks=[];
+recorder=new MediaRecorder(stream);
+recorder.ondataavailable=e=>chunks.push(e.data);
+recorder.onstop=()=>{clearTimeout(timer);
+stream.getTracks().forEach(t=>t.stop());
+if($('#recordSound'))$('#recordSound').textContent='Record sound';
+if(cancelled||!modal.open)return;
+const blob=new Blob(chunks,{type:recorder.mimeType});
+if(blob.size>500*1024){note('Recording is too large. Try a shorter sound.');
+return;
+}const reader=new FileReader();
+reader.onload=()=>{if(!cancelled&&modal.open)pending(reader.result)};
+reader.readAsDataURL(blob);
+};
+recorder.start();
+$('#recordSound').textContent='Stop recording';
+note('Recording a short sound. Do not record children or identifying speech.');
+timer=setTimeout(stop,10000);
+}catch{stream?.getTracks().forEach(t=>t.stop());
+note('Recording unavailable. Upload a sound file instead.');
+}};
+ stopSoundCapture=()=>{cancelled=true;
+stop();
+};
+modal.addEventListener('close',stopSoundCapture,{once:true});
+}
+function settings(){stopSoundCapture();
+show('<h2>Make it their kind of adventure</h2><p>Teacher settings · changes apply to the next session.</p><p class="notice">Under Play and difficulty, choose the drop speed and switch on simultaneous waves of 2–4 letters. All 26 letters can fall; target-word letters appear more often. Each guided wave includes the next needed letter and at least one letter outside the target word. Single-letter mode never drops more than two target letters consecutively. CVC sets use short-vowel recordings. Other sound patterns use your checked word-specific recordings when available. Without a sound recording, the game names the letters and reads the whole word; it does not invent a phoneme.</p><div class="actions"><select id="preset"><option value="">Saved setups</option>'+Object.keys(presets).map(p=>`<option>${escapeHTML(p)}</option>`).join('')+'</select><button id="loadPreset">Load</button><input id="presetName" placeholder="Setup name"><button id="savePreset">Save setup</button></div><form id="settingsForm"><div class="grid">'+settingFields.map(([h,k,label,type])=>(h?`<h3 class="wide">${h}</h3>`:'')+`<label class="setting">${label}${type==='bool'?`<select name="${k}"><option value="true" ${cfg[k]?'selected':''}>On</option><option value="false" ${!cfg[k]?'selected':''}>Off</option></select>`:(type==='speed'||type==='interval')?`<input name="${k}" type="${type==='speed'?'range':'number'}" value="${escapeHTML(cfg[k])}" min="${type==='speed'?20:.5}" max="${type==='speed'?240:5}" step="${type==='speed'?5:.1}" required>${type==='speed'?'<output id="dropSpeedValue">'+cfg.speed+' px/s</output><small>20 = very slow · 55 = gentle · 100 = brisk · 240 = very fast. Lower numbers fall more slowly.</small>':'<small>A new wave waits until the previous letters have landed.</small>'}`:type.includes('|')?`<select name="${k}">${type.split('|').map(o=>{let [v,l]=o.split(':');
+return `<option value="${v}" ${String(cfg[k])===v?'selected':''}>${l}</option>`}).join('')}</select>`:`<input name="${k}" type="${type}" value="${escapeHTML(cfg[k])}" ${type==='number'?'min="1" max="3600" required':''}>`}</label>`).join('')+wordListEditorHTML()+'<h3 class="wide">Custom words and exclusions</h3><label class="setting wide">Custom words, separated by spaces, commas or lines<textarea name="custom">'+escapeHTML(cfg.custom)+'</textarea></label><label class="setting wide">Exclude words, separated by spaces<textarea name="excluded">'+escapeHTML(cfg.excluded)+'</textarea></label><h3 class="wide">Characters and media</h3><p class="notice wide">Adult tools only. Uploaded images and recordings remain in this browser; they are never sent to a game server. Browser speech may depend on the selected device voice. Avoid recording children or uploading personal photos.</p><div class="wide"><button type="button" id="clearMedia">Delete uploaded images and recordings</button></div><label class="setting">Upload character image<input id="characterFile" type="file" accept="image/*"></label><label class="setting">Image placement<select name="face"><option value="false" '+(!cfg.face?'selected':'')+'>Whole character</option><option value="true" '+(cfg.face?'selected':'')+'>Face on character</option></select></label><div class="wide" id="imagePreview">'+(cfg.characterImage?'<img class="avatar" src="'+cfg.characterImage+'" alt="Character preview">':'')+'</div><label class="setting">Narrator avatar<input id="narratorFile" type="file" accept="image/*"></label><label class="setting">Custom word media<select id="mediaWord">'+words().map(w=>'<option>'+w+'</option>').join('')+'</select></label><label class="setting">Word picture<input id="wordPicture" type="file" accept="image/*"></label><label class="setting">Pronunciation audio<input id="wordAudio" type="file" accept="audio/*"></label><div class="wide actions"><button type="button" id="recordAudio">Record pronunciation</button><button type="button" id="previewAudio">Preview word</button><span id="mediaStatus"></span></div><h3 class="wide">Check short vowel sounds</h3><div class="wide actions" id="vowelPreviews"><button type="button" data-vowel="a">a as in apple</button><button type="button" data-vowel="e">e as in egg</button><button type="button" data-vowel="i">i as in igloo</button><button type="button" data-vowel="o">o as in octopus</button><button type="button" data-vowel="u">u as in up</button></div><p class="notice wide">Short vowels use bundled recordings. Consonants and other patterns need a checked sound recording; otherwise the game names the letters, without adding an extra vowel. You can also keep whole-word pronunciation. <a href="audio-credits.html" target="_blank" rel="noopener">Audio credits</a></p>'+soundSettingsHTML()+'<label class="setting">Change teacher PIN<input name="pin" type="password" value="'+escapeHTML(cfg.pin)+'" pattern="[0-9]{4,12}" required></label></div><div class="actions" style="margin-top:20px"><button type="submit">Save settings</button><button type="button" id="reset">Reset defaults</button></div><p id="saved" aria-live="polite"></p></form>');
+$('[name="speed"]').oninput=e=>{$('#dropSpeedValue').textContent=e.target.value+' px/s';
+};
+document.querySelectorAll('[data-vowel]').forEach(button=>button.onclick=()=>{if(muted){$('#mediaStatus').textContent='Turn Sound on to preview vowels.';
+return;
+}CatcherAudio.stop();
+$('#mediaStatus').textContent='Playing short '+button.dataset.vowel+'…';
+CatcherAudio.letter(button.dataset.vowel,'sounds').then(ok=>{if($('#mediaStatus'))$('#mediaStatus').textContent=(ok?.kind==='recorded-vowel'||ok?.kind==='recorded')?'Played recorded short '+button.dataset.vowel+'.':'The recording could not play. Try again with Sound on.';
+});
+});
+const readListDraft=initWordListEditor();
+initSoundEditor();
+$('#clearMedia').onclick=()=>{if(!confirm('Delete all uploaded images and word recordings from this game on this device?'))return;
+stopSoundCapture();
+cfg.media={};
+cfg.soundMedia={};
+cfg.characterImage='';
+cfg.narratorImage='';
+const saved=persist();
+$('#imagePreview').innerHTML='';
+initSoundEditor();
+const notice=saved?'Uploaded images and recordings deleted.':'Uploaded images and recordings removed for this tab only. Saved deletion could not be confirmed; they may return after reload.';
+$('#mediaStatus').textContent=notice;
+$('#soundStatus').textContent=notice;
+};
+function gather(){cfg.listEdits=readListDraft();
+for(const [,k,,type]of settingFields){let val=$(`[name="${k}"]`).value;
+cfg[k]=type==='bool'?val==='true':['number','speed','interval'].includes(type)?Number(val):val}for(const k of ['custom','excluded','pin'])cfg[k]=$(`[name="${k}"]`).value;
+cfg.face=$('[name="face"]').value==='true';
+normalizeDropSettings()}
+$('#settingsForm').onsubmit=e=>{e.preventDefault();
+try{gather()}catch(error){$('#saved').textContent=error.message;
+return}if(!pool().length){$('#saved').textContent='Enable at least one word.';
+return}$('#saved').textContent=persist()?'Settings saved. Start a new session to use them.':'Changes apply to this tab only; browser storage is unavailable.'};
+$('#savePreset').onclick=()=>{try{gather()}catch(error){$('#saved').textContent=error.message;
+return}let n=$('#presetName').value.trim();
+if(!n){$('#presetName').focus();
+return}presets[n]={...cfg,soundMedia:CatcherAudio.soundMap(cfg.soundMedia)};
+persist();
+settings()};
+$('#loadPreset').onclick=()=>{let p=presets[$('#preset').value];
+if(p){cfg={...defaults,...p,pin:cfg.pin};
+cfg.soundMedia=CatcherAudio.soundMap(cfg.soundMedia);
+persist();
+settings()}};
+$('#reset').onclick=()=>{cfg={...defaults,pin:cfg.pin};
+persist();
+settings()};
+function upload(id,callback,image=false){$(id).onchange=()=>{let f=$(id).files[0];
+if(!f)return;
+if(f.size>4*1024*1024){$('#mediaStatus').textContent='Please use a file smaller than 4 MB.';
+return}let r=new FileReader();
+r.onload=()=>{if(image){let im=new Image();
+im.onload=()=>{let c=document.createElement('canvas'),scale=Math.min(1,400/Math.max(im.width,im.height));
+c.width=im.width*scale;
+c.height=im.height*scale;
+c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+callback(c.toDataURL('image/webp',.85))};
+im.src=r.result}else callback(r.result);
+};
+r.readAsDataURL(f)}}
+upload('#characterFile',data=>{cfg.characterImage=data;
+$('#imagePreview').innerHTML='<img class="avatar" src="'+data+'" alt="Character preview">';
+persist()},true);
+upload('#narratorFile',data=>{cfg.narratorImage=data;
+persist();
+$('#mediaStatus').textContent='Narrator avatar saved.'},true);
+function saveMedia(kind,data){let w=$('#mediaWord').value;
+cfg.media[w]={...cfg.media[w],[kind]:data};
+persist();
+$('#mediaStatus').textContent=w+' '+kind+' saved.'}upload('#wordPicture',d=>saveMedia('picture',d),true);
+upload('#wordAudio',d=>saveMedia('audio',d));
+$('#previewAudio').onclick=()=>wordAudio($('#mediaWord').value);
+let recorder,stream;
+$('#recordAudio').onclick=async()=>{if(recorder?.state==='recording'){recorder.stop();
+return}try{stream=await navigator.mediaDevices.getUserMedia({audio:true});
+let chunks=[];
+recorder=new MediaRecorder(stream);
+recorder.ondataavailable=e=>chunks.push(e.data);
+recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());
+let r=new FileReader();
+r.onload=()=>saveMedia('audio',r.result);
+r.readAsDataURL(new Blob(chunks,{type:recorder.mimeType}));
+if($('#recordAudio'))$('#recordAudio').textContent='Record pronunciation'};
+recorder.start();
+$('#recordAudio').textContent='Stop recording';
+setTimeout(()=>{if(recorder.state==='recording')recorder.stop()},10000)}catch{$('#mediaStatus').textContent='Recording unavailable. You can upload an audio file instead.'}};
+}

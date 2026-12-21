@@ -1,0 +1,128 @@
+{
+  "rows": [
+    {
+      "src": "games/little-word-garden/.sites-checkout/dist/assets/compound-parts-0.png",
+      "out": "games/little-word-garden/.sites-checkout/dist/assets/compound-parts-0.webp",
+      "before": 1234024,
+      "after": 281146,
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "src": "games/little-word-garden/.sites-checkout/dist/assets/compound-parts-1.png",
+      "out": "games/little-word-garden/.sites-checkout/dist/assets/compound-parts-1.webp",
+      "before": 1636544,
+      "after": 321116,
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "src": "games/little-word-garden/.sites-checkout/dist/assets/compound-parts-2.png",
+      "out": "games/little-word-garden/.sites-checkout/dist/assets/compound-parts-2.webp",
+      "before": 1447245,
+      "after": 318460,
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "src": "games/little-word-garden/.sites-checkout/dist/assets/compound-parts-3.png",
+      "out": "games/little-word-garden/.sites-checkout/dist/assets/compound-parts-3.webp",
+      "before": 1361581,
+      "after": 296806,
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "src": "games/little-word-garden/.sites-checkout/dist/assets/compound-parts-4.png",
+      "out": "games/little-word-garden/.sites-checkout/dist/assets/compound-parts-4.webp",
+      "before": 1380555,
+      "after": 236768,
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "src": "games/little-word-garden/.sites-checkout/dist/assets/compound-word-shelf.png",
+      "out": "games/little-word-garden/.sites-checkout/dist/assets/compound-word-shelf.webp",
+      "before": 1484907,
+      "after": 163472,
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "src": "games/little-word-garden/.sites-checkout/dist/assets/uniform-garden.png",
+      "out": "games/little-word-garden/.sites-checkout/dist/assets/uniform-garden.webp",
+      "before": 2195639,
+      "after": 202938,
+      "width": 1834,
+      "height": 858
+    },
+    {
+      "src": "games/little-word-garden/.sites-checkout/dist/assets/uniform-icons.png",
+      "out": "games/little-word-garden/.sites-checkout/dist/assets/uniform-icons.webp",
+      "before": 1794884,
+      "after": 336894,
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "src": "games/little-word-garden/.sites-checkout/dist/assets/uniform-kitchen.png",
+      "out": "games/little-word-garden/.sites-checkout/dist/assets/uniform-kitchen.webp",
+      "before": 2452841,
+      "after": 269696,
+      "width": 1835,
+      "height": 857
+    },
+    {
+      "src": "games/little-word-garden/.sites-checkout/dist/assets/uniform-library.png",
+      "out": "games/little-word-garden/.sites-checkout/dist/assets/uniform-library.webp",
+      "before": 2557343,
+      "after": 329344,
+      "width": 1835,
+      "height": 857
+    },
+    {
+      "src": "games/little-word-garden/.sites-checkout/dist/assets/uniform-moon.png",
+      "out": "games/little-word-garden/.sites-checkout/dist/assets/uniform-moon.webp",
+      "before": 1952388,
+      "after": 160126,
+      "width": 1835,
+      "height": 857
+    },
+    {
+      "src": "games/little-word-garden/.sites-checkout/dist/assets/uniform-potting.png",
+      "out": "games/little-word-garden/.sites-checkout/dist/assets/uniform-potting.webp",
+      "before": 2142786,
+      "after": 205792,
+      "width": 1836,
+      "height": 857
+    },
+    {
+      "src": "games/moons-game-corner/.sites-checkout/dist/mathquest/assets/painted/characters.png",
+      "out": "games/moons-game-corner/.sites-checkout/dist/mathquest/assets/painted/characters.webp",
+      "before": 2919306,
+      "after": 496730,
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "src": "games/moons-game-corner/.sites-checkout/dist/mathquest/assets/painted/worlds-a.png",
+      "out": "games/moons-game-corner/.sites-checkout/dist/mathquest/assets/painted/worlds-a.webp",
+      "before": 3596816,
+      "after": 558790,
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "src": "games/moons-game-corner/.sites-checkout/dist/mathquest/assets/painted/worlds-b.png",
+      "out": "games/moons-game-corner/.sites-checkout/dist/mathquest/assets/painted/worlds-b.webp",
+      "before": 3567298,
+      "after": 545444,
+      "width": 1536,
+      "height": 1024
+    }
+  ],
+  "thumbnail": {
+    "path": "games/moons-game-corner/.sites-checkout/dist/mathquest/assets/painted/home-thumbnail.webp",
+    "bytes": 54624
+  }
+}

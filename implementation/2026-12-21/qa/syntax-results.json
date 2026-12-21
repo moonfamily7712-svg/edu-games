@@ -1,0 +1,267 @@
+[
+  {
+    "file": "games/little-letter-catcher/.sites-checkout/dist/app.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/little-letter-catcher/.sites-checkout/dist/audio-player.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/little-letter-catcher/.sites-checkout/dist/speech-safety.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/little-letter-catcher/.sites-checkout/dist/word-lists.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/little-word-garden/.sites-checkout/dist/assets/compound-crops.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/little-word-garden/.sites-checkout/dist/assets/compound-words.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/little-word-garden/.sites-checkout/dist/assets/continuous-practice.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/little-word-garden/.sites-checkout/dist/assets/garden-feedback.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/little-word-garden/.sites-checkout/dist/assets/skill-menu.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/little-word-garden/.sites-checkout/dist/assets/skill-options.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/little-word-garden/.sites-checkout/dist/speech-safety.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/letter-catcher/app.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/letter-catcher/audio-player.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/letter-catcher/speech-safety.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/letter-catcher/word-lists.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/adventure.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/audio.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/authored.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/content-audit.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/engine.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/expansion-art.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/expansion-engine.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/expansion.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/geometry.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/learning.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/levels.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/overworld.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/painted-art.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/place-support.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/progression-engine.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/progression.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/prototype.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/speech-safety.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/story-data.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/story-state.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/story.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/mystery-rescue/app.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/mystery-rescue/data.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/mystery-rescue/engine.mjs",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/mystery-rescue/speech-safety.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/piano/app.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/piano/engine.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/piano/input.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/piano/songs.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/sentence-bridge/app.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/moons-game-corner/.sites-checkout/dist/sentence-bridge/engine.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/sentence-bridge/.sites-checkout/dist/app.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/sentence-bridge/.sites-checkout/dist/engine.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/silly-story-builder/.sites-checkout/dist/narrator.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/silly-story-builder/.sites-checkout/dist/speech-safety.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/silly-story-builder/.sites-checkout/dist/speech.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/silly-story-builder/.sites-checkout/dist/stories.js",
+    "exit_code": 0,
+    "stderr": ""
+  },
+  {
+    "file": "games/silly-story-builder/.sites-checkout/dist/story-tools.js",
+    "exit_code": 0,
+    "stderr": ""
+  }
+]

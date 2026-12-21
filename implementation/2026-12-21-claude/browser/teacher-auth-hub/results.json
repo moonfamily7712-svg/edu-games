@@ -1,0 +1,408 @@
+{
+ "base": "http://127.0.0.1:8765/",
+ "browser": "chromium 158.0.8127.88",
+ "runs": [
+  {
+   "viewport": "360x640",
+   "input": "touch (tap) + keyboard",
+   "errors": [],
+   "external": [],
+   "steps": {
+    "homeHeaderTargets": [
+     {
+      "id": "teacherBtn",
+      "w": 79,
+      "h": 36
+     },
+     {
+      "id": "full",
+      "w": 40,
+      "h": 40
+     }
+    ],
+    "panelOpen": {
+     "visible": true,
+     "focus": "tpTitle",
+     "expanded": "true"
+    },
+    "panelTargets": [
+     {
+      "id": "tpNext",
+      "w": 300,
+      "h": 58
+     },
+     {
+      "id": "tpLock",
+      "w": 300,
+      "h": 44
+     },
+     {
+      "id": "tpClose",
+      "w": 300,
+      "h": 44
+     }
+    ],
+    "panelOverflowPx": 0,
+    "confirmFocus": "tpNo",
+    "homeResult": {
+     "text": "Ready for the next student. Student progress was cleared for all 5 games on this page.\n\nMathQuest: student progress cleared. Kept: teacher settings, language, question banks, named setups, topic choices, narrator and companions.\nMystery Rescue: student progress cleared. Kept: lesson versions, words, pictures, challenges, settings and the editor draft.\nLittle Letter Catcher: student progress cleared. Kept: teacher settings, presets, word lists, pictures and recordings (it saves no scores).\nSentence Bridge: student progress cleared. Kept: settings and the sentence bank.\nPiano Parade: student progress cleared. Kept: speed, sound, note names and other play settings.\n\nClose any other tabs where these games are open, or they may save the previous learner’s progress again. Little Word Garden and Silly Story Builder are on other websites and keep their own progress.",
+     "mq": {
+      "lang": "en",
+      "d": 2,
+      "count": 10,
+      "custom": {
+       "0-0-0": [
+        {
+         "uid": "t"
+        }
+       ]
+      },
+      "settingsVersions": {
+       "Mon": {
+        "d": 2
+       }
+      }
+     },
+     "mr": {
+      "schema": 1,
+      "lessons": [
+       {
+        "id": "keep",
+        "name": "Class lesson"
+       }
+      ],
+      "active": "keep",
+      "rotations": {},
+      "questionRotations": {},
+      "session": null
+     },
+     "lc": [
+      "{\"group\":\"short-a\"}",
+      null
+     ],
+     "sb": {
+      "schema": 1,
+      "config": {
+       "min": 3,
+       "max": 9
+      },
+      "profiles": {},
+      "decks": {},
+      "lastProfile": "explorer-1"
+     },
+     "piano": {
+      "speed": 55,
+      "best": {}
+     },
+     "auth": true
+    },
+    "homeLocked": {
+     "hidden": true,
+     "unlocked": false,
+     "focus": "teacherBtn",
+     "live": "Teacher area locked."
+    },
+    "mqLockedShowsLogin": true,
+    "mqWorkshopHiddenWhileLocked": true,
+    "mqPanel": true,
+    "mqTargets": [
+     {
+      "id": "mqLockTeacher",
+      "w": 175,
+      "h": 44
+     },
+     {
+      "id": "mqNextStudent",
+      "w": 135,
+      "h": 44
+     }
+    ],
+    "mqResult": {
+     "status": "Ready for the next student. Learner progress on this device was cleared; teacher settings and question banks were kept.",
+     "gold": 100,
+     "done": {},
+     "d": 1,
+     "count": 10,
+     "custom": {
+      "0-0-0": [
+       {
+        "uid": "t"
+       }
+      ]
+     },
+     "saved": 100,
+     "overflow": 58
+    },
+    "mqLocked": true,
+    "mrSessionBefore": "playing",
+    "mrTargets": [
+     {
+      "id": "lockteacher",
+      "w": 168,
+      "h": 45
+     },
+     {
+      "id": "nextstudent",
+      "w": 131,
+      "h": 45
+     }
+    ],
+    "mrResult": {
+     "status": "Ready for the next student. The saved adventure and rotation history were cleared; lessons and settings were kept.",
+     "db": {
+      "session": null,
+      "lessons": [
+       "Version 1 · Woodland rescue"
+      ],
+      "rotations": {}
+     },
+     "homeHasContinue": false
+    },
+    "mrLocked": {
+     "unlocked": false,
+     "modal": false
+    },
+    "pianoSettingsOpenWithoutLogin": true,
+    "pianoTargets": [
+     {
+      "id": "nextStudent",
+      "w": 120,
+      "h": 44
+     },
+     {
+      "id": "lockTeacher",
+      "w": 157,
+      "h": 44
+     },
+     {
+      "id": "nextYes",
+      "w": 186,
+      "h": 44
+     },
+     {
+      "id": "nextNo",
+      "w": 77,
+      "h": 44
+     }
+    ],
+    "pianoResult": {
+     "status": "Ready for the next student. Best scores were cleared; play settings were kept.",
+     "saved": {
+      "speed": 55,
+      "lookahead": 3,
+      "labels": true,
+      "sound": true,
+      "volume": 65,
+      "mode": "practice",
+      "level": "all",
+      "genre": "all",
+      "calm": false,
+      "best": {}
+     },
+     "dialogOpen": true
+    }
+   }
+  },
+  {
+   "viewport": "1366x768",
+   "input": "mouse + keyboard",
+   "errors": [],
+   "external": [],
+   "steps": {
+    "homeHeaderTargets": [
+     {
+      "id": "teacherBtn",
+      "w": 79,
+      "h": 36
+     },
+     {
+      "id": "full",
+      "w": 109,
+      "h": 36
+     }
+    ],
+    "panelOpen": {
+     "visible": true,
+     "focus": "tpTitle",
+     "expanded": "true"
+    },
+    "panelTargets": [
+     {
+      "id": "tpNext",
+      "w": 316,
+      "h": 44
+     },
+     {
+      "id": "tpLock",
+      "w": 164,
+      "h": 44
+     },
+     {
+      "id": "tpClose",
+      "w": 77,
+      "h": 44
+     }
+    ],
+    "panelOverflowPx": 0,
+    "confirmFocus": "tpNo",
+    "homeResult": {
+     "text": "Ready for the next student. Student progress was cleared for all 5 games on this page.\n\nMathQuest: student progress cleared. Kept: teacher settings, language, question banks, named setups, topic choices, narrator and companions.\nMystery Rescue: student progress cleared. Kept: lesson versions, words, pictures, challenges, settings and the editor draft.\nLittle Letter Catcher: student progress cleared. Kept: teacher settings, presets, word lists, pictures and recordings (it saves no scores).\nSentence Bridge: student progress cleared. Kept: settings and the sentence bank.\nPiano Parade: student progress cleared. Kept: speed, sound, note names and other play settings.\n\nClose any other tabs where these games are open, or they may save the previous learner’s progress again. Little Word Garden and Silly Story Builder are on other websites and keep their own progress.",
+     "mq": {
+      "lang": "en",
+      "d": 2,
+      "count": 10,
+      "custom": {
+       "0-0-0": [
+        {
+         "uid": "t"
+        }
+       ]
+      },
+      "settingsVersions": {
+       "Mon": {
+        "d": 2
+       }
+      }
+     },
+     "mr": {
+      "schema": 1,
+      "lessons": [
+       {
+        "id": "keep",
+        "name": "Class lesson"
+       }
+      ],
+      "active": "keep",
+      "rotations": {},
+      "questionRotations": {},
+      "session": null
+     },
+     "lc": [
+      "{\"group\":\"short-a\"}",
+      null
+     ],
+     "sb": {
+      "schema": 1,
+      "config": {
+       "min": 3,
+       "max": 9
+      },
+      "profiles": {},
+      "decks": {},
+      "lastProfile": "explorer-1"
+     },
+     "piano": {
+      "speed": 55,
+      "best": {}
+     },
+     "auth": true
+    },
+    "homeLocked": {
+     "hidden": true,
+     "unlocked": false,
+     "focus": "teacherBtn",
+     "live": "Teacher area locked."
+    },
+    "mqLockedShowsLogin": true,
+    "mqWorkshopHiddenWhileLocked": true,
+    "mqPanel": true,
+    "mqTargets": [
+     {
+      "id": "mqLockTeacher",
+      "w": 175,
+      "h": 44
+     },
+     {
+      "id": "mqNextStudent",
+      "w": 135,
+      "h": 44
+     }
+    ],
+    "mqResult": {
+     "status": "Ready for the next student. Learner progress on this device was cleared; teacher settings and question banks were kept.",
+     "gold": 100,
+     "done": {},
+     "d": 1,
+     "count": 10,
+     "custom": {
+      "0-0-0": [
+       {
+        "uid": "t"
+       }
+      ]
+     },
+     "saved": 100,
+     "overflow": 0
+    },
+    "mqLocked": true,
+    "mrSessionBefore": "playing",
+    "mrTargets": [
+     {
+      "id": "lockteacher",
+      "w": 168,
+      "h": 45
+     },
+     {
+      "id": "nextstudent",
+      "w": 131,
+      "h": 45
+     }
+    ],
+    "mrResult": {
+     "status": "Ready for the next student. The saved adventure and rotation history were cleared; lessons and settings were kept.",
+     "db": {
+      "session": null,
+      "lessons": [
+       "Version 1 · Woodland rescue"
+      ],
+      "rotations": {}
+     },
+     "homeHasContinue": false
+    },
+    "mrLocked": {
+     "unlocked": false,
+     "modal": false
+    },
+    "pianoSettingsOpenWithoutLogin": true,
+    "pianoTargets": [
+     {
+      "id": "nextStudent",
+      "w": 145,
+      "h": 46
+     },
+     {
+      "id": "lockTeacher",
+      "w": 186,
+      "h": 46
+     },
+     {
+      "id": "nextYes",
+      "w": 220,
+      "h": 46
+     },
+     {
+      "id": "nextNo",
+      "w": 96,
+      "h": 46
+     }
+    ],
+    "pianoResult": {
+     "status": "Ready for the next student. Best scores were cleared; play settings were kept.",
+     "saved": {
+      "speed": 55,
+      "lookahead": 3,
+      "labels": true,
+      "sound": true,
+      "volume": 65,
+      "mode": "practice",
+      "level": "all",
+      "genre": "all",
+      "calm": false,
+      "best": {}
+     },
+     "dialogOpen": true
+    }
+   }
+  }
+ ]
+}

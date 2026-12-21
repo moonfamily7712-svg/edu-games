@@ -1,0 +1,250 @@
+{
+  "method": "Static source scan; not runtime network capture",
+  "results": [
+    {
+      "file": "games/sentence-bridge/.sites-checkout/dist/app.js",
+      "line": 6,
+      "kind": "storage-write",
+      "sha256": "25e68062533cb8ca8871bc90d4d6f8503f3f58d452bcc28362b0cadd34259e39"
+    },
+    {
+      "file": "games/sentence-bridge/.sites-checkout/dist/app.js",
+      "line": 13,
+      "kind": "speech",
+      "sha256": "25e68062533cb8ca8871bc90d4d6f8503f3f58d452bcc28362b0cadd34259e39"
+    },
+    {
+      "file": "games/sentence-bridge/.sites-checkout/dist/app.js",
+      "line": 27,
+      "kind": "fetch",
+      "sha256": "25e68062533cb8ca8871bc90d4d6f8503f3f58d452bcc28362b0cadd34259e39"
+    },
+    {
+      "file": "games/little-letter-catcher/.sites-checkout/dist/app.js",
+      "line": 14,
+      "kind": "storage-write",
+      "sha256": "0e8332660eae55bc036473caf4a53ed8374fdb583d4d61c06e038c8dd2096b29"
+    },
+    {
+      "file": "games/little-letter-catcher/.sites-checkout/dist/app.js",
+      "line": 153,
+      "kind": "microphone",
+      "sha256": "0e8332660eae55bc036473caf4a53ed8374fdb583d4d61c06e038c8dd2096b29"
+    },
+    {
+      "file": "games/little-letter-catcher/.sites-checkout/dist/style.css",
+      "line": 1,
+      "kind": "external-font",
+      "sha256": "73621aa3b73980f7d572b9fae4ca36180facfedf44e746b4a9412b48b591dd23"
+    },
+    {
+      "file": "games/little-letter-catcher/.sites-checkout/dist/audio-player.js",
+      "line": 10,
+      "kind": "speech",
+      "sha256": "2e1ede80b132123543c6b01555557d7d4fe2f62f128089610b6563c7dc795d4d"
+    },
+    {
+      "file": "games/moons-game-corner/.sites-checkout/dist/index.html",
+      "line": 2,
+      "kind": "external-font",
+      "sha256": "66bc6a14b9971a38aac1135bb74b3bde9b66dcdfa143a9dd3707a00b807d05cc"
+    },
+    {
+      "file": "games/moons-game-corner/.sites-checkout/dist/sentence-bridge/app.js",
+      "line": 6,
+      "kind": "storage-write",
+      "sha256": "25e68062533cb8ca8871bc90d4d6f8503f3f58d452bcc28362b0cadd34259e39"
+    },
+    {
+      "file": "games/moons-game-corner/.sites-checkout/dist/sentence-bridge/app.js",
+      "line": 13,
+      "kind": "speech",
+      "sha256": "25e68062533cb8ca8871bc90d4d6f8503f3f58d452bcc28362b0cadd34259e39"
+    },
+    {
+      "file": "games/moons-game-corner/.sites-checkout/dist/sentence-bridge/app.js",
+      "line": 27,
+      "kind": "fetch",
+      "sha256": "25e68062533cb8ca8871bc90d4d6f8503f3f58d452bcc28362b0cadd34259e39"
+    },
+    {
+      "file": "games/moons-game-corner/.sites-checkout/dist/mystery-rescue/app.js",
+      "line": 14,
+      "kind": "storage-write",
+      "sha256": "486a66bd494d1ea36b0448fbfd62d9950005fdf22636e79a1a331aabd0cf724e"
+    },
+    {
+      "file": "games/moons-game-corner/.sites-checkout/dist/mystery-rescue/app.js",
+      "line": 19,
+      "kind": "speech",
+      "sha256": "486a66bd494d1ea36b0448fbfd62d9950005fdf22636e79a1a331aabd0cf724e"
+    },
+    {
+      "file": "games/moons-game-corner/.sites-checkout/dist/mystery-rescue/app.js",
+      "line": 57,
+      "kind": "storage-write",
+      "sha256": "486a66bd494d1ea36b0448fbfd62d9950005fdf22636e79a1a331aabd0cf724e"
+    },
+    {
+      "file": "games/moons-game-corner/.sites-checkout/dist/mystery-rescue/app.js",
+      "line": 68,
+      "kind": "speech",
+      "sha256": "486a66bd494d1ea36b0448fbfd62d9950005fdf22636e79a1a331aabd0cf724e"
+    },
+    {
+      "file": "games/moons-game-corner/.sites-checkout/dist/letter-catcher/app.js",
+      "line": 7,
+      "kind": "storage-write",
+      "sha256": "6cdd4cf9b1b130dbf99bfb3c5e8bcf6cd8e12a400b48d7c682721de74e69f7d9"
+    },
+    {
+      "file": "games/moons-game-corner/.sites-checkout/dist/letter-catcher/app.js",
+      "line": 13,
+      "kind": "speech",
+      "sha256": "6cdd4cf9b1b130dbf99bfb3c5e8bcf6cd8e12a400b48d7c682721de74e69f7d9"
+    },
+    {
+      "file": "games/moons-game-corner/.sites-checkout/dist/letter-catcher/app.js",
+      "line": 45,
+      "kind": "microphone",
+      "sha256": "6cdd4cf9b1b130dbf99bfb3c5e8bcf6cd8e12a400b48d7c682721de74e69f7d9"
+    },
+    {
+      "file": "games/moons-game-corner/.sites-checkout/dist/letter-catcher/style.css",
+      "line": 1,
+      "kind": "external-font",
+      "sha256": "f5d438ee5168dceb6bed125331b24b0df2d4f17983068d30ec329bc5c67d0f64"
+    },
+    {
+      "file": "games/moons-game-corner/.sites-checkout/dist/piano/app.js",
+      "line": 6,
+      "kind": "storage-write",
+      "sha256": "060312558cabcab8248d63d9579a47119e5b024a5c03b79a9362d863249b4617"
+    },
+    {
+      "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/audio.js",
+      "line": 16,
+      "kind": "speech",
+      "sha256": "2b1e5fe7ee1f4a6115884f69fe592aed887d6232761f96d77a60af3ed439947d"
+    },
+    {
+      "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/style.css",
+      "line": 1,
+      "kind": "external-font",
+      "sha256": "a24eb692ce02996dd4d70a9d08676b61be9bbefc789254c171483990a391d047"
+    },
+    {
+      "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/prototype.js",
+      "line": 3,
+      "kind": "storage-write",
+      "sha256": "bb092d57f4127900a897881c23d6f6d40ad5918c60b1d575e6aeb3bd62c1b9ac"
+    },
+    {
+      "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/adventure.js",
+      "line": 9,
+      "kind": "storage-write",
+      "sha256": "92710e5fb781f0379be1a8de58ef400ecdd8a9ff10aa8636ec65088049d56ea4"
+    },
+    {
+      "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/adventure.js",
+      "line": 29,
+      "kind": "speech",
+      "sha256": "92710e5fb781f0379be1a8de58ef400ecdd8a9ff10aa8636ec65088049d56ea4"
+    },
+    {
+      "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/story.js",
+      "line": 35,
+      "kind": "speech",
+      "sha256": "d254bf4631ae2baa92947ab3d30dccb786cae262d53bc1767e42b86c0f6acb8e"
+    },
+    {
+      "file": "games/moons-game-corner/.sites-checkout/dist/mathquest/original/MathQuest.html",
+      "line": 3,
+      "kind": "storage-write",
+      "sha256": "b79203810933e3fd49f822715ab7052f20012931d0849b045868fbf33eb64ab5"
+    },
+    {
+      "file": "games/silly-story-builder/.sites-checkout/dist/speech.js",
+      "line": 71,
+      "kind": "speech",
+      "sha256": "faab456464748e1648893d6141ef84261c2c3d3638bb3c9b0dc8586ce89e7e58"
+    },
+    {
+      "file": "games/silly-story-builder/.sites-checkout/dist/index.html",
+      "line": 2,
+      "kind": "external-font",
+      "sha256": "47a7e90b0cab6e82311e954676b1f997978791e9d223d543e6175a11eb00d4da"
+    },
+    {
+      "file": "games/silly-story-builder/.sites-checkout/dist/index.html",
+      "line": 41,
+      "kind": "storage-write",
+      "sha256": "47a7e90b0cab6e82311e954676b1f997978791e9d223d543e6175a11eb00d4da"
+    },
+    {
+      "file": "games/silly-story-builder/.sites-checkout/dist/index.html",
+      "line": 67,
+      "kind": "storage-write",
+      "sha256": "47a7e90b0cab6e82311e954676b1f997978791e9d223d543e6175a11eb00d4da"
+    },
+    {
+      "file": "games/silly-story-builder/.sites-checkout/dist/index.html",
+      "line": 71,
+      "kind": "storage-write",
+      "sha256": "47a7e90b0cab6e82311e954676b1f997978791e9d223d543e6175a11eb00d4da"
+    },
+    {
+      "file": "games/little-word-garden/.sites-checkout/dist/index.html",
+      "line": 26,
+      "kind": "storage-write",
+      "sha256": "c59cc6ec0041e595a7832bff8ef6cf722ec631d5b2cd4d62ca039c1056117d4b"
+    },
+    {
+      "file": "games/little-word-garden/.sites-checkout/dist/index.html",
+      "line": 33,
+      "kind": "speech",
+      "sha256": "c59cc6ec0041e595a7832bff8ef6cf722ec631d5b2cd4d62ca039c1056117d4b"
+    },
+    {
+      "file": "games/little-word-garden/.sites-checkout/dist/index.html",
+      "line": 89,
+      "kind": "storage-write",
+      "sha256": "c59cc6ec0041e595a7832bff8ef6cf722ec631d5b2cd4d62ca039c1056117d4b"
+    },
+    {
+      "file": "games/little-word-garden/.sites-checkout/dist/index.html",
+      "line": 93,
+      "kind": "storage-write",
+      "sha256": "c59cc6ec0041e595a7832bff8ef6cf722ec631d5b2cd4d62ca039c1056117d4b"
+    },
+    {
+      "file": "games/little-word-garden/.sites-checkout/dist/index.html",
+      "line": 123,
+      "kind": "speech",
+      "sha256": "c59cc6ec0041e595a7832bff8ef6cf722ec631d5b2cd4d62ca039c1056117d4b"
+    },
+    {
+      "file": "games/little-word-garden/.sites-checkout/dist/index.html",
+      "line": 141,
+      "kind": "speech",
+      "sha256": "c59cc6ec0041e595a7832bff8ef6cf722ec631d5b2cd4d62ca039c1056117d4b"
+    },
+    {
+      "file": "games/little-word-garden/.sites-checkout/dist/index.html",
+      "line": 144,
+      "kind": "speech",
+      "sha256": "c59cc6ec0041e595a7832bff8ef6cf722ec631d5b2cd4d62ca039c1056117d4b"
+    },
+    {
+      "file": "games/little-word-garden/.sites-checkout/dist/assets/garden-feedback.js",
+      "line": 33,
+      "kind": "storage-write",
+      "sha256": "67c444cb8c587dc39ab17318628078b93327a17adee72fcf5e94338769b3b7e3"
+    }
+  ],
+  "rule_inputs": {
+    "AGENTS.md": "8376a4d962cae587d365b6961e60ff05badf826ac3c7044987e049df7e3e1049",
+    "studio/POLICY.md": "a1584bef8740cd22efda9fd52c19d41a4fe3b73cfb8da98489f0696e7e1e8b47",
+    ".claude/agents/safety-privacy-reviewer.md": "eb5a3a3a6949611ad0a7aaf96f4049f486d39c8a9e89e16aa12de9fac7292cf7"
+  }
+}

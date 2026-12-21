@@ -1,0 +1,10 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const repo=path.resolve(__dirname,'../../../../games/moons-game-corner/.sites-checkout');
+const source=fs.readFileSync(path.join(repo,'tests/piano-controls.test.cjs'),'utf8').split("test('physical key events")[0];
+const harness=new Function('require','__dirname',source+';return harness;')(require,path.join(repo,'tests'));
+const h=harness();h.run("start(PIANO_SONGS.find(s=>s.id==='canon'))");h.advance(3100);h.key('keydown','KeyD');
+const before=JSON.parse(h.run('JSON.stringify({hits:game.hits,score:game.score,streak:game.streak,note:game.notes[0]})'));
+h.advance(100);h.key('keydown','Space');
+const after=JSON.parse(h.run('JSON.stringify({paused,score:game.score,streak:game.streak,note:game.notes[0]})'));
+assert.equal(before.note.hold,true);assert.equal(before.note.done,false);assert.equal(after.paused,true);assert.equal(after.note.miss,true);assert.equal(after.note.done,true);assert.equal(after.streak,0);
+console.log(JSON.stringify({finding:'Pause prematurely marks a held note as missed and resets streak',before,after},null,2));

@@ -1,0 +1,10 @@
+{
+  "note": "Original imported baseline only; current source includes local improvements without Git history.",
+  "commits": {
+    "sentence-bridge": "fa4794e887300edcc172dd6fbc0d42976b2a8bd0",
+    "little-word-garden": "a96dc670dd8d28f1b5b12c5609d1ab335d041da6",
+    "silly-story-builder": "1f637619c6a2e8d0bafd5a0e824e17d0b9c6b0a6",
+    "little-letter-catcher": "83de5689d3871cb68a8a458eb2997eabfb9a039e",
+    "moons-game-corner": "5ee225592367771965e24b379232dca08f9be78d"
+  }
+}

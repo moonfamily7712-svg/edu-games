@@ -1,0 +1,14 @@
+[
+  {
+    "script": "tests/mathquest-improvements.test.cjs",
+    "exit_code": 0,
+    "stdout": "PASS: hint-aware independent evidence, legacy migration, rendered dashboard, retry/hint independence, focused-button Space, real map jump, chart/polygon alternatives and guided saved-story route.\n",
+    "stderr": ""
+  },
+  {
+    "script": "tests/mathquest-overworld.test.cjs",
+    "exit_code": 0,
+    "stdout": "PASS: movement, jump physics/no double jump, platform landings, touch auto-walk to elevated quests, story routing, side-quest routing, sequential locks, automatic next-world exit, final village exit, saved positions, and cleanup.\n",
+    "stderr": ""
+  }
+]

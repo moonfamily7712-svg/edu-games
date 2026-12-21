@@ -1,0 +1,272 @@
+[
+  {
+    "repo": "games/little-letter-catcher/.sites-checkout",
+    "command": "node check-improvements.cjs",
+    "exit_code": 0,
+    "seconds": 1.77,
+    "stdout": "Passed: denied tutorial storage, anonymous explorer choices, untimed keyboard/button spelling, zero life/time penalties, pause, duplicate completion, replay, live instructions, and full bundled parity.\n",
+    "stderr": "",
+    "test_sha256": "97aa4ff065d30e1563d4f981d917259b7ebec9088c398a6b85485b575f111476"
+  },
+  {
+    "repo": "games/little-letter-catcher/.sites-checkout",
+    "command": "node check-rounds.cjs",
+    "exit_code": 0,
+    "seconds": 2.31,
+    "stdout": "Passed: eight guided rounds with speech/audio stuck after round two, bounded recovery, replay/session isolation, missed-letter timer isolation, falling-letter motion, separated alphabet waves, free mode, duplicate submission guard, and word-goal completion.\n",
+    "stderr": "",
+    "test_sha256": "15d9aa439edf6d5460860f0bbf29ed5a80925f74ccfb541630e402ec4b1648f4"
+  },
+  {
+    "repo": "games/little-word-garden/.sites-checkout",
+    "command": "node check-continuous-practice.cjs",
+    "exit_code": 0,
+    "seconds": 2.59,
+    "stdout": "Passed: 10 distinct consecutive questions, single and mixed skills, balanced rotation, spelling and compound paths, summary/continue, pause/resume same question, empty-choice validation, and return to full adventure.\n",
+    "stderr": "",
+    "test_sha256": "1917621b7f41fc9b9d6557bd93c5315ed1b087caabc0b314c31a2586c0b96fb1"
+  },
+  {
+    "repo": "games/little-word-garden/.sites-checkout",
+    "command": "node check-feedback.cjs",
+    "exit_code": 0,
+    "seconds": 1.2,
+    "stdout": "Passed: inline-script syntax, correct/wrong sound routes, five answer integration points, final-gate celebration hook, single-fire victory, animated confetti, replay cleanup, mute behavior, reduced motion, WAV assets, and default/custom avatar handling.\n",
+    "stderr": "",
+    "test_sha256": "64bc727576ac590748374ebb4e0772f9236f3614c60df7fb531e3447c97b1bc7"
+  },
+  {
+    "repo": "games/little-word-garden/.sites-checkout",
+    "command": "node check-helping-verbs.cjs",
+    "exit_code": 0,
+    "seconds": 2.15,
+    "stdout": "Passed: 36 helping-verb items, existing categories, three sentence bands, answer formats, teacher-content preservation, one-time migration and no reappearance of removed rows.\n",
+    "stderr": "",
+    "test_sha256": "52fdb33a45f3466232ab4671571a80c1b342407cb7c1b6ec7c1132b243229c2b"
+  },
+  {
+    "repo": "games/little-word-garden/.sites-checkout",
+    "command": "node check-learning-support.cjs",
+    "exit_code": 0,
+    "seconds": 3.0,
+    "stdout": "Passed: concept classification, foundation/all presets, persisted filters with advanced content retained, short-session completion, first-attempt/help separation, summary and slot/question/answer focus.\n",
+    "stderr": "",
+    "test_sha256": "87506ba52272ef7594b637346c82957272f4678330a23ced49c72ec74063b77f"
+  },
+  {
+    "repo": "games/little-word-garden/.sites-checkout",
+    "command": "node check-picture-compounds.cjs",
+    "exit_code": 0,
+    "seconds": 0.6,
+    "stdout": "Passed: 29 picture-only compounds, butterfly art mapping, no written-part hints or answer illustrations, distinct deck IDs, choices, syllable filters, custom emoji pairs, and invalid custom-picture rejection.\n",
+    "stderr": "",
+    "test_sha256": "7de73f420161ddd5b61c1e2980cba7b714f4a18aab5d7c1d1ebca9e8ae8a351b"
+  },
+  {
+    "repo": "games/little-word-garden/.sites-checkout",
+    "command": "node check-quantifiers.cjs",
+    "exit_code": 0,
+    "seconds": 0.62,
+    "stdout": "Passed: 24 balanced quantifier questions, unchanged categories, all sentence bands, saved teacher content and filters, one-time migration without duplicates, and preserved teacher removals.\n",
+    "stderr": "",
+    "test_sha256": "8677a67daae19cf87e112f473c3d4f9fac84c0e007868f70203a1c40ccac6617"
+  },
+  {
+    "repo": "games/little-word-garden/.sites-checkout",
+    "command": "node check-skill-options.cjs",
+    "exit_code": 0,
+    "seconds": 0.86,
+    "stdout": "Passed: full script startup, six seals, separate compound answers, filtered save/reload, hidden inactive objects, five-round practice, long-only questions, and invalid settings rejection.\nPassed: complete 30-puzzle adventure, all five gate transitions, legacy backup migration, staged import/save, syllable-filtered compounds, and complete compound-only practice.\n",
+    "stderr": "",
+    "test_sha256": "277c7a5b5606bd84ad8f82f3e61a8a7e699a7ffc0d0a34d4b19c72f98b3342ee"
+  },
+  {
+    "repo": "games/moons-game-corner/.sites-checkout",
+    "command": "node check-rescue-improvements.mjs",
+    "exit_code": 0,
+    "seconds": 0.61,
+    "stdout": "PASS: all260 mysteries have valid clue-linked tasks; first-try/help/legacy summaries, synonyms, debounced draft saves and page-exit flush.\n",
+    "stderr": "",
+    "test_sha256": "8336183f80d0443e9c70a72080f98aa2ba82baea7f7bd5c21fdb26793b0433c4"
+  },
+  {
+    "repo": "games/moons-game-corner/.sites-checkout",
+    "command": "node check-rescue.mjs",
+    "exit_code": 0,
+    "seconds": 0.92,
+    "stdout": "Passed: 260 unique words, 13 categories, full-cycle nonrepeat rotation, restart persistence, category reconciliation, accepted answers, 4-choice rounds, zoom stages, hint thresholds, 46 valid questions, and import validation.\nPassed: category-switch regression and unsafe image import rejection.\n",
+    "stderr": "",
+    "test_sha256": "bc3b5d4999b0e4ea2048768f6120ae7e9764f02a429eee09ba4bbad1b42c3066"
+  },
+  {
+    "repo": "games/moons-game-corner/.sites-checkout",
+    "command": "node tests/mathquest-art.test.cjs",
+    "exit_code": 0,
+    "seconds": 0.33,
+    "stdout": "PASS: eight isolated character crop regions, unique clip IDs, contained proportions, and safe padding.\n",
+    "stderr": "",
+    "test_sha256": "8e5c559b6240fd6f78c625f7ce29b699a4082400a8d405eeddb4291bf3c758e7"
+  },
+  {
+    "repo": "games/moons-game-corner/.sites-checkout",
+    "command": "node tests/mathquest-audio.test.cjs",
+    "exit_code": 0,
+    "seconds": 0.59,
+    "stdout": "PASS: gesture unlock, shared suspended-context resume, sound/mute settings, music start/stop, synchronous bilingual speech, matching-language voice fallback, retained utterances, story completion, explicit audio test, and background cleanup.\n",
+    "stderr": "",
+    "test_sha256": "826e422d9a1abbdacf4aa9ee9ee50bb05744e81c064797b2e26be7d651d2d805"
+  },
+  {
+    "repo": "games/moons-game-corner/.sites-checkout",
+    "command": "node tests/mathquest-audit-state.test.cjs",
+    "exit_code": 0,
+    "seconds": 0.69,
+    "stdout": "PASS: refreshed built-in checkpoints/review, unchanged score and completion counters, preserved teacher content, question-specific charts, missing-data masking, and two-graph comparison.\n",
+    "stderr": "",
+    "test_sha256": "c7459f02df365b451b56f62de9494b448386d9df65ebcc4a6d4a49d3fd7b73bd"
+  },
+  {
+    "repo": "games/moons-game-corner/.sites-checkout",
+    "command": "node tests/mathquest-content-audit.test.cjs",
+    "exit_code": 0,
+    "seconds": 3.37,
+    "stdout": "PASS: independently recomputed 19200 generated answers from prompts/data, 36 manually cross-checked authored answers, incorrect-answer rejection, sequence indexing, and polygon validity.\n",
+    "stderr": "",
+    "test_sha256": "3e35b740bed749e3e83271cdbf85d4be0927181ebd2bf57eebac1ce94b01c244"
+  },
+  {
+    "repo": "games/moons-game-corner/.sites-checkout",
+    "command": "node tests/mathquest-expansion.test.cjs",
+    "exit_code": 0,
+    "seconds": 3.39,
+    "stdout": "PASS: 10,800 unique generated variations, 36 authored items, 1,800 solved puzzle cases, math invariants, supplementary rewards, analytics, checkpoints, story isolation, rotation, village movement and saving.\n",
+    "stderr": "",
+    "test_sha256": "8fa29ddbea706c4c1c91c663096d8539a538ada18fe13dcd9625541a011c99be"
+  },
+  {
+    "repo": "games/moons-game-corner/.sites-checkout",
+    "command": "node tests/mathquest-improvements.test.cjs",
+    "exit_code": 0,
+    "seconds": 0.6,
+    "stdout": "PASS: hint-aware independent evidence, legacy migration, rendered dashboard, retry/hint independence, focused-button Space, real map jump, chart/polygon alternatives and guided saved-story route.\n",
+    "stderr": "",
+    "test_sha256": "07ebac8e79925f5c8b12c5b341998224d9d182d1959e2a0bb059daa55223631e"
+  },
+  {
+    "repo": "games/moons-game-corner/.sites-checkout",
+    "command": "node tests/mathquest-learning.test.cjs",
+    "exit_code": 0,
+    "seconds": 1.06,
+    "stdout": "PASS: one-time introductions, replay/help, timer pause/resume, lesson and generated topic exclusions, no-reward story skips, incorrect-answer animation, interactive puzzle flow, collision-only automatic exits, short bilingual scenes, and saved settings.\n",
+    "stderr": "",
+    "test_sha256": "afac5deeb1bc0146a3fb30b91af02d1300e5c114727831dc62ff6c731c00d820"
+  },
+  {
+    "repo": "games/moons-game-corner/.sites-checkout",
+    "command": "node tests/mathquest-levels.test.cjs",
+    "exit_code": 0,
+    "seconds": 1.15,
+    "stdout": "PASS: five-question gates, checkpoint migration, all three player difficulties, fixed set difficulty after reload, teacher count overrides, beginner consistency, 600 accurate generated polygons, and 181 angle rays.\n",
+    "stderr": "",
+    "test_sha256": "757f32dc7a1ea96834c3147884416349a31b7ff5290c8cd9b96498246119f40a"
+  },
+  {
+    "repo": "games/moons-game-corner/.sites-checkout",
+    "command": "node tests/mathquest-overworld.test.cjs",
+    "exit_code": 0,
+    "seconds": 0.63,
+    "stdout": "PASS: movement, jump physics/no double jump, platform landings, touch auto-walk to elevated quests, story routing, side-quest routing, sequential locks, automatic next-world exit, final village exit, saved positions, and cleanup.\n",
+    "stderr": "",
+    "test_sha256": "ec2092340459e0ef375cfb608c313a666af272d3cb63735f9211b5dd85779a63"
+  },
+  {
+    "repo": "games/moons-game-corner/.sites-checkout",
+    "command": "node tests/mathquest-place.test.cjs",
+    "exit_code": 0,
+    "seconds": 0.74,
+    "stdout": "PASS: 7 versus 7,000 rejection/acceptance, zero, 180 digit/value questions, bilingual hints and solutions, distinct teaching examples, saved-checkpoint refresh, and recovered prototype wording.\n",
+    "stderr": "",
+    "test_sha256": "fc0da3c14eda88522f81ad39edb7a0433f6bda6d6079f05587fcd5b269669fff"
+  },
+  {
+    "repo": "games/moons-game-corner/.sites-checkout",
+    "command": "node tests/mathquest-progression.test.cjs",
+    "exit_code": 0,
+    "seconds": 7.54,
+    "stdout": "PASS: 102 generated pool progressions, overlapping small steps, five first-try mastery gate, mistakes/hints, level caps, saved progression/rewards, bounded automatic review, teacher filters, and 18 mathematically checked place-value transition questions.\n",
+    "stderr": "",
+    "test_sha256": "e9430e7673f526b6b94d80c5fa34d3297de0eadae72a8fa34618282b1a0dd0a6"
+  },
+  {
+    "repo": "games/moons-game-corner/.sites-checkout",
+    "command": "node tests/mathquest-story.test.cjs",
+    "exit_code": 0,
+    "seconds": 0.62,
+    "stdout": "PASS: 32 scenes, bilingual content, 28 unique lesson gates, six crystals, full story completion, locked progression, interaction choices, rewards, resume before/after answers, multi-question scenes, free-practice isolation, and village preservation.\n",
+    "stderr": "",
+    "test_sha256": "9b01748ef3ee3958f93e4b20249d1720b6e5b9af3d76732ee888fe9b2f4a6152"
+  },
+  {
+    "repo": "games/moons-game-corner/.sites-checkout",
+    "command": "node tests/mathquest.test.cjs",
+    "exit_code": 0,
+    "seconds": 1.89,
+    "stdout": "PASS: 8,400 pool items, geometry validity, answer formats, rewards, penalties, rotation, progression, village inventory, crafting, and question validation.\n",
+    "stderr": "",
+    "test_sha256": "f50360369366fa76a3e7588e54eddf84b8155a18d82ec464a05f5095839699f3"
+  },
+  {
+    "repo": "games/moons-game-corner/.sites-checkout",
+    "command": "node tests/piano-controls.test.cjs",
+    "exit_code": 0,
+    "seconds": 1.67,
+    "stdout": "\u2714 physical key events score, ignore repeats, release holds, and pause/resume (67.290685ms)\n\u2714 touch and keyboard can combine on a chord and release independently (30.401845ms)\n\u2714 typing in the song search never plays notes, and settings block shortcuts (37.15166ms)\n\u2714 pause freezes a held note until re-pressed without a duplicate onset or penalty (48.221266ms)\n\u2714 suspended chords wait for every held key to be re-established (85.310238ms)\n\u2714 Space on a native focused piano button is not stolen by global pause (56.368544ms)\n\u2714 text cues identify target pitches and suspended chords; practice never claims timing perfection (56.856854ms)\n\u2714 settings pause and repeated pause cannot consume pending holds (84.426342ms)\n\u2714 window blur and hidden tab pause active holds without grading them (63.874509ms)\n\u2714 result summary separates key starts, long holds and timing evidence (47.413894ms)\n\u2714 calm practice draws steady cards and keeps the named learning target (23.875783ms)\n\u2139 tests 11\n\u2139 suites 0\n\u2139 pass 11\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 846.989868\n",
+    "stderr": "",
+    "test_sha256": "e446b355b39209cc0744fd6101cc8b3c0f31afa6df942b19af4a51bceee824d3"
+  },
+  {
+    "repo": "games/moons-game-corner/.sites-checkout",
+    "command": "node tests/piano.test.cjs",
+    "exit_code": 0,
+    "seconds": 2.44,
+    "stdout": "\u2714 all 60 selections have playable notes and sequential nonoverlapping events (62.400933ms)\n\u2714 practice gates each chord until all fingers have played (0.78934ms)\n\u2714 practice waits, rhythm marks misses and can finish (40.49787ms)\n\u2714 short releases lose hold bonus, successful holds finish once (0.643462ms)\n\u2714 every song completes in both modes with perfect touches and releases (97.275736ms)\n\u2714 keyboard covers every piano key with unique physical codes (27.685841ms)\n\u2714 Canon is available as a melody and a separately labelled harmony arrangement (1.369617ms)\n\u2139 tests 7\n\u2139 suites 0\n\u2139 pass 7\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 376.228814\n",
+    "stderr": "",
+    "test_sha256": "80b2e325afa643f437fad8bf1d48a0b6f2227602260d314905b975f2086f3628"
+  },
+  {
+    "repo": "games/sentence-bridge/.sites-checkout",
+    "command": "node check-game.cjs",
+    "exit_code": 0,
+    "seconds": 11.21,
+    "stdout": "Passed: all 84 bilingual items, word-count coverage 3\u201315, unique multiple-choice answers, blank choices, punctuation/spacing normalization, alternative translations, placement thresholds, level promotion, all three full lessons, review handling, saved profiles, teacher validation, and range settings.\n",
+    "stderr": "",
+    "test_sha256": "ed9be52e9b69cac01f5f2588eab8942f9a1d4edfaac281cad151cd7d56df469b"
+  },
+  {
+    "repo": "games/sentence-bridge/.sites-checkout",
+    "command": "node check-improvements.cjs",
+    "exit_code": 0,
+    "seconds": 3.19,
+    "stdout": "Passed: pending/accept/reject/double-review counts, current-result alternative, placement pending, zero-denominator progression, legacy name removal with preserved aggregates, content-only export, save failure honesty, deletion, authored contrast answers, targeted hints, and required-input announcement.\n",
+    "stderr": "",
+    "test_sha256": "018b654e4ad988397ccbeaadec62ea22c96cc7fa05781ba89fac6e09eab67113"
+  },
+  {
+    "repo": "games/sentence-bridge/.sites-checkout",
+    "command": "node check-korean-review.cjs",
+    "exit_code": 0,
+    "seconds": 3.28,
+    "stdout": "Passed: all 84 reviewed pairs, 62 revised models, removed four invalid adjective forms, unchanged sentence lengths, tense/quantity/time/place checks, matching Korean word banks, unique choice answers, saved-default migration, retained teacher edits, and idempotent updates.\n",
+    "stderr": "",
+    "test_sha256": "00fb78215843e6a10a63059017099af992107d073a5f3ffcc97554220465f301"
+  },
+  {
+    "repo": "games/silly-story-builder/.sites-checkout",
+    "command": "node tests/improvements.test.cjs",
+    "exit_code": 0,
+    "seconds": 1.06,
+    "stdout": "PASS: actual renderer a/an examples; teacher sound overrides; multi-context/reload drafts; revision role check and story update; denied/invalid storage; all60 built-in stories retain sentences/prompts. VM DOM harness, not a browser.\n",
+    "stderr": "",
+    "test_sha256": "8ac2a4a84a40c3ea4e9137ba6f2f211c93f798df8e0841dbb5e68ba3d1b0b685"
+  }
+]
