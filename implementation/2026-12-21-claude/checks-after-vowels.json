@@ -196,7 +196,7 @@
       "exit_code": 0,
       "stdout": "Passed: 24 balanced quantifier questions, unchanged categories, all sentence bands, saved teacher content and filters, one-time migration without duplicates, and preserved teacher removals.\n",
       "stderr": "",
-      "seconds": 0.06
+      "seconds": 0.07
     },
     {
       "group": "regression",
@@ -232,7 +232,7 @@
       "exit_code": 0,
       "stdout": "Passed: full script startup, six seals, separate compound answers, filtered save/reload, hidden inactive objects, five-round practice, long-only questions, and invalid settings rejection.\nPassed: complete 30-puzzle adventure, all five gate transitions, legacy backup migration, staged import/save, syllable-filtered compounds, and complete compound-only practice.\n",
       "stderr": "",
-      "seconds": 0.14
+      "seconds": 0.15
     },
     {
       "group": "regression",
@@ -244,7 +244,7 @@
       "exit_code": 0,
       "stdout": "PASS: teacher-auth.js byte-identical and loaded second; header and mode-menu entries gated; real create/lock/wrong/login; expired-session click guard; Next student clears checkpoint and Remember only, keeps categories/effects/decks/login, locks and fresh-starts; cancel; honest delete failure; fail-closed without the module. VM harness, not a browser.\n",
       "stderr": "",
-      "seconds": 0.19
+      "seconds": 0.2
     },
     {
       "group": "syntax",
@@ -434,7 +434,7 @@
       "exit_code": 0,
       "stdout": "PASS: refreshed built-in checkpoints/review, unchanged score and completion counters, preserved teacher content, question-specific charts, missing-data masking, and two-graph comparison.\n",
       "stderr": "",
-      "seconds": 0.06
+      "seconds": 0.07
     },
     {
       "group": "regression",
@@ -446,7 +446,7 @@
       "exit_code": 0,
       "stdout": "PASS: independently recomputed 19200 generated answers from prompts/data, 36 manually cross-checked authored answers, incorrect-answer rejection, sequence indexing, and polygon validity.\n",
       "stderr": "",
-      "seconds": 0.25
+      "seconds": 0.26
     },
     {
       "group": "regression",
@@ -518,7 +518,7 @@
       "exit_code": 0,
       "stdout": "PASS: five-question gates, checkpoint migration, all three player difficulties, fixed set difficulty after reload, teacher count overrides, beginner consistency, 600 accurate generated polygons, and 181 angle rays.\n",
       "stderr": "",
-      "seconds": 0.08
+      "seconds": 0.09
     },
     {
       "group": "regression",
@@ -542,7 +542,7 @@
       "exit_code": 0,
       "stdout": "PASS: 7 versus 7,000 rejection/acceptance, zero, 180 digit/value questions, bilingual hints and solutions, distinct teaching examples, saved-checkpoint refresh, and recovered prototype wording.\n",
       "stderr": "",
-      "seconds": 0.06
+      "seconds": 0.07
     },
     {
       "group": "regression",
@@ -554,7 +554,7 @@
       "exit_code": 0,
       "stdout": "PASS: 102 generated pool progressions, overlapping small steps, five first-try mastery gate, mistakes/hints, level caps, saved progression/rewards, bounded automatic review, teacher filters, and 18 mathematically checked place-value transition questions.\n",
       "stderr": "",
-      "seconds": 0.61
+      "seconds": 0.63
     },
     {
       "group": "regression",
@@ -578,7 +578,7 @@
       "exit_code": 0,
       "stdout": "PASS: 8,400 pool items, geometry validity, answer formats, rewards, penalties, rotation, progression, village inventory, crafting, and question validation.\n",
       "stderr": "",
-      "seconds": 0.09
+      "seconds": 0.1
     },
     {
       "group": "regression",
@@ -588,7 +588,7 @@
         "tests/piano-controls.test.cjs"
       ],
       "exit_code": 0,
-      "stdout": "TAP version 13\n# Subtest: physical key events score, ignore repeats, release holds, and pause/resume\nok 1 - physical key events score, ignore repeats, release holds, and pause/resume\n  ---\n  duration_ms: 7.126508\n  type: 'test'\n  ...\n# Subtest: touch and keyboard can combine on a chord and release independently\nok 2 - touch and keyboard can combine on a chord and release independently\n  ---\n  duration_ms: 2.458555\n  type: 'test'\n  ...\n# Subtest: typing in the song search never plays notes, and settings block shortcuts\nok 3 - typing in the song search never plays notes, and settings block shortcuts\n  ---\n  duration_ms: 4.279187\n  type: 'test'\n  ...\n# Subtest: pause freezes a held note until re-pressed without a duplicate onset or penalty\nok 4 - pause freezes a held note until re-pressed without a duplicate onset or penalty\n  ---\n  duration_ms: 2.781294\n  type: 'test'\n  ...\n# Subtest: suspended chords wait for every held key to be re-established\nok 5 - suspended chords wait for every held key to be re-established\n  ---\n  duration_ms: 2.342607\n  type: 'test'\n  ...\n# Subtest: Space on a native focused piano button is not stolen by global pause\nok 6 - Space on a native focused piano button is not stolen by global pause\n  ---\n  duration_ms: 3.293604\n  type: 'test'\n  ...\n# Subtest: text cues identify target pitches and suspended chords; practice never claims timing perfection\nok 7 - text cues identify target pitches and suspended chords; practice never claims timing perfection\n  ---\n  duration_ms: 3.070029\n  type: 'test'\n  ...\n# Subtest: settings pause and repeated pause cannot consume pending holds\nok 8 - settings pause and repeated pause cannot consume pending holds\n  ---\n  duration_ms: 3.963216\n  type: 'test'\n  ...\n# Subtest: window blur and hidden tab pause active holds without grading them\nok 9 - window blur and hidden tab pause active holds without grading them\n  ---\n  duration_ms: 5.302037\n  type: 'test'\n  ...\n# Subtest: result summary separates key starts, long holds and timing evidence\nok 10 - result summary separates key starts, long holds and timing evidence\n  ---\n  duration_ms: 2.033301\n  type: 'test'\n  ...\n# Subtest: calm practice draws steady cards and keeps the named learning target\nok 11 - calm practice draws steady cards and keeps the named learning target\n  ---\n  duration_ms: 2.499777\n  type: 'test'\n  ...\n1..11\n# tests 11\n# suites 0\n# pass 11\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 59.102441\n",
+      "stdout": "TAP version 13\n# Subtest: physical key events score, ignore repeats, release holds, and pause/resume\nok 1 - physical key events score, ignore repeats, release holds, and pause/resume\n  ---\n  duration_ms: 8.004584\n  type: 'test'\n  ...\n# Subtest: touch and keyboard can combine on a chord and release independently\nok 2 - touch and keyboard can combine on a chord and release independently\n  ---\n  duration_ms: 2.714285\n  type: 'test'\n  ...\n# Subtest: typing in the song search never plays notes, and settings block shortcuts\nok 3 - typing in the song search never plays notes, and settings block shortcuts\n  ---\n  duration_ms: 4.50775\n  type: 'test'\n  ...\n# Subtest: pause freezes a held note until re-pressed without a duplicate onset or penalty\nok 4 - pause freezes a held note until re-pressed without a duplicate onset or penalty\n  ---\n  duration_ms: 3.273934\n  type: 'test'\n  ...\n# Subtest: suspended chords wait for every held key to be re-established\nok 5 - suspended chords wait for every held key to be re-established\n  ---\n  duration_ms: 2.413514\n  type: 'test'\n  ...\n# Subtest: Space on a native focused piano button is not stolen by global pause\nok 6 - Space on a native focused piano button is not stolen by global pause\n  ---\n  duration_ms: 3.512958\n  type: 'test'\n  ...\n# Subtest: text cues identify target pitches and suspended chords; practice never claims timing perfection\nok 7 - text cues identify target pitches and suspended chords; practice never claims timing perfection\n  ---\n  duration_ms: 3.308295\n  type: 'test'\n  ...\n# Subtest: settings pause and repeated pause cannot consume pending holds\nok 8 - settings pause and repeated pause cannot consume pending holds\n  ---\n  duration_ms: 4.089178\n  type: 'test'\n  ...\n# Subtest: window blur and hidden tab pause active holds without grading them\nok 9 - window blur and hidden tab pause active holds without grading them\n  ---\n  duration_ms: 5.217198\n  type: 'test'\n  ...\n# Subtest: result summary separates key starts, long holds and timing evidence\nok 10 - result summary separates key starts, long holds and timing evidence\n  ---\n  duration_ms: 2.306686\n  type: 'test'\n  ...\n# Subtest: calm practice draws steady cards and keeps the named learning target\nok 11 - calm practice draws steady cards and keeps the named learning target\n  ---\n  duration_ms: 2.765921\n  type: 'test'\n  ...\n1..11\n# tests 11\n# suites 0\n# pass 11\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 59.786599\n",
       "stderr": "",
       "seconds": 0.09
     },
@@ -600,7 +600,7 @@
         "tests/piano.test.cjs"
       ],
       "exit_code": 0,
-      "stdout": "TAP version 13\n# Subtest: all 60 selections have playable notes and sequential nonoverlapping events\nok 1 - all 60 selections have playable notes and sequential nonoverlapping events\n  ---\n  duration_ms: 3.251924\n  type: 'test'\n  ...\n# Subtest: practice gates each chord until all fingers have played\nok 2 - practice gates each chord until all fingers have played\n  ---\n  duration_ms: 0.389849\n  type: 'test'\n  ...\n# Subtest: practice waits, rhythm marks misses and can finish\nok 3 - practice waits, rhythm marks misses and can finish\n  ---\n  duration_ms: 0.242257\n  type: 'test'\n  ...\n# Subtest: short releases lose hold bonus, successful holds finish once\nok 4 - short releases lose hold bonus, successful holds finish once\n  ---\n  duration_ms: 0.114614\n  type: 'test'\n  ...\n# Subtest: every song completes in both modes with perfect touches and releases\nok 5 - every song completes in both modes with perfect touches and releases\n  ---\n  duration_ms: 6.188925\n  type: 'test'\n  ...\n# Subtest: keyboard covers every piano key with unique physical codes\nok 6 - keyboard covers every piano key with unique physical codes\n  ---\n  duration_ms: 0.326659\n  type: 'test'\n  ...\n# Subtest: Canon is available as a melody and a separately labelled harmony arrangement\nok 7 - Canon is available as a melody and a separately labelled harmony arrangement\n  ---\n  duration_ms: 0.315498\n  type: 'test'\n  ...\n1..7\n# tests 7\n# suites 0\n# pass 7\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 17.668209\n",
+      "stdout": "TAP version 13\n# Subtest: all 60 selections have playable notes and sequential nonoverlapping events\nok 1 - all 60 selections have playable notes and sequential nonoverlapping events\n  ---\n  duration_ms: 2.250049\n  type: 'test'\n  ...\n# Subtest: practice gates each chord until all fingers have played\nok 2 - practice gates each chord until all fingers have played\n  ---\n  duration_ms: 0.359625\n  type: 'test'\n  ...\n# Subtest: practice waits, rhythm marks misses and can finish\nok 3 - practice waits, rhythm marks misses and can finish\n  ---\n  duration_ms: 0.249836\n  type: 'test'\n  ...\n# Subtest: short releases lose hold bonus, successful holds finish once\nok 4 - short releases lose hold bonus, successful holds finish once\n  ---\n  duration_ms: 0.118137\n  type: 'test'\n  ...\n# Subtest: every song completes in both modes with perfect touches and releases\nok 5 - every song completes in both modes with perfect touches and releases\n  ---\n  duration_ms: 6.206012\n  type: 'test'\n  ...\n# Subtest: keyboard covers every piano key with unique physical codes\nok 6 - keyboard covers every piano key with unique physical codes\n  ---\n  duration_ms: 0.32733\n  type: 'test'\n  ...\n# Subtest: Canon is available as a melody and a separately labelled harmony arrangement\nok 7 - Canon is available as a melody and a separately labelled harmony arrangement\n  ---\n  duration_ms: 0.350937\n  type: 'test'\n  ...\n1..7\n# tests 7\n# suites 0\n# pass 7\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 17.463474\n",
       "stderr": "",
       "seconds": 0.05
     },
@@ -1263,7 +1263,7 @@
       "exit_code": 0,
       "stdout": "Passed: all 84 bilingual items, word-count coverage 3\u201315, unique multiple-choice answers, blank choices, punctuation/spacing normalization, alternative translations, placement thresholds, level promotion, all three full lessons, review handling, saved profiles, teacher validation, and range settings.\n",
       "stderr": "",
-      "seconds": 0.47
+      "seconds": 0.45
     },
     {
       "group": "regression",
@@ -1275,7 +1275,7 @@
       "exit_code": 0,
       "stdout": "Passed: pending/accept/reject/double-review counts, current-result alternative, placement pending, zero-denominator progression, legacy name removal with preserved aggregates, content-only export, save failure honesty, deletion, authored contrast answers, targeted hints, and required-input announcement.\n",
       "stderr": "",
-      "seconds": 0.08
+      "seconds": 0.07
     },
     {
       "group": "regression",
@@ -1350,7 +1350,7 @@
       "exit_code": 0,
       "stdout": "PASS: actual renderer a/an examples; teacher sound overrides; multi-context/reload drafts; revision role check and story update; denied/invalid storage; all60 built-in stories retain sentences/prompts. VM DOM harness, not a browser.\n",
       "stderr": "",
-      "seconds": 0.08
+      "seconds": 0.07
     },
     {
       "group": "regression",
@@ -1374,7 +1374,7 @@
       "exit_code": 0,
       "stdout": "PASS: teacher-auth.js byte-identical and loaded second; settings/upload/clear-all/save gated (no login, after Lock, after expiry); real create/lock/wrong/login; Next student clears all drafts across contexts and tabs, keeps config/reading level/rotation, locks, fresh start; cancel; honest storage failure; fail-closed without module. VM harness, not a browser.\n",
       "stderr": "",
-      "seconds": 0.13
+      "seconds": 0.12
     },
     {
       "group": "syntax",
@@ -1464,7 +1464,7 @@
       "exit_code": 0,
       "stdout": "PASS: local voices only; remote preference cannot send text to remote voice; missing-language fallback is text plus error callback.\nPASS: all6 actual entrypoints load the speech guard exactly once before game code.\n",
       "stderr": "",
-      "seconds": 0.03
+      "seconds": 0.02
     },
     {
       "group": "integration",
@@ -1476,7 +1476,7 @@
       "exit_code": 0,
       "stdout": "PASS: actual DOM rendering of 29 compounds generated 58 existing WebP image paths; all8 MathQuest environments and8 character/player sprites reference existing WebP assets.\n",
       "stderr": "",
-      "seconds": 0.04
+      "seconds": 0.03
     },
     {
       "group": "integration",
@@ -1507,10 +1507,10 @@
     "little-letter-catcher": {
       "files": {
         "dist/app.js": "24cf581eb849237393d70c8b5d8caf2eac5ac9db862963ad5042ea6020229bda",
-        "dist/audio/short-a.mp3": "c3c2e0eea65c00d23e697d4bcd2c30f27e21d31363f0063f5c77276e7f99629a",
-        "dist/audio/short-a.ogg": "e137c57ee9949d56bf3d94af608382f4c7fc0af8dbce633ddf3b9fff8f064105",
-        "dist/audio/short-e.mp3": "0eb4de15db6ab13f52449da164455fe0b13eac8226cd4be5137c56bc892fbfba",
-        "dist/audio/short-e.ogg": "44dc9ae68a4028f35fd801301d339d8ad3cb464a540cdb828306de1b7b4c68f4",
+        "dist/audio/short-a.mp3": "896bb06c2443f2109fa9a077ac7034269e61a787a3c3fc8e3b58e27e15e26e2d",
+        "dist/audio/short-a.ogg": "f39d69b2fb9da9d4282d48166be7abb472caf477a8ccacb976343ea60d9cf955",
+        "dist/audio/short-e.mp3": "5f71480a30abcc26320b3f867a334a6572ae63d47ae9724cd0f8fab747ed3188",
+        "dist/audio/short-e.ogg": "041feefb7ea8189da551ab891dfefdccf221d1505c7c505e5bf43a1e29196545",
         "dist/audio/short-i.mp3": "12e1d946c36c7cfec7ffb52c411f6a40ba6acc9d12fd3bb413a01d7d06fe0174",
         "dist/audio/short-i.ogg": "fc34118464b409416c3948c247a277d6b499ca0dec8efed446514668c140b0d8",
         "dist/audio/short-o.mp3": "9fdbf2934dabb63141eb2cf4616101fbd6811f19ed840bf31e449feb25201176",
@@ -1526,7 +1526,7 @@
         "dist/word-list-notes.html": "fa79533895e3807c80f58790fd5dd6d0f1aa2fbc8ef49a766c55cbcd8ece3453",
         "dist/word-lists.js": "a27cedf22a83d02c00b6eee2a20b1ea33c7cadc27fead5f39cc2b961647301ba"
       },
-      "aggregate_sha256": "ef9abd2b58b35788938fc4180d1c78029d296071132c32fdf75cb6a443c1193d"
+      "aggregate_sha256": "3209239e5e0d908bd4547b0342eec88aec0a5e787f39e171e55fcf967a0bbf18"
     },
     "little-word-garden": {
       "files": {
@@ -1572,10 +1572,10 @@
         "dist/hub-teacher.js": "516bf5180b319030462a30b4cd6aabd525c5445cb71e2b8ddc84899fd006a070",
         "dist/index.html": "9cfb3d361b3ad3a953261f795b4320274e24de1ceccb0641f3eb240639cdc9bf",
         "dist/letter-catcher/app.js": "24cf581eb849237393d70c8b5d8caf2eac5ac9db862963ad5042ea6020229bda",
-        "dist/letter-catcher/audio/short-a.mp3": "c3c2e0eea65c00d23e697d4bcd2c30f27e21d31363f0063f5c77276e7f99629a",
-        "dist/letter-catcher/audio/short-a.ogg": "e137c57ee9949d56bf3d94af608382f4c7fc0af8dbce633ddf3b9fff8f064105",
-        "dist/letter-catcher/audio/short-e.mp3": "0eb4de15db6ab13f52449da164455fe0b13eac8226cd4be5137c56bc892fbfba",
-        "dist/letter-catcher/audio/short-e.ogg": "44dc9ae68a4028f35fd801301d339d8ad3cb464a540cdb828306de1b7b4c68f4",
+        "dist/letter-catcher/audio/short-a.mp3": "896bb06c2443f2109fa9a077ac7034269e61a787a3c3fc8e3b58e27e15e26e2d",
+        "dist/letter-catcher/audio/short-a.ogg": "f39d69b2fb9da9d4282d48166be7abb472caf477a8ccacb976343ea60d9cf955",
+        "dist/letter-catcher/audio/short-e.mp3": "5f71480a30abcc26320b3f867a334a6572ae63d47ae9724cd0f8fab747ed3188",
+        "dist/letter-catcher/audio/short-e.ogg": "041feefb7ea8189da551ab891dfefdccf221d1505c7c505e5bf43a1e29196545",
         "dist/letter-catcher/audio/short-i.mp3": "12e1d946c36c7cfec7ffb52c411f6a40ba6acc9d12fd3bb413a01d7d06fe0174",
         "dist/letter-catcher/audio/short-i.ogg": "fc34118464b409416c3948c247a277d6b499ca0dec8efed446514668c140b0d8",
         "dist/letter-catcher/audio/short-o.mp3": "9fdbf2934dabb63141eb2cf4616101fbd6811f19ed840bf31e449feb25201176",
@@ -1913,7 +1913,7 @@
         "dist/student-reset.js": "48e39f906be461c73962e90a7aedd176cbf5b38bbf71f188e57f969623f1339c",
         "dist/teacher-auth.js": "e5c2d42ba695c9d85cfd267ccbf7a2f86eb42ca80da19462c52338677e7a84d9"
       },
-      "aggregate_sha256": "9421001121ba601a65828bdd570f899d16e83b3fb6ecb472ef30c66995cc6ab7"
+      "aggregate_sha256": "547529a248ca9a6bc4ff2fb83f3a09db031bf566a476843fc8d056dfccefbab5"
     },
     "sentence-bridge": {
       "files": {
