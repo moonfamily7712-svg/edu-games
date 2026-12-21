@@ -129,3 +129,6 @@ Done in this pass, in Chrome only: headless Chromium smoke with a fake mic on th
 - Owner decision recorded (quote: "3. that's fine."): described-route MathQuest answers stay out of "Secure".
 - Open: CC-BY-SA vowel audio (owner asked about AI-generated replacement; awaiting choice of AI tool with paid credits vs teacher self-recording). Separate student/teacher accounts: plan only (`STUDENT-ACCOUNTS-PLAN.md`), needs owner approval and privacy review.
 - Stage: not release-ready. QA, accessibility and safety re-reviews needed against current fingerprints; real-device, Firefox/Safari and screen-reader testing still untested. No approvals recorded.
+
+## Short-vowel audio replaced — 2026-12-21 (coordinator note)
+- Owner approved AI-generated vowel sounds ("Yes spend 12 credits"). CC BY-SA files replaced with AI-generated takes; provenance in `assets/LICENSES.md`, credits page rewritten. SP-C-10 resolved by replacement, pending a teacher's by-ear confirmation of each sound. Hub copy re-synced. Checks 119/119.
