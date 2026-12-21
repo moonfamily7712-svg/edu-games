@@ -77,3 +77,49 @@ Consolidated report: ../../audit/2026-12-21/GAME-IMPROVEMENT-REVIEW.md
 Ten specialist role agents contributed; coordinating assistant added limited browser smoke observations.
 All issues: OPEN. No implementation, approval, accepted exception, push or publication occurred.
 Next step: owner prioritizes fixes; then assign a concrete implementation batch and recheck new fingerprints. Full physical-device, screen-reader, child-learning and long-session coverage remains unverified.
+
+## Claude pass 2026-12-21
+Recorded by: Game Director (Claude). Earlier sections above are kept unchanged.
+Stage: FIXING complete for this batch. Fixes are implemented locally. Every review is STALE and waiting for re-review. **NOT release-ready.** No owner approval, accepted exception, publication, spending or outside data transfer happened in this pass.
+Pass summary: ../../implementation/2026-12-21-claude/CLAUDE-PASS-SUMMARY.md
+Fix record (per finding, with evidence): ../../implementation/2026-12-21-claude/fixes/garden-story.md (section "Silly Story Builder")
+Reviews this batch answered (now stale): ../../implementation/2026-12-21-claude/reviews/safety-privacy.md (Item 1 FAIL at review time), ../../implementation/2026-12-21-claude/reviews/accessibility.md (A11Y-C-18..20)
+
+### Current fingerprints (SHA-256, computed by the Director on 2026-12-21; they match checks-final.json)
+| File | SHA-256 |
+|---|---|
+| .sites-checkout/dist/index.html (changed) | 8041a69cf5464bbc68e50a5a5590310c422da03656e370fd48f5ec5f965b4fcf |
+| .sites-checkout/dist/narrator.js (changed) | 5cdb95928c4bd630c11adf675fda6c676fc464e153ccd37da8632fa9c01c6286 |
+| .sites-checkout/dist/speech.js (changed) | 081f5983ba32c922a677cfc54deaabe6412e90c154d8bedb5eb0790d1eb3c767 |
+| .sites-checkout/dist/story-tools.js (changed) | 59176d3cd33924abf1e57fceec8718f600c84ba63827619bea19de43465611f1 |
+| .sites-checkout/tests/review-fixes.test.cjs (new regression) | 9450ecad636b2a18dbccc662d9bf64733acf901095236fc2018fcf711f701a07 |
+| .sites-checkout/tests/improvements.test.cjs (harness updated) | c3622a1485f204ee5ca0c3760828a1eb36526d6b85ce7c609c22ff846fe9df51 |
+| Dist aggregate (studio/check_games.py, 8 files) | b10e11c747522de663c2137bf9e1339f23c06d0a220ae90da73885cceb3bdca0 |
+Note: the developer's fix record lists index.html as 809e67d4…. The coordinator's browser sweep then added `.layout>*{min-width:0}`, which fixes a 22px overflow at 200% zoom (683px). That gives the current hash 8041a69c…. Reviewers must use the hash above. Checks: 94/94 PASS (implementation/2026-12-21-claude/checks-final.json).
+
+### Findings fixed (developer-fixed. Reviewers have not verified them. They stay open until Safety or Accessibility marks them Verified)
+- SP-C-01 (Major): clear-all is no longer undone by another tab or a bfcache page. A generation/cleared counter is added, plus storage and pageshow reloads, and only the current draft is merged.
+- SP-C-03 (Minor): "add made-up names".
+- SP-C-03c (Polish): honest wording when clearing a single draft fails.
+- A11Y-C-18 (Minor): the result goes to the persistent `#draftPrivacyStatus` (role=status), and the toast lasts longer.
+- A11Y-C-19 (Minor): the dialog stays open after Clear all, so unsaved edits are kept. Stale status is cleared on open.
+- A11Y-C-20 (Polish): the voice list is rebuilt only when the voice set changes. No double announcement.
+- Coordinator sweep fix (no review ID): sidebar overflow at 200% zoom.
+
+### Open findings and owner decisions needed (nothing decided)
+- SP-C-02 (Major, OPEN, deliberately unchanged): teacher settings have no adult gate and expose avatar upload, which may offer "Take photo". Owner decision needed: add a parent-gate challenge, remove the upload, or accept the exact risk in writing. Only the owner may accept it.
+- SP-C-03b (Minor, OPEN, deliberately unchanged): drafts reappear for the next child on a shared device and never expire. Owner decision needed: a "Continue / Start new" prompt, a teacher toggle, a retention limit, or written acceptance.
+- SP-C-09 (Minor, OPEN, all games): hosting and logs were not reviewed.
+- Limitations:
+  - The optional "close other tabs first" text was not added.
+  - Voice loading has not been tested on real Chrome/Android voices.
+  - Speech network behaviour of "on-device" voices is unverified.
+
+### Untested coverage (blocks readiness; not passed)
+Firefox and Safari/WebKit (including storage-event and bfcache behaviour). Real Android and iOS devices. Real screen readers (toast and status announcements). True browser zoom. Speech-synthesis network trace. Hosting logs. Child playtest.
+Done in this pass, in Chrome only: headless Chrome with two real tabs (clear propagation) at 360×640 and 1366×768. Coordinator sweep at 5 viewports, plus denied-storage and no-speech runs.
+
+### Exact next assignment
+1. Concurrently, against the fingerprints above: **safety-privacy-reviewer** re-runs `implementation/2026-12-21-claude/safety/story-crosstab-clear.cjs` and marks SP-C-01, SP-C-03 and SP-C-03c Verified or Reopened. **accessibility-reviewer** re-checks A11Y-C-18..20 and the 200% zoom layout. **qa-tester** runs a regression of draft save, clear and restore.
+2. **Owner:** decide SP-C-02 and SP-C-03b in this file. **game-developer** implements the chosen option, then safety re-reviews.
+3. Real-device, browser and screen-reader pass. Then owner playtest and explicit release approval for an exact build.

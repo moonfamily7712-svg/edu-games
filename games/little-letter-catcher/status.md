@@ -77,3 +77,49 @@ Consolidated report: ../../audit/2026-12-21/GAME-IMPROVEMENT-REVIEW.md
 Ten specialist role agents contributed; coordinating assistant added limited browser smoke observations.
 All issues: OPEN. No implementation, approval, accepted exception, push or publication occurred.
 Next step: owner prioritizes fixes; then assign a concrete implementation batch and recheck new fingerprints. Full physical-device, screen-reader, child-learning and long-session coverage remains unverified.
+
+## Claude pass 2026-12-21
+Recorded by: Game Director (Claude). Earlier sections above are kept unchanged.
+Stage: FIXING complete for this batch. Fixes are implemented locally. Every review is STALE and waiting for re-review. **NOT release-ready.** No owner approval, accepted exception, publication, spending or outside data transfer happened in this pass.
+Pass summary: ../../implementation/2026-12-21-claude/CLAUDE-PASS-SUMMARY.md
+Fix record (per finding, with evidence): ../../implementation/2026-12-21-claude/fixes/letter-catcher.md
+Reviews this batch answered (now stale): ../../implementation/2026-12-21-claude/reviews/qa.md (FAIL at review time), ../../implementation/2026-12-21-claude/reviews/safety-privacy.md (FAIL, 1 Blocker at review time)
+
+### Current fingerprints (SHA-256, computed by the Director on 2026-12-21; they match checks-final.json)
+| File | SHA-256 |
+|---|---|
+| .sites-checkout/dist/app.js (changed) | b5a25ccdc9bd206b05cad47fa338b76d88091344701656d09d9e9617443c30af |
+| .sites-checkout/dist/audio-player.js (changed) | 178aacae7397daab5e5f139f7a2c1502b2d9dd0fa2258bdb6fc5c74eb55b3492 |
+| .sites-checkout/dist/index.html (unchanged) | 9084c4ad7ceb7cfdb08f05c1f1157007f54c9b6d8dfc543465ec55c5de635e35 |
+| .sites-checkout/check-review-fixes.cjs (new regression) | d3a04282b4a34e072284efdcb8ab390cb9ecfce4c54cfefc96201ef0da4943e8 |
+| Dist aggregate (studio/check_games.py, 18 files) | 23c7d0f7034feb5ede834c66eb82e18ff5e5147ea1c9c9853e7c2394eef93557 |
+Hub copy `games/moons-game-corner/.sites-checkout/dist/letter-catcher/` is byte-identical (`diff -rq` is clean, re-checked by the Director). Checks: `implementation/2026-12-21-claude/checks-final.json` shows 94/94 PASS.
+
+### Findings fixed (developer-fixed. Reviewers have not verified them. All stay open until QA or Safety marks them Verified)
+- SP-C-04 (Blocker) / QA-C-12 (Major): word recorder now uses a shared recorder. The mic stops on Stop, timeout, close, redraw and late permission. The flow is preview, then "I checked it", then save. No auto-save.
+- QA-C-11 (Major): a double tap on Record sound makes only one getUserMedia call.
+- QA-C-15 (Major), QA-C-14 (Minor), SP-C-06 (Major): setups are deep-copied. Older setups keep the current library, and a confirm appears before replacing it. Reset asks first. Delete-all also strips media from saved setups.
+- QA-C-13 (Major) / SP-C-07 (Minor): media is validated on load, preset load and upload. Images are DOM-built, not innerHTML.
+- QA-C-09 (Major): split-vowel word recordings play in every word set.
+- QA-C-16 (Minor): MIME normalisation. Chrome only; see open items.
+- QA-C-08 (Minor): grouping exception table (going, doing, being, does, away, eye). QA's repro heuristic still prints REPRODUCED for `going`. The developer says this is a false positive, and QA must confirm.
+- QA-C-10 (Minor): patterns the game cannot play are refused, with an explanation.
+Each item's details and evidence are in fixes/letter-catcher.md under its ID.
+
+### Open findings and owner decisions needed (nothing decided)
+- SP-C-05 (Major, OPEN): whoever opens Teacher first creates the PIN, so on a fresh device a child can reach the microphone and uploads. Owner decision needed: add a parent-gate challenge, remove mic/upload tools, or accept the exact risk in writing. Only the owner may accept it.
+- SP-C-10 (NEEDS LEGAL REVIEW / OWNER POLICY): the bundled short-vowel audio is CC BY-SA 3.0, which conflicts with the CC0/CC-BY/self-made allowlist. This blocks release.
+- SP-C-09 (Minor, OPEN, all games): hosting and logs were not reviewed. Make no "collects no data" claim yet.
+- QA-C-16 residual: Firefox and Safari MediaRecorder/File.type values are unchecked. An empty `File.type` upload is still rejected (possible extension fallback).
+- QA-C-08 residual: irregular spellings (shoe, their, said, four, laugh) and teacher custom words rely on word-specific recordings. A teacher pronunciation check is needed.
+- Tooling: the QA repro `qa/catcher-repro.cjs` QA-C-11 line must tolerate the single getUserMedia request (`pending[1]?.(...)`).
+
+### Untested coverage (blocks readiness; not passed)
+Real Android, iPhone and iPad hardware. Firefox and Safari/WebKit, including their recording MIME types. Real microphone indicators and permission prompts. Real multitouch. Screen readers (NVDA, VoiceOver, TalkBack). True browser zoom. Hosting logs. Speech network behaviour. Teacher pronunciation check. Child playtest.
+Done in this pass, in Chrome only: headless Chromium smoke with a fake mic on the standalone and hub routes at 360×640 and 1366×768. The coordinator ran a sweep at 5 viewports, plus denied-storage and no-speech runs, all on Chrome (implementation/2026-12-21-claude/browser/).
+
+### Exact next assignment
+1. Concurrently, against the fingerprints above: **qa-tester** re-verifies QA-C-08..16 with the repros (`implementation/2026-12-21-claude/qa/catcher-repro.cjs`, with the QA-C-11 line made tolerant), then runs Firefox and WebKit MIME checks. **safety-privacy-reviewer** re-reviews SP-C-04, SP-C-06 and SP-C-07 (`safety/catcher-mic-close.cjs`). **accessibility-reviewer** checks the new review checkbox and the save-pronunciation controls.
+2. **Owner:** decide SP-C-05 and SP-C-10 in this file.
+3. **learning-analyst** plus a teacher: pronunciation check of the grouping table and recordings.
+4. Real-device, browser and screen-reader pass. Then owner playtest and explicit release approval for an exact build.

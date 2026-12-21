@@ -31,7 +31,7 @@ run('rot=90;updateTile()');assert(el('tile').innerHTML.includes('upper / right')
 run('Q={interactive:"clock",w:1,data:{hour:3,minute:20},ans:20};xState={angle:5}');
 const clock=run('xClockSvg(5)');assert(clock.includes('3:20'));assert(clock.includes('Your beam angle: 5°'));assert(!clock.includes('20°'));
 run('Q={interactive:"mosaic",w:3,data:{x:2,y:1,rot:90,flip:1},ans:"2,1,90,1"};xState={x:0,y:0,rot:0,flip:0}');
-const mosaic=run('xMosaicSvg()');assert(mosaic.includes('Target tile'));assert(mosaic.includes('Your tile'));assert(mosaic.includes('Position: (2, 1)'));assert(mosaic.includes('role="status"'));assert(!mosaic.includes('2,1,90,1'));
+const mosaic=run('xMosaicSvg()');assert(mosaic.includes('Target tile'));assert(mosaic.includes('Your tile'));assert(mosaic.includes('Position: (2, 1)'));assert(!mosaic.includes('role="status"'))/* A11Y-C-06: no live region inside re-rendered markup */;assert(!mosaic.includes('2,1,90,1'));
 // Original correct-answer checker remains authoritative; route response evidence is separate.
 run('S.accessibility.evidence={};xSession=null;xHintLevel=0;S.expansion.analytics={};S.expansion.questionLog={};Q={uid:"route-1",w:1,l:0,d:0,visual:"angle",ans:137};xTrack(true,Q)');
 assert.equal(run('S.accessibility.evidence.described.responses'),1);assert.equal(run('S.accessibility.evidence.described.correct'),1);

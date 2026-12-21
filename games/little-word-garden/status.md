@@ -118,3 +118,51 @@ Consolidated report: ../../audit/2026-12-21/GAME-IMPROVEMENT-REVIEW.md
 Ten specialist role agents contributed; coordinating assistant added limited browser smoke observations.
 All issues: OPEN. No implementation, approval, accepted exception, push or publication occurred.
 Next step: owner prioritizes fixes; then assign a concrete implementation batch and recheck new fingerprints. Full physical-device, screen-reader, child-learning and long-session coverage remains unverified.
+
+## Claude pass 2026-12-21
+Recorded by: Game Director (Claude). Earlier sections above are kept unchanged.
+Stage: FIXING complete for this batch. Fixes are implemented locally. Every review is STALE and waiting for re-review. **NOT release-ready.** No owner approval, accepted exception, publication, spending or outside data transfer happened in this pass.
+Pass summary: ../../implementation/2026-12-21-claude/CLAUDE-PASS-SUMMARY.md
+Fix record (per finding, with evidence): ../../implementation/2026-12-21-claude/fixes/garden-story.md (section "Little Word Garden")
+Reviews this batch answered (now stale): ../../implementation/2026-12-21-claude/reviews/qa.md (QA-C-01..07), ../../implementation/2026-12-21-claude/reviews/accessibility.md (A11Y-C-14..17)
+
+### Current fingerprints (SHA-256, computed by the Director on 2026-12-21; they match checks-final.json)
+| File | SHA-256 |
+|---|---|
+| .sites-checkout/dist/assets/session-resume.js (changed) | b9c255dce54f29ecf1fecc8eba7232557b7211c78111ff3c004bd27212f64383 |
+| .sites-checkout/dist/assets/continuous-practice.js (changed) | c8ab12b4329ee29964c663ecfa683a30952d532a22b76727ff108263034b6d7b |
+| .sites-checkout/dist/index.html (changed) | fd7a1fec522d56b62c703807acf02d77bef7750295a01c6f18e0e05acda7d1ef |
+| .sites-checkout/check-resume-review-fixes.cjs (new regression) | 7bc71e9442c85c9c361fbfa430f3ae2e65f0117a0b436f2d5f7db39ce5370dff |
+| .sites-checkout/check-session-resume.cjs (test adapter) | fba69380cb921c9e022612c190b70605870c5e21d150a0598cf13ef9473afae6 |
+| Dist aggregate (studio/check_games.py, 32 files) | 9a32c2b88013521140e0d69d5c2e3cf2916a215da26cdb86b247a7baa7f28183 |
+Note: the developer's fix record lists index.html as bf0e2e1e…. The coordinator's browser sweep then changed the "Remember this game" checkbox from 13×13px to 24×24px, which gives the current hash fd7a1fec…. Reviewers must use the hash above. Checks: implementation/2026-12-21-claude/checks-final.json shows 94/94 PASS.
+
+### Findings fixed (developer-fixed. Reviewers have not verified them. They stay open until QA or Accessibility marks them Verified)
+- QA-C-01 (Major): a paused practice item is always rebuilt, and a helped answer stays helped across reopen. Legacy `dialog:null` checkpoints load.
+- QA-C-02 (Minor): an unchanged teacher Save no longer overwrites the saved game.
+- QA-C-03 / 03b (Minor): remember-off removes the preference key. There is an honest warning if removal fails.
+- QA-C-04 (Polish): practice labels are restored.
+- QA-C-05 (Minor): stricter validation, rollback on late failure, and the failure note persists.
+- QA-C-07 (Minor): an unsaved letter-help toggle no longer invalidates the checkpoint.
+- A11Y-C-14 (Minor): focus after Clear.
+- A11Y-C-15 (Major): an in-page `<dialog id="gardenConfirm">` replaces `window.confirm()`. Works in a sandboxed iframe.
+- A11Y-C-16 (Minor): no misleading "Resume saved game" confirm.
+- A11Y-C-17 (Polish): the status note is written only when it changes.
+- Coordinator sweep fix (no review ID): the remember checkbox target is now 24×24px.
+
+### Open findings and owner decisions needed
+- No owner decision is pending that is specific to Garden. SP-C-09 (hosting and logs not reviewed) applies to every game.
+- Known limitations (not findings yet; reviewers to classify):
+  - After an unchanged teacher Save, the new on-screen adventure is not remembered until a mode is chosen.
+  - `#gardenConfirm` styling has not been checked against screenshots.
+  - Chrome blocks programmatic focus in cross-origin embeds, so the site embed owner needs to check this.
+  - The VM harness does not exercise browser startup ordering (`queueMicrotask` in skill-menu.js).
+
+### Untested coverage (blocks readiness; not passed)
+Firefox and Safari/WebKit. Real Android and iOS devices. Real screen readers (NVDA, VoiceOver, TalkBack). True browser zoom (only a viewport equivalent was tested). Real storage quota and private mode (mocked only). 10-minute stability. Child playtest.
+Done in this pass, in Chrome only: headless Chrome smoke at 360×640 touch and 1366×768 (29/29), plus a sandboxed iframe. Coordinator sweep at 5 viewports, plus denied-storage and no-speech runs.
+
+### Exact next assignment
+1. Concurrently, against the fingerprints above: **qa-tester** re-runs `implementation/2026-12-21-claude/qa/garden-repro.cjs`, using the dialog-answering adapter `fixes/garden-repro-dialog.cjs` for QA-C-03/03b, and marks QA-C-01..07 Verified or Reopened. **accessibility-reviewer** re-checks A11Y-C-14..17 and the confirm dialog's appearance and focus. **safety-privacy-reviewer** confirms that resume storage holds no new identifiers.
+2. **learning-analyst**: confirm that helped/independent evidence is right after a resume.
+3. Real-device, browser and screen-reader pass. Then owner playtest and explicit release approval for an exact build.

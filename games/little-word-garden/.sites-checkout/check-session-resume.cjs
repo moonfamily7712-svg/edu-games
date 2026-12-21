@@ -7,6 +7,9 @@ source=source.replace('focus(){}','focus(){doc.activeElement=this;}');
 source=source.replace("setItem:(k,v)=>storage.set(k,v)","setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)");
 vm.runInNewContext(source+String.raw`
 const key='little-word-garden-session-v1';
+// The game uses an in-page confirmation dialog. Older steps below answer it through h.c.confirm, as they did for window.confirm;
+// when h.c.confirm is not set the dialog stays open so a step can press its real buttons.
+const baseHarness=harness;harness=(...a)=>{const h=baseHarness(...a);const d=h.nodes.get('gardenConfirm');const show=d.showModal;h.asked=0;d.showModal=function(){show.call(this);h.asked++;if(typeof h.c.confirm==='function'){const ok=h.c.confirm(h.nodes.get('gardenConfirmText').textContent);h.nodes.get(ok?'gardenConfirmYes':'gardenConfirmNo').click();}};return h;};
 let h=harness();
 assert(!h.storage.has(key),'no checkpoint saved without opt-in');
 h.nodes.get('rememberGarden').checked=true;h.nodes.get('rememberGarden').onchange();

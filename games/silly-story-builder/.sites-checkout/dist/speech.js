@@ -3,6 +3,8 @@ let availableVoices = [];
 let speechToken = 0;
 let activeUtterance = null;
 let speechPurpose = '';
+let voiceListSignature = null;
+let voiceRefreshDeferred = false;
 function supportsSpeech() {
   return 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 }
@@ -15,6 +17,8 @@ function refreshVoiceChoices(preferred) {
   const selected = preferred === undefined ? ($('teacher').open ? select.value : config.voiceURI || '') : preferred;
   availableVoices = supported ? window.speechSynthesis.getVoices().filter(v=>v.localService===true) : [];
   availableVoices.sort((a,b) => Number(/^en(?:-|_)/i.test(b.lang)) - Number(/^en(?:-|_)/i.test(a.lang)) || a.name.localeCompare(b.name) || a.lang.localeCompare(b.lang));
+  voiceListSignature = JSON.stringify([supported, availableVoices.map(v => voiceKey(v) + '|' + v.name + '|' + v.lang)]);
+  voiceRefreshDeferred = false;
   select.replaceChildren();
   const option = (value,label,disabled=false) => {
     const item = document.createElement('option');
@@ -102,9 +106,24 @@ function readStory() {
   if (speechPurpose === 'story') { cancelSpeech(); return; }
   speakWithVoice(storyText(), config.voiceURI || '', 'story');
 }
+function currentVoiceSignature() {
+  const supported = supportsSpeech();
+  const voices = supported ? window.speechSynthesis.getVoices().filter(v=>v.localService===true) : [];
+  voices.sort((a,b) => Number(/^en(?:-|_)/i.test(b.lang)) - Number(/^en(?:-|_)/i.test(a.lang)) || a.name.localeCompare(b.name) || a.lang.localeCompare(b.lang));
+  return JSON.stringify([supported, voices.map(v => voiceKey(v) + '|' + v.name + '|' + v.lang)]);
+}
+function voicesChanged() {
+  if (currentVoiceSignature() === voiceListSignature) return false;
+  if (document.activeElement === $('voiceChoice')) { voiceRefreshDeferred = true; return false; }
+  refreshVoiceChoices();
+  return true;
+}
 function initVoiceSettings() {
   refreshVoiceChoices(config.voiceURI || '');
-  if (supportsSpeech()) window.speechSynthesis.addEventListener('voiceschanged', () => refreshVoiceChoices());
+  // A11Y-C-20: browsers fire voiceschanged repeatedly. Rebuild the list only when the set of on-device voices really changed,
+  // and never while the teacher is using the list (that can collapse an open picker); refresh once it loses focus instead.
+  if (supportsSpeech()) window.speechSynthesis.addEventListener('voiceschanged', voicesChanged);
+  $('voiceChoice').addEventListener('blur', () => { if (voiceRefreshDeferred) refreshVoiceChoices(); });
   $('voiceChoice').onchange = () => {
     cancelSpeech();
     $('voiceStatus').textContent = 'Use Preview voice to listen, then Save settings to keep your choice.';

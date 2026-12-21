@@ -28,7 +28,7 @@ function paintNarratorAvatar(target, settings) {
 function narratorMessages() {
   return [
     {title:'A story needs your imagination!',text:`Hello! I’m ${config.npcName}, your story buddy. Our storybook is full of adventures, but some words are missing. Will you help me fill them in?`},
-    {title:'Your words make the magic',text:`Choose an adventure and add your own names, describing words, actions, and other surprises. Pick Beginner, Intermediate, or Advanced. You will choose 12 to 15 words, and those words will return throughout your story. You can also use Surprise me for ideas!`},
+    {title:'Your words make the magic',text:`Choose an adventure and add made-up names, describing words, actions, and other surprises. Pick Beginner, Intermediate, or Advanced. You will choose 12 to 15 words, and those words will return throughout your story. You can also use Surprise me for ideas!`},
     {title:'Ready for a silly surprise?',text:'Choose Reveal my story to see what happens! Then read it aloud, listen, or print it. Build another story to discover a new adventure. Let’s make something wonderfully silly!'}
   ];
 }
