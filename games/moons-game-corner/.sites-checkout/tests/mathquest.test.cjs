@@ -1,0 +1,19 @@
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const E=require('../dist/mathquest/engine.js');
+let total=0;for(let w=0;w<6;w++)for(let l=0;l<E.sizes[w];l++)for(let d=0;d<3;d++){
+ const p=E.pool(w,l,d);assert.equal(p.length,100);assert.equal(new Set(p.map(q=>JSON.stringify([q.q,q.ans,q.visual,q.data]))).size,100);total+=p.length;
+ for(const q of p){assert(q.q&&q.k&&q.h&&q.hk);assert(E.match(q,q.ans),q.uid);if(typeof q.ans==='number')assert(Number.isFinite(q.ans));if(q.opts)assert(q.opts.includes(q.ans));if(w===1&&l===4){assert(q.ans>0&&q.ans<180);assert.equal(q.ans+q.data.angles.reduce((a,b)=>a+b,0),180)}if(w===1&&l===5){assert(q.ans>0&&q.ans<180);assert.equal(q.ans+q.data.angles.reduce((a,b)=>a+b,0),360)}if(q.visual==='grid'){const [x,y]=q.ans.split(',').map(Number);assert(x>=0&&x<=12&&y>=0&&y<=12)}if(w===4&&l===0&&q.kind==='minimum')assert.equal(q.ans,2*q.data.scale);if(q.format==='pair'){assert(!E.match(q,'anything'));assert(E.match(q,String(q.ans).replace(',',', ')))}assert(!E.match(q,'<script>bad</script>')); }
+}
+assert.equal(total,8400);assert(E.match({ans:10000},'10,000'));assert(!E.match({ans:10000},'1,00,00'));assert(!E.match({ans:3},''));
+const nodes=new Map();function node(id){if(!nodes.has(id))nodes.set(id,{textContent:'',innerHTML:'',style:{},className:'',classList:{add(){},remove(){}},focus(){},matches(){return false}});return nodes.get(id)}
+const storage={};const ctx={console,MathQuestEngine:E,document:{getElementById:node,querySelectorAll:()=>[],querySelector:()=>node('nav'),documentElement:{lang:'en'},body:{appendChild(){}},createElement:()=>node('new')},window:{addEventListener(){},scrollTo(){},speechSynthesis:{cancel(){}}},localStorage:{getItem:k=>storage[k]||null,setItem:(k,v)=>storage[k]=v},structuredClone,requestAnimationFrame:()=>1,cancelAnimationFrame(){},setTimeout(){},confirm:()=>true,alert(){},performance:{now:()=>0},Image:function(){},FormData,URL,Blob};vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/mathquest/prototype.js'),'utf8'),ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'../dist/mathquest/adventure.js'),'utf8'),ctx);const run=s=>vm.runInContext(s,ctx);
+assert.equal(run('W.reduce((n,x)=>n+x[4].length,0)'),28);
+run("S.sound=false;w=0;start(0);Q={...E.pool(0,0,0)[0]};locked=false;missionComplete=false;S.gold=100;answer(Q.ans)");assert.equal(run('S.gold'),110);run('answer(Q.ans)');assert.equal(run('S.gold'),110);
+run("locked=false;Q={...E.pool(0,0,0)[1]};S.penalty='health';hp=100;answer('wrong')");assert.equal(run('hp'),80);assert.equal(run('S.miss.length'),1);
+run("locked=false;S.penalty='retry';answer(Q.ans)");assert.equal(run('S.resources.wood'),2);assert.equal(run('S.resources.stone'),1);
+run("S.bankUsed={};w=0;l=0;S.d=0;S.sourceMode='mixed';var drawn=[];for(let i=0;i<100;i++){next();drawn.push(Q.uid)}");assert.equal(run('new Set(drawn).size'),100);
+run("S.free=false;S.done={}");assert.equal(run('unlocked(1)'),false);run("for(let j=0;j<5;j++)S.done['0-'+j]=true");assert.equal(run('unlocked(1)'),true);
+run("S.gold=100;buildMode='buy';selected='🌷';place(0)");assert.equal(run('S.gold'),80);assert.equal(run('S.plots[0]'),'🌷');run("buildMode='remove';place(0)");assert.equal(run("S.inventory['🌷']"),1);run("buildMode='buy';place(1)");assert.equal(run('S.gold'),80);assert.equal(run('S.plots[1]'),'🌷');
+run("S.resources={wood:20,stone:20,crystal:5};craft('⛲');place(2)");assert.equal(run('S.resources.wood'),15);assert.equal(run('S.plots[2]'),'⛲');
+assert.throws(()=>run("validateQuestion({q:'bad',k:'bad',ans:3,opts:[1,2]})"));assert.throws(()=>run("validateQuestion({q:'bad',k:'bad',ans:3,uid:\"bad'id\"})"));
+console.log('PASS: 8,400 pool items, geometry validity, answer formats, rewards, penalties, rotation, progression, village inventory, crafting, and question validation.');

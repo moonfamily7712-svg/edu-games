@@ -1,0 +1,20 @@
+{
+  "implementation/2026-12-21/garden.md": "249b70bf0cfd0b9c0082f873e52c68cc1f7a6565794decb46acabcfae442c5bd",
+  "implementation/2026-12-21/letter-catcher.md": "089c0b9133b3c7bcf11f3bb6c2c5606b1dce96be57abfab163f1ed4ea45c9e82",
+  "implementation/2026-12-21/mathquest.md": "88c855f125eb3462b25b2d836e5e96b6159b7419e9fce7635986d0cf89bf3543",
+  "implementation/2026-12-21/piano.md": "e1ed67c2b1af1a9e0dc0a342dcc1c9c50f98c9d8f36f38f8846ea76d9e4ec05a",
+  "implementation/2026-12-21/sentence-bridge.md": "4a3b04c9381aa27e9db88d8b0ff85cefddd9d16f3a18e8c1a6406208fa9456e5",
+  "implementation/2026-12-21/story-builder.md": "b288f14d47bad36f8b6e0c042670b1d7bd1b071a4e6049e4cc4b381673421199",
+  "implementation/2026-12-21/QA-RECHECK.md": "2d38aea00cf9cecc8580d68ad2c6de1ef5ab36254b4500e4f007b6034a947ff6",
+  "games/moons-game-corner/.sites-checkout/dist/mathquest/expansion.js": "38987f5ac50bdcb25c405926bbfd27b73d3904cc05cb79067de2e6be5e59e71e",
+  "games/sentence-bridge/.sites-checkout/dist/engine.js": "5a59cd3e86ff42b2656b710684e6b3f72ddb072339ebd0f670527c8b775e4186",
+  "games/sentence-bridge/.sites-checkout/dist/app.js": "477ed6200c2caec235f23f275c43c2ff3e30701d96a498e70363677a2bf34a21",
+  "games/little-word-garden/.sites-checkout/dist/assets/skill-options.js": "91760b59446c8b6b3f06846d1ceed45fffd909896e502c1b344fe1ac9cda7e23",
+  "games/little-word-garden/.sites-checkout/dist/assets/continuous-practice.js": "63a3b91ef8a42dccc40b34394bbd907c7ddb55ad50b08649c396a5a21f00858b",
+  "games/silly-story-builder/.sites-checkout/dist/story-tools.js": "55fe701028c170f9048bc748697563057dbdc00f3d24f59d315f98abf89f6db1",
+  "games/little-letter-catcher/.sites-checkout/dist/app.js": "df7ceddf843037595eddac79e020e2e78dc60d2349a39a505ce2020d9a191dfc",
+  "games/moons-game-corner/.sites-checkout/dist/piano/engine.js": "ad5b56d8f16433b4d821732d16379c99454d7bccfa3e43709aa2e677b873c438",
+  "games/moons-game-corner/.sites-checkout/dist/piano/app.js": "eb7a3d92e781903b8e8d67cc1ee7f23f7998b3ebc3c057ee560dd7309d54833e",
+  "games/moons-game-corner/.sites-checkout/dist/mystery-rescue/engine.mjs": "97f5882bea48f2d400b98d4a695d50bcc182863abbf22ac5deb25f7b8cf23bc3",
+  "games/moons-game-corner/.sites-checkout/dist/mystery-rescue/app.js": "b3257f85f5a5550efa8c73a1bfab9410125b77c7cf42499260cb4bffa75b69a7"
+}

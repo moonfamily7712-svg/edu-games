@@ -1,0 +1,11 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'../../../..'),repo=path.join(root,'games/little-letter-catcher/.sites-checkout');
+const old=process.cwd();process.chdir(repo);
+const source=fs.readFileSync('check-rounds.cjs','utf8').split('(async()=>')[0];
+const harness=new Function('require','process',source+';return harness;')(require,process);
+process.env.CATCHER_APP_SOURCE=path.join(root,'games/moons-game-corner/.sites-checkout/dist/letter-catcher/app.js');
+const h=harness();h.run("cfg.feedback='none';cfg.goal=10;start('free');collected=['c','a','t'];checkWord();checkWord()");
+const actual=JSON.parse(h.run('JSON.stringify({completed,score,busy})'));
+assert.equal(actual.completed.length,2);assert.equal(actual.score,3);
+delete process.env.CATCHER_APP_SOURCE;process.chdir(old);
+console.log(JSON.stringify({finding:'Homepage-bundled Letter Catcher records same answer twice on rapid repeated checking',actual,expectedCompleted:1},null,2));

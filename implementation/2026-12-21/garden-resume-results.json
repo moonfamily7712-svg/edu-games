@@ -1,0 +1,50 @@
+[
+  {
+    "command": "node check-continuous-practice.cjs",
+    "exit_code": 0,
+    "stdout": "Passed: 10 distinct consecutive questions, single and mixed skills, balanced rotation, spelling and compound paths, summary/continue, pause/resume same question, empty-choice validation, and return to full adventure.\n",
+    "stderr": ""
+  },
+  {
+    "command": "node check-feedback.cjs",
+    "exit_code": 0,
+    "stdout": "Passed: inline-script syntax, correct/wrong sound routes, five answer integration points, final-gate celebration hook, single-fire victory, animated confetti, replay cleanup, mute behavior, reduced motion, WAV assets, and default/custom avatar handling.\n",
+    "stderr": ""
+  },
+  {
+    "command": "node check-helping-verbs.cjs",
+    "exit_code": 0,
+    "stdout": "Passed: 36 helping-verb items, existing categories, three sentence bands, answer formats, teacher-content preservation, one-time migration and no reappearance of removed rows.\n",
+    "stderr": ""
+  },
+  {
+    "command": "node check-learning-support.cjs",
+    "exit_code": 0,
+    "stdout": "Passed: concept classification, foundation/all presets, persisted filters with advanced content retained, short-session completion, first-attempt/help separation, summary and slot/question/answer focus.\n",
+    "stderr": ""
+  },
+  {
+    "command": "node check-picture-compounds.cjs",
+    "exit_code": 0,
+    "stdout": "Passed: 29 picture-only compounds, butterfly art mapping, no written-part hints or answer illustrations, distinct deck IDs, choices, syllable filters, custom emoji pairs, and invalid custom-picture rejection.\n",
+    "stderr": ""
+  },
+  {
+    "command": "node check-quantifiers.cjs",
+    "exit_code": 0,
+    "stdout": "Passed: 24 balanced quantifier questions, unchanged categories, all sentence bands, saved teacher content and filters, one-time migration without duplicates, and preserved teacher removals.\n",
+    "stderr": ""
+  },
+  {
+    "command": "node check-session-resume.cjs",
+    "exit_code": 0,
+    "stdout": "PASS: opt-in, spelling refresh/attempt/help recovery, exact grammar choices and current results, no duplicate evidence, stale/corrupt checkpoint rejection, storage-denied in-tab play/resume, confirmed clear and early speech guard load.\n",
+    "stderr": ""
+  },
+  {
+    "command": "node check-skill-options.cjs",
+    "exit_code": 0,
+    "stdout": "Passed: full script startup, six seals, separate compound answers, filtered save/reload, hidden inactive objects, five-round practice, long-only questions, and invalid settings rejection.\nPassed: complete 30-puzzle adventure, all five gate transitions, legacy backup migration, staged import/save, syllable-filtered compounds, and complete compound-only practice.\n",
+    "stderr": ""
+  }
+]

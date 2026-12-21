@@ -1,0 +1,7 @@
+{
+  "dist/mathquest/expansion.js": "38987f5ac50bdcb25c405926bbfd27b73d3904cc05cb79067de2e6be5e59e71e",
+  "dist/mathquest/adventure.js": "10d6a607b4a993047754f9132e0bcd44527afcad468ffb38eaf05e35bcc2ab91",
+  "dist/mathquest/overworld.js": "9417a2da6455a844658256a612cdd888ce0bd51f8cb2f3c2bc9b44e85085dbc6",
+  "dist/mathquest/levels.js": "a4287f352da43c0971c2a80a9491e1884df29b852ba5ffd5f8f4fe0b2f2de4e1",
+  "tests/mathquest-improvements.test.cjs": "07ebac8e79925f5c8b12c5b341998224d9d182d1959e2a0bb059daa55223631e"
+}

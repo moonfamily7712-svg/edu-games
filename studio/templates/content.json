@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "templateOnly": true,
+  "locale": "en",
+  "ui": {
+    "title": "TBD",
+    "start": "Start",
+    "pause": "Pause",
+    "resume": "Resume",
+    "replay": "Play again",
+    "mute": "Sound off",
+    "unmute": "Sound on",
+    "resetProgress": "Reset progress"
+  },
+  "session": {
+    "itemCount": 10
+  },
+  "items": [
+    {
+      "id": "template-item-001",
+      "goalId": "goal-1",
+      "step": 1,
+      "prompt": "TBD",
+      "answer": "TBD-answer",
+      "distractors": [
+        {
+          "value": "TBD-other",
+          "misconceptionId": "TBD-misconception",
+          "feedback": "TBD-specific explanation"
+        }
+      ],
+      "hint": "TBD",
+      "workedExplanation": "TBD",
+      "feedback": {
+        "correct": "TBD-specific confirmation",
+        "incorrect": "TBD-explanation and next step"
+      },
+      "source": null
+    }
+  ]
+}

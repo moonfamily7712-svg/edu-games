@@ -1,0 +1,51 @@
+'use strict';
+// One queue for word speech and phonics prevents the final catch from being cut off.
+const CatcherAudio=(()=>{
+ let queue=Promise.resolve(),epoch=0,current=null,complete=null;
+ function stop(){epoch++;if(current){current.pause();current.currentTime=0;}current=null;window.speechSynthesis?.cancel();if(complete)complete();complete=null;queue=Promise.resolve();}
+ function schedule(task){const token=epoch;const request=queue.then(()=>token===epoch&&!muted?task(token):undefined);queue=request.catch(()=>{});return queue;}
+ function clipNow(url,token){return new Promise(resolve=>{if(token!==epoch||muted)return resolve(false);let audio=new Audio(url),done=false;current=audio;let timer;
+ const finish=ok=>{if(done)return;done=true;clearTimeout(timer);audio.pause();if(current===audio)current=null;if(complete===cancel)complete=null;resolve(ok);};const cancel=()=>finish(false);complete=cancel;
+ audio.onended=()=>finish(true);audio.onerror=()=>finish(false);timer=setTimeout(()=>finish(false),9000);audio.play().catch(()=>finish(false));});}
+ function speechNow(text,token){return new Promise(resolve=>{if(token!==epoch||muted||!window.speechSynthesis)return resolve();let done=false,timer;const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.7;const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>v.lang==='en-US')||voices.find(v=>/^en[-_]/i.test(v.lang));if(voice)u.voice=voice;
+ const finish=()=>{if(done)return;done=true;clearTimeout(timer);if(complete===finish)complete=null;resolve();};complete=finish;u.onend=u.onerror=finish;timer=setTimeout(()=>{if(token===epoch)window.speechSynthesis.cancel();finish();},8000);try{window.speechSynthesis.speak(u)}catch{finish()}});}
+ const vowels={a:'apple',e:'egg',i:'igloo',o:'octopus',u:'up'};
+ // Written groups are not assumed to have one universal pronunciation.
+ // A teacher can provide a reviewed general recording, or a word-specific one.
+ const units='eigh igh ai ay ee ea oa ow oe ie ue ew ei ey ou oi oy oo au aw sh ch th ng ck ph wh qu'.split(' ');
+ function validAudio(data){return typeof data==='string'&&data.length<=700000&&/^data:audio\/(?:webm|ogg|mpeg|mp3|mp4|wav|x-wav)(?:;codecs=[a-zA-Z0-9.,_-]+)?;base64,[A-Za-z0-9+/=]+$/.test(data);}
+ function validKey(key){return /^(?:[a-z]{1,20}:)?(?:[a-z]{1,4}|[aeiou]_e)$/.test(key);}
+ function soundMap(value){const result=Object.create(null);let bytes=0;for(const [key,record]of Object.entries(value&&typeof value==='object'?value:{})){if(!validKey(key)||!record||record.reviewed!==true||!validAudio(record.audio))continue;if(Object.keys(result).length>=80)break;bytes+=record.audio.length;if(bytes>2200000)break;result[key]={audio:record.audio,reviewed:true};}return result;}
+ function parts(word,group=''){
+  const text=String(word).toLowerCase().replace(/[^a-z]/g,'');let split;
+  const match=String(group).match(/^long-([aeiou])-e$/);
+  if(match&&text.endsWith('e')){const start=text.length-3;/* Only the final vowel-consonant-e spelling is inferred, not an earlier syllable. */if(start>=0&&text[start]===match[1]&&/^[bcdfghjklmnpqrstvwxyz]$/.test(text[start+1]))split={key:match[1]+'_e',indices:[start,text.length-1]};}
+  const result=[];
+  for(let i=0;i<text.length;){if(split?.indices.includes(i)){if(i===split.indices[0])result.push(split);i++;continue;}
+   const key=units.find(u=>text.startsWith(u,i)&&![...u].some((_,n)=>split?.indices.includes(i+n)))||text[i];result.push({key,indices:Array.from({length:key.length},(_,n)=>i+n)});i+=key.length;
+  }return result;
+ }
+ function recording(key,options={}){const map=options.recordings||{},word=String(options.word||'').toLowerCase().replace(/[^a-z]/g,'');for(const k of [word+':'+key,key]){const r=map[k];if(r?.reviewed===true&&validAudio(r.audio))return r.audio;}return null;}
+ async function unitNow(key,token,options={}){
+  const clip=recording(key,options);if(clip&&await clipNow(clip,token))return {kind:'recorded',key};
+  if(token!==epoch||muted)return {kind:'unavailable',key};
+  if(key.length===1&&vowels[key]&&options.shortVowels!==false){const ok=await clipNow('audio/short-'+key+'.mp3',token);if(ok)return {kind:'recorded-vowel',key};}
+  if(token===epoch&&!muted)await speechNow([...key.replace('_','')].join(', '),token);
+  return {kind:'letter-names',key};
+ }
+
+ return {stop,parts,soundMap,validAudio,validKey,recording,idle:()=>queue,speak:text=>schedule(t=>speechNow(text,t)),clip:url=>schedule(t=>clipNow(url,t)),letter:(letter,kind='sounds',options={})=>schedule(async token=>{
+  const l=letter.toLowerCase();if(kind==='effects')return {kind:'effects',key:l};if(kind==='names'){await speechNow(l,token);return {kind:'letter-names',key:l};}
+  return unitNow(l,token,options);
+ }),
+ progress:(word,count,kind='sounds',options={})=>schedule(async token=>{
+  const text=String(word).toLowerCase().replace(/[^a-z]/g,'');const l=text[count-1];if(!l||kind==='effects')return;
+  if(kind==='names')return speechNow(l,token);
+  const unit=parts(word,options.group).find(p=>p.indices.includes(count-1));
+  if(unit&&recording(unit.key,{...options,word})){if(Math.max(...unit.indices)===count-1)return unitNow(unit.key,token,{...options,word});return {kind:'group-pending',key:unit.key};}
+  return unitNow(l,token,{...options,word});
+ }),
+ blend:(word,kind='sounds',options={})=>schedule(async token=>{
+  for(const part of parts(word,options.group)){if(token!==epoch||muted)return;if(kind==='effects')return;if(kind==='names'){await speechNow([...part.key.replace('_','')].join(', '),token);continue;}await unitNow(part.key,token,{...options,word});}
+ })};
+})();

@@ -1,0 +1,100 @@
+[
+  {
+    "command": "node tests/mathquest-art.test.cjs",
+    "exit_code": 0,
+    "seconds": 0.97,
+    "stdout": "PASS: eight isolated character crop regions, unique clip IDs, contained proportions, and safe padding.\n",
+    "stderr": ""
+  },
+  {
+    "command": "node tests/mathquest-audio.test.cjs",
+    "exit_code": 0,
+    "seconds": 0.75,
+    "stdout": "PASS: gesture unlock, shared suspended-context resume, sound/mute settings, music start/stop, synchronous bilingual speech, matching-language voice fallback, retained utterances, story completion, explicit audio test, and background cleanup.\n",
+    "stderr": ""
+  },
+  {
+    "command": "node tests/mathquest-audit-state.test.cjs",
+    "exit_code": 0,
+    "seconds": 0.84,
+    "stdout": "PASS: refreshed built-in checkpoints/review, unchanged score and completion counters, preserved teacher content, question-specific charts, missing-data masking, and two-graph comparison.\n",
+    "stderr": ""
+  },
+  {
+    "command": "node tests/mathquest-content-audit.test.cjs",
+    "exit_code": 0,
+    "seconds": 2.23,
+    "stdout": "PASS: independently recomputed 19200 generated answers from prompts/data, 36 manually cross-checked authored answers, incorrect-answer rejection, sequence indexing, and polygon validity.\n",
+    "stderr": ""
+  },
+  {
+    "command": "node tests/mathquest-described.test.cjs",
+    "exit_code": 0,
+    "seconds": 0.48,
+    "stdout": "PASS: described angle interval math, eight distinct primary/mosaic landmark transformations, masked answers, original controls/checkers, representation evidence and safe locked-state switching.\n",
+    "stderr": ""
+  },
+  {
+    "command": "node tests/mathquest-expansion.test.cjs",
+    "exit_code": 0,
+    "seconds": 1.3,
+    "stdout": "PASS: 10,800 unique generated variations, 36 authored items, 1,800 solved puzzle cases, math invariants, supplementary rewards, analytics, checkpoints, story isolation, rotation, village movement and saving.\n",
+    "stderr": ""
+  },
+  {
+    "command": "node tests/mathquest-improvements.test.cjs",
+    "exit_code": 0,
+    "seconds": 0.35,
+    "stdout": "PASS: hint-aware independent evidence, legacy migration, rendered dashboard, retry/hint independence, focused-button Space, real map jump, chart/polygon alternatives and guided saved-story route.\n",
+    "stderr": ""
+  },
+  {
+    "command": "node tests/mathquest-learning.test.cjs",
+    "exit_code": 0,
+    "seconds": 1.03,
+    "stdout": "PASS: one-time introductions, replay/help, timer pause/resume, lesson and generated topic exclusions, no-reward story skips, incorrect-answer animation, interactive puzzle flow, collision-only automatic exits, short bilingual scenes, and saved settings.\n",
+    "stderr": ""
+  },
+  {
+    "command": "node tests/mathquest-levels.test.cjs",
+    "exit_code": 0,
+    "seconds": 0.7,
+    "stdout": "PASS: five-question gates, checkpoint migration, all three player difficulties, fixed set difficulty after reload, teacher count overrides, beginner consistency, 600 accurate generated polygons, and 181 angle rays.\n",
+    "stderr": ""
+  },
+  {
+    "command": "node tests/mathquest-overworld.test.cjs",
+    "exit_code": 0,
+    "seconds": 1.31,
+    "stdout": "PASS: movement, jump physics/no double jump, platform landings, touch auto-walk to elevated quests, story routing, side-quest routing, sequential locks, automatic next-world exit, final village exit, saved positions, and cleanup.\n",
+    "stderr": ""
+  },
+  {
+    "command": "node tests/mathquest-place.test.cjs",
+    "exit_code": 0,
+    "seconds": 0.98,
+    "stdout": "PASS: 7 versus 7,000 rejection/acceptance, zero, 180 digit/value questions, bilingual hints and solutions, distinct teaching examples, saved-checkpoint refresh, and recovered prototype wording.\n",
+    "stderr": ""
+  },
+  {
+    "command": "node tests/mathquest-progression.test.cjs",
+    "exit_code": 0,
+    "seconds": 10.81,
+    "stdout": "PASS: 102 generated pool progressions, overlapping small steps, five first-try mastery gate, mistakes/hints, level caps, saved progression/rewards, bounded automatic review, teacher filters, and 18 mathematically checked place-value transition questions.\n",
+    "stderr": ""
+  },
+  {
+    "command": "node tests/mathquest-story.test.cjs",
+    "exit_code": 0,
+    "seconds": 3.1,
+    "stdout": "PASS: 32 scenes, bilingual content, 28 unique lesson gates, six crystals, full story completion, locked progression, interaction choices, rewards, resume before/after answers, multi-question scenes, free-practice isolation, and village preservation.\n",
+    "stderr": ""
+  },
+  {
+    "command": "node tests/mathquest.test.cjs",
+    "exit_code": 0,
+    "seconds": 3.27,
+    "stdout": "PASS: 8,400 pool items, geometry validity, answer formats, rewards, penalties, rotation, progression, village inventory, crafting, and question validation.\n",
+    "stderr": ""
+  }
+]

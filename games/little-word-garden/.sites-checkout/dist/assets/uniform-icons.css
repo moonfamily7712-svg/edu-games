@@ -1,0 +1,24 @@
+/* One layout and sprite system for every clickable room object. */
+#scene{width:100%;min-width:760px;height:auto;aspect-ratio:1836/857}
+#scene .object.uniformIcon{
+ position:absolute!important;left:calc(3% + var(--icon-col)*19.5%)!important;
+ top:calc(11% + var(--icon-row)*46%)!important;right:auto!important;bottom:auto!important;
+ width:15.5%!important;height:36%!important;min-width:0;min-height:0;
+ padding:0!important;margin:0;display:grid!important;grid-template-rows:minmax(0,1fr) 9px 34px;
+ align-items:center;justify-items:center;gap:0;background:transparent!important;
+ border:0!important;border-radius:16px;box-shadow:none!important;
+ transition:filter .18s,transform .18s;
+}
+#scene .uniformIcon.skillDisabled{display:none!important}
+#scene .uniformIcon>.art,#scene .uniformIcon>.door-art{display:none!important}
+#scene .uniformIcon .iconVisual{height:100%;width:100%;display:flex;align-items:flex-end;justify-content:center;min-height:0;pointer-events:none}
+#scene .uniformIcon .iconSprite{height:100%;aspect-ratio:1;width:auto;max-width:100%;display:block;background-image:url('uniform-icons.webp');background-size:300% 300%;background-position:var(--sprite-x) var(--sprite-y);background-repeat:no-repeat;filter:drop-shadow(0 3px 2px #2b250e33);transition:transform .18s}
+#scene .uniformIcon .iconShelf{display:block;width:100%;height:9px;border-radius:5px;background:linear-gradient(#f5c66a,#c88836 45%,#895221);box-shadow:inset 0 1px 0 #ffe0a0,0 4px 5px #35210c44;border:1px solid #93591d;pointer-events:none}
+#scene .uniformIcon>.label{display:flex!important;align-items:center;justify-content:center;width:100%;height:32px;margin:2px 0 0;padding:0 3px!important;border:2px solid #d5ad63;border-radius:18px;background:linear-gradient(#fffbe3,#ffedb7)!important;box-shadow:inset 0 2px 1px #fffefa,0 3px 5px #30240e44;color:#254c27!important;font-family:ui-rounded,'Arial Rounded MT Bold',Arial,sans-serif;font-weight:900;font-size:clamp(14px,1.6vw,18px)!important;line-height:1;white-space:nowrap;pointer-events:none}
+#scene .uniformIcon:hover .iconSprite{transform:translateY(-4px)}
+#scene .uniformIcon:focus-visible{outline:4px solid #fff7b0!important;outline-offset:5px;background:#fff4bd26!important}
+#scene .uniformIcon.itemdone:after,#scene .uniformIcon.foundClue:after{content:'✓';position:absolute;top:0;right:0;width:28px;height:28px;border:2px solid #fff5ce;border-radius:50%;background:#246d47;color:white;display:grid;place-items:center;font-size:19px;box-shadow:0 2px 5px #153a2844}
+#scene .uniformIcon.door.open:after{display:none}
+#scene .uniformIcon.door.open .iconSprite{filter:drop-shadow(0 0 10px #fff297)}
+#scene .uniformIcon.door.open>.label{background:linear-gradient(#fff49b,#f3ce65)!important}
+@media(prefers-reduced-motion:reduce){#scene .uniformIcon,#scene .uniformIcon .iconSprite{transition:none}#scene .uniformIcon:hover .iconSprite{transform:none}}

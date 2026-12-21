@@ -1,0 +1,19 @@
+{
+  "app.js": "df7ceddf843037595eddac79e020e2e78dc60d2349a39a505ce2020d9a191dfc",
+  "style.css": "8187f23158f62f063c9ff491915ce834b6e0a52eedd4de4a21175d6207b0b99e",
+  "word-lists.js": "a27cedf22a83d02c00b6eee2a20b1ea33c7cadc27fead5f39cc2b961647301ba",
+  "word-list-notes.html": "fa79533895e3807c80f58790fd5dd6d0f1aa2fbc8ef49a766c55cbcd8ece3453",
+  "audio-credits.html": "ee225a1b6541664336119727c84a85590c0e0c6f8b93f3584acfae442a12b4b4",
+  "index.html": "39de92777adec16d42c9b06a21aa081b87838e85b856d0b2a0e0efe74c986af3",
+  "audio-player.js": "2e1ede80b132123543c6b01555557d7d4fe2f62f128089610b6563c7dc795d4d",
+  "audio/short-i.ogg": "3c07d0a3b413821a926d46286c7631de22119e5dff24f1971bb46b577cb5cbee",
+  "audio/short-u.mp3": "8f20a592faada7faac8ce836131f2e4a2da5335a1dbf54d3487da6c5aa61298d",
+  "audio/short-e.mp3": "c814cbe77c29f352772a57a016d079d7679ceeabe63aebb7938bbb1144bdecaa",
+  "audio/short-o.ogg": "a944c747247ad150890afaefb0f3fdc6ddb00e97e770dab32fac76a728f3e562",
+  "audio/short-u.ogg": "768b07b16b80e6f6f3ddd58a7ab0f45d47ab720db7942638249b4f39a4976980",
+  "audio/short-i.mp3": "2aa402d7168f245329124ecd3db6ee6dd13bed9b8a032261f6b8f6a8d098bd7d",
+  "audio/short-a.mp3": "1dda86dba05e63419428121cb6a23488b7f0ef8ebffa3bb2759c1d99e4e83d9e",
+  "audio/short-a.ogg": "f95bf6b3f9ad1daba7c056d46e5fb1920885ddccb68cb4af19eb19ca36d033d7",
+  "audio/short-e.ogg": "dbc669c265420874b1473283d51daed1ad047fa41e45bd0486aa9b4627423643",
+  "audio/short-o.mp3": "07d22021fee29e97c49039c9571cc87e7b10dd88fc4808194c3176d1f1fc5c71"
+}

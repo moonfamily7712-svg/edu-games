@@ -1,0 +1,25 @@
+# MathQuest implementation
+
+Date: 2026-12-21. Local changes only; no push or publication. Base repository commit: 5ee225592367771965e24b379232dca08f9be78d. Assigned scope: `dist/mathquest/**` and `tests/mathquest*.cjs`. Source audit inputs: `audit/2026-12-21/{learning-design,learning-effectiveness,accessibility,developer}.md`, AGENTS.md and studio policy. Changed-file SHA-256 values are in `mathquest-changed-hashes.json`; all original input hashes remain in the audit fingerprint manifest.
+
+## Changes
+
+- **LD-MQ-01 / LA-01: independent learning evidence.** Expansion analytics now carry an evidence version, new assessed-encounter count and independent first-correct count. A hinted first answer or a correct retry cannot add independent first-correct evidence. Five fully hinted successes cannot display Secure. Secure requires at least five independent first-correct answers and an 85% ratio across new assessed encounters. The dashboard explicitly describes independent answers and retains positive supported-practice reporting.
+- **Historical saves.** Existing `encounters`, `responses`, `firstCorrect`, progress, currencies and rewards are preserved. Old aggregate counts become `legacyEncounters`; new independence counters start at zero because past assistance cannot reliably be reconstructed. Existing active legacy encounters cannot manufacture new first-attempt evidence. Import/hydration uses the same versioned upgrade.
+- **Worked-help path.** `I need help`/worked-solution support uses `xMarkHint` before the first response. It now raises the shared hint flag, so the first-response path and existing gradual progression both recognize this help. The progressive-hint path retains its existing behavior. The five-consecutive-independent gradual progression system was preserved.
+- **Keyboard safety.** Map, legacy region and supplementary trail global shortcuts ignore focused interactive controls; Space/Enter can perform their normal button action instead of also jumping/interacting. The map's left/right buttons additionally accept keyboard/screen-reader click activation as a bounded automatic 100-unit walk. Pointer-held movement and direct portal auto-walk are retained.
+- **Focus.** Main-mission correct-answer/retry feedback focuses its next Continue/retry action when previous answer inputs are disabled.
+- **Readable graph and geometry information.** Main and supplementary charts offer expandable semantic data tables containing exactly the displayed bar values. Editable bars show the current chosen height; intentionally unknown bars stay unknown. Polygon image descriptions list known angles and keep the target angle unknown. Coordinate grids describe the marked start point; clocks describe the visible time and current beam angle without computing the requested result.
+- **Guided continuation.** Mode navigation includes a prominent `Continue next mission` action. It uses the saved story entry/resume behavior, including an in-progress challenge, and is omitted when story mode is disabled. Existing exploration, lessons, arcade, challenges and review options remain.
+
+## Tests
+
+- All **12 pre-existing MathQuest scripts passed**, including independent recomputation of 19,200 generated answers, authored answer checks, geometry, story/checkpoints, gradual progression, place-value explanations and wrapper integration.
+- New `tests/mathquest-improvements.test.cjs` passed. It loads the actual shipped wrappers and checks five hinted answers versus five independent answers; worked-help flagging; legacy migration without invented evidence; rendered dashboard; retry/hint evidence; actual registered keyboard listeners with a focused button; ordinary map jump; keyboard movement-button activation; hidden-value masking in chart tables; polygon unknown masking; and the saved-story continuation route.
+- Combined run: **13/13 scripts passed**, recorded in `mathquest-test-results.json`. After the final small keyboard-movement addition, the affected improvements and overworld scripts were rerun successfully (`mathquest-final-affected-results.json`).
+
+## Remaining limits
+
+No browser, physical phone/tablet, real screen reader, rendered contrast check or child playtest was performed by this implementation worker. New alternatives make charts, known polygon angles, grid starting points and clocks more descriptive; they do not establish complete equivalence for every visual-only transformation/measurement exercise. SVG shape matching and protractor measurement still need a teacher-reviewed equivalent nonvisual task design. This is not a full WCAG or release PASS.
+
+Original audit diagnostics which extract only `xTrack` need the new helper functions when rerun in isolation; the new regression loads the full actual application instead. Root owns asset compression, external-font removal, site-wide review and final new-build fingerprinting, which may change additional MathQuest files after these hashes were recorded. No old review verdict was overwritten; Director should record fixes and updated reviews against the final build.
