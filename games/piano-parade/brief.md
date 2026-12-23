@@ -48,7 +48,9 @@ Extra presses count against goal 1. Thresholds are starting guesses for the Lear
 
 **Growing to about 50 songs (owner's target):** traditional and classical only. After the first three pass, add batches of about ten, simplest tunes first. The proposed list is in song-list.md: 32 tunes from the current catalogue, rearranged, plus 18 new ones. The 17 practice pieces are dropped. Each batch gets a score check and an owner listening check.
 
-**Music rights:** public-domain tunes, our own arrangements, sounds made in code. No existing recordings or modern pop songs; those need licences.
+**Sound:** recordings of real instruments (piano, cello, violin, harp), not synthesized tones; owner request. Trim them to fit the 2 MB asset target. Credits are in samples/README.md.
+
+**Music rights:** public-domain tunes, our own arrangements, instrument recordings licensed CC0 or CC BY. No existing song recordings or modern pop songs; those need licences.
 
 **Look:** original, not a copy of Guitar Hero.
 
