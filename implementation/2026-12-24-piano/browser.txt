@@ -1,0 +1,16 @@
+PASS two fingers hold two keys at once
+PASS old game saves survive and Next student asks for the teacher
+PASS keyboard only: pause by Escape, focus moves, focused key plays with Enter, search and filter
+PASS sound off, blocked storage and no audio support all still play
+PASS learn: waits, wrong key does not advance, phrase plays back, skip works, finishes
+PASS touch and layout on desktop
+PASS touch and layout on phone
+PASS touch and layout on tablet
+PASS touch and layout on phone-sideways
+PASS sound: recordings load, band is heard, pause is silent
+PASS every song starts and keeps moving
+PASS play bumblebee level 1 to the end by keyboard
+PASS play twinkle level 1 to the end by keyboard
+PASS play elise level 3 to the end by keyboard
+PASS play canon level 2 to the end by keyboard
+TOTAL 15 FAIL 0
