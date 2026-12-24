@@ -1,0 +1,72 @@
+'use strict';
+/* The rest of the song list. Tunes are written from general knowledge of these public-domain melodies and
+   have not yet been checked against printed scores. `unsure` marks the ones to check first.
+   Notes: C is middle C, C' an octave higher, C, an octave lower, # sharp, b flat, :2 two beats, - rest.
+   | ends a bar. Chords: one per bar, or "C/G" to change halfway. */
+const BAND_TUNES=(()=>{
+ const list=[],F='Children & folk',K='Classical';
+ const s=(id,title,by,icon,genre,bpm,bar,tune,chords,more={})=>list.push({id,title,by,icon,genre,bpm,bar,tune,chords,...more});
+ const p=(id,title,by,icon,genre,bpm,bar,old)=>list.push({id,title,by,icon,genre,bpm,bar,old});
+ const T='Traditional';
+ s('hot-cross','Hot Cross Buns',T,'🍞',F,100,4,"E D C:2|E D C:2|C:.5 C:.5 C:.5 C:.5 D:.5 D:.5 D:.5 D:.5|E D C:2","C C C/G C");
+ s('mary','Mary Had a Little Lamb',T,'🐑',F,112,4,"E D C D|E E E:2|D D D:2|E G G:2|E D C D|E E E E|D D E D|C:4","C C G C C C G C");
+ s('twinkle','Twinkle, Twinkle',T,'⭐',F,104,4,"C C G G|A A G:2|F F E E|D D C:2|G G F F|E E D:2|G G F F|E E D:2|C C G G|A A G:2|F F E E|D D C:2","C F/C F/C G/C C/F C/G C/F C/G C F/C F/C G/C");
+ s('frere','Frère Jacques',T,'🔔',F,112,4,"C D E C|C D E C|E F G:2|E F G:2|G:.5 A:.5 G:.5 F:.5 E C|G:.5 A:.5 G:.5 F:.5 E C|C G, C:2|C G, C:2","C C C C C C G/C G/C");
+ s('row','Row, Row, Row Your Boat',T,'🚣',F,260,6,"C:3 C:3|C:2 D E:3|E:2 D E:2 F|G:6|C' C' C' G G G|E E E C C C|G:2 F E:2 D|C:6","C C C C C C G C");
+ s('london','London Bridge',T,'🌉',F,120,4,"G:1.5 A:.5 G F|E F G:2|D E F:2|E F G:2|G:1.5 A:.5 G F|E F G:2|D:2 G:2|E C:3","C C G C C C G C");
+ s('mcdonald','Old MacDonald',T,'🐮',F,132,4,"C' C' C' G|A A G:2|E' E' D' D'|C':3 G|C' C' C' G|A A G:2|E' E' D' D'|C':3 G:.5 G:.5|C' C' C' G:.5 G:.5|C' C' C':2|C':.5 C':.5 C' C':.5 C':.5 C'|C':.5 C':.5 C':.5 C':.5 C' C'|C' C' C' G|A A G:2|E' E' D' D'|C':4","C F/C C/G C C F/C C/G C C C C C C F/C C/G C");
+ s('bingo','Bingo',T,'🐶',F,126,4,"G|C' C' G G|A A G G|C' C' D' D'|E':2 C':2|E' E' F':.5 F':.5 F'|D' D' E':.5 E':.5 E'|C' C' D':.5 D':.5 D':.5 D':.5|B G A B|C':2 C'","C F/C C/G C C/F G/C C/G G C",{unsure:1});
+ s('birthday','Happy Birthday',T,'🎂',F,104,3,"G:.75 G:.25|A G C'|B:2 G:.75 G:.25|A G D'|C':2 G:.75 G:.25|G' E' C'|B A F':.75 F':.25|E' C' D'|C':3","C G G C C F C/G C");
+ s('jingle','Jingle Bells',"James Lord Pierpont",'🛷',F,160,4,"E E E:2|E E E:2|E G C:1.5 D:.5|E:4|F F F:1.5 F:.5|F E E E:.5 E:.5|E D D E|D:2 G:2|E E E:2|E E E:2|E G C:1.5 D:.5|E:4|F F F:1.5 F:.5|F E E E:.5 E:.5|G G F D|C:4","C C C C F C D G C C C C F C G C");
+ s('silent','Silent Night',"Franz Gruber",'🕯️',F,92,3,"G:1.5 A:.5 G|E:3|G:1.5 A:.5 G|E:3|D':2 D'|B:3|C':2 C'|G:3|A:2 A|C':1.5 B:.5 A|G:1.5 A:.5 G|E:3|A:2 A|C':1.5 B:.5 A|G:1.5 A:.5 G|E:3|D':2 D'|F':1.5 D':.5 B|C':3|E':3|C':1.5 G:.5 E|G:1.5 F:.5 D|C:6","C C C C G G C C F F C C F F C C G G C C C G C C");
+ s('deck','Deck the Halls',T,'🎄',F,144,4,"G:1.5 F:.5 E D|C D E C|D:.5 E:.5 F:.5 D:.5 E:1.5 D:.5|C B, C:2|G:1.5 F:.5 E D|C D E C|D:.5 E:.5 F:.5 D:.5 E:1.5 D:.5|C B, C:2|D:1.5 E:.5 F D|E:1.5 F:.5 G D|E:.5 F#:.5 G A:.5 B:.5 C'|B A G:2|G:1.5 F:.5 E D|C D E C|A:.5 A:.5 A:.5 A:.5 G:1.5 F:.5|E D C:2","C C G/C G/C C C G/C G/C G C C/D G C C F/C G/C");
+ s('wish','We Wish You a Merry Christmas',T,'🎁',F,150,3,"G|C' C':.5 D':.5 C':.5 B:.5|A A A|D' D':.5 E':.5 D':.5 C':.5|B G G|E' E':.5 F':.5 E':.5 D':.5|C' A G:.5 G:.5|A D' B|C':2 G|C' C' C'|B:2 B|C' B A|G:2 D'|E' D' C'|G' G G:.5 G:.5|A D' B|C':3","C F D G E Am F/G C C G D G C G F/G C");
+ s('noel','The First Noel',T,'🌟',F,108,3,"E:.5 D:.5|C:1.5 D:.5 E:.5 F:.5|G:2 A:.5 B:.5|C' B A|G:2 A:.5 B:.5|C' B A|G A B|C' G F|E:2 E:.5 D:.5|C:1.5 D:.5 E:.5 F:.5|G:2 C':.5 B:.5|A:2 A|G:3|C' B A|G A B|C' G F|E:3","C C F C F G C C C C F C F G C C");
+ s('manger','Away in a Manger',"James Murray",'🌠',F,100,3,"C'|C':1.5 Bb:.5 A|A:1.5 G:.5 F|F E D|C:2 C|C:1.5 D:.5 C|C G E|D C F|A:2 C'|C':1.5 Bb:.5 A|A:1.5 G:.5 F|F E D|C:2 C|Bb:1.5 A:.5 G|A:1.5 G:.5 F|G D E|F:3","F F Bb F C C F F F F Bb F C F C F");
+ s('grace','Amazing Grace',T,'🕊️',F,88,3,"C|F:2 A:.5 F:.5|A:2 G|F:2 D|C:2 C|F:2 A:.5 F:.5|A:2 G|C':3|C':2 A|C':2 A:.5 F:.5|A:2 G|F:2 D|C:2 C|F:2 A:.5 F:.5|A:2 G|F:6","F F Bb F F F C C F F Bb F F C F F");
+ s('clair','Au Clair de la Lune',T,'🌛',F,108,4,"G G G A|B:2 A:2|G B A A|G:4|G G G A|B:2 A:2|G B A A|G:4|A A A A|E:2 E:2|A G F# E|D:4|G G G A|B:2 A:2|G B A A|G:4","G G/D G/D G G G/D G/D G D Am D D G G/D G/D G");
+ s('susanna','Oh! Susanna',"Stephen Foster",'🪕',F,144,4,"C:.5 D:.5|E G G:1.5 A:.5|G E C:1.5 D:.5|E E D C|D:3 C:.5 D:.5|E G G:1.5 A:.5|G E C:1.5 D:.5|E E D D|C:4|F:2 F:2|A A:2 A|G G E C|D:3 C:.5 D:.5|E G G:1.5 A:.5|G E C:1.5 D:.5|E E D D|C:4","C C C G C C C/G C F F C G C C C/G C");
+ s('camptown','Camptown Races',"Stephen Foster",'🐎',F,144,4,"G G E G|A G E:2|E D:3|E D:3|G G E G|A G E:2|D:1.5 E:.5 D:2|C:4|C:1.5 C:.5 E G|C':4|A:1.5 A:.5 C' A|G:4|G G E:.5 E:.5 G|A G E:2|D E:.5 F:.5 E D|C:4","C C G G C C G C C C F C C C G C");
+ s('yankee','Yankee Doodle',T,'🎩',F,168,4,"C C D E|C E D:2|C C D E|C:2 B,:2|C C D E|F E D C|B, G, A, B,|C:2 C:2|A,:1.5 B,:.5 A, G,|A, B, C:2|G,:1.5 A,:.5 G, F,|E,:2 G,:2|A,:1.5 B,:.5 A, G,|A, B, C A,|G, C B, D|C:2 C:2","C C/G C C/G C F G C F F C C F F C/G C",{move:7});
+ s('skip','Skip to My Lou',T,'🪰',F,144,4,"E E C C|E E G:2|D D B, B,|D D F:2|E E C C|E E G:2|D E:.5 F:.5 E D|C:2 C:2","C C G G C C G C");
+ s('oldman','This Old Man',T,'👴',F,132,4,"G E G:2|G E G:2|A G F E|D E F E:.5 F:.5|G C C:.5 C:.5 C|C:.5 D:.5 E:.5 F:.5 G:2|G D D F|E D C:2","C C F G C C G G/C");
+ s('weasel','Pop Goes the Weasel',T,'🎈',F,290,6,"C:2 C D:2 D|E G E C:2 G,|C:2 C D:2 D|E:3 C:2 G,|C:2 C D:2 D|E G E C:3|A:3 D:2 F|E:3 C:3","C/G C C/G C C/G C F/G C");
+ s('mulberry','Here We Go Round the Mulberry Bush',T,'🌳',F,270,6,"C C C C:2 E|G G E C:2 E|D D C B,:2 C|D D B, G,:3|C C C C:2 E|G G E C:3|D:2 D G,:2 B,|C:3 C:3","C C G G C C G C",{unsure:1});
+ s('lavender','Lavender’s Blue',T,'💜',F,220,6,"C G G G:2 F|E:2 D C:3|C A A A:3|A:6|C G G G:2 F|E:2 D C:3|F E D C:3","C C F F C C G/C",{unsure:1});
+ s('oranges','Oranges and Lemons',T,'🍊',F,132,3,"G E G|E C D:.5 E:.5|F D G|E C:2","C C G C",{times:4});
+ s('newworld','New World Largo','Dvořák','🌄',K,66,4,"E:1.5 G:.5 G:2|E:1.5 D:.5 C:2|D:1.5 E:.5 G:1.5 E:.5|D:4|E:1.5 G:.5 G:2|E:1.5 D:.5 C:2|D:1.5 E:.5 D:1.5 C:.5|C:4","C C G G C C G C");
+ s('joy','Ode to Joy','Beethoven','😊',K,120,4,"E E F G|G F E D|C C D E|E:1.5 D:.5 D:2|E E F G|G F E D|C C D E|D:1.5 C:.5 C:2|D D E C|D E:.5 F:.5 E C|D E:.5 F:.5 E D|C D G,:2|E E F G|G F E D|C C D E|D:1.5 C:.5 C:2","C G C G C G C G/C G/C G/C G C/G C G C G/C");
+ s('spring','Spring','Vivaldi','🌷',K,200,4,"C'|E' E' E' D':.5 C':.5|G':3 G':.5 F':.5|E' E' E' D':.5 C':.5|G':3 G':.5 F':.5|E' F':.5 G':.5 F' E'|D':3 C'|E' E' E' D':.5 C':.5|G':3 G':.5 F':.5|E' E' E' D':.5 C':.5|G':3 G':.5 F':.5|E' F':.5 G':.5 F' D'|C':4","C C C C C/F G C C C C C/G C");
+ s('minuet','Minuet in G','Petzold','👗',K,126,3,"D' G:.5 A:.5 B:.5 C':.5|D' G G|E' C':.5 D':.5 E':.5 F#':.5|G' G G|C' D':.5 C':.5 B:.5 A:.5|B C':.5 B:.5 A:.5 G:.5|F# G:.5 A:.5 B:.5 G:.5|A:3|D' G:.5 A:.5 B:.5 C':.5|D' G G|E' C':.5 D':.5 E':.5 F#':.5|G' G G|C' D':.5 C':.5 B:.5 A:.5|B C':.5 B:.5 A:.5 G:.5|A B:.5 A:.5 G:.5 F#:.5|G:3","G G C G Am G D D G G C G Am G D G");
+ s('brahms','Brahms’ Lullaby','Brahms','😴',K,84,3,"E:.5 E:.5|G:2 E:.5 E:.5|G:2 E:.5 G:.5|C' B:1.5 A:.5|A G D:.5 E:.5|F D D:.5 E:.5|F:2 D:.5 F:.5|B:.5 A:.5 G B|C':2 C:.5 C:.5|C':2 A:.5 F:.5|G:2 E:.5 C:.5|F G A|G:2 C:.5 C:.5|C':2 A:.5 F:.5|G:2 E:.5 C:.5|F E D|C:3","C C C C G G G C F C G C F C G C");
+ s('surprise','Surprise Symphony','Haydn','🥁',K,170,4,"C C E E|G G E:2|F F D D|B, B, G,:2|C C E E|G G E:2|C' C' F# F#|G:4","C C G G C C D G");
+ s('triumph','Triumphal March','Verdi','🎺',K,108,4,"C':2 D' E'|C':2 G:2|A:1.5 B:.5 C' D'|G:4|C':2 D' E'|C':2 G:2|A B C' D'|C':4","C C F G C C F/G C",{unsure:1});
+ s('morning','Morning Mood','Grieg','🌅',K,170,6,"G' E' D' C' D' E'|G' E' D' C':.5 D':.5 E':.5 D':.5 E'|G' E' G' A' E' A'|G' E' D' C':3","C C Am C",{times:3});
+ s('mountain','In the Hall of the Mountain King','Grieg','⛰️',K,126,4,"A,:.5 B,:.5 C:.5 D:.5 E:.5 C:.5 E|D#:.5 B,:.5 D# D:.5 Bb,:.5 D|A,:.5 B,:.5 C:.5 D:.5 E:.5 C:.5 E:.5 A:.5|G:.5 E:.5 C:.5 E:.5 G:2","Am B/Bb Am C",{move:12,times:4});
+ s('ode-waltz','Blue Danube','Johann Strauss II','💃',K,180,3,"C|C E G|G:2 G'|G':2 E'|E':2 C|C E G|G:2 G'|G':2 F'|F':2 B,|B, D A|A:2 A'|A':2 F'|F':2 B,|B, D A|A:2 A'|A':2 E'|E':2 C|C E G|C':2 C''|C'':2 G'|G':2 C|C E G|C':2 C''|C'':2 A'|A':2 D|D F A|A:4 F# G|E':4 C' E|E:2 D|A:2 G|C:3","C C C C C C G G G G G G G G C C C C C C C C F Dm Dm Dm D C C G G C");
+ s('william','William Tell Overture','Rossini','🏇',K,144,2,"G:.25 G:.25|G:.5 G:.25 G:.25 G:.5 G:.25 G:.25|C':.5 D':.5 E':.5 G:.25 G:.25|G:.5 G:.25 G:.25 C':.5 E':.25 E':.25|D':.5 B:.5 G:.5 G:.25 G:.25|G:.5 G:.25 G:.25 G:.5 G:.25 G:.25|C':.5 D':.5 E':.5 C':.25 E':.25|G' F':.5 E':.25 D':.25|C':.5 E':.5 C'","C C C G C C C/G C",{times:3});
+ s('ode-mozart','Eine kleine Nachtmusik','Mozart','🎼',K,132,4,"C -:.5 G,:.5 C -:.5 G,:.5|C:.5 G,:.5 C:.5 E:.5 G:2|F -:.5 D:.5 F -:.5 D:.5|F:.5 D:.5 B,:.5 D:.5 G,:2","C C G G",{move:7});
+ s('habanera','Habanera','Bizet','🌹',K,92,2,"D' C#'|C':.5 C':.5 C':.5 B:.5|Bb A|A:.5 A:.5 G|F:.5 G:.5 A:.5 G:.5|Bb A|G:.5 F:.5 E:.5 F:.5|D:2","Dm Dm Dm A Dm Dm A Dm",{unsure:1});
+ /* Practice tunes and chord versions carried over from the first piano game, with a band added. Here C5 is the C above middle C. */
+ p("steps","Little Steps","Practice tune","👣","Practice",72,4,"C D E D C:2 - C D E F G:2 - G F E D C:2");
+ p("rain","Raindrop Waltz","Practice tune","🌧️","Practice",96,3,"C E G E F A G:2 E D F A F E G C5:2 B A G F E D C:3");
+ p("moon","Moonlight Steps","Practice tune","🌙","Practice",84,4,"C+E+G:2 D+F+A:2 E+G+B:2 F+A+C5:2 E+G+B D+F+A C+E+G:3 - C+E G D+F A E+G B F+A C5 C+E+G:4");
+ p("joy-chords","Joyful Harmony","Beethoven, with chords","😊","Classical",92,4,"C+E C+E F G C+G F E D C+E C D E G+E:1.5 D:.5 G+D:2 C+E C+E F G C+G F E D C+E C D E G+D:1.5 C:.5 C+E+G:3");
+ p("canon-harmony","Canon · Harmony","Pachelbel, with chords","🎻","Classical",80,4,"C+E:2 G+D:2 A+C5:2 E+B:2 F+A:2 C+G:2 D+F+A:2 G+B:2 C+E+G:2 G+B+D:2 A+C5+E:2 E+G+B:2 F+A+C5:2 C+E+G:2 D+F+A:2 G+B+D:2 C+E+G:4");
+ p("buttercups","Buttercup Walk","Practice tune","🌼","Practice",76,4,"C D E G E D C:2 E F G A G E D:2 C E D G F E C:3");
+ p("paperboat","Paper Boat","Practice tune","⛵","Practice",78,4,"C E D C:2 D F E D:2 E G F E:2 D E D C:3 C D G E D C:3");
+ p("sunrise","Sunrise Song","Practice tune","🌅","Practice",72,4,"C:2 D E:2 G G E D C:2 F:2 E D:2 C C D E G E C:3");
+ p("bunny","Bunny Hop","Practice tune","🐰","Practice",96,4,"C:.5 C:.5 E G E:2 D:.5 D:.5 F A F:2 E:.5 E:.5 G A G E D C:3");
+ p("seashell","Seashell Echo","Practice tune","🐚","Practice",80,4,"E G E C:2 D F D C:2 E G A G E:2 D F E D C:3");
+ p("starladder","Star Ladder","Practice tune","⭐","Practice",92,4,"C D E F G A B C5:2 B A G F E D C:2 C E G C5 B G E C:3");
+ p("fireflies","Firefly Chase","Practice tune","✨","Practice",104,4,"E:.5 G:.5 A G E D E G A C5:2 B:.5 A:.5 G E D C D E G E C:3");
+ p("carousel","Little Carousel","Practice tune","🎠","Practice",96,3,"C E G C5 G E D F A C5 A F E G B C5 B G F E D C:3");
+ p("snowflakes","Snowflake Dance","Practice tune","❄️","Practice",90,3,"C5 B A G E:2 F A G E D:2 E G F D C:2 D F E D C:3");
+ p("blackkeys","Midnight Cat","Practice tune","🐈","Practice",84,4,"C# D# F# G# A# G# F# D# C#:2 F# G# A# G# F# D# C# D# F#:3");
+ p("duet","Garden Duet","Practice tune","🌿","Practice",84,4,"C+E D+F E+G F+A G+B A+C5 G+B F+A E+G D+F C+E:3 C+G E+B F+C5 D+A C+G:4");
+ p("cloudcastles","Cloud Castles","Practice tune","☁️","Practice",76,4,"C+E+G:3 F+A+C5:3 D+F+A:3 G+B:3 E+G+B:2 F+A+C5:2 C+E+G:4");
+ p("comet","Comet Trail","Practice tune","☄️","Practice",112,4,"C:.5 E:.5 G:.5 C5:.5 B:.5 G:.5 E:.5 D:.5 C+E:2 D:.5 F:.5 A:.5 C5:.5 B:.5 A:.5 F:.5 D:.5 G+B:2 C+E+G:4");
+ p("parade","Parade Finale","Practice tune","🎉","Practice",100,4,"C+E G C5 G D+F A C5 A E+G B C5 B F+A C5 A F G+B:2 D+G:2 C+E+G:4");
+ return list;
+})();
+if(typeof module!=='undefined')module.exports=BAND_TUNES;

@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1c2745"><title>Piano Parade with the band · Moon’s Game Corner</title><link rel="stylesheet" href="style.css"></head><body>
+<header><a href="/" class="home">⌂ Home</a><div class="brand">♫ Piano Parade</div><button type="button" id="settingsButton">⚙ Settings</button></header>
+<main>
+<section id="menu"><h1>Play along with the band</h1><p class="intro">Notes fall toward the piano. Press each key as its note lands.</p>
+<fieldset class="levels"><legend>Choose a level</legend><label><input type="radio" name="level" value="1"><span><i aria-hidden="true">⭐</i>Easy</span></label><label><input type="radio" name="level" value="2"><span><i aria-hidden="true">⭐⭐</i>Intermediate</span></label><label><input type="radio" name="level" value="3"><span><i aria-hidden="true">⭐⭐⭐</i>Hard</span></label></fieldset>
+<div class="setup find"><label>Speed<select id="speed"><option value="50">Very slow</option><option value="70">Slow</option><option value="85">A little slower</option><option value="100">Full speed</option></select></label><label>Kind of music<select id="genre"><option value="all">All songs</option><option>Classical</option><option>Children &amp; folk</option><option value="Practice">Practice tunes</option></select></label><label>Find a song<input id="search" type="search" autocomplete="off" placeholder="Try Canon"></label></div><p id="found" role="status"></p>
+<div id="songs"></div>
+<p class="tip">On a phone, turn it sideways for bigger keys.</p></section>
+<section id="play" hidden><div class="toolbar"><button type="button" id="back">Songs</button><div><h2 id="title"></h2><span id="detail"></span></div><button type="button" id="settings2" aria-label="Settings">⚙</button><button type="button" id="pause">Pause</button></div>
+<div id="stage"><div class="track" aria-hidden="true"><div id="bar"></div></div><canvas id="roll" aria-hidden="true"></canvas><div id="beats" aria-hidden="true"></div><div id="feedback" role="status"></div><button type="button" id="skip" hidden>Skip ▸</button><div id="count" aria-hidden="true" hidden></div><div id="keyboard" role="group" aria-label="Piano keys"></div>
+<div id="overlay" hidden><div><h2 id="overTitle"></h2><p id="overText"></p><ul id="overRows"></ul><button type="button" id="resume">▶ Continue</button><button type="button" id="harder" hidden></button><button type="button" id="again">↻ Start again</button><button type="button" id="songsButton">♫ Songs</button></div></div></div></section>
+</main>
+<dialog id="settings" aria-labelledby="setTitle"><form method="dialog"><h2 id="setTitle">Settings</h2>
+<label class="check"><input type="checkbox" id="sound"> Sound</label>
+<label>Volume <output id="volumeOut"></output><input id="volume" type="range" min="0" max="100" step="5"></label>
+<label class="check"><input type="checkbox" id="guide"> Play the tune softly to help me</label>
+<label class="check"><input type="checkbox" id="replay"> In Learn, play each phrase back with the band</label>
+<label class="check"><input type="checkbox" id="names"> Show note names</label>
+<label class="check"><input type="checkbox" id="calm"> Calm view: notes step on the beat instead of sliding</label>
+<label>See notes coming<select id="ahead"><option value="2">2 seconds ahead</option><option value="3">3 seconds ahead</option><option value="4">4 seconds ahead</option><option value="5">5 seconds ahead</option></select></label>
+<label>Sound delay (for wireless headphones) <output id="delayOut"></output><input id="delay" type="range" min="0" max="400" step="20"></label>
+<p>Settings and best scores stay on this device.</p>
+<section class="teacher-box" aria-labelledby="teacherTitle"><h3 id="teacherTitle">For teachers</h3><p>Clear best scores before the next learner. Needs the teacher login.</p><button type="button" id="nextStudent">Next student</button><button type="button" id="lockTeacher" hidden>Lock teacher area</button><div id="nextConfirm" hidden><p><strong>Clear this learner’s best scores?</strong> Settings are kept.</p><button type="button" id="nextYes">Yes, clear best scores</button><button type="button" id="nextNo">Cancel</button></div><p id="nextStatus" role="status"></p></section>
+<p><a href="credits.html">Sound credits</a></p><button class="done">Done</button></form></dialog>
+<script src="teacher-auth.js"></script><script src="student-reset.js"></script><script src="tunes.js"></script><script src="songs.js"></script><script src="engine.js"></script><script src="keys.js"></script><script src="audio.js"></script><script src="app.js"></script><script src="teacher.js"></script></body></html>
