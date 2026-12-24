@@ -24,3 +24,11 @@ Targets are marked by an outline and an arrow as well as colour; note names are 
 
 ## Saved data
 Uses the existing `moon-piano-parade-v1` record. New scores are `best["band-<song>-<level>"]` and new settings are under `band`, so old scores and settings survive and the existing "Next student" buttons clear both.
+
+## Languages (2026-12-24)
+- English mode is all English and Korean mode is all Korean: titles, composers, buttons, instructions, messages, screen-reader labels and the credits page. Exceptions: the computer-key letters on the piano keys, initials in names, and the names and licence of the recordings.
+- Korean mode names the notes 도 레 미.
+- The switch is in Settings, For teachers, behind the teacher login. It is remembered on the device. "Next student" keeps it.
+- All wording is in `text.js`. English text is the key, so a new English phrase needs a Korean line there; tests fail if one is missing.
+- Songs use the names Korean students know (운명 교향곡, 왕벌의 비행), not literal translations. Written by the assistant; no Korean teacher has checked them.
+- Only this game switches. The homepage and other games are unchanged.

@@ -24,3 +24,6 @@ PASS touch and layout on phone-sideways
 PASS touch and layout on phone
 PASS touch and layout on tablet
 TOTAL 5 FAIL 0
+2026-12-25 KST, after adding 29 songs and Korean mode. First full run: 17 of 19 passed. The 2 failures were in the new Korean checks: one test mistake, and one hidden keyboard that kept Korean labels after switching back (fixed). Both rerun and passed:
+PASS korean: after the teacher area is locked the language needs the login again, and credits follow the language
+PASS korean: teacher login switches everything, it is remembered, and switching back is all English

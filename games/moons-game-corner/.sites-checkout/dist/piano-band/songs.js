@@ -68,11 +68,11 @@ const BAND_SONGS=((TUNES)=>{
  function harmonise(notes,bar,bars){const sharp=notes.some(n=>isBlack(n.m)),set=sharp?['F#','D#m','B','C#']:['C','G','F','Am','Dm','Em'],out=[];for(let i=0;i<bars;i++){let best=set[0],top=-1;for(const c of set){const pcs=tones(c);let score=0;for(const n of notes){const share=Math.min(n.t+n.d,(i+1)*bar)-Math.max(n.t,i*bar);if(share>0&&pcs.includes(n.m%12))score+=share*(n.m%12===pcs[0]?1.2:1)}if(c===set[0])score+=.3;if(score>top+1e-9){top=score;best=c}}out.push(best)}out[bars-1]=set[0];return out}
  /* The keyboard for a level: the stretch of keys, that holds the most of its notes, and no wider than it needs to be. */
  function fit(notes,most){let best=null;for(let limit=8;limit<=most;limit++)for(let lo=48;lo<=84;lo++){if(isBlack(lo))continue;let hi=lo,w=1;while(w<limit){hi++;if(!isBlack(hi))w++}const inside=notes.filter(n=>n.m>=lo&&n.m<=hi).length,mid=notes.reduce((a,n)=>a+n.m,0)/notes.length,off=Math.abs((lo+hi)/2-mid);if(!best||inside>best.inside||inside===best.inside&&limit===best.limit&&off<best.off)best={inside,off,limit,range:[lo,hi]}}return best.range}
- function fromTune(x){const {notes:base,lead,bars}=x.old?readOld(x.old,x.bar):read(x.tune,x.bar,x.id),bar=x.bar,chords=x.chords?x.chords.split(/\s+/):harmonise(base,bar,bars);if(chords.length!==bars)throw new Error(`${x.id}: ${bars} bars but ${chords.length} chords`);
+ function fromTune(x){const compound=x.bar===6||x.bar===9,{notes:base,lead,bars}=x.old?readOld(x.old,x.bar):read(x.tune,x.bar,x.id),bar=x.bar,chords=x.chords?x.chords.split(/\s+/):harmonise(base,bar,bars);if(chords.length!==bars)throw new Error(`${x.id}: ${bars} bars but ${chords.length} chords`);
   const sec=60/x.bpm,length=bars*bar,times=x.times||(length*sec<24?2:1),move=x.move||0,melody=[],band=[];
   for(let r=0;r<times;r++)for(const n of base){const t=n.t+r*length;if(r)for(const o of melody)if(o.t<t&&o.t+o.d>t&&n===base[0])o.d=t-o.t;melody.push({...n,t,m:n.m+move})}
   const easy=bar===4?2:bar===2?1:3;
-  for(const n of melody){const at=n.t-lead,on=k=>Math.abs(at/k-Math.round(at/k))<1e-6;n.lv=on(easy)?1:bar===6?(n.d>=2?2:3):on(1)?2:3}
+  for(const n of melody){const at=n.t-lead,on=k=>Math.abs(at/k-Math.round(at/k))<1e-6;n.lv=on(easy)?1:compound?(n.d>=2?2:3):on(1)?2:3}
   if(!melody.some(n=>n.lv===1))melody[0].lv=1;
   /* In a chord, easier levels get the top note only. */
   for(const n of melody)if(n.chord&&melody.some(o=>o.t===n.t&&o.m>n.m))n.lv=3;
@@ -90,9 +90,9 @@ const BAND_SONGS=((TUNES)=>{
     band.push({t:at,d,m:low,i:'cello',g:.34},{t:at,d:Math.min(d,2),m:low,i:'piano',g:.34});
     if(r*bars+i>=4)for(const m of top.slice(1))band.push({t:at,d,m:m<62?m+12:m,i:'violin',g:.075});
     if(last)for(const m of top)band.push({t:at,d,m,i:'harp',g:.25});
-    else for(let q=1;q<d;q++){const pos=at-t+q;if(bar===6?pos%3!==2:bar===4&&pos%2===0&&d===4){if(bar===4)band.push({t:at+q,d:1.5,m:near(pcs[2],40),i:'piano',g:.26});continue}for(const m of top)band.push({t:at+q,d:bar===6?1:.9,m,i:'harp',g:.24})}
+    else for(let q=1;q<d;q++){const pos=at-t+q;if(compound?pos%3!==2:bar===4&&pos%2===0&&d===4){if(bar===4)band.push({t:at+q,d:1.5,m:near(pcs[2],40),i:'piano',g:.26});continue}for(const m of top)band.push({t:at+q,d:compound?1:.9,m,i:'harp',g:.24})}
     at+=d})});
-  const end=lead+times*length,part=l=>melody.filter(n=>n.lv<=l),pulse=bar===6?3:1;
+  const end=lead+times*length,part=l=>melody.filter(n=>n.lv<=l),pulse=compound?3:1;
   return {id:x.id,title:x.title,by:x.by,icon:x.icon,genre:x.genre,unsure:!!x.unsure,sec,pulse,bar:bar/pulse,phrase:bar*(bars>=8||bar===2?4:2),lead,melody,band,end,range:{1:fit(part(1),8),2:fit(part(2),9),3:fit(part(3),11)}}}
 
  const own=[canon(),elise(),bumblebee()];for(const x of own)x.genre='Classical';
