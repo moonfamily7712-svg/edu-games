@@ -6,7 +6,8 @@ One assistant did this in sequence (game design, music arranging, build, testing
 - **Listen:** the game plays everything and the keys light up.
 - **Learn:** no clock. The next note waits. After each phrase the game plays it back with the band (Skip is available, and a setting turns it off).
 - **Play with the band:** the band never stops. The player's notes are the loud lead, with a quiet guide tune underneath (setting).
-- **Easy, Medium, Full:** Easy is the strong beats, Medium the beats, Full every note. The game plays the notes the player is not given.
+- **Easy, Intermediate, Hard:** Easy is the strong beats and Intermediate the beats. Hard is every note, and where a tune is too simple for that to feel different, a second note from the song's own chord is added under the strongest beats. Every song has at least 20% more notes at each step (tested). The game plays the notes the player is not given. A mouse press or a single focused key plays a whole chord, because it can only press one key at a time.
+- **Choosing a level:** the three buttons stay at the top of the song list, each card shows its number of notes, and the end screen offers the next level.
 - **Keyboard:** each song and level shows 8 to 11 white keys at the tune's real pitch. Notes outside that range are played by the game and never moved to another octave.
 
 ## Scoring

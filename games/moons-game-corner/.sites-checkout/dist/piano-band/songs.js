@@ -2,7 +2,7 @@
 /* Songs for the band version of Piano Parade. Public-domain tunes, our own arrangements.
    Time is counted in units; `sec` is the length of one unit at full speed and `pulse` is units per beat.
    melody: {t,d,m,lv}. m is a MIDI pitch (60 = middle C). lv is the first level that gives the note to the
-   player: 1 Easy, 2 Medium, 3 Full, 0 never. band: {t,d,m,i,g} where i is the instrument and g the loudness.
+   player: 1 Easy, 2 Intermediate, 3 Hard, 0 never. extra marks a harmony note added under the tune for Hard. band: {t,d,m,i,g} where i is the instrument and g the loudness.
    range: the keyboard shown at each level. A note outside the range is always played by the game, never
    moved to another octave, so every tune keeps its real shape. */
 const BAND_SONGS=((TUNES)=>{
@@ -43,8 +43,8 @@ const BAND_SONGS=((TUNES)=>{
   const a='E4 D#4 D4 C#4 D4 C#4 C4 B3 ',b='E4 D#4 D4 C#4 C4 F4 E4 D#4 ',c='E4 D#4 D4 C#4 C4 C#4 D4 D#4 ',tune=a+b+c+b+c+a+b+c;
   const one=line(tune,1,intro.end,12),two=line(tune,1,one.end,17),three=line(tune,1,two.end,12);
   const run=[...intro.notes,...one.notes,...two.notes,...three.notes],T=three.end;
-  /* The game plays the fast run. Easy: one key in each group of eight. Medium: one on every beat.
-     Full: two on every beat, and a burst of four fast notes at the start of every other group. */
+  /* The game plays the fast run. Easy: one key in each group of eight. Intermediate: one on every beat.
+     Hard: two on every beat, and a burst of four fast notes at the start of every other group. */
   for(const n of run){const group=Math.floor(n.t/8),k=n.t%8;n.lv=k===(group%2?4:0)?1:k%4===0?2:k%2===0||(group%2&&k<4)?3:0}
   const melody=[...run,{t:T,d:4,m:81,lv:1},{t:T+4,d:4,m:69,lv:2},{t:T+8,d:8,m:57,lv:0}];
   const R={Am:[45,57,60,64],Dm:[38,57,62,65],E:[40,56,59,64]},part=['Am','Am','Am','Am','Am','E','Am','E'],bars=[...part,...Array(8).fill('Dm'),...part],band=[];
@@ -76,6 +76,15 @@ const BAND_SONGS=((TUNES)=>{
   if(!melody.some(n=>n.lv===1))melody[0].lv=1;
   /* In a chord, easier levels get the top note only. */
   for(const n of melody)if(n.chord&&melody.some(o=>o.t===n.t&&o.m>n.m))n.lv=3;
+  /* Every song needs three levels that really differ. Too close to Easy: Intermediate gets every other Hard note.
+     Too close to Intermediate: Hard adds a second note, from the song's own chord, under the strongest beats. */
+  const count=l=>melody.filter(n=>n.lv<=l).length;
+  if(count(2)<count(1)*1.25)melody.filter(n=>n.lv===3&&!n.chord).forEach((n,i)=>{if(i%2===0)n.lv=2});
+  /* Chord pieces that move slowly: Intermediate gets two notes of every other chord. */
+  if(count(2)<count(1)*1.25){const second=melody.filter(n=>n.lv===3&&melody.filter(o=>o.t===n.t&&o.m>n.m).length===1);second.forEach((n,i)=>{if(i%2===0)n.lv=2})}
+  const chordAt=at=>{const i=Math.floor(at/bar+1e-6)%bars,parts=chords[i].split('/'),into=at-Math.floor(at/bar+1e-6)*bar;return parts[parts.length>1&&into>=(bar===3?2:bar/2)-1e-6?1:0]};
+  for(const step of [bar,easy,1]){for(const n of [...melody]){const at=n.t-lead;if(melody.length>=count(2)*1.3)break;if(at<0||n.extra||n.d*sec<.3||Math.abs(at/step-Math.round(at/step))>1e-6||melody.some(o=>o!==n&&o.t===n.t))continue;
+    const under=tones(chordAt(at)).map(q=>near((q+move+120)%12,n.m-9)).filter(m=>m<=n.m-3).sort((a,b)=>b-a)[0];if(under)melody.push({t:n.t,d:n.d,m:under,lv:3,extra:true})}}
   for(let r=0;r<times;r++)chords.forEach((c,i)=>{const t=lead+(r*bars+i)*bar,last=r===times-1&&i===bars-1,halves=c.split('/'),size=bar===3?[2,1]:[bar/2,bar/2];
    let at=t;halves.forEach((name,h)=>{const d=halves.length>1?size[h]:bar,pcs=tones(name).map(q=>(q+move+120)%12),low=near(pcs[0],40),top=pcs.map(q=>near(q,57)).sort((a,b)=>a-b);
     band.push({t:at,d,m:low,i:'cello',g:.34},{t:at,d:Math.min(d,2),m:low,i:'piano',g:.34});

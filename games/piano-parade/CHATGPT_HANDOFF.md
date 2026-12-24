@@ -9,6 +9,7 @@ The work is on branch `claude/project-thread-li249z`. Start from `main` instead 
 - "Traditional and classical music, such as canon and fur elise"; "about 50 songs if possible"; third song Flight of the Bumblebee.
 - After hearing computer-made tones: "make it sounds more like a piano". The game now uses recorded instruments. The owner has not yet said whether the new sound is right.
 - "Can you do all of the songs from the original list in the game as well": all 60 are in, plus Flight of the Bumblebee.
+- "Can you also include different levels. Intermediate and hard mods": every song has Easy, Intermediate and Hard. `fromTune` in `songs.js` makes the levels. The harmony notes added for Hard follow a rule and need a listening check.
 
 ## Where things are
 | What | Where |
@@ -42,7 +43,7 @@ Edit its line in `tunes.js`. `C` is middle C, `C'` is an octave up, `C,` is an o
 3. Tested in Chromium only, with simulated touch. Not tested: real Android phones, iPhone or iPad, Safari, Firefox, screen readers, wireless headphones.
 4. No independent QA, accessibility, safety/privacy or learning review has run on this build. The accessibility design review that should come before building was skipped. The game is not release-ready.
 5. Songs run 15 to 47 seconds, shorter than the 45 to 90 seconds in the brief.
-6. On a phone held upright, Full level keys can be about 31px wide and black keys 24px. Sideways is better.
+6. On a phone held upright, Hard level keys can be about 31px wide and black keys 24px. Sideways is better.
 7. Ages 5 to 8 is an assumption.
 
 ## Next steps

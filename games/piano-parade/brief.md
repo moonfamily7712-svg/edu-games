@@ -41,10 +41,10 @@ Extra presses count against goal 1. Thresholds are starting guesses for the Lear
 
 **First three songs (owner's choice):** Canon, Für Elise, Flight of the Bumblebee. The owner checks by ear that each is recognizable before more are made.
 
-**Song levels:** each song has Easy, Medium and Full note sets over the same complete arrangement. The game always plays the notes the child is not given, so the piece sounds whole at every level.
-- **Canon:** Easy is the slow two-beat notes; Full adds the running tune.
-- **Für Elise:** Easy is the first note of each group and the landing notes; Full is the whole right hand.
-- **Flight of the Bumblebee:** the game plays the fast chromatic run. Easy is one key on each strong beat, Medium two per beat, and Full short bursts of the real run with rests between. Slower speeds are available.
+**Song levels:** each song has Easy, Intermediate and Hard note sets over the same complete arrangement. The game always plays the notes the child is not given, so the piece sounds whole at every level.
+- **Canon:** Easy is the slow two-beat notes; Hard adds the running tune.
+- **Für Elise:** Easy is the first note of each group and the landing notes; Hard is the whole right hand.
+- **Flight of the Bumblebee:** the game plays the fast chromatic run. Easy is one key on each strong beat, Intermediate two per beat, and Hard short bursts of the real run with rests between. Slower speeds are available.
 
 **Growing to about 50 songs (owner's target):** traditional and classical only. After the first three pass, add batches of about ten, simplest tunes first. The proposed list is in song-list.md: 32 tunes from the current catalogue, rearranged, plus 18 new ones. The 17 practice pieces are dropped. Each batch gets a score check and an owner listening check.
 

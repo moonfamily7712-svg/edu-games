@@ -8,7 +8,7 @@ const set={level:1,speed:100,names:true,sound:true,guide:true,replay:true,volume
 const clamp=(v,a,b,d)=>Number.isFinite(+v)?Math.max(a,Math.min(b,+v)):d;
 set.level=[1,2,3].includes(+set.level)?+set.level:1;set.speed=[50,70,85,100].includes(+set.speed)?+set.speed:100;set.ahead=clamp(set.ahead,2,5,3);set.delay=clamp(set.delay,0,400,0);set.volume=clamp(set.volume,0,100,80);prefs.band=set;
 function save(){try{const now=JSON.parse(localStorage.getItem(STORE)||'{}');localStorage.setItem(STORE,JSON.stringify({...(now&&typeof now==='object'&&!Array.isArray(now)?now:{}),best:prefs.best,band:set}))}catch{}}
-const LEVELS={1:'Easy',2:'Medium',3:'Full'},MODES={listen:'Listen',learn:'Learn',play:'Play with the band'};
+const LEVELS={1:'Easy',2:'Intermediate',3:'Hard'},MODES={listen:'Listen',learn:'Learn',play:'Play with the band'};
 const COLORS=['#ffb3b3','#f4a0c0','#ffd79a','#f3c08d','#fff09a','#bdeab0','#8fdcc9','#a3e4e6','#a5c8ff','#c7b8fb','#dbb2f0','#f6c0e4'];
 
 let song=null,mode='play',game=null,spu=1,t=0,state='menu',phase='',list=[],next=0,groups=[],group=0,keys=new Map(),down=new Map(),raf=0,last=0,anchor=null,countEnd=0,flash=0,lit=[],token=0;
@@ -16,14 +16,14 @@ let song=null,mode='play',game=null,spu=1,t=0,state='menu',phase='',list=[],next
 function catalog(){const kind=$('genre').value,q=$('search').value.trim().toLowerCase(),plain=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),shown=BAND_SONGS.filter(s=>(kind==='all'||s.genre===kind)&&plain(s.title+' '+s.by).includes(plain(q)));$('found').textContent=shown.length?`${shown.length} songs`:'No songs found. Try another word.';$('songs').replaceChildren(...shown.map(s=>{const card=document.createElement('article');card.className='song';
   const best=prefs.best[`band-${s.id}-${set.level}`],secs=Math.round(s.end*s.sec*100/set.speed);
   const pic=document.createElement('div');pic.className='pic';pic.textContent=s.icon;pic.setAttribute('aria-hidden','true');
-  const h=document.createElement('h2');h.textContent=s.title;const p=document.createElement('p');p.textContent=`${s.by} · ${secs} seconds${best?` · Best ${best.accuracy}% right keys`:''}`;
+  const h=document.createElement('h2');h.textContent=s.title;const p=document.createElement('p');p.textContent=`${s.by} · ${secs} seconds · ${LEVELS[set.level]}: ${E.split(s,set.level).player.length} notes${best?` · Best ${best.accuracy}% right keys`:''}`;
   const row=document.createElement('div');row.className='modes';
   for(const [m,icon] of [['listen','👂'],['learn','🐢'],['play','🎹']]){const b=document.createElement('button');b.type='button';b.dataset.mode=m;b.dataset.song=s.id;b.setAttribute('aria-label',`${MODES[m]}: ${s.title}`);const i=document.createElement('span');i.textContent=icon;i.setAttribute('aria-hidden','true');b.append(i,MODES[m]);b.onclick=()=>begin(s,m);row.append(b)}
   card.append(pic,h,p,row);return card}))}
 
 function buildKeys(){keys=new Map();const box=$('keyboard');box.replaceChildren();for(const k of E.layout(song.range[set.level])){const b=document.createElement('button');b.type='button';b.className='key'+(k.black?' black':'');b.dataset.m=k.m;b.style.left=k.left*100+'%';b.style.width=k.width*100+'%';b.style.setProperty('--note',COLORS[k.m%12]);
   const type=(k.black?BandKeys.black:BandKeys.white)[k.index];b.setAttribute('aria-label',E.spoken(k.m));const n=document.createElement('span');n.className='name';n.textContent=set.names?E.name(k.m):'';const c=document.createElement('kbd');c.textContent=type?type[1]:'';c.setAttribute('aria-hidden','true');b.append(n,c);
-  b.addEventListener('click',e=>{if(e.detail===0){press('assist',k.m);setTimeout(()=>lift('assist'),250)}});box.append(b);keys.set(k.m,{...k,el:b,code:type&&type[0]})}}
+  b.addEventListener('click',e=>{if(e.detail===0){press('assist',k.m,true);setTimeout(()=>lift('assist'),250)}});box.append(b);keys.set(k.m,{...k,el:b,code:type&&type[0]})}}
 
 async function begin(s,m){const mine=++token;song=s;mode=m;state='loading';document.body.classList.add('playing');$('menu').hidden=true;$('play').hidden=false;$('overlay').hidden=true;$('keyboard').inert=false;$('pause').disabled=false;
   $('title').textContent=s.title;$('detail').textContent=`${MODES[m]} · ${LEVELS[set.level]} · ${set.speed}% speed`;$('skip').hidden=true;$('count').hidden=true;
@@ -35,8 +35,8 @@ const lead=()=>Math.max(song.pulse*song.bar,2/spu);
 /* Builds the list of sounds the game plays for the current part. */
 function enter(){const everything=mode==='listen'||phase==='replay',{player,auto}=E.split(song,set.level),out=[];
   if(mode==='learn'&&phase!=='replay'){phase='wait';list=[];next=0;cue();return}
-  for(const b of song.band)out.push(b);for(const n of auto)out.push({...n,i:'piano',g:.8});
-  if(everything)for(const n of player)out.push({...n,i:'piano',g:1});else if(set.guide)for(const n of player)out.push({...n,i:'piano',g:.22});
+  for(const b of song.band)out.push(b);for(const n of auto)out.push({...n,i:'piano',g:n.extra?.25:.8});
+  if(everything)for(const n of player)out.push({...n,i:'piano',g:n.extra?.5:1});else if(set.guide)for(const n of player)out.push({...n,i:'piano',g:n.extra?.1:.22});
   list=out.sort((a,b)=>a.t-b.t);next=0;while(next<list.length&&list[next].t<t-1e-6)next++}
 function schedule(){if(!set.sound||!BandAudio.ready())return;const now=performance.now()/1000,seen=BandAudio.now()-now;anchor=anchor===null||Math.abs(seen-anchor)>.15?seen:anchor+(seen-anchor)*.02;
   while(next<list.length&&(list[next].t-t)*spu<.25){const n=list[next++],at=anchor+now+(n.t-t)*spu;if((n.t-t)*spu>-.1)BandAudio.play(n.i,n.m,{at,dur:n.d*spu*(n.i==='piano'?1.05:1),gain:n.g})}}
@@ -53,9 +53,11 @@ function frame(now){if(state==='count'){const left=countEnd-now;if(left<=0){$('c
 function say(text){if($('feedback').textContent!==text)$('feedback').textContent=text;flash=performance.now()+900}
 const waiting=()=>{const n=E.pending(game);return n?game.notes.filter(x=>!x.hit&&x.t===n.t):[]},names=()=>waiting().map(n=>E.spoken(n.m).replace(' sharp','♯')).join(' and ');
 function cue(){const text=names();if(text)$('feedback').textContent='Play '+text}
-function press(id,m){if(state!=='on'||down.has(id)||!keys.has(m)||mode==='listen'||phase==='replay')return;tick(performance.now());if(state!=='on'||phase==='replay')return;
+/* A mouse or a single focused key can only press one key, so it plays the whole chord. */
+function press(id,m,whole=false){if(state!=='on'||down.has(id)||!keys.has(m)||mode==='listen'||phase==='replay')return;tick(performance.now());if(state!=='on'||phase==='replay')return;
   const v={m,voice:null};down.set(id,v);keys.get(m).el.classList.add('down');
   const hit=mode==='learn'?E.pressLearn(game,m):E.press(game,m,t-set.delay/1000/spu,spu);
+  if(hit&&whole)for(const n of game.notes)if(!n.hit&&!n.missed&&n.t===hit.t){mode==='learn'?E.pressLearn(game,n.m):E.press(game,n.m,t-set.delay/1000/spu,spu);if(set.sound)BandAudio.play('piano',n.m,{dur:n.d*spu})}
   if(set.sound){BandAudio.start();v.voice=BandAudio.play('piano',m,{gain:hit?1:.45})}
   if(mode==='learn'){if(hit){if(groups[group].notes.every(n=>game.notes.find(x=>x.t===n.t&&x.m===n.m).hit)){say('That phrase is yours!');const mine=token;setTimeout(()=>{if(mine===token&&state==='on'&&phase==='wait')playBack()},Math.min(700,hit.d*spu*1000))}else cue()}else{if(names())say('Try '+names())}}
   else if(hit){keys.get(m).el.classList.add('good');say(Math.abs(hit.err)<=E.ONTIME?'On the beat!':hit.err<0?'A little early':'A little late')}
@@ -68,7 +70,7 @@ function stats(){const done=game.notes.filter(n=>n.hit||n.missed).length;$('bar'
 
 function pause(){if(state==='count'){state='on';$('count').hidden=true}if(state!=='on')return;tick(performance.now());if(state!=='on')return;state='paused';liftAll();BandAudio.hold();overlay('Paused','Take your time. The band will wait.',true)}
 function resume(){if(state!=='paused')return;$('overlay').hidden=true;$('keyboard').inert=false;$('pause').focus({preventScroll:true});if(mode==='learn'&&phase==='wait'){state='on';last=performance.now();if(set.sound)BandAudio.start();cue()}else{state='count';countEnd=performance.now()+1800;$('count').hidden=false}raf=requestAnimationFrame(frame)}
-function overlay(title,text,canResume,rows=[]){$('overTitle').textContent=title;$('overText').textContent=text;$('overRows').replaceChildren(...rows.map(([icon,label,got])=>{const li=document.createElement('li');const i=document.createElement('span');i.textContent=icon;i.setAttribute('aria-hidden','true');li.append(i,label);li.classList.toggle('got',got);return li}));$('resume').hidden=!canResume;$('overlay').hidden=false;$('keyboard').inert=true;(canResume?$('resume'):$('again')).focus({preventScroll:true})}
+function overlay(title,text,canResume,rows=[]){$('overTitle').textContent=title;$('overText').textContent=text;$('overRows').replaceChildren(...rows.map(([icon,label,got])=>{const li=document.createElement('li');const i=document.createElement('span');i.textContent=icon;i.setAttribute('aria-hidden','true');li.append(i,label);li.classList.toggle('got',got);return li}));$('resume').hidden=!canResume;$('harder').hidden=canResume||mode==='listen'||set.level===3;if(set.level<3)$('harder').textContent='▲ Try '+LEVELS[set.level+1];$('overlay').hidden=false;$('keyboard').inert=true;(canResume?$('resume'):$('again')).focus({preventScroll:true})}
 function finish(){state='done';phase='';liftAll();$('skip').hidden=true;$('pause').disabled=true;const r=E.result(game);
   if(mode==='listen'){overlay('That was '+song.title,'Ready to try it yourself?',false);return}
   const rows=[[r.keyGoal?'⭐':'🎹',`Right key first try: ${r.first} of ${r.total}`,r.keyGoal]];
@@ -92,7 +94,7 @@ function draw(now=performance.now()){if(!W||!song)return;pen.clearRect(0,0,W,H);
   if(mode==='listen')stats();if(state==='on'&&now>flash&&mode!=='learn'){const text=t<0?'Get ready…':mode==='listen'?'Listen and watch the keys':'';if($('feedback').textContent!==text)$('feedback').textContent=text}
   if(state==='on'&&now>flash&&phase==='wait')cue()}
 
-$('keyboard').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-m]');if(!b)return;e.preventDefault();b.releasePointerCapture?.(e.pointerId);press('p'+e.pointerId,+b.dataset.m)});
+$('keyboard').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-m]');if(!b)return;e.preventDefault();b.releasePointerCapture?.(e.pointerId);press('p'+e.pointerId,+b.dataset.m,e.pointerType==='mouse')});
 for(const type of ['pointerup','pointercancel'])document.addEventListener(type,e=>lift('p'+e.pointerId));
 $('keyboard').addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{if(!['on','count','paused'].includes(state)||$('settings').open||e.ctrlKey||e.metaKey||e.altKey)return;
@@ -103,6 +105,7 @@ document.addEventListener('keyup',e=>lift(e.code));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});window.addEventListener('blur',()=>pause());
 window.addEventListener('resize',()=>{if(song&&state!=='menu'){resize();draw()}});
 $('pause').onclick=pause;$('resume').onclick=resume;$('back').onclick=leave;$('songsButton').onclick=leave;$('again').onclick=()=>{BandAudio.silence();begin(song,mode)};
+$('harder').onclick=()=>{set.level++;save();for(const r of document.querySelectorAll('[name=level]'))r.checked=+r.value===set.level;BandAudio.silence();begin(song,mode)};
 $('skip').onclick=()=>{if(phase==='replay'){t=groups[group].to;tick(performance.now());$('pause').focus({preventScroll:true})}};
 for(const r of document.querySelectorAll('[name=level]')){r.checked=+r.value===set.level;r.onchange=()=>{set.level=+r.value;save();catalog()}}
 $('speed').value=set.speed;$('speed').onchange=()=>{set.speed=+$('speed').value;save();catalog()};
