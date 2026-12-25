@@ -1,6 +1,6 @@
 'use strict';
 /* Garden Adventure as a linked escape room.
-   Every solved puzzle gives a picture clue to the next hiding place. The syllable answer is the
+   Every solved word puzzle gives a clue puzzle (clue-puzzles.js); its answer is the next hiding place. The syllable answer is the
    secret knock for the word chest, and first letters from the answers open the gate.
    Rooms go from easiest to hardest. The seals, question banks, checkpoints and teacher settings
    underneath are unchanged; when illustrated rooms are off, the original flat board is used. */
@@ -70,7 +70,7 @@ const escapeRoom=(()=>{
  const say=gardenLanguage.pick;
  const thingName=i=>i<0?say('Picture clue','그림 단서'):gardenLanguage.text(['Word chest','Clap book','Word picture','Secret letter','Time clock','Compound words'][i]);
  const THING={'-1':'frame',0:'chest',1:'books',2:'frame',3:'letter',4:'clock',5:'puzzle'};
- let scale=1,seen=800,top=EDGE,cam=700,built='',places=[],misses=0,shown=-1,knocked=false,lastDone=0,lastRoom='',reveal=null,dragged=false,message=null;
+ let scale=1,seen=800,top=EDGE,cam=700,built='',places=[],misses=0,shown=-1,knocked=false,lastDone=0,lastRoom='',reveal=null,dragged=false,message=null,kinds=[],clueSolved=false,clueSeen=false,clueStep;
 
  function active(){return illustratedBoardActive}
  function art(){return (roomArtworkPath(roomArtworkActive,room).match(/uniform-(\w+)/)||[])[1]||'potting'}
@@ -80,10 +80,13 @@ const escapeRoom=(()=>{
  function now(){if(!found)return -1;const next=chainSteps().find(i=>!seals[i]);return next===undefined?null:next}
  function placeOf(step){return hidden[step<0?0:1+chainSteps().indexOf(step)]}
  let hidden=[];
+ function clueKind(step){return kinds[hidden.indexOf(placeOf(step))]}
+ // A riddle is answered in the room itself; the other clue puzzles must be solved first.
+ function clueOpen(step){return clueSolved||clueKind(step)==='riddle'&&clueSeen}
 
  function build(){
   const name=art(),scene=roomPlaces[name],[base,eye]=roomDepth[name],key=name+'|'+adventureSeed()+'|'+room;
-  if(key===built)return;built=key;places=scene.places;hidden=hidingPlaces(places);world.replaceChildren();
+  if(key===built)return;built=key;places=scene.places;hidden=hidingPlaces(places);kinds=clueKinds(room,name,hidden.slice(0,7),adventureSeed());world.replaceChildren();
   const picture='url("assets/uniform-'+name+'.webp")',bottom=653-14,depth=NEAR*(1-(base-eye)/(bottom-eye));
   const wall=el('div','roomWall');wall.style.height=base+'px';wall.style.backgroundImage=picture;
   const floor=el('div','roomFloor');floor.style.top=base-.5+'px';floor.style.height=depth+'px';floor.style.backgroundImage='url("assets/floor-'+name+'.webp")';
@@ -110,10 +113,11 @@ const escapeRoom=(()=>{
  function search(p,b){
   if(dragged||inPractice())return;silence();wiggle(b);
   const here=stepsHere(p),want=now();
+  if(want!==null&&here===want&&!clueOpen(want)){tell('Something is stuck in here! Solve the clue puzzle first.','안에 뭔가 끼어 있어요! 단서 퍼즐을 먼저 풀어요.');return}
   if(want!==null&&here===want){tell();showThing(p,want);setTimeout(()=>{if(reveal?.step===want&&!document.querySelector('dialog[open]'))useThing(want)},reduced()?150:750);return}
   if(here!==null&&(here===-1?found:seals[here])){tell('You already searched here. Follow the new clue!','여기는 벌써 찾아봤어요. 새 단서를 따라가요!');return}
   if(here!==null){tell('Something is stuck in here! We need another clue first.','안에 뭔가 끼어 있어요! 다른 단서가 먼저 필요해요.');return}
-  misses++;tell(...[['Nothing here. Look at the clue picture!','여기엔 없어요. 단서 그림을 다시 봐요!'],['Hmm, empty! Let’s keep looking.','음, 비어 있네요! 계속 찾아봐요.'],['Not here! Try looking left and right.','여기가 아니에요! 왼쪽과 오른쪽도 살펴봐요.']][misses%3]);refresh();
+  misses++;tell(...[['Nothing here. Look at the clue again!','여기엔 없어요. 단서를 다시 봐요!'],['Hmm, empty! Let’s keep looking.','음, 비어 있네요! 계속 찾아봐요.'],['Not here! Try looking left and right.','여기가 아니에요! 왼쪽과 오른쪽도 살펴봐요.']][misses%3]);refresh();
  }
  function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches}
  function showThing(p,step){
@@ -133,15 +137,13 @@ const escapeRoom=(()=>{
  $('closeEscape').onclick=close;dialog.addEventListener('cancel',silence);dialog.addEventListener('close',()=>refresh());
  const row=(...n)=>{const r=el('div','actions');r.append(...n);return r};
  const hear=(en,ko)=>button(say('🔊 Listen','🔊 듣기'),()=>gardenLanguage.speak(en,ko));
- function cluePicture(p,size,hard){
+ function cluePicture(p,size){
   const box=el('span','clueArt'),i=el('i');box.setAttribute('role','img');box.setAttribute('aria-label',say('Clue picture','단서 그림'));
-  let w=p.at.w,h=p.at.h;const f=size/Math.max(w,h)*(hard?2:.92);box.style.width=box.style.height=size+'px';
+  let w=p.at.w,h=p.at.h;const f=size/Math.max(w,h)*.92;box.style.width=box.style.height=size+'px';
   if(p.box){const [x,y]=p.box,cx=(x+w/2)*f-size/2,cy=(y+h/2)*f-size/2;Object.assign(i.style,{inset:0,backgroundImage:'url("assets/uniform-'+art()+'.webp")',backgroundSize:W*f+'px '+653*f+'px',backgroundPosition:-cx+'px '+-cy+'px'});}
   else{const nh=sprite(i,p.sprite,w*f);i.style.left=(size-w*f)/2+'px';i.style.top=(size-nh)/2+'px';}
   box.append(i);return box;
  }
- // Rooms 4 and 5 show only a close-up of the hiding place until two wrong tries.
- function closeUp(){return room>=3&&misses<2}
  function pictureClue(){
   const w=current();found=true;reveal?.node.remove();reveal=null;updateSeals();
   open(say('You found a picture clue!','그림 단서를 찾았어요!'),el('div','bigEmoji',w[1]),el('p','',w[3]),button(say('🔊 Hear the word','🔊 단어 듣기'),()=>speak(w[0])),el('p','',say('Remember this picture! It is the secret word for this room.','이 그림을 기억하세요! 이 방의 비밀 단어예요.')),row(button(say('What’s next?','다음은?'),nextClue,'primary')));
@@ -149,8 +151,19 @@ const escapeRoom=(()=>{
  function nextClue(){
   const step=now();misses=0;tell();
   if(step===null){open(say('The gate is ready!','문을 열 준비가 됐어요!'),gateArt(170),el('p','',say('Find the gate. The first letters of your answers will open it.','문을 찾으세요. 정답의 첫 글자들이 문을 열어 줘요.')),row(button(say('Go to the gate','문으로 가기'),()=>{close();look(roomPlaces[art()].gate.x)},'primary')));refresh();return}
+  clueSolved=false;openClue();
+ }
+ function openClue(){
+  const step=now();if(step===null||inPractice())return;if(clueSolved)return showAnswer(step);
+  clueSeen=true;const kind=clueKind(step),p=placeOf(step);
+  const tools={el,button,say,hear,art:art(),picture:cluePicture,right:()=>gardenFeedback.answer(true),wrong:()=>gardenFeedback.answer(false)};
+  const nodes=clueBoard(kind,p,places,room,adventureSeed()+'#'+room+'clue'+step,tools,()=>{clueSolved=true;showAnswer(step)});
+  open(say('Clue puzzle','단서 퍼즐'),...nodes);if(kind==='riddle')body.append(row(button(say('I’ll look for it!','찾아볼게요!'),close,'primary')));refresh();
+  if(narratorVoice&&kind==='riddle')gardenLanguage.speak(...placeRiddles[art()][p.id].slice(1));
+ }
+ function showAnswer(step){
   const p=placeOf(step);refresh();
-  open(say('A new clue!','새로운 단서!'),cluePicture(p,190,closeUp()),el('p','',say(...p.clue)),row(hear(...p.clue),button(say('Let’s look!','찾아봐요!'),close,'primary')));
+  open(say('You solved the clue!','단서를 풀었어요!'),cluePicture(p,190),el('p','',say(...p.clue)),row(hear(...p.clue),button(say('Let’s look!','찾아봐요!'),close,'primary')));
   if(narratorVoice)gardenLanguage.speak(...p.clue);
  }
  function gateArt(size){const box=el('span','clueArt'),i=el('i'),w=size*.8,h=sprite(i,'gate',w);box.style.width=box.style.height=size+'px';i.style.left=(size-w)/2+'px';i.style.top=(size-h)/2+'px';box.append(i);return box}
@@ -203,16 +216,16 @@ const escapeRoom=(()=>{
  }
 
  // ---- keeping the page in step with the game
- function clueText(){const s=now();if(s===null)return say('All puzzles are solved! Go to the gate.','퍼즐을 모두 풀었어요! 문으로 가세요.');if(reveal?.step===s)return say('You found it! Tap it to start.','찾았어요! 눌러서 시작하세요.');return say(...placeOf(s).clue)}
+ function clueText(){const s=now();if(s===null)return say('All puzzles are solved! Go to the gate.','퍼즐을 모두 풀었어요! 문으로 가세요.');if(reveal?.step===s)return say('You found it! Tap it to start.','찾았어요! 눌러서 시작하세요.');if(clueSolved)return say(...placeOf(s).clue);if(clueKind(s)==='riddle'&&clueSeen)return say(...placeRiddles[art()][placeOf(s).id].slice(1));return say('Solve the clue puzzle to find the next hiding place.','단서 퍼즐을 풀어 다음 장소를 알아내세요.')}
  function refresh(){
   document.body.classList.toggle('room3d',active());const bar=document.querySelector('.guide');if(active()){if(bar.nextElementSibling!==stage)stage.before(bar)}else if(bar.previousElementSibling!==$('seals'))$('seals').after(bar);if(!active()||!adventure.length)return;build();
-  const step=now(),id=room+'|'+adventureSeed();
+  const step=now(),id=room+'|'+adventureSeed();if(clueStep!==id+'|'+step){clueStep=id+'|'+step;clueSolved=clueSeen=false}
   if(id!==lastRoom){lastRoom=id;knocked=false;misses=0;reveal?.node.remove();reveal=null;tell()}
   if(reveal&&reveal.step!==step){reveal.node.remove();reveal=null}
-  for(const b of world.querySelectorAll('.place[data-place]')){const p=places.find(x=>x.id===b.dataset.place),here=stepsHere(p),solved=here!==null&&(here===-1?found:seals[here]);b.querySelector('.tick')?.remove();if(solved)b.append(el('span','tick','✓'));b.setAttribute('aria-label',say(...p.name)+(solved?say(', searched',', 찾아봄'):''));b.classList.toggle('glow',here!==null&&here===step&&reveal===null&&misses>=(room===0?2:room<3?3:4))}
+  for(const b of world.querySelectorAll('.place[data-place]')){const p=places.find(x=>x.id===b.dataset.place),here=stepsHere(p),solved=here!==null&&(here===-1?found:seals[here]);b.querySelector('.tick')?.remove();if(solved)b.append(el('span','tick','✓'));b.setAttribute('aria-label',say(...p.name)+(solved?say(', searched',', 찾아봄'):''));b.classList.toggle('glow',here!==null&&here===step&&reveal===null&&clueOpen(step)&&misses>=(room===0?2:room<3?3:4))}
   const g=$('roomGate');g.classList.toggle('glow',step===null&&collected);g.setAttribute('aria-label',step===null?say('Gate, ready to open','문, 열 수 있어요'):say('Locked gate','잠긴 문'));
   if(reveal)reveal.node.setAttribute('aria-label',thingName(reveal.step));
-  $('guide').textContent=clueText();$('clueThumb').replaceChildren(step===null?gateArt(72):cluePicture(placeOf(step),72,closeUp()));
+  $('guide').textContent=clueText();const mark=el('span','clueArt clueMark','🧩');$('clueThumb').replaceChildren(step===null?gateArt(72):clueSolved?cluePicture(placeOf(step),72):mark);$('openClue').hidden=step===null||clueSolved;$('hearClue').hidden=!$('openClue').hidden;$('openClue').textContent=say('🧩 Clue','🧩 단서');
   $('hearClue').textContent=say('🔊 Listen','🔊 듣기');$('notebook').textContent=say('📒 Notebook','📒 수첩');
   $('turnLeft').setAttribute('aria-label',say('Look left','왼쪽 보기'));$('turnRight').setAttribute('aria-label',say('Look right','오른쪽 보기'));
   stage.setAttribute('aria-label',say('The room. Drag, or use the arrow keys, to look around.','방이에요. 끌거나 화살표 키로 둘러보세요.'));
@@ -231,10 +244,10 @@ const escapeRoom=(()=>{
 
  // ---- joining the existing game
  const guide=document.querySelector('.guide');const thumb=el('span');thumb.id='clueThumb';$('guide').before(thumb);
- const tools=el('div','guideButtons'),listen=button('',()=>{const s=now();if(s===null)gardenLanguage.speak('All puzzles are solved! Go to the gate.','퍼즐을 모두 풀었어요! 문으로 가세요.');else gardenLanguage.speak(...placeOf(s).clue)}),book=button('',()=>openNotebook());listen.id='hearClue';book.id='notebook';guide.append(tools);tools.append(listen,book,$('talkToPip'));
- $('talkToPip').onclick=(old=>()=>{if(!active())return old();const s=now();openNarrator([s===null?{heading:say('Great teamwork!','정말 잘했어요!'),text:clueText()}:{heading:say('Let’s follow the clue!','단서를 따라가요!'),text:clueText()+' '+say('Look at the clue picture, then look left and right in the room.','단서 그림을 보고, 방의 왼쪽과 오른쪽을 살펴보세요.')}])})($('talkToPip').onclick);
- introCards=(old=>()=>active()&&playMode!=='practice'?[{heading:say('Oh no! The gates are locked!','이런! 문이 잠겼어요!'),text:say('We’re trapped in here! I’m Pip, your adventure buddy. Somebody locked all five gates. Let’s find out who!','우리가 갇혔어요! 나는 모험 친구 핍이에요. 누군가 문 다섯 개를 모두 잠갔어요. 누구인지 함께 찾아봐요!')},{heading:say('Look for clues!','단서를 찾아요!'),text:say('Look at the clue picture under the room. Then look around and tap that place. Each puzzle gives us the next clue.','방 아래의 단서 그림을 보세요. 그리고 방을 둘러보며 그 장소를 누르세요. 퍼즐을 풀 때마다 다음 단서가 나와요.')},{heading:say('Let’s explore!','탐험을 시작해요!'),text:say('Drag the room, or tap the arrows, to look left and right. You can ask for hints, and there’s no timer. We can do this!','방을 끌거나 화살표를 눌러 왼쪽과 오른쪽을 보세요. 힌트를 볼 수 있고 시간 제한도 없어요. 우리는 할 수 있어요!')}]:old())(introCards);
- const arrivals=[null,['This kitchen smells yummy! Somebody ran through here too. Let’s look for the first clue.','부엌에서 맛있는 냄새가 나요! 누군가 여기도 지나갔어요. 첫 단서를 찾아봐요.'],['So many books, and even clouds! Our secret friend was here. Let’s keep searching.','책도 많고 구름도 있어요! 비밀 친구가 여기 왔었네요. 계속 찾아봐요.'],['Shh, it’s night time in here. The clue pictures are close up now, so look carefully!','쉿, 여기는 밤이에요. 이제 단서 그림이 아주 가까이 보여요. 잘 살펴보세요!'],['We’re outside! This is the last gate. Soon we will know who locked them all!','밖으로 나왔어요! 이제 마지막 문이에요. 누가 문을 잠갔는지 곧 알게 될 거예요!']];
+ const tools=el('div','guideButtons'),listen=button('',()=>{const s=now();if(s===null)gardenLanguage.speak('All puzzles are solved! Go to the gate.','퍼즐을 모두 풀었어요! 문으로 가세요.');else gardenLanguage.speak(...placeOf(s).clue)}),book=button('',()=>openNotebook()),puzzle=button('',openClue,'primary');puzzle.id='openClue';listen.id='hearClue';book.id='notebook';guide.append(tools);tools.append(puzzle,listen,book,$('talkToPip'));
+ $('talkToPip').onclick=(old=>()=>{if(!active())return old();const s=now();openNarrator([s===null?{heading:say('Great teamwork!','정말 잘했어요!'),text:clueText()}:{heading:say('Let’s follow the clue!','단서를 따라가요!'),text:clueText()+' '+say('The answer to the clue puzzle is the hiding place. Then look left and right in the room.','단서 퍼즐의 답이 숨겨진 장소예요. 방의 왼쪽과 오른쪽을 살펴보세요.')}])})($('talkToPip').onclick);
+ introCards=(old=>()=>active()&&playMode!=='practice'?[{heading:say('Oh no! The gates are locked!','이런! 문이 잠겼어요!'),text:say('We’re trapped in here! I’m Pip, your adventure buddy. Somebody locked all five gates. Let’s find out who!','우리가 갇혔어요! 나는 모험 친구 핍이에요. 누군가 문 다섯 개를 모두 잠갔어요. 누구인지 함께 찾아봐요!')},{heading:say('Look for clues!','단서를 찾아요!'),text:say('Solve the clue puzzle. Its answer is a place in the room! Look around and tap that place to find a word puzzle.','단서 퍼즐을 푸세요. 퍼즐의 답은 방 안의 어떤 장소예요! 방을 둘러보고 그 장소를 누르면 단어 퍼즐이 나와요.')},{heading:say('Let’s explore!','탐험을 시작해요!'),text:say('Drag the room, or tap the arrows, to look left and right. You can ask for hints, and there’s no timer. We can do this!','방을 끌거나 화살표를 눌러 왼쪽과 오른쪽을 보세요. 힌트를 볼 수 있고 시간 제한도 없어요. 우리는 할 수 있어요!')}]:old())(introCards);
+ const arrivals=[null,['This kitchen smells yummy! Somebody ran through here too. Let’s look for the first clue.','부엌에서 맛있는 냄새가 나요! 누군가 여기도 지나갔어요. 첫 단서를 찾아봐요.'],['So many books, and even clouds! Our secret friend was here. Let’s keep searching.','책도 많고 구름도 있어요! 비밀 친구가 여기 왔었네요. 계속 찾아봐요.'],['Shh, it’s night time in here. The clue puzzles are trickier now, so think carefully!','쉿, 여기는 밤이에요. 이제 단서 퍼즐이 조금 더 어려워요. 잘 생각해 보세요!'],['We’re outside! This is the last gate. Soon we will know who locked them all!','밖으로 나왔어요! 이제 마지막 문이에요. 누가 문을 잠갔는지 곧 알게 될 거예요!']];
  roomCard=(old=>()=>active()&&playMode!=='practice'&&arrivals[room]?[{heading:gardenLanguage.text($('roomTitle').textContent),text:say(...arrivals[room])}]:old())(roomCard);
  const sealsBefore=updateSeals;updateSeals=function(){
   sealsBefore();const n=done(),same=lastRoom===room+'|'+adventureSeed();refresh();
@@ -242,11 +255,11 @@ const escapeRoom=(()=>{
  };
  const saved=applyAppearance;applyAppearance=function(){saved();refresh()};
  $('winDialog').addEventListener('close',()=>$('mysteryEnding')?.remove());
- $('narratorDialog').addEventListener('close',()=>{if(active())queueMicrotask(()=>{if(!document.querySelector('dialog[open]'))stage.focus({preventScroll:true})})});
+ $('narratorDialog').addEventListener('close',()=>{if(active())queueMicrotask(()=>{if(document.querySelector('dialog[open]'))return;stage.focus({preventScroll:true});if(!clueSeen&&now()===-1&&playMode!=='practice')openClue()})});
  for(const id of ['questionDialog','puzzleDialog'])$(id).addEventListener('close',()=>{if(active())queueMicrotask(()=>{if(!document.querySelector('dialog[open]')){refresh();stage.focus({preventScroll:true})}})});
  const help=$('helpDialog').querySelector('ol'),flatHelp=help.innerHTML;
- $('instructions').onclick=(old=>()=>{if(active()){help.replaceChildren(...[['Look at the clue picture under the room.','방 아래의 단서 그림을 보세요.'],['Look around the room and tap that place.','방을 둘러보고 그 장소를 누르세요.'],['Solve the puzzle to get the next clue.','퍼즐을 풀면 다음 단서가 나와요.'],['When every puzzle is done, put the first letters back to open the gate.','퍼즐을 모두 풀면 첫 글자를 채워 문을 여세요.']].map(t=>el('li','',say(...t))))}else help.innerHTML=flatHelp;old()})($('instructions').onclick);
+ $('instructions').onclick=(old=>()=>{if(active()){help.replaceChildren(...[['Solve the clue puzzle. The answer is a place in the room.','단서 퍼즐을 푸세요. 답은 방 안의 어떤 장소예요.'],['Look around the room and tap that place.','방을 둘러보고 그 장소를 누르세요.'],['Solve the word puzzle there to get the next clue.','거기 있는 단어 퍼즐을 풀면 다음 단서가 나와요.'],['When every puzzle is done, put the first letters back to open the gate.','퍼즐을 모두 풀면 첫 글자를 채워 문을 여세요.']].map(t=>el('li','',say(...t))))}else help.innerHTML=flatHelp;old()})($('instructions').onclick);
  gardenLanguage.onChange(()=>{if(dialog.open)close();refresh()});
  refresh();
- return {refresh,now,placeOf,look,gateWords};
+ return {refresh,now,placeOf,look,gateWords,clueKind,get clueSolved(){return clueSolved}};
 })();

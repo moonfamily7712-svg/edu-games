@@ -183,3 +183,8 @@ Done in this pass, in Chrome only: headless Chrome smoke at 360×640 touch and 1
 - Stage: BUILT_AWAITING_OWNER_PLAYTEST. Developer checks only; independent reviews not run, earlier verdicts stale. Not released.
 - Checks and fingerprints: `../../implementation/2026-12-25-word-garden-escape-checks.json`. New check: `.sites-checkout/check-escape-rooms.cjs`.
 - Next: owner playtest, then the review roles against the frozen build.
+
+## Clue puzzles — 2026-12-25 (coordinator note, Game Director role)
+- Owner asked for clues that are real puzzles. Five types, rules and difficulty: `escape-design.md`.
+- Stage: BUILT_AWAITING_OWNER_PLAYTEST. Developer checks only; independent reviews not run. Not released.
+- Checks and fingerprints: `../../implementation/2026-12-25-word-garden-clue-puzzles-checks.json`.
