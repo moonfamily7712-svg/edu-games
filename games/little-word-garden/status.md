@@ -177,3 +177,9 @@ Done in this pass, in Chrome only: headless Chrome smoke at 360×640 touch and 1
 - Now also bundled in the homepage site at `/word-garden/`. Home link is `/`. The homepage Next student clears this game's student work.
 - Checks 148/148 (`implementation/2026-12-25-piano-review-fixes-checks.json`). Earlier review verdicts for this game are stale. Not published.
 - An open garden tab now forgets its game when the homepage Next student is used (PB-SP-13).
+
+## Linked escape rooms — 2026-12-25 (coordinator note, Game Director role)
+- Owner decisions and the resulting rules: `escape-design.md`.
+- Stage: BUILT_AWAITING_OWNER_PLAYTEST. Developer checks only; independent reviews not run, earlier verdicts stale. Not released.
+- Checks and fingerprints: `../../implementation/2026-12-25-word-garden-escape-checks.json`. New check: `.sites-checkout/check-escape-rooms.cjs`.
+- Next: owner playtest, then the review roles against the frozen build.

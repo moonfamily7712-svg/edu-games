@@ -222,3 +222,10 @@ Done in this pass, in Chrome only: headless Chrome at 360×740 and 1280×800 (ma
 - The piano card says 86 songs. The homepage Next student clears seven games, and each game's Next student locks the teacher area.
 - Dist aggregate SHA-256: a97a7372424c39608b53917082267d472c4a2fe50d04318752f591a17b252071. Piano and whole-site privacy reviews: `games/piano-parade/reviews/`.
 - Checks 148/148 (`implementation/2026-12-25-piano-review-fixes-checks.json`). Earlier review verdicts for this game are stale. Not published.
+
+## Private copy as a Claude artifact — 2026-12-25 (coordinator note, Game Director role)
+- Owner, 2026-12-25: "I don't plan on publishing this for any fees at the moment. It is for private use at the time", then "Ok but you can create the website and host it here?" The public launch is on hold; the privacy notice and Cloudflare steps wait until the owner wants to go public.
+- Private page, visible only to the owner's Claude account: https://claude.ai/artifact/XYDyzLhGJWfhG5PZVp83zL (version 1798189890-8c70). Not public and not shared.
+- Built from `dist` with `python3 games/moons-game-corner/tools/build-private-site.py /new/folder`, then published from those files. `dist` is unchanged. After any game change, rebuild and republish the changed files.
+- Checked in a copy of the Claude viewer at desktop and phone widths: all seven games open and return home, Mystery Rescue shows its pictures, and the piano plays with sound loaded.
+- Does not work there: downloading backups, printing, and recording with the microphone. Questions such as "Delete this?" need a second press of the same button. Saved scores and settings stay in that browser and are separate from other copies of the site.
