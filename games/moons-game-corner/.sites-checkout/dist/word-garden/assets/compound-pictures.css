@@ -9,3 +9,13 @@
 
 .compoundPicture .croppedPartGraphic{flex:none;isolation:isolate;contain:paint}
 .compoundPicture .croppedPartGraphic img{position:absolute;display:block;max-width:none;max-height:none;pointer-events:none;user-select:none}
+/* Writing a compound word */
+#compoundWriting{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}#compoundWriting[hidden],#compoundWriting [hidden],#choices[hidden]{display:none!important}
+#writeBoxes{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 16px}.writePart{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:7px;border-radius:16px;background:#fff0c9}.writePart+.writePart{background:#d9ecf7}
+#writeBoxes .tile{width:44px;height:54px;min-height:0;padding:0;font-size:28px;background:#fff;color:#20473c;border:3px solid #8fae98;border-radius:12px;opacity:1}#writeBoxes .tile.selected{border-color:#b5650b;background:#fff6dc}#writeBoxes .tile.locked{border-color:#2f8a5f;background:#e3f4e6}#writeBoxes .tile.light{color:#6d7f75;font-weight:400;border-style:dashed}
+#writeKeys{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;width:100%;max-width:520px}#writeKeys button{padding:0;min-height:48px;font-size:22px}
+@media(max-width:580px){#writeKeys{grid-template-columns:repeat(7,minmax(0,1fr))}#writeBoxes .tile{width:36px;height:46px;font-size:24px}.writePart{gap:4px;padding:5px}}
+/* Pictures, boxes and letters stay on one screen while writing. */
+.writingWord .topic{display:none}.writingWord #qpicture.compoundPicture{max-width:300px;margin:0 auto;padding:0}.writingWord .compoundPicture .compoundPart{max-width:120px}
+.writingWord .qtext{width:100%;text-align:center;margin:4px 0;font-size:20px;min-height:0}.writingWord .feedback{margin:0;min-height:26px}.writingWord .actions{margin:0}.writingWord>.actions{margin-top:10px}
+@media(max-width:580px){.writingWord #qpicture.compoundPicture{max-width:230px}.writingWord .compoundPicture .compoundPart{max-width:92px}.writingWord .qtext{font-size:17px}#compoundWriting{gap:8px}#compoundWriting .actions button{padding:10px 12px}#writeKeys button{min-height:44px}}
