@@ -243,7 +243,17 @@ const SKILLS = {
   'Finding an angle of about that size': ['nudgeAbout', null],
   'Choosing a sensible range': ['nudgeRange', null],
   'Working back to the measured angle': ['nudgeBack', null],
-  'Estimating by splitting': ['nudgeSplit', null]
+  'Estimating by splitting': ['nudgeSplit', null],
+  // Unit 2, Lesson 6
+  'Adding angles': ['nudgeAddAngles', null],
+  'Subtracting angles': ['nudgeTakeAngles', null],
+  'Angles on a straight line': ['nudgeStraight', null],
+  'What is left of a right angle': ['nudgeSquareLeft', null],
+  'Three angles on a straight line': ['nudgeThreeLine', null],
+  'Biggest and smallest': ['nudgeEnds', null],
+  'Angles in real life': ['nudgeThings', null],
+  'Making angles with set squares': ['nudgeMake', null],
+  'Overlapping angles': ['nudgeOverlap', null]
 };
 
 function landsOn(result, answer) {

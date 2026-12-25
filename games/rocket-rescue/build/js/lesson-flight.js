@@ -234,7 +234,7 @@
           kind = 'hit';
           const say = st.firstTry ? h('span.combo-say', null, RR.art('star-link'), t('combo' + Math.max(1, Math.min(3, run.combo)))) : null;
           parts.push(h('div.rep-line', null, h('span.tick', null, RR.icon('check')), h('b', null, t(st.tries > 2 ? says.late : says.hit)), say), ...why());
-          if (boss) parts.push(h('p.boss-line', null, t((bossName === 'hungry' ? 'hungryHit' : 'bossHit') + run.freed)));
+          if (boss) parts.push(h('p.boss-line', null, t(({ hungry: 'hungryHit', captain: 'captainHit' }[bossName] || 'bossHit') + run.freed)));
         } else if (st.phase === 'collect') {
           kind = 'late';
           parts.push(h('p.lr-lead', null, t(says.twice)), ...why());

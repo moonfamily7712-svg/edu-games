@@ -529,6 +529,7 @@ await check('A11Y-B19: after a miss the scene text and the message say which sid
       await fire(p, z, 'buttons');
       await p.waitForTimeout(150);
       const after = await looks(), side = v > n ? /더 많이 벌어졌어요|too wide/ : /덜 벌어졌어요|not open wide enough/, said = (await p.evaluate(() => __said)).join(' ');
+      if (z.question.scene.hidden) { assert.equal(after, before, 'QA-33: a tower in the clouds stays a secret'); assert.doesNotMatch(said, side); assert.doesNotMatch(said, new RegExp(`(^|\\D)${n}°`)); continue; }
       for (const text of [after, said]) { assert.match(text, new RegExp(`${v}°`)); assert.match(text, side, `${id} ${v}/${n}: ${text}`); }
       const gap = after.slice(before.length);
       assert.deepEqual(gap.match(/\d+/g), [String(v)], 'only her own number: ' + gap);

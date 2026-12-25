@@ -29,7 +29,6 @@
 .sa-numbers text { letter-spacing: 0 !important; } /* A11Y-B34 */
 .sa-n text { stroke: #17474C; stroke-linejoin: round; paint-order: stroke; font-family: var(--font); font-weight: 800; }
 .sa-n { transition: opacity .3s; }
-.sa-n.misty { opacity: 0; }
 .answered .sa-n:not(.row) { opacity: .8; } /* still 4.8 to 1: the explanations speak of both rows */
 .answered .sa-n.mark text { fill: #16363A; stroke: #B9E86B; stroke-width: 9px; }
 .sa-sand {
@@ -104,7 +103,7 @@
 
 /* ---------- the tower ---------- */
 .tw { position: absolute; left: 0; top: 0; width: 0; height: 0; }
-.tw.away { opacity: 0; }
+.tw.away { opacity: 0; visibility: hidden; }
 .tw:not(.quick) { transition: opacity .25s; }
 .tw-rock { position: absolute; left: -100px; bottom: 0; width: 200px; }
 .tw-body { position: absolute; left: 0; top: 0; transform-origin: 0 -50px; }
@@ -282,6 +281,7 @@
   .sa-card.used { flex-wrap: nowrap; }
   .sa-used { flex: none; font-size: .72rem; line-height: 1.05; letter-spacing: -.03em; white-space: nowrap; padding-inline: .1rem; }
   [data-layout=narrow] .t-sling .sa-stage { min-height: 275px; }
+  [data-layout=narrow] .t-sling:has(.type-first.typing) .sa-stage { min-height: 250px; }
 }
 @media (min-width: 600px) {
   [data-layout=narrow] .t-sling .ln { font-size: 1.5rem; }

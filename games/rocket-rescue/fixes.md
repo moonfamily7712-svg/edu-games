@@ -3,6 +3,36 @@ Status: FIXED after the first review round, waiting for rechecks. Closing an iss
 Inputs: hashes are in `build/FINGERPRINT.json`. Fingerprint: see the same file.
 
 
+## 2026-12-25, QA-33 to QA-39, and Unit 2 Lesson 6
+Status: FIXED and BUILT, waiting for review. Input: `reviews/qa.md` and `design-angles-6-8.md`. Fingerprint: see `build/FINGERPRINT.json`. Tests: `sums.test.mjs`, `sums-play.mjs`; the QA scripts `naming-mist.mjs` and `naming-look.mjs` were run again.
+| ID | Change |
+|---|---|
+| QA-33 | `sling-rules.js`, `sling-angle.js`: the thin mist is gone. Clouds stay shut until the hit or the second miss, in every lesson. Until then the tower is not drawn at all, and neither the page nor a screen reader says which side the shot passed. In "how much more" and "difference" questions the clouds used to stay shut after the second miss too; now they open there as everywhere |
+| QA-34 | With the mist went the hidden numbers: after a hit all are there |
+| QA-35 | `angle-figures.js`: the drawing takes its size from its labels, so none leaves the card or meets the caption |
+| QA-36 | The Korean sentence is the one QA proposed |
+| QA-37 | "90" and "acute" moved clear of the line and the side |
+| QA-38 | Dashed lines end below the numbers, in Lessons 3 and 5 as well as 6 |
+| QA-39 | `door-pick.js`: door labels grow with large text and do not touch, all 36 doors. `i18n.js`: a size keeps its ending ("130°예요") |
+
+| Lesson 6 | What was built |
+|---|---|
+| Sums and differences (001 to 028, 061 to 080) | The tower is in the clouds and no scale shows. After the hit the two angles lie side by side, or one is taken off the other. The picture before the lever is the same for every answer |
+| Missing angle ㉠ (029 to 060) | On a straight line, in a right angle, three on a line. The known sizes stand in the angles, the sling fires from the edge of ㉠ |
+| Biggest and smallest; book, box lid, scissors, ladder | As the sums; after the answer a drawing of the four angles, or of the thing with what was opened or closed |
+| Two set squares (081 to 090) | Moons. Afterwards the two set squares, or the list of every angle they can make |
+| Overlap (091 to 100) | Afterwards both angles with the shared part |
+| Tips after a miss | The planned mistakes have their own tip (added instead of taken away, the known angle, one of two left out, 180 for 90 and others). No tip holds a number. In 12 questions the mistake would be past 180° and cannot be fired |
+| Marked answers | The importer works out all 100 again and stops at a wrong one |
+
+Also changed: a short sum in an explanation stays on one line. ㉠ is read aloud as "기역" or "the marked angle", and a minus as a word. In the moon questions at the end the captain now speaks his own lines; he had Hugsby's, in Lessons 3 and 5 too.
+
+Decisions: on a phone the drawing after a slingshot answer comes at the end, not already after the second miss, so that the last shot can still be aimed without scrolling. For whole numbers the number pad is open from the start where it fits above the lever; at 320x568 and with 200% text it is a button. Lessons 1 to 5: questions and pictures are unchanged. Lessons 7 and 8 can use the scene parts (`bare`, `list`, `thing`, `fill`), the tips and the drawings.
+
+New optional scene fields: `bare`, `list`, `thing`; new kinds `fill` and `overlap`; new `reveal` types `combine` and `cannot`. No new saved data.
+
+Not tested: a real phone, Safari, a screen reader, sound by ear, a child. The new Korean text has not been read by a Korean speaker.
+
 ## 2026-12-25, Unit 2 Lessons 4 and 5
 Status: BUILT, waiting for review. Built from `design-angles-4-5.md`. Fingerprint: see `build/FINGERPRINT.json`. Tests: `naming.test.mjs`, `naming-play.mjs`.
 | Part | What was built |

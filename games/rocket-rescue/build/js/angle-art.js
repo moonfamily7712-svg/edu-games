@@ -120,7 +120,9 @@
 
   /* ---------- after an answer in words ---------- */
   const FILLS = [SKY, MUSTARD];
-  const figure = (cls, picture, caption) => h('figure.aa.' + cls, null, picture, h('figcaption', null, caption));
+  // a sum such as "45° + 30° = 75°" stays on one line, and a size with its ending
+  const words = text => String(text).split(/(\d+° [+\u2212] \d+° = \d+°|\d+°[가-힣]+[.,]?)/).map((part, i) => (i % 2 ? h(/[가-힣]/.test(part) ? 'span.tie' : 'span.keep', null, part) : part));
+  const figure = (cls, picture, caption) => h('figure.aa.' + cls, null, picture, h('figcaption', null, words(caption)));
   const pieces = 15; // degrees of one piece, as in the pictures of the file
 
   function fan(count, name) {
@@ -192,6 +194,7 @@
     // the picture for the report, or null
     after(q) {
       if (q.angles && q.angles.goal === 'order') return lineup(q.angles.items);
+      if (q.scene) return RR.angleFigures.scene(q.scene);
       const make = q.reveal && { fans, clocks, pair, count, steps, ...RR.angleFigures }[q.reveal.type];
       return make ? make(q.reveal, q) : null;
     }

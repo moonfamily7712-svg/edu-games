@@ -174,9 +174,10 @@ for (const [size, css, lang] of [[[320, 568], '', 'ko'], [[320, 568], '', 'en'],
     await p.context().close();
   });
 
-await check('the labels beside an open door never touch each other, all 36 doors, both languages', async () => {
+for (const css of ['', BIG]) await check(`QA-39 the labels beside an open door never touch each other, all 36 doors, both languages${css ? ', 200% text' : ''}`, async () => {
+  const bad = [];
   for (const lang of ['ko', 'en']) {
-    const p = await open({ lang, reduced: true });
+    const p = await open({ lang, css, reduced: true });
     for (const q of lessonOf(L4).filter(q => q.door)) {
       await show(p, q.id);
       await choose(p, await puzzle(p));
@@ -186,10 +187,11 @@ await check('the labels beside an open door never touch each other, all 36 doors
         box.forEach((a, i) => box.slice(i + 1).forEach(b => { if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) out.push('touch'); }));
         return out;
       });
-      assert.deepEqual(hits, [], q.id);
+      if (hits.length) bad.push(`${lang} ${q.id} ${hits}`);
     }
     await p.context().close();
   }
+  assert.deepEqual(bad, []);
 });
 
 await check('small phone: all four words of the door, and all four angles to fire, can be seen above the lever', async () => {

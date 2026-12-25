@@ -23,12 +23,15 @@
   // a number with its units, such as "2525004", "9억 800만" or "5□5188", and nothing after it
   const NUMBER = '([\\d,□억만조]*[\\d□억만조](?: [\\d□]+[억만조]?)*)';
   const BETWEEN = new RegExp(`${NUMBER} < ${NUMBER} < ${NUMBER}`, 'g'), LESS = new RegExp(`${NUMBER} < ${NUMBER}`, 'g'), MORE = new RegExp(`${NUMBER} > ${NUMBER}`, 'g');
-  RR.spokenKorean = s => String(s)
+  // the signs of unknown angles are named, because voices leave them out
+  const SIGNS = { ko: ['기역', '니은', '디귿', '리을'], en: ['the marked angle', 'the second marked angle', 'the third marked angle', 'the fourth marked angle'] };
+  RR.nameSigns = (s, lang = RR.korean() ? 'ko' : 'en') => String(s).replace(/[㉠-㉣]/g, c => SIGNS[lang]['㉠㉡㉢㉣'.indexOf(c)]);
+  RR.spokenKorean = s => RR.nameSigns(s, 'ko')
     .replace(/([①-④]) > (?=[①-④])/g, '$1, 그다음 ').replace(/([①-④])예요/g, '$1이에요').replace(/[①-④]/g, c => '①②③④'.indexOf(c) + 1 + '번')
     .replace(/\((−?\d+), (−?\d+)\)/g, '점 $1, $2')
     .replace(/(\d+) (\d+)\/(\d+)/g, '$1과 $3분의 $2')
     .replace(/(\d+)\/(\d+)/g, '$2분의 $1')
-    .replace(/ − /g, ' 빼기 ').replace(/−\s?/g, '마이너스 ').replace(/([\d만억조]) - (\d)/g, '$1 빼기 $2')
+    .replace(/ − /g, ' 빼기 ').replace(/−\s?/g, '마이너스 ').replace(/([\d만억조]°?) - (\d)/g, '$1 빼기 $2')
     .replace(BETWEEN, (m, a, b, c) => RR.josa(`${b}[은/는] ${a}보다 크고 ${c}보다 작다`))
     .replace(LESS, (m, a, b) => RR.josa(`${a}[은/는] ${b}보다 작다`))
     .replace(MORE, (m, a, b) => RR.josa(`${a}[은/는] ${b}보다 크다`))
@@ -43,8 +46,8 @@
     try { return RR.spoken(s); } finally { RR.lang = was; }
   };
   RR.spoken = s => {
-    const text = spokenEnglish(s);
-    return RR.korean() ? text : text.replace(/([①-④]) > (?=[①-④])/g, '$1, then ').replace(/[①-④]/g, c => '①②③④'.indexOf(c) + 1).replace(/(\d) - (\d)/g, '$1 minus $2').replace(/ < /g, ' is less than ').replace(/ > /g, ' is greater than ').replace(/□/g, 'box').replace(/ → /g, ', ');
+    const text = spokenEnglish(RR.korean() ? s : RR.nameSigns(s, 'en'));
+    return RR.korean() ? text : text.replace(/([①-④]) > (?=[①-④])/g, '$1, then ').replace(/[①-④]/g, c => '①②③④'.indexOf(c) + 1).replace(/(\d(?:°| degrees)?) - (\d)/g, '$1 minus $2').replace(/ < /g, ' is less than ').replace(/ > /g, ' is greater than ').replace(/□/g, 'box').replace(/ → /g, ', ');
   };
 
   /* ---------- language ---------- */
@@ -97,11 +100,11 @@
   };
   // Items of a list such as "29043, 29052" or "10만 → 20만" stay in one piece when the line wraps
   // together with the comma after them
-  // and so does a short comparison such as "4 > 1"
+  // and so does a short comparison such as "4 > 1", a short sum such as "180 - 85 = 95", and a size or a sign with its ending, such as "130°예요"
   const line = (text, lang) => {
     const whole = part => {
       const some = document.createDocumentFragment();
-      part.split(/(\b\d{1,2} [<>] \d{1,2}(?!\d))/).forEach((piece, i) => { if (piece) some.append(i % 2 ? h('span.keep', null, piece) : RR.marked(piece, lang)); });
+      part.split(/(\b\d{1,2} [<>] \d{1,2}(?!\d)|\b\d{1,3}(?: [-+] \d{1,3}){1,2} = \d{1,3}(?![\d,]*\d)(?:[가-힣]+)?[.,]?|(?:\d+°|[㉠-㉭])[가-힣]+[.,?]*)/).forEach((piece, i, all) => { if (piece) some.append(i % 2 && !/[\d,.]$/.test(all[i - 1]) ? h(/^\S+[가-힣]/.test(piece) ? 'span.tie' : 'span.keep', null, piece) : RR.marked(piece, lang)); });
       return some;
     };
     const out = document.createDocumentFragment();
@@ -113,7 +116,7 @@
         kept = null;
         return;
       }
-      kept = /\d/.test(part) && part.length <= 24 ? h('span.keep', null, RR.marked(part, lang)) : null;
+      kept = /\d/.test(part) && part.length <= 24 ? h('span.keep', null, whole(part)) : null;
       out.append(kept || whole(part));
     });
     return out;

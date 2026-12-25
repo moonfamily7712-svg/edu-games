@@ -10,7 +10,7 @@ import { sceneFor } from './sling-scenes.mjs';
 import { anglesFor, doorFor, drawingFor, describeAngles, describeClock, strongerFans } from './angle-scenes.mjs';
 
 // Units that are being built lesson by lesson: the lesson numbers whose questions are in the game
-const READY = { '4-1-U2': [1, 2, 3, 4, 5] };
+const READY = { '4-1-U2': [1, 2, 3, 4, 5, 6] };
 
 // Written for the adult panel, not taken from the lesson plan. ask: the question to ask after playing, where the words in the plan
 // only make sense in front of a picture. paper: something to do away from the screen. opening: the skill of the very first question.
@@ -32,6 +32,12 @@ const EXTRAS = {
     paper: {
       ko: '집에서 각을 세 개 찾아 먼저 몇 도쯤인지 어림하고, 진짜 각도기로 재어 얼마나 가까운지 함께 봐 주세요.',
       en: 'Find three angles at home. Let your child estimate each one first, then measure it with a real protractor and see how close it was.'
+    }
+  },
+  '4-1-U2-L6': {
+    paper: {
+      ko: '색종이에 각을 두 개 그려 오려 주세요. 이어 붙여 보고 겹쳐도 보면서, 더하는 식과 빼는 식을 함께 써 봐 주세요.',
+      en: 'Cut two angles out of paper. Put them side by side, then lay one on the other, and write the sum and the difference together.'
     }
   }
 };
@@ -145,7 +151,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(at(`lessons/${unitId}.json`), text);
   const count = type => file.questions.filter(q => (q.reveal?.type || 'none') === type).length;
   console.log(`lessons/${unitId}.json: ${file.lessons.length} lessons, ${file.questions.length} questions, ${Object.keys(file.images).length} pictures, ${Buffer.byteLength(text)} bytes`);
-  console.log(`reveals: ${['altitude', 'chart', 'digits', 'jumps', 'fans', 'clocks', 'pair', 'count', 'steps', 'sort', 'proof', 'lines', 'sets', 'beside', 'closest', 'range', 'none'].map(t => `${t} ${count(t)}`).join(', ')}`);
+  console.log(`reveals: ${['altitude', 'chart', 'digits', 'jumps', 'fans', 'clocks', 'pair', 'count', 'steps', 'sort', 'proof', 'lines', 'sets', 'beside', 'closest', 'range', 'combine', 'cannot', 'none'].map(t => `${t} ${count(t)}`).join(', ')}`);
   const scenes = file.questions.filter(q => q.scene).length;
   if (scenes) console.log(`sling scenes: ${scenes}, every one checked against the marked answer`);
   const four = file.questions.filter(q => q.angles).length;

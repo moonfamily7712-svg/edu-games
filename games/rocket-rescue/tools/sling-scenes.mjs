@@ -56,6 +56,24 @@ function readAngle(svg) {
   return turns.every((v, i) => Math.abs(v - whole[i]) < .2 && whole[i] >= 0 && whole[i] < 180) && whole[0] < whole[1] ? whole : null;
 }
 
+// Angles side by side: { rays: whole degrees from the right, at: the place of ㉠ }. Every printed number must be the one that is drawn
+export function readSplit(svg) {
+  const lines = [...svg.matchAll(/M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)/g)].map(m => m.slice(1).map(Number)), corner = lines[0];
+  if (![3, 4].includes(lines.length) || lines.some(l => l[0] !== corner[0] || l[1] !== corner[1])) return null;
+  const turn = (x, y) => Math.atan2(corner[1] - y, x - corner[0]) * 180 / Math.PI;
+  const turns = lines.map(l => turn(l[2], l[3])).sort((a, b) => a - b), rays = turns.map(v => Math.round(v) + 0);
+  if (rays[0] !== 0 || ![90, 180].includes(rays.at(-1)) || turns.some((v, i) => Math.abs(v - rays[i]) > .1)) return null;
+  const names = rays.slice(1).map(() => null);
+  for (const [, x, y, text] of svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)"[^>]*>([^<]*)<\/text>/g)) {
+    const v = turn(Number(x), Number(y) - 5), i = rays.findIndex((r, k) => k && v < r) - 1; // the text stands on its line, 5 below its middle
+    if (i < 0 || names[i]) return null;
+    names[i] = text;
+  }
+  const at = names.indexOf('㉠');
+  return at >= 0 && names.every((n, i) => i === at || n === `${rays[i + 1] - rays[i]}°`) ? { rays, at } : null;
+}
+
+const THINGS = [[/^책 표지를 /, 'book'], [/^상자 뚜껑을 /, 'lid'], [/^가위를 /, 'scissors'], [/^사다리를 /, 'ladder']];
 const degrees = text => [...text.matchAll(/(\d+)°/g)].map(m => Number(m[1]));
 const numbersIn = text => [...text.matchAll(/\d+/g)].map(m => Number(m[0]));
 
@@ -116,7 +134,32 @@ export function sceneFor(q, images) {
     if (off[0] || off[1] < 15) return null; // one estimate must be plainly the best
     return done({ kind: 'guess', from: lines[0], to: lines[1], dir: 1, rays: lines, readings: choices }, size, choices);
   }
+  /* Lesson 6: the picture itself becomes the scene. Whole skills go in steps of 1 when any of their answers needs it */
+  const SPLIT = { 'Angles on a straight line': [180, 3, 5], 'What is left of a right angle': [90, 3, 1], 'Three angles on a straight line': [180, 4, 5] }[skill];
+  if (SPLIT && svg) {
+    const split = readSplit(svg), [whole, count, step] = SPLIT;
+    if (!split || split.rays.at(-1) !== whole || split.rays.length !== count || !/㉠은 몇 도/.test(ko)) return null;
+    const { rays: turns, at } = split, from = turns[at], to = turns[at + 1];
+    return done({ kind: 'fill', from, to, dir: 1, rays: turns, bare: true, parts: turns.slice(1).map((v, i) => v - turns[i]).filter((v, i) => i !== at) }, to - from, choices, step);
+  }
   if (svg) return null;
+  // two angles put together, or one taken off the other. Afterwards they do just that on the protractor
+  const two = (a, b, add, more = {}, step = 5) => done({ kind: add ? 'join' : 'inside', from: 0, to: add ? a + b : a - b, dir: 1, rays: [0], hidden: true, bare: true, parts: [a, b], ...more }, add ? a + b : a - b, choices, step);
+  const sum = ko.match(/^(\d+)° ([+-]) (\d+)°는 몇 도인가요\?$/);
+  if (sum && { 'Adding angles': '+', 'Subtracting angles': '-' }[skill] === sum[2]) return two(Number(sum[1]), Number(sum[3]), sum[2] === '+', {}, 1);
+  if (skill === 'Biggest and smallest') {
+    const m = ko.match(/^가장 큰 각도와 가장 작은 각도의 (합|차)[은는] 몇 도인가요\?\n([\d°, ]+)$/), list = m && degrees(m[2]);
+    return list?.length === 4 ? two(Math.max(...list), Math.min(...list), m[1] === '합', { list }) : null;
+  }
+  if (skill === 'Angles in real life') {
+    const thing = THINGS.find(([words]) => words.test(ko)), m = ko.match(/ (\d+)°만큼 벌렸다가 (\d+)°만큼 (오므렸|더 벌렸)어요\. 지금 벌어진 각은/);
+    return thing && m ? two(Number(m[1]), Number(m[2]), m[3] !== '오므렸', { thing: thing[1] }) : null;
+  }
+  if (skill === 'Overlapping angles') {
+    const [a, b, whole, ...rest] = degrees(ko);
+    if (rest.length || !/일부가 겹치게 놓았더니 전체 각이 \d+°가 되었어요\. 겹쳐진 부분의 각은/.test(ko)) return null;
+    return done({ kind: 'overlap', from: 0, to: a + b - whole, dir: 1, rays: [0], hidden: true, bare: true, parts: [a, b, whole] }, a + b - whole);
+  }
   /* Lesson 4: the only acute one, or the only obtuse one, of four */
   if (skill === 'Choosing acute or obtuse' && !choices.includes(null) && /^다음 중 [예둔]각은 어느 것/.test(ko)) {
     const fits = choices.filter(v => (ko.includes('예각') ? v < 90 : v > 90 && v < 180));

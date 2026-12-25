@@ -7,14 +7,19 @@
            pick (which of four angles is acute, or obtuse), guess (estimate the angle drawn at the sling: the protractor has no numbers until the end),
            off (how far is the estimate from the measured angle; est: the estimate), back (from one estimate to the measured angle to another estimate),
            build (some equal angles of a set square, and a little more or less),
+           fill (angles side by side on a straight line or in a right angle, one of them unknown: the arm starts at its side and must close the gap),
+           overlap (two angles that partly lie on each other: how big is the shared part),
      from, to: the side the arm starts from and the side with the tower, in degrees from the right-hand 0, anticlockwise,
      dir: 1 when the angle opens to the left, -1 to the right,
-     parts: the two angles of join and inside, the first estimate and the measured angle of back, [one angle, how many, how much more or less] of build, rays: every line drawn, step: degrees for one press, hidden: the tower is in the clouds, readings: one for each choice (who, dot, pick, guess) }
+     parts: the two angles of join and inside, the first estimate and the measured angle of back, [one angle, how many, how much more or less] of build, the known angles of fill from the right, both angles and the whole of overlap, rays: every line drawn, step: degrees for one press, hidden: the tower is in the clouds, readings: one for each choice (who, dot, pick, guess),
+     bare: the answer has to be worked out, so the protractor shows no numbers and marks until the hit or the second miss (Lessons 6 to 8),
+     thing: what is opened and closed in join and inside (book, lid, scissors, ladder), list: four angles, of which join and inside use the biggest and the smallest }
    On the protractor a line at d degrees shows d on the inner row and 180 - d on the outer row. */
 (function (g) {
   'use strict';
   const RR = g.RR = g.RR || {};
-  const KINDS = ['zero', 'who', 'between', 'three', 'fix', 'gap', 'dot', 'more', 'join', 'inside', 'pick', 'guess', 'off', 'back', 'build'], CARDS = ['who', 'dot', 'pick', 'guess'], WIDER = ['more', 'off'];
+  const KINDS = ['zero', 'who', 'between', 'three', 'fix', 'gap', 'dot', 'more', 'join', 'inside', 'pick', 'guess', 'off', 'back', 'build', 'fill', 'overlap'], CARDS = ['who', 'dot', 'pick', 'guess'], WIDER = ['more', 'off'];
+  const BARE = ['join', 'inside', 'fill', 'overlap'], THINGS = ['book', 'lid', 'scissors', 'ladder'], PARTS = ['join', 'inside', 'back', 'build', 'fill', 'overlap'];
   const degree = v => Number.isInteger(v) && v >= 0 && v <= 180;
   const rad = a => a * Math.PI / 180;
 
@@ -25,8 +30,8 @@
     cards: scene => CARDS.includes(scene.kind),
     // her number is how much wider the arm must open, and the arm is open already
     wider: scene => WIDER.includes(scene.kind),
-    // seen before the hit, the tower would give the answer away, so nothing is said about where a miss went
-    secret: scene => scene.kind === 'pick' || S.wider(scene),
+    // a tower in the clouds stays there until the hit or the second miss, and until then nothing is said about where a miss went (QA-33)
+    secret: scene => !!scene.hidden && scene.kind !== 'dot',
     // where a shot with this number flies. An arm that is open already stops at the end of the protractor (A11Y-D06)
     angle: (scene, value) => (S.wider(scene) ? Math.min(180, scene.from + value) : scene.from + scene.dir * value),
     past: (scene, value) => S.wider(scene) && scene.from + value > 180,
@@ -42,13 +47,27 @@
     tip(q, value) {
       const { kind } = q.scene, r = value === null ? null : S.evaluate(q.scene, value);
       if (r && kind === 'dot') return 'dotTip';
+      if (r && q.scene.bare) return S.slip(q.scene, value) || q.nudge;
       if (r && S.past(q.scene, value)) return kind === 'off' ? 'offPast' : 'morePast';
       if (!r || !['zero', 'who', 'fix'].includes(kind)) return q.nudge;
       if (r.mirror) return 'slingMirror';
       return kind !== 'fix' && Math.abs(r.gap) <= 10 ? 'slingNear' : q.nudge;
     },
+    // Lessons 6 to 8, answers that are worked out: the mistake behind a number, when it can only be that one. The key of its tip, or null
+    slip(scene, value) {
+      const { kind, parts } = scene, [a, b] = parts;
+      if (kind === 'fill') {
+        const known = parts.reduce((x, y) => x + y), whole = scene.rays[scene.rays.length - 1];
+        if (whole === 90) return value === 180 - known ? 'tipSquare' : value === known ? 'tipKnown' : null;
+        if (value === Math.abs(90 - known)) return 'tipStraight';
+        if (parts.length === 1) return value === known ? 'tipKnown' : null;
+        return value === known ? 'tipAddedOnly' : parts.some(p => value === whole - p) ? 'tipOneLeft' : parts.includes(value) ? 'tipKnown' : null;
+      }
+      if (kind === 'overlap') return [a, b].some(p => value === parts[2] - p) ? 'tipRest' : value === a + b ? 'tipTwice' : null;
+      return kind === 'join' ? (value === Math.abs(a - b) ? 'tipTaken' : null) : value === a + b ? 'tipAdded' : null;
+    },
     // Which side of the tower a missed shot passed: what a sighted child sees. Never by how much
-    passed: (scene, value) => (scene.kind === 'guess' ? (value > S.answer(scene) ? 'guessOver' : 'guessUnder') : value > S.answer(scene) ? 'shotOver' : 'shotUnder'),
+    passed: (scene, value) => (scene.kind === 'fill' ? (value > S.answer(scene) ? 'fillOver' : 'fillUnder') : scene.kind === 'guess' ? (value > S.answer(scene) ? 'guessOver' : 'guessUnder') : value > S.answer(scene) ? 'shotOver' : 'shotUnder'),
 
     // null when the scene is sound and leads to the marked answer, otherwise what is wrong
     problem(q) {
@@ -74,7 +93,18 @@
       } else if (s.kind === 'join' || s.kind === 'inside') {
         const p = s.parts;
         if (!Array.isArray(p) || p.length !== 2 || !p.every(v => degree(v) && v > 0) || s.from !== 0 || s.to !== (s.kind === 'join' ? p[0] + p[1] : p[0] - p[1])) return 'shape';
-      } else if (s.parts !== undefined) return 'shape';
+      } else if (s.kind === 'fill') {
+        const at = s.rays.indexOf(s.from), gaps = s.rays.slice(1).map((v, i) => v - s.rays[i]);
+        if (s.hidden || s.dir !== 1 || s.rays[0] !== 0 || ![90, 180].includes(s.rays[s.rays.length - 1]) || ![3, 4].includes(s.rays.length) || !gaps.every(v => v > 0)) return 'shape';
+        if (s.rays[at + 1] !== s.to || String(s.parts) !== String(gaps.filter((v, i) => i !== at))) return 'shape';
+      } else if (s.kind === 'overlap') {
+        const p = s.parts;
+        if (!Array.isArray(p) || p.length !== 3 || !p.every(degree) || s.from !== 0 || s.dir !== 1 || !s.hidden || p[0] >= p[2] || p[1] >= p[2] || s.to !== p[0] + p[1] - p[2]) return 'shape';
+      }
+      if (s.parts !== undefined && !PARTS.includes(s.kind)) return 'shape';
+      if (s.bare !== undefined ? s.bare !== true || !BARE.includes(s.kind) : ['fill', 'overlap'].includes(s.kind)) return 'shape';
+      if (s.thing !== undefined && (!THINGS.includes(s.thing) || !s.bare || !['join', 'inside'].includes(s.kind))) return 'shape';
+      if (s.list !== undefined && (!s.bare || !['join', 'inside'].includes(s.kind) || !Array.isArray(s.list) || s.list.length !== 4 || !s.list.every(degree) || Math.max(...s.list) !== s.parts[0] || Math.min(...s.list) !== s.parts[1])) return 'shape';
       const list = S.cards(s) ? s.readings : said;
       if (!Array.isArray(list) || list.length !== 4 || !list.every(v => (S.cards(s) ? degree(v) : Number.isInteger(v) && v < 360)) /* a wrong choice may be past 180° */ || new Set(list).size !== 4) return 'readings';
       return list[q.answer] === answer ? null : 'answer';
@@ -88,6 +118,8 @@
         const v = { e: scene.est, m: scene.est === scene.to ? scene.from : scene.to, from: scene.from, n: S.answer(scene) };
         return RR.sayPair(open ? 'sceneOffOpen' : 'sceneOff', { ko: v, en: v });
       }
+      if (scene.kind === 'fill') return S.describeFill(scene, open);
+      if (scene.bare && !open) return RR.sayPair('sceneBare', { ko: {}, en: {} });
       if (scene.kind === 'more' && !open) return RR.sayPair('sceneMore', { ko: { from: scene.from }, en: { from: scene.from } });
       const other = scene.rays.filter(r => r !== scene.from), a = S.reads(scene.from), b = S.reads(open ? scene.to : other.length ? scene.to : scene.from);
       const marks = { i1: a.inner, o1: a.outer, i2: b.inner, o2: b.outer };
@@ -95,9 +127,16 @@
         : scene.kind === 'three' ? 'sceneThree' : scene.from === 0 ? 'sceneRight' : scene.from === 180 ? 'sceneLeft' : 'sceneBetween';
       const words = RR.sayPair(key, { ko: marks, en: marks });
       if (!open || !(scene.parts || scene.kind === 'pick')) return words;
-      const [a1, b1, x = 0] = scene.parts || [], values = { a: a1, b: b1, n: scene.to, x: Math.abs(x) };
-      const more = RR.sayPair({ join: 'sceneJoined', inside: 'sceneInside', pick: 'sceneZones', back: 'sceneBack', build: x > 0 ? 'sceneBuildMore' : 'sceneBuildLess' }[scene.kind], { ko: values, en: values });
+      const [a1, b1, x = 0] = scene.parts || [], values = { a: a1, b: b1, n: scene.to, x: Math.abs(x), w: x };
+      const more = RR.sayPair({ join: 'sceneJoined', inside: 'sceneInside', pick: 'sceneZones', overlap: 'sceneOverlap', back: 'sceneBack', build: x > 0 ? 'sceneBuildMore' : 'sceneBuildLess' }[scene.kind], { ko: values, en: values });
       return { ko: `${words.ko} ${more.ko}`, en: `${words.en} ${more.en}` };
+    },
+    // The angles side by side, from the right, with the sign of the unknown one in its place
+    describeFill(scene, open) {
+      const at = scene.rays.indexOf(scene.from), list = scene.parts.map(v => `${v}°`);
+      list.splice(at, 0, '㉠');
+      const v = { list: list.join(', '), n: S.answer(scene) }, bits = [scene.rays[scene.rays.length - 1] === 90 ? 'sceneFillSquare' : 'sceneFillLine', open ? 'sceneFillOpen' : 'sceneFillStart'].map(key => RR.sayPair(key, { ko: v, en: v }));
+      return { ko: bits.map(b => b.ko).join(' '), en: bits.map(b => b.en).join(' ') };
     },
     // The angle to estimate, as on a clock face: no degrees until the numbers are back on the protractor
     describeGuess(scene, open) {
