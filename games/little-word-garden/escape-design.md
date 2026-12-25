@@ -44,3 +44,13 @@ The owner asked for clues that are "actual puzzles not just pictures of where th
 - The hiding place opens only after its clue puzzle is solved. A riddle is solved by finding the place.
 - No timer, no lost points and no limit on tries. After a wrong map answer, one more step of the path is numbered each time.
 - A solved clue is not saved. After Resume the child solves that one clue again.
+
+## Compound words are written (owner request, 2026-12-25)
+
+The owner asked for the player to "write out the word for compound words instead of giving multiple choice answers". Code: `dist/assets/compound-writing.js`. The other question types keep their choices.
+
+- One box for each letter, in two colored groups that match the two pictures. Letters come from the on-screen letters or a real keyboard.
+- "Hear the two words" says both picture names. It is free, like "Hear the word" in the word chest.
+- Right letters stay after each try. The hint gives the first letter of each part and counts as help in Skill Practice.
+- After three tries that miss, light letters show the rest to copy, so a child can always finish. No timer and no limit on tries.
+- Letters found so far are kept in the saved game. Games saved with the old three choices still open.
