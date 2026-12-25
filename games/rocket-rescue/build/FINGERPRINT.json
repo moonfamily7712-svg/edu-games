@@ -1,16 +1,16 @@
 {
   "game": "rocket-rescue",
   "method": "SHA-256 of lines \"<file sha256>  <path>\\n\" sorted by path; this manifest is excluded",
-  "fingerprint": "6fc0a39d1cd68e7059a0d089d1a3147cb9f8c11204c680784d5e56e28d1019a2",
+  "fingerprint": "0ff2a78d45244b822618100d181d09703c00d1185730df0af3d13058f3180180",
   "files": {
     "content.json": "2e940809d2d9d11a6b5ad99400a07b97cffce383ad918cdc7808ec04705098c4",
     "content.ko.json": "84324aa09b9e6c2b4499415b5598e1d3479c1ea7b7351ed4e60bfefa3362efbd",
     "css/angles.css": "13c130067e06ac0cf54b38efcf42e00c81c47a00cd78185a222db9abf5b73d53",
     "css/crystals.css": "7e2a724b760cb7f06dbc9e24ac4513249d686d41c429cbc651036efd98047238",
-    "css/doors.css": "f53c011c7ca54a75b4b4a8a7b1cb54836a4639d77b21d2270a38d34863e9d03e",
+    "css/doors.css": "200bca5c8ae35c59428f7c91b7d12670712ecc4d714a21c49185f6b26d9f8a7a",
     "css/evolve.css": "f77112f1c8932c43b0404efada7fd33828397075875eb48b0a8df1ddfc19a9c1",
     "css/lessons.css": "d76dbc0a15a486e3ab8d94eb72a9186f763b32b9b74d43116ca9bad50fa9a24e",
-    "css/sling.css": "054e192eb8f4b253ac7e9ad3121e955456627ff2b44a7a92c3eeb55c6b589960",
+    "css/sling.css": "fe8cc58d1ff01d56b4ebad35263b5ef6f9f08b0fef1bca664d62fa54147b5a75",
     "css/style.css": "c1f68e02984bb79d655962b1c313b9eb9064d8b2ebbcaec35eaf57939176f8e7",
     "index.html": "830aaee8528a5875aa673aa7af5b959d99ce6e9b2931cbff1045cdc4600b3cdb",
     "js/angle-art.js": "56f24c89acdd6c9ba1fbe55817c1559c83ab63b1c28f56c1292507601c1611d6",
@@ -19,22 +19,22 @@
     "js/anim.js": "299d9a5f2bbe960e1904248576904a430b32989550c496ed6dfe0c20279e30c7",
     "js/base.js": "0c83a5ef39736ea8bc8f895521b131fa983c1ca268a442c17779dbe141b1b11e",
     "js/boss.js": "7749dda99d80f517a5fbeae6377db2ea312906d80be0dd4a71e6925bf5fbc3c0",
-    "js/core.js": "364755756cd8ab6fcff2e7d50efcb1a19195895b287d5ad799d5bc7cb27b2a28",
+    "js/core.js": "16b200ad745c2db9eb09008d531df3b97f5f5a376216d71cf3db501bef240f31",
     "js/crystal-art.js": "f5d668a05f3f39f5dde1a8b5b908e38f89c8475f2656ca9095c3bdbfe1372422",
     "js/crystal-rules.js": "d172136d8558abc230e08f3beb945700c34046e5259f4ac76b77ef41de7f46b6",
     "js/engine.js": "2627226c90c2f5df129d361a8005d5b6b383da1ed338abb55737b25d6b131c15",
     "js/evolve.js": "62a34d930186c49c854c6e257cae8aaeb671e4179e2f384cf10426061112cc30",
-    "js/i18n.js": "2709b3d2cb9308b6bc203a89749db0be781c0335b63229f31996e77200c12057",
+    "js/i18n.js": "f900bcec3b5f5c520509923fd9c1449daf3d64f2dc34897747006665e1718aa9",
     "js/lesson-flight.js": "f6fd45b854b2e196b1cd942c0e3bdc4cf4191fa02646b1abd4401dbd949d18ca",
     "js/lesson-planet.js": "0b8d78c52b0ac4684f0d3fee2140a6edcbe7310124f04aceda014d9e6d1bd7e8",
     "js/lessons.js": "5fb3caf038b3de630483f875c2b3c397b7754dce9e50d8dff642768d07ac0631",
-    "js/merge-room.js": "67407f3d4a62ba2d9d54e88aa531a9d9c327999d529dfd3bd7391376be24509d",
+    "js/merge-room.js": "976f44cbb24b9ae4c7038732ae908a93a3557179def141753e7fb284251ce5e1",
     "js/puzzles/angle-pick.js": "5bf5308fc217581180bd8cc0653e5535441d1716a7810d3bc4edfeae3fcacef3",
     "js/puzzles/door-pick.js": "5f679553dfa55cac05a6a2957bf5af4eab5bb6a1f74e7f3ab5621ea4686407fa",
     "js/puzzles/fuel-sum.js": "ba9f63e5bf814f6bc1fb9dbbd9b1aa3c8d640717a9a80329eea0dafc39c04ca5",
     "js/puzzles/line-path.js": "8e43898ab45c2f887d6dad238b8ba8b0c2427f7a78619c05eeab1b3b7ad541bd",
     "js/puzzles/moon-pick.js": "20d5b3324e0d219336154deddcfe73ccd58dbc9f060d226f356de33893bab27a",
-    "js/puzzles/sling-angle.js": "0c386d885a90eeb8e10a0958f37d3d167105490f2f7f81748c0b051dd9bd9e79",
+    "js/puzzles/sling-angle.js": "7633bebd2f059287c65ca7b5b40bd9b046462868e5153548b3946c716f503b4f",
     "js/reveals.js": "4a3a8399576f23cc28a0e7f3517d3d025d33be3e22ec755c70de35db31a4724d",
     "js/select.js": "3a80cdb4d25d5ddb1e856fda3c3982d4be86ff97fbeb9e20440792a4bcbdc91a",
     "js/sling-flight.js": "2c0047f1e6d748c6517fbc0bbbd7a86c0fe7dbbb6704169ac6649f4c081e85a0",
@@ -44,7 +44,7 @@
     "js/tabs.js": "e7766d48d8159f5ff6366f9660707767ebb6c424fa5bc5021b49d9ea77109193",
     "js/validator.js": "271250159ccf4de7194b048f834e491bdd6e3fac4a479260760798466a4ddc9c",
     "lessons/4-1-U1.json": "2868fe34458b2c1e2f66e0e15bcd3c7f9fab56f34c3ec85caaee1ab66ea5cf4e",
-    "lessons/4-1-U2.json": "45b6a76888ddc8878412177f03ac7f9b3011c59870159fe7273a3dfe94e1c28f",
+    "lessons/4-1-U2.json": "4beb8fd4200e9677e8a231ad1451e8d442c8da1377a436c38bb7a4c63deb57be",
     "sprites.svg": "72f05894888d5d1081552d63ec1d01148223762511029a5287be4108cefe8bcf"
   },
   "inputs": {
@@ -61,7 +61,7 @@
     "design-angles-6-8.md": "1d5558557f4d8564c5550317c3de562ac4935a78676e0c82e9e6f22563da3303",
     "design-evolve.md": "e9bdf01480dd4fef076db02b4854aace6f4d45d469b2b0c5e32570e03085bbe7",
     "lessons/4-1-U1.json": "2868fe34458b2c1e2f66e0e15bcd3c7f9fab56f34c3ec85caaee1ab66ea5cf4e",
-    "lessons/4-1-U2.json": "45b6a76888ddc8878412177f03ac7f9b3011c59870159fe7273a3dfe94e1c28f",
+    "lessons/4-1-U2.json": "4beb8fd4200e9677e8a231ad1451e8d442c8da1377a436c38bb7a4c63deb57be",
     "assets/sprites.svg": "fa82e49294626db9ad2c90859c262ff7f623b6cb9aa7b85d4ec7b80e0c492652",
     "assets/lesson-sprites.svg": "8a9d828c5d6499bf9d7a8587a7885974b6b7c1a45421432aba7bcad976ca1fba",
     "assets/sling-sprites.svg": "e07d3eeee564648984726c83db630d301b49e337a9c2819dff94cac3569d54c1",
@@ -70,6 +70,6 @@
     "reviews/accessibility-design.md": "1e0f3a0102e41156b30926f2a97a4c7739ca7618e168d9efd45f8cec838c5d81"
   },
   "preview": {
-    "dist-preview/rocket-rescue.html": "9e75819b919bd23899bb9e0375161946b807b528fac4eb962f0b7a9d173d0866"
+    "dist-preview/rocket-rescue.html": "0bc72cc834cfa491f6f9061cc3b87114bad2740092c0922b2f3f67f10b2aded9"
   }
 }

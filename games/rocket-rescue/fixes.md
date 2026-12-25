@@ -3,6 +3,20 @@ Status: FIXED after the first review round, waiting for rechecks. Closing an iss
 Inputs: hashes are in `build/FINGERPRINT.json`. Fingerprint: see the same file.
 
 
+## 2026-12-26, A11Y-B35 to B41 and S-12
+Status: FIXED, waiting for recheck. Input: `reviews/accessibility.md`, `reviews/safety-privacy.md`. Fingerprint: see `build/FINGERPRINT.json`.
+| ID | Change |
+|---|---|
+| B35 | `sling.css`: scroll margins for the angle cards with large text; tried at 1280x800, 1024x768, 390x844 and 320x568 with 200% text |
+| B36 | `sling-angle.js`: the sky does not fade over a label |
+| B37 | Importer `clearerSizes`: clock numbers 13 to 18 units, sizes between lines 13 to 20, each placed clear of both lines or just past their ends. 26 pictures; nothing else in the lesson file changed |
+| B38 | `doors.css`: two columns at 340 px and below |
+| B39 | `merge-room.js`: the light ring turns 120 degrees instead of 420 |
+| B40 | Closing the show early still says the new alien's name |
+| B41 | In English speech the signs are "angle A" and "angle B" |
+| S-12 | `core.js`: the count of resets is also kept while saving is off, so a second tab cannot bring cleared progress back |
+| B42 | OPEN, polish: the moon base panel over the buildings with very large text |
+
 ## 2026-12-26, QA-40 to QA-42
 Status: FIXED, waiting for recheck. Input: `reviews/qa.md`, review 7. Fingerprint: see `build/FINGERPRINT.json`.
 | ID | Change |

@@ -99,6 +99,26 @@ const biggerLabels = svg => svg
   .replace(/<text x="50" y="92">(?=[^<]{8,}<)/g, '<text x="4" y="92" text-anchor="start">')
   .replace(/<text x="450" y="92">(?=[^<]{8,}<)/g, '<text x="496" y="92" text-anchor="end">');
 
+// The clocks and the lines from one corner have labels of 13 units: about 8 to 11 px on a phone. The numbers of a clock are drawn larger;
+// the sizes between the lines too, each as far from the corner as it needs to stand clear of both lines
+const clearerSizes = svg => {
+  if (!svg.includes('font-size="13"')) return svg;
+  if (svg.includes('<circle')) return svg.replaceAll('font-size="13"', 'font-size="18"').replace(/(<text x="[\d.]+" y=")([\d.]+)(" font-size="18")/g, (_, a, y, b) => a + (Number(y) + 1.5).toFixed(1) + b);
+  const spokes = [...svg.matchAll(/M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)/g)].map(m => m.slice(1).map(Number)), [cx, cy] = spokes[0], px = 20, rad = Math.PI / 180;
+  const ways = spokes.map(([x, y, u, v]) => Math.atan2(y - v, u - x) / rad).sort((a, b) => a - b), box = [0, 0, 320, 180];
+  let k = 0;
+  const out = svg.replace(/<text x="[\d.]+" y="[\d.]+" font-size="13">([^<]*)</g, (_, text) => {
+    const from = ways[k], to = ways[++k], mid = (from + to) / 2, w = text.length * px * .56, ht = px * .74;
+    const half = Math.abs(Math.sin(mid * rad)) * w / 2 + Math.abs(Math.cos(mid * rad)) * ht / 2 + 3, room = half / Math.sin(Math.min(90, (to - from) / 2) * rad);
+    const past = Math.hypot(spokes[0][2] - cx, spokes[0][3] - cy) + Math.abs(Math.cos(mid * rad)) * w / 2 + Math.abs(Math.sin(mid * rad)) * ht / 2 + 4, r = Math.max(82, Math.min(room, past)); // no room between them: just past their ends
+    const x = cx + Math.cos(mid * rad) * r, y = cy - Math.sin(mid * rad) * r;
+    box[0] = Math.min(box[0], x - w / 2 - 4); box[1] = Math.min(box[1], y - ht / 2 - 4); box[2] = Math.max(box[2], x + w / 2 + 4);
+    return `<text x="${x.toFixed(1)}" y="${(y + px * .36).toFixed(1)}" font-size="${px}">${text}<`;
+  });
+  const [l, t, right, bottom] = box.map(Math.round);
+  return out.replace('viewBox="0 0 320 180" width="320" height="180"', `viewBox="${l} ${t} ${right - l} ${bottom - t}" width="${right - l}" height="${bottom - t}"`).replace('<rect width="320" height="180"', `<rect x="${l}" y="${t}" width="${right - l}" height="${bottom - t}"`);
+};
+
 export function importUnit(data, unitId, numbers = READY[unitId]) {
   const unit = data.units.find(u => u.id === unitId);
   if (!unit) throw new Error(`Unit ${unitId} is not in the file. It has: ${data.units.map(u => u.id).join(', ')}`);
@@ -130,7 +150,7 @@ export function importUnit(data, unitId, numbers = READY[unitId]) {
       out.image = null; // the figure is drawn by the game too
     } else if (q.image) {
       const fans = drawing?.type === 'fans';
-      for (const name of Object.values(q.image)) images[name] = fans ? strongerFans(data.images[name]) : biggerLabels(data.images[name]);
+      for (const name of Object.values(q.image)) images[name] = fans ? strongerFans(data.images[name]) : clearerSizes(biggerLabels(data.images[name]));
       out.alt = (door && describeClock(door.clock)) || describeAngles(drawing) || { ko: describePicture(data.images[q.image.ko], q.skill).ko, en: describePicture(data.images[q.image.en], q.skill).en };
     }
     return out;

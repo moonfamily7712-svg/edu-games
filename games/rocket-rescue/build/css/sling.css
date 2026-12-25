@@ -209,6 +209,7 @@
   color: var(--ink);
   text-align: left;
 }
+[data-big=yes] .sa-card { scroll-margin: 120px 0 200px; } /* clear of the bar and the buttons when the arrow keys move on */
 .sa-card .sa-ball { flex: none; width: 34px; }
 .sa-who { flex: 1; min-width: 0; font-size: 1.05rem; font-weight: 700; line-height: 1.1; word-break: keep-all; overflow-wrap: normal; }
 .sa-card .tx.en { font-size: .92rem; font-weight: 600; }

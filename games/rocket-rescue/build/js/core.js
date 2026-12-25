@@ -134,7 +134,7 @@
   /* Two tabs may be open. `raw` is the text this tab last read or wrote; when another text is stored, another tab saved since.
      Then its data is taken over first and only what was done here is added (tabs.js). `base` is the data that belongs to `raw`.
      `resets` counts the resets, so a tab with progress from before a reset cannot bring it back. */
-  const copy = v => JSON.parse(JSON.stringify(v)), OFF = { v: 1, settings: { save: false } };
+  const copy = v => JSON.parse(JSON.stringify(v)), OFF = resets => ({ v: 1, settings: { save: false }, ...(resets ? { resets } : {}) });
   RR.store = {
     data: fresh(), base: fresh(), raw: null, failed: false, KEY,
     stale: false, // another tab changed something that the screen may still show the old way
@@ -163,10 +163,14 @@
       try { d = JSON.parse(raw); } catch (e) { return; }
       if (!d || d.v !== 1) return;
       const stored = clean(d), mine = this.data, base = this.base, s = mine.settings;
-      const off = !stored.settings.save; // then nothing else is stored, and each tab keeps what it has until it is closed
+      const off = !stored.settings.save; // then nothing else is stored but the count of resets, and each tab keeps what it has until it is closed
       (off ? ['save'] : Object.keys(s)).forEach(k => { if (s[k] === base.settings[k]) s[k] = stored.settings[k]; });
-      if (off) { base.settings.save = false; return; }
       const now = stored.resets || 0, was = mine.resets || 0;
+      if (off) {
+        base.settings.save = false;
+        if (now <= was) return;
+        stored.settings = base.settings; // cleared in the other tab while saving was off (S-12); its other settings are not stored
+      }
       if (now < was) { this.write(); return; } // progress from before a reset
       const reset = now > was || (!stored.rescues && base.rescues > 0);
       this.data = Object.assign(RR.combineSaves(stored, base, mine, reset), { settings: s });
@@ -177,8 +181,8 @@
     save() { this.sync(); this.write(); },
     write() {
       try {
-        // with saving off, only that choice is kept, so it still holds after a reload
-        const on = this.data.settings.save, raw = JSON.stringify(on ? this.data : OFF);
+        // with saving off, only that choice and the count of resets are kept, so it still holds after a reload
+        const on = this.data.settings.save, raw = JSON.stringify(on ? this.data : OFF(this.data.resets));
         g.localStorage.setItem(KEY, raw);
         this.raw = raw;
         if (on) this.base = copy(this.data); else this.base.settings.save = false;

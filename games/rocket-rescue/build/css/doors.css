@@ -111,6 +111,7 @@
 .aa.ends li { min-width: 0; overflow: hidden; }
 .aa.ends .af-one { width: 100%; }
 .aa.ends .af-mini { max-width: 78px; }
+@media (max-width: 340px) { .aa.ends ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .aa.ends em { font-style: normal; font-size: .84rem; line-height: 1.15; text-align: center; text-wrap: balance; }
 .af-swing { transform: var(--last); }
 [data-motion=full] .af-swing { animation: af-swing 2.4s .25s both ease-in-out; }

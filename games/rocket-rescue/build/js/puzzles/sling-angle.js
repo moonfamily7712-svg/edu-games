@@ -268,7 +268,8 @@
       }
       const place = more => (below ? S.sandSpot : S.tagSpot)(L, angle, el.offsetWidth, el.offsetHeight, avoid.concat(more));
       let spot = place(NAMING.has(scene.kind) && document.documentElement.dataset.layout === 'narrow' ? [{ l: -99, r: L.W + 99, t: -99, b: 42 }] : []); // on a phone the top of the sky fades out
-      if (spot.cost > 990) { spot = place([]); if (spot.box.t < 42) stage.classList.add('sa-high'); }
+      if (spot.cost > 990) { spot = place([]); }
+      if (spot.box.t < 46) stage.classList.add('sa-high'); // no fading over a label
       el.box = spot.box;
       el.style.transform = `translate(${n1(spot.x - el.offsetWidth / 2)}px,${n1(spot.y - el.offsetHeight / 2)}px)`;
       return el;

@@ -24,7 +24,7 @@
   const NUMBER = '([\\d,□억만조]*[\\d□억만조](?: [\\d□]+[억만조]?)*)';
   const BETWEEN = new RegExp(`${NUMBER} < ${NUMBER} < ${NUMBER}`, 'g'), LESS = new RegExp(`${NUMBER} < ${NUMBER}`, 'g'), MORE = new RegExp(`${NUMBER} > ${NUMBER}`, 'g');
   // the signs of unknown angles are named, because voices leave them out
-  const SIGNS = { ko: ['기역', '니은', '디귿', '리을'], en: ['the marked angle', 'the second marked angle', 'the third marked angle', 'the fourth marked angle'] };
+  const SIGNS = { ko: ['기역', '니은', '디귿', '리을'], en: ['angle A', 'angle B', 'angle C', 'angle D'] };
   RR.nameSigns = (s, lang = RR.korean() ? 'ko' : 'en') => String(s).replace(/[㉠-㉣]/g, c => SIGNS[lang]['㉠㉡㉢㉣'.indexOf(c)]);
   RR.spokenKorean = s => RR.nameSigns(s, 'ko')
     .replace(/([①-④]) > (?=[①-④])/g, '$1, 그다음 ').replace(/([①-④])예요/g, '$1이에요').replace(/[①-④]/g, c => '①②③④'.indexOf(c) + 1 + '번')

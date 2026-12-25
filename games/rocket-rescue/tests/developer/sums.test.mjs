@@ -157,7 +157,7 @@ test('new words are in both languages with the same values, without a long dash;
   for (const q of all) for (const lang of ['ko', 'en']) for (const text of [q.question[lang], q.explanation[lang], ...q.choices[lang], S.describe(q.scene || scenes[0].scene, true)[lang]]) assert.doesNotMatch(RR.spokenIn(lang, text), /[㉠-㉭①-④+=]| - |undefined/, `${q.id} ${lang}: ${RR.spokenIn(lang, text)}`);
   assert.match(RR.spokenIn('ko', at('016').question.ko), /163° 빼기 71°/);
   assert.match(RR.spokenIn('ko', at('029').question.ko), /기역은 몇 도/);
-  assert.match(RR.spokenIn('en', at('029').question.en), /is the marked angle\?/);
+  assert.match(RR.spokenIn('en', at('029').question.en), /is angle A\?/);
   assert.match(RR.spokenIn('en', at('016').question.en), /163° minus 71°/);
 });
 

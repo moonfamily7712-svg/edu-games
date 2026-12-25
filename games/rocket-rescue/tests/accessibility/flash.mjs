@@ -1,0 +1,16 @@
+// Flicker of the light ring in the first-time evolve show (WCAG 2.3.1). CSS animations off, time read from the ring itself. area = px that turn brighter or darker more than 6 times in a second
+import { open } from './angles-lib.mjs'; import { b, srv } from './lib.mjs';
+const d = { v: 1, settings: { lang: 'en' }, rescues: 26, built: 7 };
+for (const [w, h] of [[390, 844], [1280, 800], [1024, 1366]]) {
+const p = await open({ lang: null, speed: .06, css: '*,*::before,*::after{animation:none!important}.mr-new{visibility:hidden}', ctx: { reducedMotion: 'no-preference', viewport: { width: w, height: h } }, init: `if (!localStorage.length) localStorage.setItem('rocketRescue.v1', ${JSON.stringify(JSON.stringify(d))});` });
+await p.evaluate(() => RR.goMerge()); await p.waitForTimeout(400); await p.locator('.f3 .s1 .mr-go').click(); await p.waitForTimeout(400);
+const box = await p.locator('.mr-big-stage').boundingBox(), L = [], S = [];
+for (let i = 0; i < 260; i++) { // the angle of the ring says how far the show is
+  const a = await p.evaluate(() => +(document.querySelector('.mr-ring').style.transform.match(/rotate\(([\d.]+)deg/) || [0, 0])[1]); L.push((await p.screenshot({ type: 'png', clip: box })).toString('base64')); S.push(a / 420 * 2700); if (a / 420 > .79) break; }
+const r = await p.evaluate(async ([L, S]) => { const F = []; let W, H; for (const b of L) { const im = new Image(); im.src = 'data:image/png;base64,' + b; await im.decode(); W = Math.round(im.width / 3); H = Math.round(im.height / 3); const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data, l = new Float32Array(W * H); for (let k = 0; k < l.length; k++) { const f = [d[4 * k], d[4 * k + 1], d[4 * k + 2]].map(v => (v / 255) ** 2.2); l[k] = .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; } F.push(l); }
+  const out = new Float32Array(W * H), sw = []; for (let i = 0; i < out.length; i++) { const at = []; let dir = 0, ref = F[0][i]; F.forEach((f, n) => { const df = f[i] - ref; if (Math.abs(df) >= .1 && Math.min(f[i], ref) < .8 && Math.sign(df) !== dir) { at.push(S[n]); dir = Math.sign(df); ref = f[i]; } else if (dir && Math.sign(df) === dir) ref = f[i]; }); let m = 0; for (let a = 0, z = 0; z < at.length; z++) { while (at[z] - at[a] > 1000) a++; m = Math.max(m, z - a + 1); } out[i] = m; }
+  // largest amount in a 341 x 256 window
+  let win = 0; const ww = Math.min(W, 114), wh = Math.min(H, 85); for (let y = 0; y + wh <= H; y += 4) for (let x = 0; x + ww <= W; x += 4) { let n = 0; for (let j = y; j < y + wh; j++) for (let i = x; i < x + ww; i++) if (out[j * W + i] > 6) n++; win = Math.max(win, n); }
+  let up = 0; for (let n = 0; n < F.length; n++) { let k = n; while (k > 0 && S[n] - S[k] < 77) k--; let u = 0, q = 0; for (let i = 0; i < out.length; i++) if (out[i] > 6) { const d = F[n][i] - F[k][i]; if (d >= .1) u++; if (d <= -.1) q++; } up = Math.max(up, u, q); }
+  return { frames: L.length, most: Math.max(...out), area: out.filter(v => v > 6).length * 9, inWindow: win * 9, sameWayAtOnce: up * 9, limit: 21824 }; }, [L, S]); console.log(w, h, JSON.stringify(box), r); await p.context().close(); }
+await b.close(); srv.close();
