@@ -1,0 +1,27 @@
+build flight: {"end":"summary","pictures":1}
+build adult note: "g a number line: 1 of 1Packing boxes: 1 of 1Finding the odd one out: 1 of 1How long it takes to save: 1 of 1This is practice, not proof. Only first launches without a hint are counted. The questions come from your own lesson file."
+build requests: ["http://127.0.0.1:42745/","http://127.0.0.1:42745/css/style.css","http://127.0.0.1:42745/css/lessons.css","http://127.0.0.1:42745/js/strings.js","http://127.0.0.1:42745/js/core.js","http://127.0.0.1:42745/js/i18n.js","http://127.0.0.1:42745/js/anim.js","http://127.0.0.1:42745/js/validator.js","http://127.0.0.1:42745/js/puzzles/fuel-sum.js","http://127.0.0.1:42745/js/puzzles/line-path.js","http://127.0.0.1:42745/js/lessons.js","http://127.0.0.1:42745/js/select.js","http://127.0.0.1:42745/js/reveals.js","http://127.0.0.1:42745/js/puzzles/moon-pick.js","http://127.0.0.1:42745/js/boss.js","http://127.0.0.1:42745/js/base.js","http://127.0.0.1:42745/js/engine.js","http://127.0.0.1:42745/js/lesson-planet.js","http://127.0.0.1:42745/js/lesson-flight.js","http://127.0.0.1:42745/sprites.svg","http://127.0.0.1:42745/content.json","http://127.0.0.1:42745/content.ko.json","http://127.0.0.1:42745/lessons/4-1-U1.json"]
+build storage: {"rocketRescue.v1":"{\"v\":1,\"settings\":{\"sound\":true,\"motion\":null,\"shortcuts\":true,\"save\":true,\"lang\":\"en\"},\"lessons\":{\"4-1-U1-L1\":{\"q\":{\"4-1-U1-L1-030\":[1,0],\"4-1-U1-L1-034\":[1,0],\"4-1-U1-L1-028\":[1,1],\"4-1-U1-L1-021\":[1,1],\"4-1-U1-L1-056\":[1,1],\"4-1-U1-L1-049\":[1,1],\"4-1-U1-L1-067\":[1,1],\"4-1-U1-L1-071\":[1,1],\"4-1-U1-L1-100\":[1,1],\"4-1-U1-L1-084\":[1,1]},\"review\":{\"Counting on to 10,000\":1},\"flights\":1,\"best\":9}},\"rescues\":10,\"hugsby\":4,\"setsPlayed\":{},\"launched\":[],\"checks\":[],\"session\":1,\"seen\":{\"lesson-planet\":1},\"built\":0}"}
+build other: {"session":0,"cookie":"","idb":0,"inputs":0}
+opt-out storage: {"rocketRescue.v1":"{\"v\":1,\"settings\":{\"save\":false}}"}
+opt-out, reload: storage: {"rocketRescue.v1":"{\"v\":1,\"settings\":{\"save\":false}}"}
+opt-out, lesson question played: storage: {"rocketRescue.v1":"{\"v\":1,\"settings\":{\"save\":false}}"}
+opt-out: save switch still off: ["언어한국어English둘 다소리켬움직임 줄이기끔글자와 숫자 단축키켬이 기 = true","언어한국어English둘 다소리켬움직임 줄이기끔글자와 숫자 단축키켬이 기 = false","언어한국어English둘 다소리켬움직임 줄이기끔글자와 숫자 단축키켬이 기 = true","언어한국어English둘 다소리켬움직임 줄이기끔글자와 숫자 단축키켬이 기 = false"]
+build page errors: []
+preview flight: {"end":"summary","pictures":1}
+preview adult note: "g a number line: 1 of 1Packing boxes: 1 of 1Finding the odd one out: 1 of 1How long it takes to save: 1 of 1This is practice, not proof. Only first launches without a hint are counted. The questions come from your own lesson file."
+preview requests: ["file:///home/user/edu-games/games/rocket-rescue/dist-preview/rocket-rescue.html"]
+preview storage: {"rocketRescue.v1":"{\"v\":1,\"settings\":{\"sound\":true,\"motion\":null,\"shortcuts\":true,\"save\":true,\"lang\":\"en\"},\"lessons\":{\"4-1-U1-L1\":{\"q\":{\"4-1-U1-L1-018\":[1,0],\"4-1-U1-L1-022\":[1,0],\"4-1-U1-L1-016\":[1,1],\"4-1-U1-L1-028\":[1,1],\"4-1-U1-L1-057\":[1,1],\"4-1-U1-L1-075\":[1,1],\"4-1-U1-L1-063\":[1,1],\"4-1-U1-L1-044\":[1,1],\"4-1-U1-L1-098\":[1,1],\"4-1-U1-L1-088\":[1,1]},\"review\":{\"Making 10,000 from groups\":1},\"flights\":1,\"best\":9}},\"rescues\":10,\"hugsby\":4,\"setsPlayed\":{},\"launched\":[],\"checks\":[],\"session\":1,\"seen\":{\"lesson-planet\":1},\"built\":0}"}
+preview other: {"session":0,"cookie":"","idb":0,"inputs":0}
+preview page errors: []
+after reset: storage: {"rocketRescue.v1":"{\"v\":1,\"settings\":{\"sound\":true,\"motion\":null,\"shortcuts\":true,\"save\":true,\"lang\":\"en\"},\"lessons\":{},\"rescues\":0,\"hugsby\":0,\"setsPlayed\":{},\"launched\":[],\"checks\":[],\"session\":2,\"seen\":{},\"built\":0}"}
+INJECT every text of every question and lesson, both: {"scriptRan":0,"leaks":0,"note":"{\"end\":\"summary\",\"pictures\":1}","errs":[]}
+INJECT every text of every question and lesson, en: {"scriptRan":0,"leaks":0,"note":"{\"end\":\"summary\",\"pictures\":1}","errs":[]}
+INJECT every text of every question and lesson, ko: {"scriptRan":0,"leaks":0,"note":"{\"end\":\"summary\",\"pictures\":1}","errs":[]}
+INJECT reveal rows holding HTML: {"scriptRan":0,"leaks":0,"note":"lesson planet closed: 큰 수\n\n이 행성의 문제 파일을 고쳐야 해요. 다른 행성은 그대로 할 수 있어요.\n\n4-1-U1-L1-013: 풀이 그림이 표시된 정답과 맞지 않아요.\n4-1-U1-L1-014: 풀이 그림이 표시된 정답과 맞지 않아","errs":[]}
+INJECT picture with script: {"scriptRan":0,"leaks":0,"note":"lesson planet closed: 큰 수\n\n이 행성의 문제 파일을 고쳐야 해요. 다른 행성은 그대로 할 수 있어요.\n\n그림 img0001: 그림에 넣을 수 없는 내용이 들어 있어요.\n그림 img0002: 그림에 넣을 수 없는 내용이 들어 있어요.\n그","errs":[]}
+INJECT picture with a namespaced script (gets past the word check): {"scriptRan":0,"leaks":0,"note":"{\"end\":\"summary\",\"pictures\":1}","errs":[]}
+INJECT Korean interface file, every text: {"scriptRan":0,"leaks":0,"note":"{\"end\":\"summary\",\"pictures\":1}","errs":[]}
+INJECT altered saved data: {"scriptRan":0,"leaks":0,"note":"{\"end\":\"summary\",\"pictures\":1}","errs":[]}
+S-04, isSample false: adult note: "For adultsMaking numbers to 20. First-launch checks: 5 of 5.One session is practice, not proof. Only first launches with no hints or extra help are counted.These questions have not been tried with students yet."
+connections attempted to outside hosts: []

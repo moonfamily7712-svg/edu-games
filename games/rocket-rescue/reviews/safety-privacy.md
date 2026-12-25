@@ -1,6 +1,61 @@
 PASS
 
-**Current build `4a751db5bdb6...`: PASS for private use by the owner and the owner's daughter.** Not cleared for publishing: S-03 and the publishing checks are still open. The first review, of build `98281025cf7b...`, is kept below; its open statuses are replaced by the recheck.
+**Current build `857160b25e80...`: PASS for private use by the owner and the owner's daughter.** Not cleared for publishing: S-03, S-07 (rights to the lesson material), S-11 and the publishing checks are open. Earlier reviews are kept below as history; the newest status of each finding is in this section.
+
+# Recheck: angle slingshot build
+Reviewer: safety-privacy-reviewer (Claude), 2026-12-25. Not a lawyer; this is not legal advice. Only what changed was reviewed.
+Build fingerprint: `857160b25e804232e8bcec27467de8a3c435f93031979fe06210f17cfb962e3d` (MATCH before and after testing)
+
+| Input | SHA-256 |
+|---|---|
+| dist-preview/rocket-rescue.html | 2fe6925b5b417fdac8e6d0f44d2966dbf31dd50a2dd969744e9100f276a5e32f |
+| design-slingshot.md | 5774fb5b4925653eb019a8a893473e46c017fec012019a4a52f14f6a229d2ab9 |
+| fixes.md | 13388be8eae0012956c7b738ad185c2b952657ab867868d1e3b5492ffbca2fe4 |
+| assets/LICENSES.md | 3baf449a8b06ec1878068e8b474c9f0ca8688e94213b22437a7438e1b8cc9060 |
+| lessons/4-1-U2.json (same file in build/) | 80fafd6dcee99416fae01b50221ead25d8998ce61ed9f58501b87efa46139dea |
+
+## Earlier findings
+| ID | State | Evidence |
+|---|---|---|
+| S-06 | CLOSED | The adult panel says "These questions have not been tried with students yet." Hinted and missed launches are listed apart |
+| S-07 | CLOSED for the register | Lesson sprites, their source and the 40 pictures are listed. Who made the owner's pictures and questions is still unconfirmed: needed before publishing |
+| S-08 | CLOSED | The reset question names lesson records, practice lists and unfinished flights in both languages. Reset clears them |
+| S-09 | CLOSED | 13 unsafe picture variants refused, a plain one accepted (`results-svg.txt`). The disguised script now closes the planet |
+| S-01, S-02, S-04, S-05 | Still CLOSED | Same tests rerun. The page description names measuring angles |
+| S-03 | OPEN, does not affect private use | Name already in use |
+
+## Checks
+Run `sling.mjs`, `check.mjs`, `lessons.mjs` and `svg.cjs` in `tests/safety-privacy/`; outputs are the `results*.txt` files. In `check.mjs` the ids `art` and `boss` are now left alone, so the hostile text reaches the screens.
+
+| Check | Result |
+|---|---|
+| Content tone | Suitable for a 9-year-old. The target is a tower. The shots are smiling balls. No weapons beyond a toy sling, no injury, skulls, death or fear. A hit frees an alien; pirates float off in a bubble with a white flag. The captain pouts, then joins the base with a broom. After a miss: "Missed! Take aim again." No timer or lost progress |
+| Likeness to Angry Birds | None in name, characters or art. Shared parts are the genre: a sling, stacked blocks, a captain on a fort. Here there is one fixed tower on a protractor, a typed angle, straight shots and no block physics. No birds, pigs or level cards. See S-11 |
+| Saved data | New: up to two missed angles for each question in an unfinished flight, a "seen the sling" mark, and one bit for the captain. Same single entry, this browser only. No names, dates or times. With saving off, only that choice is kept |
+| Network | build/: only its own 29 files. Preview: only itself. No outside connection attempted |
+| New unit file | HTML in every text, played in three languages; in every angle field; in extra fields; and in saved missed angles: nothing ran, no requests. Bad angles close only that planet |
+| Art | 27 symbols registered as self-made, matching the file. No outside links, pictures or scripts in it |
+| Child names in questions | Common first names (Sua, Minjun and others) from the owner's file, used as story characters |
+
+## New findings
+Neither blocks private use.
+
+| ID | Severity | Steps | Expected | Actual | Fix/owner | Rule |
+|---|---|---|---|---|---|---|
+| S-10 | Minor | Look for Unit 2 in assets/LICENSES.md | The source of the 88 scenes is recorded | Only Unit 1's pictures are listed. The scenes are redrawn from angles read out of the owner's Unit 2 pictures | art-audio-director: add a row for `../lessons/4-1-U2.json`: 100 questions, 88 scenes, no pictures shipped, author to be confirmed | POLICY.md, provenance |
+| S-11 | Minor; decide before publishing | Compare with published games | Distinct from existing games | [Alien Angles](https://www.mathplayground.com/alienangles.html) (Math Playground) also has the player set a launcher's angle to rescue friendly aliens; its page mentions no sling or pirates. [Angry Birds Space](https://angrybirds.fandom.com/wiki/Angry_Birds_Space) also has straight shots in space, and pigs in bubbles | Owner: do not mention Angry Birds in the game or its description. Have the likeness checked with S-03 before publishing | POLICY.md, original names and assets |
+
+## Limits
+- Likeness and the name "Captain Grumpy" rest on viewing this game's screens, two web pages and one search, not legal clearance.
+- Law was not checked again and no hosting was tested. If the file is opened through a website, that host's logs are not covered.
+- Chromium only. Sounds were not heard. Korean wording was read for tone, not by a native speaker.
+- Units 3 to 6 and the other seven angle lessons are not in this build.
+
+Next: learning-analyst. S-10 with the next change. The owner has accepted no risk.
+
+---
+
+**Previous build `4a751db5bdb6...`: PASS for private use by the owner and the owner's daughter.** Not cleared for publishing: S-03 and the publishing checks are still open. The first review, of build `98281025cf7b...`, is kept below; its open statuses are replaced by the recheck.
 
 # Recheck: lessons and languages build
 Reviewer: safety-privacy-reviewer (Claude), 2026-12-25. Not a lawyer; this is not legal advice.

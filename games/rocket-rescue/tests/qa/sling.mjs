@@ -1,0 +1,37 @@
+// Helpers for the slingshot tests. Answers come from the ORIGINAL file (checked by sling-data.py), never from the game.
+import * as q from './qalib.mjs'; import { readFileSync, mkdirSync } from 'node:fs'; import assert from 'node:assert/strict';
+export * from './qalib.mjs'; export { assert };
+export const src = JSON.parse(readFileSync(process.env.LESSON_SOURCE || '/tmp/data/rocket-rescue-grade-4-1.json', 'utf8')), byId = new Map(src.questions.map(z => [z.id, z])), out = '/tmp/qa/s'; mkdirSync(out, { recursive: true });
+export const LID = '4-1-U2-L2', size = s => s.split('x').map(Number), clean = s => s.replace(/\s+/g, ' ').trim();
+export const degreesOf = z => { const said = Object.fromEntries([...z.question.ko.matchAll(/(\S+): (\d+)°/g)].map(m => [m[1], +m[2]])); return z.choices.ko.map(c => said[c] ?? parseInt(c, 10)); };
+export const right = z => degreesOf(z)[z.answer];
+export async function start(b, url, lang, wh, o = {}) { const p = await q.open(b, url, { size: size(wh), touch: size(wh)[0] < 1000, lang, speed: 25, ...o }); p.touch = size(wh)[0] < 1000; return p; }
+export const hit = (p, l, force = true) => p.touch ? l.tap({ force }) : l.click({ force });
+export async function toU2(p, open = true) { await hit(p, p.locator('.second button')); await p.waitForFunction(() => __rr.screen === 'unit'); if (open) { await hit(p, p.locator('.stop.now')); await ready(p); } }
+export const ready = p => p.waitForFunction(() => __rr.screen === 'play' || __rr.screen === 'moment' || __rr.screen === 'summary');
+export async function pass(p) { while (await p.evaluate(() => __rr.screen) === 'moment') { await p.waitForTimeout(60); await hit(p, p.locator('.moment .next')); await p.waitForFunction(() => __rr.screen !== 'moment'); await ready(p); } }
+// puts one question at a place of a flight where its level belongs, through the saved unfinished flight
+export async function show(p, n, misses = [], at) { const id = `${LID}-${n}`; await p.evaluate(({ id, misses, LID, at }) => { const all = RR.questionsOf('4-1-U2', LID), z = all.find(x => x.id === id), lv = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3], i = at ?? lv.lastIndexOf(z.level), items = [], used = new Set([id]); for (let k = 0; k < i; k++) { const y = all.find(x => x.level === lv[k] && !used.has(x.id)); used.add(y.id); items.push([y.id, '0123', '', 'done', 0]); } items.push([id, '0123', '', misses.length > 1 ? 'collect' : 'pick', 0, misses]); const r = RR.newLessonRecord(); r.now = { i, items, missed: [], plan: null, review: [], left: 2, counted: true }; RR.store.data.lessons[LID] = r; RR.store.data.seen.sling = 1; RR.openLesson(RR.game.planet('p6'), LID); }, { id, misses, LID, at }); await ready(p); await pass(p); assert.equal((await q.pz(p)).id, id); await p.waitForTimeout(40); return byId.get(id); }
+export async function set(p, z, v) { const cards = p.locator('.sa-card'); if (await cards.count()) { const i = await cards.evaluateAll((e, v) => e.findIndex(c => c.querySelector('b').textContent === v + '°'), v); await hit(p, cards.nth(i)); } else { await p.evaluate(() => document.activeElement?.blur()); await p.locator('.sa-spin').focus(); await p.keyboard.type(String(v)); assert.equal(await p.locator('.sa-value').textContent(), v + '°'); } }
+export async function fire(p) { const n = (await q.st(p)).attempt; await hit(p, p.locator('button.lever')); await landed(p, n + 1); }
+export const landed = (p, n) => p.waitForFunction(n => __rr.state.attempt === n && !__rr.state.flying, n);
+export const next = async p => { await p.waitForTimeout(370); await hit(p, p.locator('.foot .next')); await ready(p); };
+export const saved = p => p.evaluate(() => JSON.parse(localStorage['rocketRescue.v1']));
+// two wrong readings a child could make: the other row, then one mark off
+export const wrongs = z => { const a = right(z); if (/: \d+°/.test(z.question.ko)) { const d = degreesOf(z).filter(v => v !== a); return d.sort((x, y) => (y === 180 - a) - (x === 180 - a)).slice(0, 2); } return [...new Set([180 - a, a + 10, a - 10, a - 5])].filter(v => v !== a && v >= 0 && v <= 180).slice(0, 2); };
+// records every time something lies on a protractor number or on a label, the moment it appears
+export const watch = p => p.evaluate(() => { const S = document.querySelector('.sa-stage'), o = S.getBoundingClientRect(), R = e => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
+  const own = e => { const s = S.getBoundingClientRect(); return { l: s.left + S.clientLeft + e.offsetLeft, r: s.left + S.clientLeft + e.offsetLeft + e.offsetWidth, t: s.top + S.clientTop + e.offsetTop, b: s.top + S.clientTop + e.offsetTop + e.offsetHeight }; };
+  const hits = window.__hits = {}, meet = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t)) / ((b.r - b.l) * (b.b - b.t));
+  const look = window.__look = () => { const nums = [...S.querySelectorAll('.sa-n:not(.misty)')].map(e => { const b = R(e.querySelector('text')), f = parseFloat(e.querySelector('text').getAttribute('font-size')) * .45, x = (b.l + b.r) / 2, y = (b.t + b.b) / 2; return [e.textContent, { l: x - f, r: x + f, t: y - f, b: y + f }]; }), add = (k, v) => { if (v > .12) hits[k] = Math.max(hits[k] || 0, Math.round(v * 100)); };
+    const laugh = S.querySelector('.sa-laugh'), L = laugh.hidden ? null : own(laugh), tags = [...S.querySelectorAll('.sa-tag')];
+    tags.forEach((t, i) => { const b = R(t); if (L) add(`laugh over label ${t.className.split(' ')[1]}`, meet(L, b)); tags.slice(i + 1).forEach(u => add('label over label', meet(b, R(u)))); nums.forEach(n => add('label over number', meet(b, n[1]))); });
+    if (L) nums.forEach(n => add('laugh over number', meet(L, n[1]))); if (L && (L.l < o.left - 1 || L.r > innerWidth + 1 || L.t < o.top - 1)) hits['laugh cut off'] = 1;
+    S.querySelectorAll('.sa-rock').forEach(k => nums.forEach(n => add('rock over number', meet(R(k), n[1]))));
+    S.querySelectorAll('.sa-cloud').forEach(k => nums.forEach(n => { const b = R(k), w = (b.r - b.l) * .12, h = (b.b - b.t) * .2; add('cloud over number', meet({ l: b.l + w, r: b.r - w, t: b.t + h, b: b.b - h }, n[1])); }));
+    const tw = S.querySelector('.tw'); if (tw && !tw.classList.contains('away')) S.querySelectorAll('.tw-piece').forEach(k => { if (getComputedStyle(k).opacity > .3) nums.forEach(n => add('tower over number', meet(R(k), n[1]))); }); };
+  new MutationObserver(look).observe(S, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] }); look(); });
+export const hits = p => p.evaluate(() => { const h = { ...__hits }; for (const k in __hits) delete __hits[k]; __look(); const now = { ...__hits }; for (const k in __hits) delete __hits[k]; return { during: h, now }; });
+// real touches through the browser's own input pipeline
+export const touch = async p => { const c = await p.context().newCDPSession(p), send = (type, pts) => c.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y, id = 0]) => ({ x, y, id })) }); return { send, async swipe(x, y, dx, dy, steps = 8, end = 'touchEnd') { await send('touchStart', [[x, y]]); for (let k = 1; k <= steps; k++) { await send('touchMove', [[x + dx * k / steps, y + dy * k / steps]]); await p.waitForTimeout(16); } await send(end, []); } }; };
+export const mid = async l => { const b = await l.boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };

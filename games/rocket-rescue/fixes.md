@@ -2,6 +2,19 @@
 Status: FIXED after the first review round, waiting for rechecks. Closing an issue is the reviewer's decision.
 Inputs: hashes are in `build/FINGERPRINT.json`. Fingerprint: see the same file.
 
+
+## 2026-12-25, after the reviews of Unit 2 Lessons 1 and 3
+| ID | Change |
+|---|---|
+| A11Y-B28 | `moon-pick.js`: arrow keys scroll the chosen moon into view |
+| A11Y-B29 | `i18n.js`: ①–④ are read as numbers and the signs between them as "then". Test over all 200 explanations and choices, both languages |
+| A11Y-B30, B34 | `sling.css`: the number's focus ring stays inside its own box, in ink; protractor numbers keep their letter spacing |
+| A11Y-B31, B32 | `lessons.css`: with large text the answer tag stands above the words, the counting picture fits its card |
+| A11Y-B33 | `angle-art.js`: star fruit has its seeds |
+| QA-23 | Room for the four cards is measured from the window. On a phone held sideways Hugsby waits in the corner beside them |
+| QA-24 | Phones: a "Four moons" button with a down arrow while a picture hides every choice. It scrolls to them and goes away |
+| QA-25 | A slingshot question reopened after two misses scrolls to where the miss left it |
+
 ## Accessibility design requirements
 | ID | What was built |
 |---|---|
@@ -115,3 +128,81 @@ New `ui` strings: `decidePlace`, `decideLength`, `lessonResume`, `resumeNote`, `
 Not changed: LE-03, LE-04, LE-07 and S-03 (owner's decisions). At 320 px together with 200% text a few labels are still tight (beyond what WCAG AA asks).
 
 Tested in Chromium only. Not tested: a real phone, Safari, a screen reader, the Korean device voice, a child. The new Korean text has not been read by a second Korean speaker.
+
+# Angle slingshot: Unit 2, Lesson 2
+Status: BUILT, waiting for review. Built from `design-slingshot.md` and the slingshot part of `art-spec.md`. Hashes: `build/FINGERPRINT.json`.
+
+| Part | What was built | Test |
+|---|---|---|
+| Questions | 100 questions of Lesson 2. 88 pictures became scenes with exact degrees, each checked against the marked answer; 12 questions in words keep the moons | sling.test; the original file with 20 answers altered is refused 20 times |
+| No hint before release | The arm stays on the first side while the number changes and however she pulls. A hidden tower's scene has one place and size for every answer | sling-play, sling.test |
+| Ways to play | Pull and let go, buttons, arrow keys, typing, number pad; four children as cards | sling-play: five whole flights |
+| Misses | First: tip, never the answer, with its own tip for the wrong row. Second: green line, right row, explanation; then only the right number fires | sling-play: seven kinds of question |
+| Captain Grumpy | Castle of three floors for the last three questions; at the end he sweeps the moon base | sling-play |
+| Map | Phone columns, label sizes and the parked rocket changed so that three planets fit in the first group | lessons-play A11Y-B16, play |
+
+Found while testing and fixed: digits typed after a miss were added to the old number; bringing the pouch back to its place fired; the captain was drawn tiny because of a shared class name; English planet names covered each other on phones; hidden sprite originals were animating all the time.
+
+Smaller screens: on 360x640 phones and phones held sideways the four readings stand only on the cards (screen readers still hear them in the question), and the line "You missed" is left to screen readers while the tip shows. In Both at 360x640, 12 of 88 questions need up to 32 px of scrolling after a miss; question, number and button stay in view.
+
+Saved data: an unfinished flight's entry has a sixth field, the missed angles. Entries without it load. `hugsby` keeps one bit for each planet; the bit of the Angles planet is the captain.
+
+Tests changed: `lessons.test` QA-13 expects the new field; `play` S-02 leaves the new ids `art` and `boss` alone; `play` S-05 expects the new page description.
+
+One older check (planet 1, three misses, desktop) failed once while four browsers ran side by side and passed in every other run; the cause was not found.
+
+Tested in Chromium only. Not tested: a real phone, Safari, a screen reader, sound by ear, a child. The new Korean text has not been read by a second Korean speaker.
+
+## Slingshot review round (reviewed build 857160b25e80...; fixes in the build named in `build/FINGERPRINT.json`)
+Status: FIXED, waiting for rechecks. Test names: `sling.test` is `tests/developer/sling.test.mjs`; `sling-play` checks carry the issue ID in their name.
+
+| ID | Change | Test |
+|---|---|---|
+| QA-17 | The laugh looks for a free place near the pirate's head, clear of the protractor, labels, rocks and his face, and moves with the scene. With no free place it is left out. It goes away before the green label is drawn | sling-play, 4 sizes |
+| QA-18 | The label of a shot into the sand stands beside its line below the protractor. On the smallest screens there is sometimes no room there; then it stands outside the rim on that side. All labels search further before giving up | sling-play, sling.test |
+| QA-19, A11Y-B23 | Minus, plus and number shrink with the width they have. "Type it" goes on two lines | sling-play, 8 sizes, 3 languages |
+| QA-20, A11Y-B24 | Names never break. Narrow cards drop the ball and put the name above the reading. "Missed" has its own line below. Large-text labels as proposed | sling-play, all 14 questions |
+| QA-21 | A phone turned in mid-shot shows the whole scene scaled, also while paused; it is laid out again when the shot has landed | sling-play |
+| QA-22 | On small phones the line "Missed again" is left to screen readers after the second miss, and the page scrolls so that the whole protractor stands above the buttons with the report still in view | sling-play |
+| A11Y-B17 | Sizes and row names as proposed. With large text "Type it" stands under the number | sling-play |
+| A11Y-B18 | The three lines of questions 081 to 090 are red (#FF8274) | sling-play |
+| A11Y-B19 | Scene text and the first-miss message say which side the shot passed, never by how much | sling-play, sling.test |
+| A11Y-B20 | A digit that would pass 180 starts a new number; the tip shows only for 181 to 199 and names the delete key | sling-play |
+| A11Y-B21, B22 | The number is a `div` spin button; "Type it" is a button beside it. Focus moves to the number before the pad closes; a key press after a finger slid off counts | sling-play |
+| A11Y-B25, B26 | As proposed | sling-play |
+| A11Y-B27 | The texts speak of the solid line with the tick | read |
+| LE-08 | Own coach line; after the answer the tower's line is labelled "나 160°" | sling-play |
+| LE-09, LE-13 | Own tip for 5 or 10 off on the right row, for readings from 0 and "who". The wrong-row tip comes first and is used only for readings from 0, "who" and "fixing" | sling.test |
+| LE-10, LE-14 | New questions for Lessons 1 and 2; a line about measuring on paper in the adult panel | sling.test, sling-play |
+| LE-11 | 031, 039, 040: think of the right angle. 029, 030: the general tip | sling.test |
+| LE-12 | Only until her first launch in the lesson, a flight opens with "Reading from 0 on the right" | sling.test, sling-play |
+| S-10 | Row for `lessons/4-1-U2.json` in `assets/LICENSES.md`. The author is still for the owner to confirm | sling.test |
+
+Where this differs from the proposals: B20's Korean tip says "지우기" (the name on the number pad), not "Backspace". B23 and B24 go by the width of the control, not of the screen.
+
+Tests changed: `sling.test` expected the wrong-row tip in every kind of question (LE-13); `sling-play` expected a refused digit (A11Y-B20). QA's `sling-all.mjs` still expects the wrong-row tip for all kinds and needs the same change.
+
+New `ui` strings: `slingCoachGap`, `slingNear`, `angleB`, `shotOver`, `shotUnder`, `nudgeRight`. Changed: `slingMatch`, `slingRange`, `slingMissTwice`. New optional lesson fields: `paper`, `opening`. No question, choice, answer or explanation changed. The saved data has no new fields.
+
+Tested in Chromium only, with emulated phones. The new Korean text has not been read by a Korean speaker.
+
+# Merge and evolve
+Status: BUILT, waiting for review. Built from `design-evolve.md` and the "evolved aliens" part of `art-spec.md`. Hashes: `build/FINGERPRINT.json`.
+
+| Part | What was built | Test |
+|---|---|---|
+| Counting | `rescues` stays the only number of aliens. `merges` holds merges per family and stage; everything else is worked out | evolve.test |
+| Families | They come in turn over all rescues, and the flights now show them in that order, also the three the boss holds. Before, every flight began with family 1 and brought only one of family 4 | evolve-play: two whole flights, seen against base |
+| Merge room | Cards per family; one button per pair, or drag; a press during the show ends it and works at once; a held key merges once | evolve-play: all stages by button, by drag, by keys; 20 merges in a row |
+| New stage | Large, with name, burst and confetti; a double tap does not skip it | evolve-play |
+| Album | 4 by 6, silhouettes, "more to go" for the next one | evolve-play, evolve.test |
+| Ways in | Two buttons at the base; a panel at the end of a flight when a pair is ready | evolve-play |
+| Saving | Old saves open with babies only; a count that cannot be true is dropped with the ones built on it, and those aliens are babies or the lower stage again; reset clears; saving off writes nothing | evolve.test |
+
+Decisions: no second save field for real families, because the flight follows the count. A stage she has made before gets a show of 1.7 seconds on its card instead of the large one, so that many merges stay quick. The base still says how many she rescued, not how many stand there after merging. "One more!" on a card means one more of that stage.
+
+Also changed: confetti was all red and now has its six colours (also at the end of every flight).
+
+New `ui` strings: `mergeRoom` to `goMerge` in both content files.
+
+Tested in Chromium only. Not tested: a real phone, Safari, a screen reader, sound by ear, a child. The new Korean text has not been read by a Korean speaker.

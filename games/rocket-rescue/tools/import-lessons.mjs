@@ -1,16 +1,38 @@
 // Makes lessons/<unit>.json from a lesson file.
-// Usage: node tools/import-lessons.mjs <lesson file> --unit 4-1-U1
+// Usage: node tools/import-lessons.mjs <lesson file> --unit 4-1-U1 [--lessons 2,3]
+// Without --lessons it takes the lessons that are ready (READY below), or the whole unit. The others are only listed, as coming soon.
 // Question text, choices, answers and ids are copied unchanged. Only a nudge, a reveal and a picture description are added.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { revealFor } from './lesson-reveals.mjs';
+import { sceneFor } from './sling-scenes.mjs';
+import { anglesFor, drawingFor, describeAngles, strongerFans } from './angle-scenes.mjs';
+
+// Units that are being built lesson by lesson: the lesson numbers whose questions are in the game
+const READY = { '4-1-U2': [1, 2, 3] };
+
+// Written for the adult panel, not taken from the lesson plan. ask: the question to ask after playing, where the words in the plan
+// only make sense in front of a picture. paper: something to do away from the screen. opening: the skill of the very first question.
+// boss: who waits for the last three questions, when it is not the boss of the planet.
+const EXTRAS = {
+  '4-1-U2-L1': { ask: { ko: '변을 더 길게 그리면 각이 커질까? 왜?', en: 'If you draw the sides longer, does the angle get bigger? Why?' }, boss: 'hungry' },
+  '4-1-U2-L2': {
+    ask: { ko: '재기 전에 직각보다 클지 작을지 먼저 말하면 무엇이 좋을까?', en: 'Why does it help to say “bigger or smaller than a right angle” before you measure?' },
+    paper: {
+      ko: '게임에서는 각도기가 이미 맞추어져 있어서 눈금 읽기만 연습해요. 종이에 각을 두 개 그려 주고, 진짜 각도기를 직접 맞추어 재어 보게 해 주세요.',
+      en: 'In the game the protractor is already in place, so this practises reading it. Draw two angles on paper and let your child line up a real protractor and measure them.'
+    },
+    opening: 'Reading from 0 on the right'
+  },
+  '4-1-U2-L3': { ask: { ko: '그린 각이 맞는지 확인하는 방법을 두 가지 말해 볼까?', en: 'Can you name two ways to check the angle you drew?' } }
+};
 
 const at = path => new URL('../' + path, import.meta.url);
 
 function loadChecker() {
   const context = vm.createContext({ console });
-  for (const file of ['strings', 'core', 'validator', 'lessons']) {
+  for (const file of ['strings', 'core', 'validator', 'sling-rules', 'angle-rules', 'lessons']) {
     vm.runInContext(readFileSync(at(`build/js/${file}.js`), 'utf8'), context, { filename: file });
   }
   return vm.runInContext('RR', context);
@@ -49,26 +71,35 @@ const biggerLabels = svg => svg
   .replace(/<text x="50" y="92">(?=[^<]{8,}<)/g, '<text x="4" y="92" text-anchor="start">')
   .replace(/<text x="450" y="92">(?=[^<]{8,}<)/g, '<text x="496" y="92" text-anchor="end">');
 
-export function importUnit(data, unitId) {
+export function importUnit(data, unitId, numbers = READY[unitId]) {
   const unit = data.units.find(u => u.id === unitId);
   if (!unit) throw new Error(`Unit ${unitId} is not in the file. It has: ${data.units.map(u => u.id).join(', ')}`);
   const lessons = unit.lessons.map(id => {
     const { number, title, plan } = data.lessons.find(l => l.id === id);
     const shown = plan.worked_examples[0], ask = closingQuestion(plan.closing);
-    return { id, number, title, goal: plan.goal, example: { problem: shown.problem, solution: shown.solution }, ...(ask ? { ask } : {}) };
+    return { id, number, title, goal: plan.goal, example: { problem: shown.problem, solution: shown.solution }, ...(ask ? { ask } : {}), ...EXTRAS[id], ...(numbers && !numbers.includes(number) ? { coming: true } : {}) };
   });
+  const open = new Set(lessons.filter(l => !l.coming).map(l => l.id));
   const images = {}, unknown = new Set();
-  const questions = data.questions.filter(q => unit.lessons.includes(q.lesson)).map(q => {
+  const questions = data.questions.filter(q => open.has(q.lesson)).map(q => {
     const { nudge, reveal, known } = revealFor(q);
     if (!known) unknown.add(q.skill.en);
     const out = {
       id: q.id, lesson: q.lesson, level: q.level, skill: q.skill, question: q.question,
       choices: q.choices, answer: q.answer, explanation: q.explanation, image: q.image, nudge
     };
-    if (reveal) out.reveal = reveal;
-    if (q.image) {
-      for (const name of Object.values(q.image)) images[name] = biggerLabels(data.images[name]);
-      out.alt = { ko: describePicture(data.images[q.image.ko], q.skill).ko, en: describePicture(data.images[q.image.en], q.skill).en };
+    const drawing = reveal || drawingFor(q, data.images);
+    if (drawing) out.reveal = drawing;
+    // Played with the sling: the game draws the protractor itself from exact numbers, so the picture is not carried along
+    // The same for four angles to compare
+    const scene = sceneFor(q, data.images), angles = scene ? null : anglesFor(q, data.images);
+    if (scene || angles) {
+      Object.assign(out, scene ? { scene } : { angles });
+      out.image = null;
+    } else if (q.image) {
+      const fans = drawing?.type === 'fans';
+      for (const name of Object.values(q.image)) images[name] = fans ? strongerFans(data.images[name]) : biggerLabels(data.images[name]);
+      out.alt = describeAngles(drawing) || { ko: describePicture(data.images[q.image.ko], q.skill).ko, en: describePicture(data.images[q.image.en], q.skill).en };
     }
     return out;
   });
@@ -88,12 +119,13 @@ export function toText(file) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [source, flag, unitId] = process.argv.slice(2);
-  if (!source || flag !== '--unit' || !unitId) {
-    console.error('Usage: node tools/import-lessons.mjs <lesson file> --unit 4-1-U1');
+  const [source, flag, unitId, more, list] = process.argv.slice(2);
+  const numbers = more === '--lessons' && /^\d+(,\d+)*$/.test(list || '') ? list.split(',').map(Number) : undefined;
+  if (!source || flag !== '--unit' || !unitId || (more && !numbers)) {
+    console.error('Usage: node tools/import-lessons.mjs <lesson file> --unit 4-1-U1 [--lessons 2,3]');
     process.exit(2);
   }
-  const { file, unknown } = importUnit(JSON.parse(readFileSync(source, 'utf8')), unitId);
+  const { file, unknown } = importUnit(JSON.parse(readFileSync(source, 'utf8')), unitId, numbers);
   const problems = loadChecker().validateLessons(file);
   if (problems.length) {
     console.error(`Nothing was written. ${problems.length} problem(s):\n` + problems.slice(0, 20).join('\n'));
@@ -104,6 +136,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(at(`lessons/${unitId}.json`), text);
   const count = type => file.questions.filter(q => (q.reveal?.type || 'none') === type).length;
   console.log(`lessons/${unitId}.json: ${file.lessons.length} lessons, ${file.questions.length} questions, ${Object.keys(file.images).length} pictures, ${Buffer.byteLength(text)} bytes`);
-  console.log(`reveals: ${['altitude', 'chart', 'digits', 'jumps', 'none'].map(t => `${t} ${count(t)}`).join(', ')}`);
+  console.log(`reveals: ${['altitude', 'chart', 'digits', 'jumps', 'fans', 'clocks', 'pair', 'count', 'steps', 'none'].map(t => `${t} ${count(t)}`).join(', ')}`);
+  const scenes = file.questions.filter(q => q.scene).length;
+  if (scenes) console.log(`sling scenes: ${scenes}, every one checked against the marked answer`);
+  const four = file.questions.filter(q => q.angles).length;
+  if (four) console.log(`four angles to compare: ${four}, measured and checked against the marked answer`);
   if (unknown.length) console.log(`New skills with only a general nudge and no reveal: ${unknown.join('; ')}`);
 }

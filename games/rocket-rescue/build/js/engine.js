@@ -18,7 +18,7 @@
   function show(id, build) {
     if (cur && cur.destroy) cur.destroy(); RR.speech.stop(); RR.hush(); play = null; name = id; app.replaceChildren(); root.dataset.screen = id; cur = null;
     cur = build(app) || {}; const f = cur.focus || app.querySelector('h1'); if (f) { f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true }); }
-    g.scrollTo(0, 0); titleText = cur.docTitle || (f ? f.textContent : ''); document.title = titleText && titleText !== t('title') ? titleText + ' \u2013 ' + t('title') : t('title');
+    g.scrollTo(0, 0); if (cur.shown) cur.shown(); titleText = cur.docTitle || (f ? f.textContent : ''); document.title = titleText && titleText !== t('title') ? titleText + ' \u2013 ' + t('title') : t('title');
   }
 
   /* ---------- language ---------- */
@@ -53,14 +53,14 @@
       const clock = RR.makeClock(), letters = w => h('span.word', null, [...w].map((c, i) => h('span.lt', { style: `--i:${i};--n:${w.length}`, 'data-c': c }, c)));
       const words = t('title').split(' ');
       const h1 = h('h1.logo', null, h('span.sr', null, t('title')), h('span.logo-in.logo-back', { 'aria-hidden': 'true' }, words.map(letters)), h('span.logo-in', { 'aria-hidden': 'true' }, words.map(letters)));
-      let look = 5; const planet = p => {
+      let look = 5, leads = 0; const planet = p => {
         const k = LOOK[p.id] || (look = look % 6 + 1);
         if (p.status === 'lessons') {
           const lead = h('button.pl-btn', { type: 'button', 'aria-label': `${t('playPlanet', { planet: p.name })}. ${p.label}` },
-            h('span.orb', null, RR.art('planet-numbers')),
+            h('span.orb', null, RR.art(p.art || 'planet-numbers')),
             h('span.tagx', null, h('b', null, p.name), h('span.pl-sub', null, p.label), h('span.go', null, RR.icon('play'), t('play'))));
           lead.addEventListener('click', () => take(lead, p));
-          return h('li.pl.on.lead', null, lead);
+          return h('li.pl.on' + (leads++ ? '.second' : '.lead'), null, lead);
         }
         if (p.status !== 'playable') return h('li.pl.soon', null, h('span.orb', { 'aria-hidden': 'true' }, RR.art('planet-' + Math.max(3, k))), h('span.tagx', null, h('b', null, p.name), h('span', null, t('comingLater'))));
         const b = h('button.pl-btn', { type: 'button', 'aria-label': t('playPlanet', { planet: p.name }) }, h('span.orb', null, RR.art('planet-' + k)), h('span.tagx', null, h('b', null, p.name), C.isSample ? h('span.pl-sample', null, t('sampleTag')) : null, h('span.go', null, RR.icon('play'), t('play'))));
@@ -105,9 +105,11 @@
     return null;
   }
 
+  // the families of the three aliens the boss holds: the last ones freed and the next ones in turn
+  const bossTrio = () => [0, 1, 2].map(k => RR.evolve.familyOf(S().rescues - run.freed + k));
   function showPuzzle() {
     const item = run.items[run.i];
-    if (item.isBoss && !run.bossSeen) { run.bossSeen = true; return show('moment', host => { const m = RR.boss.moment(host, 'intro', showPuzzle); return { focus: m.title, destroy: m.destroy }; }); }
+    if (item.isBoss && !run.bossSeen) { run.bossSeen = true; return show('moment', host => { const m = RR.boss.moment(host, 'intro', showPuzzle, null, bossTrio()); return { focus: m.title, destroy: m.destroy }; }); }
     show('play', host => buildPlay(host, item));
   }
 
@@ -121,7 +123,7 @@
     const lamps = h('div.lamp-box'); if (boss) lamps.append(RR.boss.lamps(run.freed));
     const head = h('header.bar', null, RR.iconButton('map', t('map'), goMap), h('div.bar-mid', null, h1, boss ? lamps : h('div.dots', { 'aria-hidden': 'true' }, run.items.map((q, i) => h('i' + (i < run.i ? '.done' : i === run.i ? '.now' : '') + (q.isBoss ? '.boss' : '')))), comboEl), RR.iconButton('help', t('showMe'), () => tutorial(true)), readBtn, RR.iconButton('pause', t('pause'), () => settingsDialog(true)));
     const stage = h('div.stage', { 'data-slot': 'stage', 'aria-hidden': 'true' }), ctl = h('div.controls', { 'data-slot': 'controls' }), prompt = h('div.prompt'), report = h('div.report'), logEl = h('ol.flight-log'), facts = h('p.sr', { id: 'facts' });
-    const strip = boss ? RR.boss.strip(run.freed) : null, alienId = run.rescued.length % 4 + 1;
+    const strip = boss ? RR.boss.strip(run.freed, null, bossTrio()) : null, alienId = RR.evolve.familyOf(S().rescues);
     const logCard = h('div.log-card', { hidden: true }, h('h2', null, t('flightLog')), logEl);
     const comp = h('div.companion', null, logCard, h('div.comp-art', { 'aria-hidden': 'true' }, boss ? null : RR.art('alien-' + alienId, 'is-waving')));
     const tip = h('p.lever-tip', { id: 'levertip', hidden: true }), leverArt = RR.art('lever');
@@ -134,7 +136,7 @@
     host.append(h('section.screen.play', null, head, grid, facts)); layoutMode();
 
     const H = T.render(grid, params, {
-      support: item.s.support, trackMax: item.s.rules.trackMax, alien: boss ? null : alienId, bossAlien: boss ? run.freed + 1 : null, combo: run.combo, firstTry: true,
+      support: item.s.support, trackMax: item.s.rules.trackMax, alien: boss ? null : alienId, bossAlien: boss ? alienId : null, combo: run.combo, firstTry: true,
       launchNo: () => st.attempt, space: gridSpace, onChange
     });
     st.handle = H; prompt.append(H.prompt()); st.startKey = H.key();
@@ -184,7 +186,7 @@
     }
 
     function hit(r, firstTry) {
-      st.done = true; S().rescues++; run.rescued.push(boss ? run.freed + 1 : alienId); run.solved.push({ goal: goal.id, text: r.equation });
+      st.done = true; S().rescues++; run.rescued.push(alienId); run.solved.push({ goal: goal.id, text: r.equation });
       if (firstTry) { run.combo++; run.stars++; } paintCombo(); if (firstTry) comboEl.classList.add('bump');
       if (!item.isCheck && !item.extra) run.missRow = firstTry ? 0 : run.missRow + 1;
       run.cleanRow = firstTry && !st.hint ? run.cleanRow + 1 : 0; RR.store.save();
@@ -251,7 +253,7 @@
   }
   function layoutMode() {
     const w = g.innerWidth, H = g.innerHeight, rem = parseFloat(getComputedStyle(root).fontSize), type = run && run.T && run.T.type, line = type === 'line-path';
-    const small = type === 'moon-pick' && w > H && w >= 540 && w / rem >= 33.5; // the smallest phones on their side: lessons fit two columns there
+    const small = (type === 'moon-pick' || type === 'sling-angle') && w > H && w >= 540 && w / rem >= 33.5; // the smallest phones on their side: lessons fit two columns there
     const wide = small || (w / rem >= 37.5) && ((line && w >= 600) || w >= 800 || (w > H && w >= 600));
     root.dataset.layout = wide ? (line && w / rem >= 61 ? 'xwide' : 'wide') : 'narrow'; root.dataset.big = rem >= 22 ? 'yes' : 'no'; root.dataset.short = H < 560 ? 'yes' : 'no';
     root.dataset.stick = H >= 480 && rem < 22 && w >= 340 && w / rem >= 19 ? 'yes' : 'no';
@@ -261,7 +263,7 @@
     const pid = run.P.id, r = run; const bossPlanet = r.freed >= 3; if (bossPlanet) { const bit = 1 << C.planets.findIndex(p => p.id === pid); S().hugsby |= bit; }
     const goals = {}; r.P.goals.forEach(q => { goals[q.id] = { independent: (r.checks[q.id] || []).filter(Boolean).length, checks: (r.checks[q.id] || []).length }; });
     RR.event('planet_finished', { planetId: pid, goals }); RR.store.save();
-    if (bossPlanet) show('moment', host => { const m = RR.boss.moment(host, 'finale', summary); return { focus: m.title, destroy: m.destroy }; }); else summary();
+    if (bossPlanet) show('moment', host => { const m = RR.boss.moment(host, 'finale', summary, null, run.rescued.slice(-3)); return { focus: m.title, destroy: m.destroy }; }); else summary();
   }
 
   function summary() {
@@ -275,17 +277,20 @@
           h('div.stars', null, h('div.star-row', { 'aria-hidden': 'true' }, r.rescued.map((a, i) => RR.art(i < r.stars ? 'star-link' : 'star-link-empty'))), h('p', null, t('summaryStars', { count: r.stars }))),
           h('div.sum-cols', null, h('div.worked', null, h('h2', null, t(line ? 'summaryLines' : 'summarySums')), h('ul', { role: 'list' }, picks.slice(0, 2).map(s => RR.p('li', s.text)))),
             h('div.tips', null, h('h2', null, t('summaryTip')), r.P.goals.map(q => RR.p('p', q.nextTip)))),
+          RR.mergeOffer(),
           h('div.btn-row', null, h('button.btn.next', { type: 'button', on: { click: goBase } }, RR.icon('base'), h('span', null, t('goBase'))), h('button.btn', { type: 'button', on: { click: () => startPlanet(r.P.id) } }, RR.icon('restart'), h('span', null, t('replay'))), h('button.btn', { type: 'button', on: { click: goMap } }, RR.icon('map'), h('span', null, t('goMap')))), adult));
       host.append(el); const fx = RR.makeFx(el, clock); fx.confetti(24); return { focus: h1, destroy: () => clock.destroy() };
     });
   }
 
   function goBase() {
+    // one bit for each planet whose boss has moved in
+    const from = who => C.planets.some((p, i) => S().hugsby >> i & 1 && (p.boss === 'captain') === (who === 'captain')), captain = from('captain'), hugsby = from('hugsby');
     run = null; show('base', host => {
       const n = S().rescues, built = RR.base.built(n), was = Math.min(S().built, built), fresh = built > was, next = RR.base.AT.find(x => x > n); S().built = built; RR.store.save();
-      const scene = RR.base.scene(n, S().hugsby, fresh ? was : null), h1 = h('h1', null, t('base'));
+      const scene = RR.base.scene(n, hugsby, fresh ? was : null, captain, RR.evolve.crew(S(), 14)), h1 = h('h1', null, t('base'));
       host.append(h('section.screen.base', null, scene.el, h('header.bar', null, RR.iconButton('back', t('back'), goMap), h('div.bar-mid', null, h1), soundBtn()),
-        h('div.base-info', null, h('p.count', null, RR.icon('base'), h('b', null, t('baseCount', { count: n + (S().hugsby ? 1 : 0) }))), fresh ? h('p.new', null, RR.art('star-link'), t('baseNew')) : null, h('p', null, n ? (next ? t('baseNext', { count: next - n }) : t('baseFull')) : t('baseEmpty')), S().hugsby ? h('p', null, t('baseHugsby')) : null)));
+        h('div.base-info', null, h('p.count', null, RR.icon('base'), h('b', null, t('baseCount', { count: n + (hugsby ? 1 : 0) + (captain ? 1 : 0) }))), fresh ? h('p.new', null, RR.art('star-link'), t('baseNew')) : null, h('p', null, n ? (next ? t('baseNext', { count: next - n }) : t('baseFull')) : t('baseEmpty')), hugsby ? h('p', null, t('baseHugsby')) : null, captain ? h('p', null, t('baseCaptain')) : null), n ? RR.mergeLinks() : null));
       if (fresh) setTimeout(() => RR.sound.play('land', 2), 500); return { focus: h1, destroy: scene.destroy };
     });
   }
@@ -386,6 +391,7 @@
     if (k === 'm') return setSound(!S().settings.sound); if (name !== 'play' || !play) return;
     if (k === 'p') return settingsDialog(true); if (play.flying) return;
     if (k === 'l') play.launch(); else if (k === 'h') play.askHint(); else if (k === 'r') play.read(); else if (/^[1-5]$/.test(k) && play.handle && play.handle.number && !play.done) play.handle.number(+k);
+    else if (/^\d$/.test(k) && play.handle && play.handle.digit && !play.done) { e.preventDefault(); play.handle.digit(k); }
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (name === 'play' && !document.querySelector('dialog[open]')) settingsDialog(true); else { RR.sound.hold(true); RR.speech.stop(); } } else if (!pausing) RR.sound.hold(!S().settings.sound); });
   document.addEventListener('pointerdown', () => RR.sound.unlock(), { passive: true });
@@ -428,9 +434,9 @@
   };
   // What the lesson planet (lesson-planet.js, lesson-flight.js) shares with the other planets
   RR.game = {
-    show, goMap, goBase, dialog, leave, settingsDialog, layoutMode, setBars, soundBtn, changeLanguage,
+    show, goMap, goBase, get content() { return C; }, dialog, leave, settingsDialog, layoutMode, setBars, soundBtn, changeLanguage,
     get untested() { return C.triedWithStudents !== true; },
-    planet: id => planetOf(id), planetIndex: id => C.planets.findIndex(p => p.id === id),
+    planet: id => planetOf(id), planets: () => C.planets, planetIndex: id => C.planets.findIndex(p => p.id === id),
     setPlay(v) { play = v; }, setRun(v) { run = v; }
   };
   RR.start = start;

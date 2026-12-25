@@ -1,0 +1,201 @@
+/* The angle slingshot: its maths and its measurements. Pure rules: no drawing, no storage.
+   A question with a scene is played with the sling. scene = {
+     kind: zero (one side on a 0), who (the same, with four readings), between (neither side on 0), three (three lines),
+           fix (a reading from the wrong row), gap (how much bigger is one angle than another),
+           dot (which of four dots on the rim finishes the angle; readings: the degrees of each from the red side),
+           more (an angle is drawn already: how much more must it open), join and inside (two angles side by side, or one in the other),
+     from, to: the side the arm starts from and the side with the tower, in degrees from the right-hand 0, anticlockwise,
+     dir: 1 when the angle opens to the left, -1 to the right,
+     parts: the two angles of join and inside, rays: every line drawn, step: degrees for one press, hidden: the tower is in the clouds, readings: one for each choice (who) }
+   On the protractor a line at d degrees shows d on the inner row and 180 - d on the outer row. */
+(function (g) {
+  'use strict';
+  const RR = g.RR = g.RR || {};
+  const KINDS = ['zero', 'who', 'between', 'three', 'fix', 'gap', 'dot', 'more', 'join', 'inside'], CARDS = ['who', 'dot'];
+  const degree = v => Number.isInteger(v) && v >= 0 && v <= 180;
+  const rad = a => a * Math.PI / 180;
+
+  const S = RR.sling = {
+    MAX: 180, START: 90, // the first press starts from a right angle: is it bigger or smaller?
+    answer: scene => (scene.to - scene.from) * scene.dir,
+    // four cards to pick from, instead of a number to set
+    cards: scene => CARDS.includes(scene.kind),
+    // where a shot with this number flies. An arm that is open already stops at the end of the protractor (A11Y-D06)
+    angle: (scene, value) => (scene.kind === 'more' ? Math.min(180, scene.from + value) : scene.from + scene.dir * value),
+    past: (scene, value) => scene.kind === 'more' && scene.from + value > 180,
+    // which row to read: the one that has its 0 on the side the angle opens from
+    row: scene => (scene.dir > 0 ? 'inner' : 'outer'),
+    reads: d => ({ inner: d, outer: 180 - d }),
+    evaluate(scene, value) {
+      const answer = S.answer(scene);
+      return { right: value === answer, gap: value - answer, mirror: value !== answer && value === 180 - answer, angle: S.angle(scene, value) };
+    },
+    // The tip after a first miss. Reading the wrong row gets its own tip where a side is on a 0. There, a number that is one mark
+    // off gets one too: the row was right. Everything else gets the tip of the skill
+    tip(q, value) {
+      const { kind } = q.scene, r = value === null ? null : S.evaluate(q.scene, value);
+      if (r && kind === 'dot') return 'dotTip';
+      if (r && S.past(q.scene, value)) return 'morePast';
+      if (!r || !['zero', 'who', 'fix'].includes(kind)) return q.nudge;
+      if (r.mirror) return 'slingMirror';
+      return kind !== 'fix' && Math.abs(r.gap) <= 10 ? 'slingNear' : q.nudge;
+    },
+    // Which side of the tower a missed shot passed: what a sighted child sees. Never by how much
+    passed: (scene, value) => (value > S.answer(scene) ? 'shotOver' : 'shotUnder'),
+
+    // null when the scene is sound and leads to the marked answer, otherwise what is wrong
+    problem(q) {
+      const s = q.scene, plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
+      if (!plain(s) || !KINDS.includes(s.kind) || !degree(s.from) || !degree(s.to) || ![1, -1].includes(s.dir)) return 'shape';
+      if (![1, 5].includes(s.step) || !Array.isArray(s.rays) || !s.rays.length || !s.rays.every(degree) || !s.rays.includes(s.from)) return 'shape';
+      if (s.hidden !== undefined && s.hidden !== true) return 'shape';
+      if (s.hidden ? s.rays.includes(s.to) : !s.rays.includes(s.to)) return 'shape';
+      const answer = S.answer(s), said = q.choices.ko.map(c => (/^(\d{1,3})°$/.test(c) ? Number(c.slice(0, -1)) : null));
+      if (answer <= 0 || answer % s.step) return 'answer';
+      if (s.kind === 'dot' && (![0, 180].includes(s.from) || !s.hidden || !q.choices.ko.every(c => /^[①②③④]$/.test(c)))) return 'shape';
+      if (s.kind === 'more' && !s.rays.includes(0)) return 'shape';
+      if (s.kind === 'join' || s.kind === 'inside') {
+        const p = s.parts;
+        if (!Array.isArray(p) || p.length !== 2 || !p.every(v => degree(v) && v > 0) || s.from !== 0 || s.to !== (s.kind === 'join' ? p[0] + p[1] : p[0] - p[1])) return 'shape';
+      } else if (s.parts !== undefined) return 'shape';
+      const list = S.cards(s) ? s.readings : said;
+      if (!Array.isArray(list) || list.length !== 4 || !list.every(degree) || new Set(list).size !== 4) return 'readings';
+      return list[q.answer] === answer ? null : 'answer';
+    },
+
+    // What a sighted child sees, in words. It names the marks, never the answer
+    describe(scene, open = false, choices) {
+      if (scene.kind === 'dot') return S.describeDots(scene, choices);
+      if (scene.kind === 'more' && !open) return RR.sayPair('sceneMore', { ko: { from: scene.from }, en: { from: scene.from } });
+      const other = scene.rays.filter(r => r !== scene.from), a = S.reads(scene.from), b = S.reads(open ? scene.to : other.length ? scene.to : scene.from);
+      const marks = { i1: a.inner, o1: a.outer, i2: b.inner, o2: b.outer };
+      const key = scene.hidden && !open ? (scene.kind === 'gap' ? 'sceneCloudGap' : 'sceneCloud')
+        : scene.kind === 'three' ? 'sceneThree' : scene.from === 0 ? 'sceneRight' : scene.from === 180 ? 'sceneLeft' : 'sceneBetween';
+      const words = RR.sayPair(key, { ko: marks, en: marks });
+      if (!open || !scene.parts) return words;
+      const values = { a: scene.parts[0], b: scene.parts[1], n: scene.to }, more = RR.sayPair(scene.kind === 'join' ? 'sceneJoined' : 'sceneInside', { ko: values, en: values });
+      return { ko: `${words.ko} ${more.ko}`, en: `${words.en} ${more.en}` };
+    },
+    // Dots 1 to 4 in counting order, always the inner number first, and never which row starts at 0
+    describeDots(scene, choices) {
+      const bits = [RR.sayPair(scene.from ? 'dotsLeft' : 'dotsRight', { ko: {}, en: {} })].concat(S.dots(scene, choices).map(d => {
+        const v = { n: d.n, inner: d.at, outer: 180 - d.at };
+        return RR.sayPair('dotAt', { ko: v, en: v });
+      }));
+      return { ko: bits.map(b => b.ko).join(' '), en: bits.map(b => b.en).join(' ') };
+    },
+    // { n: 1 to 4, at: degrees from the right-hand 0, value: degrees from the red side }
+    dots: (scene, choices) => scene.readings.map((value, i) => ({ n: '①②③④'.indexOf(choices[i]) + 1, at: scene.from + scene.dir * value, value })).sort((p, q) => p.n - q.n)
+  };
+
+  /* ---------- where everything goes ----------
+     Tower sizes are in block units (one grid step is 20). A tower stands on its foot (x, y) and is drawn s pixels to a unit. */
+  const HALF = 97, CAGE = 130, STOREY = 140, PIRATE = 130, CAPTAIN = 236;
+  S.UNITS = { CAGE, STOREY, PIRATE, CAPTAIN };
+  S.towerHeight = (storeys, captain) => 70 + STOREY * storeys + (captain ? CAPTAIN * .93 : PIRATE * 1.1) - 6;
+  const boxAt = (x, y, s, h) => ({ l: x - HALF * s, r: x + HALF * s, t: y - h * s, b: y - 6 * s });
+  // from the protractor's centre to the nearest point of a box
+  S.boxDistance = (box, x, y) => Math.hypot(Math.max(box.l - x, 0, x - box.r), Math.max(box.t - y, 0, y - box.b));
+
+  // The tower as close to the rim as it can stand without touching it. The line of the angle points at its lowest cage
+  function stand(cx, cy, R, to, s, h) {
+    const ux = Math.cos(rad(to)), uy = Math.sin(rad(to));
+    for (let reach = R + 8; reach < R + 500; reach += 2) {
+      const x = cx + ux * reach, y = cy - uy * reach + CAGE * s, box = boxAt(x, y, s, h);
+      if (S.boxDistance(box, cx, cy) >= R + 5) return { x, y, s, h, reach, box };
+    }
+    return null;
+  }
+
+  /* W, H: size of the scene in px. Returns the protractor (cx, cy, R, number size), the sling and the tower.
+     The protractor is as large as the scene allows; a tower low at the side moves it a little to the other side.
+     A hidden tower must not be given away by that, so then the place is the same for every answer. */
+  // dots: no tower yet, only the protractor, as wide as the dots and their badges allow
+  S.layout = ({ W, H, scene, storeys = 1, captain = false, dots = false, badge = 24 }) => {
+    if (dots) {
+      const room = badge / 2 + (badge > 24 ? 17 : 14), sizeOf = R => ({ sw: R * .835, font: Math.max(12, R * .072) });
+      let R = Math.max(110, Math.min(330, W / 2 - room - 2));
+      while (R > 110 && R + room + 2 + sizeOf(R).sw * .5 + 2 > H) R -= 1;
+      const { sw, font } = sizeOf(R), cy = H - sw * .5 - 2;
+      return { R, sw, cy, font, cx: W / 2, W, H, badge, tower: { x: W / 2, y: -900, s: .3, h: 0, reach: R, box: { l: 0, r: 0, t: -999, b: -998 } }, narrow: R < 140 ? .64 : R / font < 13 ? .75 : .84, tight: R < 140 ? .84 : 1, outer: R - font * 1.8, inner: R - font * 3.4, wedge: R - font * 4.55 };
+    }
+    const h = S.towerHeight(storeys, captain), { to } = scene, hidden = scene.hidden && scene.kind !== 'dot', side = hidden || to === 90 ? 0 : to < 90 ? 1 : -1;
+    const spread = hidden ? [15, 90, 165] : [to];
+    const top = Math.min(330, W / 2 - 9);
+    const edge = scene.kind === 'dot' ? 7 : 2; // some islands are a little wider than the tower on them
+    const sizes = (R, least) => { const out = [], most = Math.min(captain ? .62 : .66, R * .00195); for (let s = most; s > least; s -= .015) out.push(s); return out.length ? out : [least]; };
+    const frame = R => { const sw = R * .835; return { R, sw, cy: H - sw * .5 - 2, font: Math.max(12, R * .072) }; };
+    const fits = (f, cx, s, angle) => {
+      const p = stand(cx, f.cy, f.R, angle, s, h);
+      return p && p.box.l >= edge && p.box.r <= W - edge && p.box.t >= 3 ? p : null;
+    };
+    const tries = captain ? [[146, .2], [130, .15], [100, .1], [70, .08]] : [[146, .27], [130, .22], [100, .18], [70, .12]];
+    if (hidden && !captain) tries.unshift([150, .18], [140, .17]);
+    for (const [low, least] of tries) {
+      for (let R = Math.max(top, low); R >= low; R -= 2) {
+        if (R > top + .1 && R > 70) break;
+        const f = frame(R), free = Math.max(0, W / 2 - R - 7);
+        for (const k of side ? [0, .35, .7, 1] : [0]) {
+          const cx = W / 2 - side * free * k;
+          for (const s of sizes(R, captain ? least : hidden ? least : Math.max(least, R * .0016))) {
+            if (!spread.every(a => fits(f, cx, s, a))) continue;
+            let tower = fits(f, cx, s, to);
+            for (let z = s - .01; hidden && !tower && z > .08; z -= .01) tower = fits(f, cx, z, to); // very low at the side: a smaller tower, never another place
+            if (tower) return { ...f, cx, W, H, tower, narrow: R / f.font < 13 ? .75 : .84, outer: R - f.font * 1.8, inner: R - f.font * 3.4, wedge: R - f.font * 4.55 };
+          }
+        }
+      }
+    }
+    // a scene too small for all of it: keep the protractor and let the tower be cut off
+    const f = frame(Math.max(60, Math.min(top, H * .55)));
+    return { ...f, cx: W / 2, W, H, tower: stand(W / 2, f.cy, f.R, to, .15, h), narrow: .75, outer: f.R - f.font * 1.8, inner: f.R - f.font * 3.4, wedge: f.R - f.font * 4.55 };
+  };
+  S.point = (L, angle, r) => ({ x: L.cx + Math.cos(rad(angle)) * r, y: L.cy - Math.sin(rad(angle)) * r });
+  // how far a line can go before it leaves the scene, with a margin
+  S.edge = (L, angle, margin = 0) => {
+    const ux = Math.cos(rad(angle)), uy = -Math.sin(rad(angle)), far = [];
+    if (ux > 1e-6) far.push((L.W - margin - L.cx) / ux);
+    if (ux < -1e-6) far.push((margin - L.cx) / ux);
+    if (uy < -1e-6) far.push((margin - L.cy) / uy);
+    if (uy > 1e-6) far.push((L.H - margin - L.cy) / uy);
+    return Math.min(...far);
+  };
+  const meets = (a, b, gap = 3) => a.l < b.r + gap && b.l < a.r + gap && a.t < b.b + gap && b.t < a.b + gap;
+  // A place just outside the rim for a small label of w by h, clear of the boxes in `avoid`
+  S.tagSpot = (L, angle, w, h, avoid) => {
+    const box = (x, y) => ({ l: x - w / 2, r: x + w / 2, t: y - h / 2, b: y + h / 2 });
+    let best = null;
+    for (let turn = 0; turn <= 130; turn += 2) for (const sign of turn ? [1, -1] : [1]) for (let out = 4; out < 130; out += 6) {
+      const p = S.point(L, angle + sign * turn, L.R + out), b = box(p.x, p.y), cost = turn * 2.2 + out * .5;
+      if (best && cost >= best.cost) continue;
+      if (b.l < 3 || b.r > L.W - 3 || b.t < 3 || b.b > L.cy + L.font * .7) continue;
+      if (S.boxDistance(b, L.cx, L.cy) < L.R + 3 || avoid.some(o => meets(o, b))) continue;
+      best = { x: p.x, y: p.y, box: b, cost };
+    }
+    if (best) return best;
+    const p = S.point(L, angle, L.R + h), x = Math.min(L.W - w / 2 - 3, Math.max(w / 2 + 3, p.x)), y = Math.max(h / 2 + 3, Math.min(L.cy, p.y));
+    return { x, y, box: box(x, y), cost: 999 };
+  };
+  // The same for a line that runs down into the sand: beside it, below the protractor
+  S.sandSpot = (L, angle, w, h, avoid) => {
+    const box = (x, y) => ({ l: x - w / 2, r: x + w / 2, t: y - h / 2, b: y + h / 2 }), low = L.cy + L.font * .8 + 3;
+    let best = null;
+    for (let y = low + h / 2; y <= L.H - 5 - h / 2; y += 3) for (let x = w / 2 + 3; x <= L.W - w / 2 - 3; x += 4) {
+      const ux = Math.cos(rad(angle)), uy = -Math.sin(rad(angle)), dx = x - L.cx, dy = y - L.cy;
+      const along = dx * ux + dy * uy, aside = Math.abs(dx * uy - dy * ux), cost = aside + Math.max(0, L.sw * .45 - along) * 3 + Math.max(0, along - L.R) * .3 + (along < 0 ? L.W : 0); // on the other side of the sling only when nothing else is free
+      if ((best && cost >= best.cost) || avoid.some(o => meets(o, box(x, y)))) continue;
+      best = { x, y, box: box(x, y), cost };
+    }
+    return best || S.tagSpot(L, angle < 0 ? 0 : 180, w, h, avoid); // no room down there: outside the rim, on that side
+  };
+  // A place for a word from someone at (x, y): near, but clear of the whole protractor and of the boxes in `avoid`. null when there is none
+  S.speechSpot = (L, x, y, w, h, avoid) => {
+    let best = null;
+    for (let cy = h / 2 + 4; cy <= L.cy; cy += 4) for (let cx = w / 2 + 4; cx <= L.W - w / 2 - 4; cx += 4) {
+      const cost = Math.hypot(cx - x, (cy - y) * 1.3), b = { l: cx - w / 2, r: cx + w / 2, t: cy - h / 2, b: cy + h / 2 };
+      if ((best && cost >= best.cost) || S.boxDistance(b, L.cx, L.cy) < L.R + 3 || avoid.some(o => meets(o, b))) continue;
+      best = { x: cx, y: cy, box: b, cost };
+    }
+    return best;
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -84,8 +84,8 @@
     heads, cells, decisionText,
     // what the report shows after an answer
     after(q) {
-      const r = q.reveal;
-      if (!r) return null;
+      const r = q.reveal, drawn = RR.angleArt.after(q);
+      if (drawn || !r) return drawn;
       if (r.type === 'altitude') return orderText(r, q);
       if (r.type === 'chart') return chart(r, chartCaption(r));
       return r.type === 'digits' ? digits(r) : jumps(r);

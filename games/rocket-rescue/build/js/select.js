@@ -26,6 +26,12 @@
     counted: false // whether the latest flight in the record is this one
   });
 
+  // The very first question of a lesson can be of a chosen skill (`opening` in the lesson file). null once she has launched at anything
+  RR.firstPlan = (lesson, questions, record) => {
+    const first = lesson.opening && !record.flights && !Object.keys(record.q).length && questions.find(q => q.level === RR.FLIGHT_LEVELS[0] && skillOf(q) === lesson.opening);
+    return first ? [{ skill: lesson.opening, level: first.level }] : null;
+  };
+
   /* The next question of a level. Rules, strongest first:
      1. a question she has seen less often always comes before one she has seen more often, so all 100 come up before any repeats
      2. a skill missed in this flight, then up to two skills from the review list, then the plan
@@ -89,7 +95,7 @@
 
   // Shuffled positions of the four choices. ①②③④ are labels in a picture, so they always stand in counting order.
   RR.choiceOrder = (q, random = Math.random) => {
-    const order = [0, 1, 2, 3], label = i => '①②③④'.indexOf(q.choices.ko[i].trim()[0]);
+    const order = [0, 1, 2, 3], label = i => (q.choices.ko[i].trim().length === 1 ? '①②③④'.indexOf(q.choices.ko[i].trim()) : -1);
     return order.every(i => label(i) >= 0) ? order.sort((a, b) => label(a) - label(b)) : shuffled(order, random);
   };
 
@@ -110,9 +116,9 @@
   };
 
   /* ---------- a flight that was interrupted ---------- */
-  // items: { q, order, visited, phase, tries, hint, firstTry }. Everything else (stars, aliens, lamps) follows from them.
+  // items: { q, order, visited, phase, tries, hint, firstTry }, and for the sling misses: the angles that went wrong. Everything else (stars, aliens, lamps) follows from them.
   RR.packFlight = (index, items, flight) => ({
-    i: index, items: items.map(st => [st.q.id, st.order.join(''), st.visited.join(''), st.phase, st.hint]),
+    i: index, items: items.map(st => [st.q.id, st.order.join(''), st.visited.join(''), st.phase, st.hint, ...(st.q.scene ? [st.misses.slice()] : [])]),
     missed: flight.missed.map(m => [m.skill, m.level]), plan: flight.plan ? flight.plan.map(p => [p.skill, p.level]) : null,
     review: flight.review.slice(), left: flight.reviewLeft, counted: flight.counted
   });
@@ -120,11 +126,16 @@
   RR.unpackFlight = (questions, now) => {
     if (!now) return null;
     const byId = new Map(questions.map(q => [q.id, q])), last = now.items.length - 1;
-    const items = now.items.map(([id, order, visited, phase, hint]) => ({
-      q: byId.get(id), order: [...order].map(Number), visited: [...visited].map(Number), phase, hint,
-      tries: visited.length + (phase === 'done' ? 1 : 0), firstTry: phase === 'done' && !visited
-    }));
-    const fine = items.every((st, k) => st.q && st.q.level === RR.FLIGHT_LEVELS[k] && (st.phase === 'done' || k === last)
+    const items = now.items.map(([id, order, visited, phase, hint, misses = []]) => {
+      const missed = visited.length + misses.length;
+      return {
+        q: byId.get(id), order: [...order].map(Number), visited: [...visited].map(Number), phase, hint, misses: misses.slice(),
+        tries: missed + (phase === 'done' ? 1 : 0), firstTry: phase === 'done' && !missed
+      };
+    });
+    // the sling keeps angles, the moons keep places: never both, and never the right one
+    const kept = st => (st.q.scene ? !st.visited.length && !st.misses.includes(RR.sling.answer(st.q.scene)) : !st.misses.length);
+    const fine = items.every((st, k) => st.q && kept(st) && st.q.level === RR.FLIGHT_LEVELS[k] && (st.phase === 'done' || k === last)
       && !st.visited.some(v => st.order[v] === st.q.answer)) && new Set(items.map(st => st.q.id)).size === items.length;
     const between = now.i === items.length && (last < 0 || items[last].phase === 'done'); // on the way to the next question
     if (!fine || !(now.i === last || between) || now.i >= RR.FLIGHT_LEVELS.length) return null;
@@ -137,12 +148,14 @@
   const cleanFlight = now => {
     const word = v => typeof v === 'string' && v.length <= 200, list = (v, test) => Array.isArray(v) && v.length <= 60 && v.every(test);
     const pair = p => Array.isArray(p) && word(p[0]) && [1, 2, 3].includes(p[1]);
+    const misses = v => v[2].length + (v[5] ? v[5].length : 0);
     const item = v => Array.isArray(v) && typeof v[0] === 'string' && /^[\w-]{1,40}$/.test(v[0]) && typeof v[1] === 'string' && [...v[1]].sort().join('') === '0123'
       && typeof v[2] === 'string' && /^[0-3]{0,2}$/.test(v[2]) && new Set(v[2]).size === v[2].length
-      && (v[3] === 'done' || (v[3] === 'pick' && v[2].length < 2) || (v[3] === 'collect' && v[2].length === 2)) && [0, 1, 2].includes(v[4]);
+      && (v[5] === undefined || (Array.isArray(v[5]) && v[5].length <= 2 && new Set(v[5]).size === v[5].length && v[5].every(a => Number.isInteger(a) && a >= 0 && a <= 180)))
+      && (v[3] === 'done' || (v[3] === 'pick' && misses(v) < 2) || (v[3] === 'collect' && misses(v) === 2)) && [0, 1, 2].includes(v[4]);
     const fine = now && typeof now === 'object' && Number.isInteger(now.i) && now.i >= 0 && list(now.items, item) && list(now.missed, pair)
       && (now.plan === null || list(now.plan, pair)) && list(now.review, word) && [0, 1, 2].includes(now.left);
-    return fine ? { i: now.i, items: now.items.map(v => v.slice(0, 5)), missed: now.missed, plan: now.plan, review: now.review, left: now.left, counted: now.counted === true } : null;
+    return fine ? { i: now.i, items: now.items.map(v => v.slice(0, 6)), missed: now.missed, plan: now.plan, review: now.review, left: now.left, counted: now.counted === true } : null;
   };
 
   // Saved data may have been altered: keep only values of the right kind

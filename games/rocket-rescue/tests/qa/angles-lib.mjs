@@ -1,0 +1,12 @@
+// Helpers for Unit 2 Lessons 1 and 3. The answer comes from the ORIGINAL file, never from the game. Builds on sling.mjs
+import * as s from './sling.mjs'; import { mkdirSync } from 'node:fs'; export * from './sling.mjs';
+export const pics = '/tmp/qa/a'; mkdirSync(pics, { recursive: true });
+export const kindOf = p => p.evaluate(() => document.querySelector('.sa-card') ? '.sa-card' : document.querySelector('.ap-card') ? '.ap-card' : document.querySelector('.mp') ? '.mp' : '.sa-spin');
+// id: 'L1-001'. misses: places (cards, moons) as saved
+export async function show(p, n, o = {}) { const id = '4-1-U2-' + n, L = id.slice(0, 9); await p.evaluate(({ id, L, at }) => { const all = RR.questionsOf('4-1-U2', L), z = all.find(x => x.id === id), lv = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3], i = at ?? lv.lastIndexOf(z.level), items = [], used = new Set([id]); for (let k = 0; k < i; k++) { const y = all.find(x => x.level === lv[k] && !used.has(x.id)); used.add(y.id); items.push([y.id, '0123', '', 'done', 0]); } items.push([id, RR.choiceOrder(z, () => .999).join(''), '', 'pick', 0]); const r = RR.newLessonRecord(); r.now = { i, items, missed: [], plan: null, review: [], left: 2, counted: true }; RR.store.data.lessons[L] = r; RR.store.data.seen.sling = 1; RR.openLesson(RR.game.planet('p6'), L); }, { id, L, at: o.at }); await s.ready(p); await s.pass(p); s.assert.equal((await s.pz(p)).id, id); await p.waitForTimeout(60); return s.byId.get(id); }
+const badDeg = a => [...new Set([180 - a, a + 10, a - 10, a - 5])].filter(v => v !== a && v > 0 && v <= 180);
+// w = 0 the marked answer, 1.. the wrong ones. Cards are found by the text or label they show, moons by their text
+export async function pick(p, z, w = 0) { const k = await kindOf(p); if (k === '.sa-spin') { const a = parseInt(z.choices.ko[z.answer]), v = w ? badDeg(a)[w - 1] : a; await s.set(p, z, v); return v; }
+  const order = [z.answer, ...[0, 1, 2, 3].filter(i => i !== z.answer)], c = z.choices.ko[order[w]], c2 = z.choices.en[order[w]]; let i = '①②③④'.indexOf(c);
+  if (i < 0 || c.length > 1) { const T = await p.locator(k).evaluateAll(e => e.map(x => [...x.querySelectorAll('.tx')].map(t => t.textContent.replace(/\s+/g, ' ').trim()).concat(x.textContent.replace(/\s+/g, ' ').trim()))); const f = x => x.replace(/\s+/g, ''); i = T.findIndex(t => t.some(u => [f(c), f(c2)].includes(f(u)))); if (i < 0) throw Error('no choice ' + c + ' in ' + JSON.stringify(T)); }
+  await s.hit(p, p.locator(k).nth(i)); return i; }

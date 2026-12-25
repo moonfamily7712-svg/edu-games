@@ -1,0 +1,3 @@
+// node angles-look.mjs LANG WxH ids.. : pictures at the start, after one miss, two misses, and after the answer
+import * as s from './angles-lib.mjs'; const [lang, wh, ...ids] = process.argv.slice(2), v = await s.serve(), b = await s.chromium.launch(), p = await s.start(b, v.url, lang, wh);
+for (const id of ids) { const z = await s.show(p, id), P = n => p.screenshot({ path: `${s.pics}/${id}-${lang}-${wh}-${n}.png` }); await P(0); for (const [n, w] of [[1, 1], [2, 2], [3, 0]]) { await s.pick(p, z, w); await s.fire(p); await p.waitForTimeout(900); await P(n); } console.log(id, 'done', (await s.st(p)).done, p.errs); } await b.close(); v.close(); process.exit();

@@ -55,8 +55,10 @@
         && ['+', '-', '×'].includes(r.op) && whole(r.hole, -1, r.points.length - 1);
     }
   };
+  Object.assign(REVEALS, RR.angles.REVEALS);
   // The right answer according to the picture of the maths, or null when the reveal does not name one
-  RR.revealAnswer = r => {
+  RR.revealAnswer = (r, q) => {
+    if (r.type in RR.angles.REVEALS) return RR.angles.revealAnswer(r, q);
     if (r.type !== 'altitude') return null;
     const inside = row => !row.bad && (!r.rails || (BigInt(row.v) > BigInt(r.rails[0]) && BigInt(row.v) < BigInt(r.rails[1])));
     const rows = r.rows.filter(inside);
@@ -95,7 +97,10 @@
     const lessonIds = new Set();
     file.lessons.forEach((l, i) => {
       const fine = isGroup(l) && hasText(l.id) && whole(l.number, 1, 99) && isPair(l.title) && isPair(l.goal)
-        && isGroup(l.example) && isPair(l.example.problem) && isPair(l.example.solution) && (l.ask === undefined || isPair(l.ask));
+        && isGroup(l.example) && isPair(l.example.problem) && isPair(l.example.solution) && (l.ask === undefined || isPair(l.ask))
+        && (l.paper === undefined || isPair(l.paper)) && (l.opening === undefined || hasText(l.opening))
+        && (l.boss === undefined || l.boss === 'hungry') // hungry: Hugsby, who wants to be fed
+        && (l.coming === undefined || l.coming === true); // coming: listed, but its questions are not in the game yet
       if (!fine) return say('errLessonPart', { key: `lessons[${i}]` });
       if (lessonIds.has(l.id)) say('errDuplicate', { id: l.id });
       lessonIds.add(l.id);
@@ -120,18 +125,21 @@
         if (!known) say('errLessonPicture', { id });
         if (!isPair(q.alt)) say('errLessonPart', { key: `${id}: alt` });
       }
+      if (q.scene !== undefined && out.length === 0 && RR.sling.problem(q)) say('errLessonScene', { id });
+      if (q.angles !== undefined && out.length === 0 && (q.scene !== undefined || q.image !== null || RR.angles.problem(q))) say('errLessonAngles', { id });
       if (!hasText(q.nudge)) say('errLessonPart', { key: `${id}: nudge` });
       if (q.reveal !== undefined) {
         const check = isGroup(q.reveal) && Object.prototype.hasOwnProperty.call(REVEALS, q.reveal.type) ? REVEALS[q.reveal.type] : null;
         let fine = false;
         try {
-          fine = !!check && check(q.reveal) && [null, q.answer].includes(RR.revealAnswer(q.reveal));
+          fine = !!check && check(q.reveal) && [null, q.answer].includes(RR.revealAnswer(q.reveal, q));
         } catch (e) { /* not the right shape */ }
         if (!fine) say('errLessonReveal', { id });
       }
     });
     if (out.length) return out;
-    file.lessons.forEach(l => Object.keys(LEVELS).forEach(level => {
+    if (file.lessons.every(l => l.coming)) say('errLessonPart', { key: 'lessons' });
+    file.lessons.filter(l => !l.coming).forEach(l => Object.keys(LEVELS).forEach(level => {
       const found = file.questions.filter(q => q.lesson === l.id && q.level === Number(level)).length;
       if (found < LEVELS[level]) say('errLessonCount', { id: l.id, level, found, need: LEVELS[level] });
     }));
@@ -157,5 +165,10 @@
   };
   RR.lessonOf = (unitId, lessonId) => RR.units[unitId].file.lessons.find(l => l.id === lessonId);
   RR.questionsOf = (unitId, lessonId) => RR.units[unitId].file.questions.filter(q => q.lesson === lessonId);
-  RR.pictureURI = (unitId, name) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(RR.units[unitId].file.images[name]);
+  // view: shows only this part of the drawing, as "x y width height"
+  RR.pictureURI = (unitId, name, view) => {
+    let svg = RR.units[unitId].file.images[name];
+    if (view) { const [, , w, h] = view.split(' '); svg = svg.replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="${view}" width="${w}" height="${h}"`); }
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

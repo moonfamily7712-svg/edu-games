@@ -1,9 +1,16 @@
-/* One flight of a lesson: ten questions, tips, reveals, Hugsby at the end, and the summary. */
+/* One flight of a lesson: ten questions, tips, reveals, the boss at the end, and the summary.
+   Questions with four moons, four Munchers or four drawings are played here; questions for the sling are played in sling-flight.js
+   with the same `shared` parts. */
 (function (g) {
   'use strict';
   const RR = g.RR, h = RR.h, t = RR.t, root = document.documentElement;
   const BOSS_FROM = RR.FLIGHT_LEVELS.length - 3;
   const saved = () => RR.store.data;
+  // What is said when the four choices are not moons: see puzzles/angle-pick.js
+  const MOONS = { type: 'moon-pick', coach: 'aimCoach', first: 'aimFirst', miss: 'missFirst', twice: 'missSecond', hit: 'hitFound', late: 'hitCollected', go: 'launch', goLate: 'goGet' };
+  const MUNCHERS = { type: 'angle-pick', coach: 'munchCoach', first: 'munchFirst', miss: 'munchMiss', twice: 'munchTwice', hit: 'munchHit', late: 'munchHitLate', go: 'feed', goLate: 'feed' };
+  const DRAWINGS = { type: 'angle-pick', coach: 'drawCoach', first: 'drawFirst', miss: 'drawMiss', twice: 'drawTwice', hit: 'drawHit', late: 'drawHitLate', go: 'check', goLate: 'check' };
+  const wordsFor = q => (!q.angles || q.angles.goal === 'order' ? MOONS : RR.angles.kind(q.angles) === 'muncher' ? MUNCHERS : DRAWINGS);
 
   // the flight she did not finish in this lesson, or null
   RR.unfinished = (unitId, lessonId) => {
@@ -15,9 +22,9 @@
 
   RR.startLesson = (planet, lessonId, { plan, resume } = {}) => {
     const game = RR.game, unitId = planet.unit;
-    const lesson = RR.lessonOf(unitId, lessonId), questions = RR.questionsOf(unitId, lessonId);
+    const lesson = RR.lessonOf(unitId, lessonId), bossName = lesson.boss || planet.boss, questions = RR.questionsOf(unitId, lessonId);
     const record = () => (saved().lessons[lessonId] = saved().lessons[lessonId] || RR.newLessonRecord());
-    let flight = resume ? resume.flight : RR.newFlight(record(), { plan });
+    let flight = resume ? resume.flight : RR.newFlight(record(), { plan: plan || RR.firstPlan(lesson, questions, record()) });
     const run = {
       T: { type: 'moon-pick' }, items: [], i: 0, combo: 0, stars: 0, rescued: [], freed: 0, bossSeen: false, missed: new Map(),
       restart: () => RR.startLesson(planet, lessonId), leaveTo: () => RR.lessonPlanet.open(planet),
@@ -27,7 +34,7 @@
       const done = resume.items.filter(st => st.phase === 'done');
       run.i = resume.i;
       run.items = resume.items;
-      run.rescued = done.map((st, k) => alienOf(k));
+      run.rescued = done.map((st, k) => RR.evolve.familyOf(saved().rescues - done.length + k));
       run.freed = Math.max(0, done.length - BOSS_FROM);
       run.stars = run.combo = done.filter(st => st.firstTry).length;
       run.bossSeen = run.items.length > BOSS_FROM;
@@ -49,7 +56,7 @@
     function item(i) {
       if (!run.items[i]) {
         const level = RR.FLIGHT_LEVELS[i], { q } = RR.nextQuestion(questions, level, record(), flight);
-        run.items[i] = { q, order: RR.choiceOrder(q), visited: [], hint: 0, phase: 'pick', tries: 0, firstTry: false };
+        run.items[i] = { q, order: RR.choiceOrder(q), visited: [], hint: 0, phase: 'pick', tries: 0, firstTry: false, misses: [] };
       }
       return run.items[i];
     }
@@ -58,59 +65,135 @@
         run.bossSeen = true;
         return moment('intro', showQuestion);
       }
-      return game.show('play', host => buildQuestion(host, item(run.i)));
+      const st = item(run.i), sling = !!st.q.scene; // the layout goes by moon-pick or sling-angle; Munchers and drawings are laid out like moons
+      run.T = { type: sling ? 'sling-angle' : 'moon-pick' };
+      return game.show('play', host => (sling ? RR.slingQuestion(host, st, shared) : buildQuestion(host, st)));
     }
-    function alienOf(i) { return i >= BOSS_FROM ? i - BOSS_FROM + 1 : i % 4 + 1; }
+    // The family of the alien at question i. The families come in turn over all her rescues, so the base holds exactly the aliens she saw.
+    function alienOf(i) { return RR.evolve.familyOf(saved().rescues - run.rescued.length + i); }
+    const bossTrio = () => [0, 1, 2].map(k => alienOf(BOSS_FROM + k));
     function moment(kind, then) {
       game.show('moment', host => {
-        const m = RR.boss.moment(host, kind, then);
+        const m = RR.boss.moment(host, kind, then, bossName, bossTrio());
         return { focus: m.title, destroy: m.destroy, relabel: () => moment(kind, then) };
       });
     }
 
-    /* ---------- one question ---------- */
-    function buildQuestion(host, st) {
-      const { q } = st, boss = run.i >= BOSS_FROM;
-      keep(); // which question came up is part of what is kept
-      const alien = alienOf(run.i);
-      let flying = false, readyAt = 0, shown = st.phase; // shown: the phase on screen. st.phase is already ahead while the rocket flies
+    /* ---------- parts of a question that the moons and the sling share ---------- */
+    // The bar at the top: which question, stars in a row, lamps of the boss, help, read-aloud, pause
+    function makeBar({ boss, read, coach }) {
       const progress = t('lessonProgress', { number: run.i + 1, total: 10 });
       const lessonName = t('lessonNumber', { number: lesson.number });
-
-      /* header */
       const h1 = h('h1.p-title', null, h('span.p-planet', null, `${lessonName} \u00b7 `), h('span.sr', null, progress), h('span.p-prog', { 'aria-hidden': 'true' }, `${run.i + 1}/10`));
       const combo = h('div.combo', { role: 'img' }), lamps = h('div.lamp-box');
       if (boss) lamps.append(RR.boss.lamps(run.freed));
       const dots = h('div.dots', { 'aria-hidden': 'true' }, RR.FLIGHT_LEVELS.map((_, i) => h('i' + (i < run.i ? '.done' : i === run.i ? '.now' : '') + (i >= BOSS_FROM ? '.boss' : ''))));
-      const readBtn = RR.iconButton('read', t('readAloud'), readAloud, 'read-btn');
+      const readBtn = RR.iconButton('read', t('readAloud'), read, 'read-btn');
       const head = h('header.bar', null, RR.iconButton('back', t('goUnit'), run.leaveTo), h('div.bar-mid', null, h1, boss ? lamps : dots, combo),
         RR.iconButton('help', t('showMe'), () => coach(true)), readBtn, RR.iconButton('pause', t('pause'), () => game.settingsDialog(true)));
+      const paintCombo = () => {
+        const n = run.combo;
+        combo.setAttribute('aria-label', t('combo', { count: n }));
+        combo.replaceChildren(...[1, 2, 3].map(i => RR.art(i <= n ? 'star-link' : 'star-link-empty')), n > 3 ? h('b', null, '\u00d7' + n) : '');
+      };
+      const paintRead = () => {
+        const label = t(RR.speech.active ? 'stopReading' : 'readAloud');
+        readBtn.hidden = !readingLanguage();
+        readBtn.classList.toggle('on', RR.speech.active);
+        readBtn.setAttribute('aria-label', label);
+        readBtn.title = label;
+      };
+      RR.speech.onchange = paintRead;
+      paintRead();
+      paintCombo();
+      return { head, h1, combo, lamps, paintCombo, canRead: () => !readBtn.hidden, docTitle: `${lessonName}. ${progress}` };
+    }
+    // The page's language. In "Both" on a device with only an English voice, the English lines are read instead.
+    function readingLanguage() {
+      const page = RR.pageLang();
+      return RR.speech.has(page) ? page : RR.lang === 'both' && RR.speech.has('en') ? 'en' : null;
+    }
+    function exampleDialog() {
+      const { problem, solution } = lesson.example;
+      const read = readingLanguage() ? RR.iconButton('read', t('readAloud'), () => RR.speech.say(readingLanguage() === 'ko' ? `${problem.ko} ${solution.ko}` : `${problem.en} ${solution.en}`, readingLanguage())) : null;
+      let d;
+      const back = h('button.btn.next', { type: 'button', on: { click: () => d.close() } }, h('span', null, t('hintClose')), RR.icon('check'));
+      d = game.dialog(t('hintExampleTitle'), h('div.dlg-body.lesson-example', null,
+        h('p.le-problem', null, RR.inLanguages(problem, 'lines')), h('p.le-solution', null, RR.inLanguages(solution, 'lines')), h('div.btn-row', null, read, back)), null, 'ex-dlg');
+      back.focus();
+    }
+    // The words of an element in one language, for the reading voice
+    const wordsOf = (el, lang) => [...el.querySelectorAll('.tx')].filter(e => e.lang === lang || !e.parentNode.querySelector(`.tx[lang=${lang}]`)).map(e => e.innerText.replace(/\n/g, '. '));
+    const say = (bits, lang) => RR.speech.say(bits.join('. ').replace(/([.!?])\. /g, '$1 '), lang);
+    // Only the first launch at a question counts for the record
+    function firstLaunch(st, right) {
+      st.firstTry = right;
+      if (!right) run.missed.set(st.q.skill.en, st.q.skill);
+      RR.recordFirstLaunch(record(), flight, st.q, right && !st.hint, right && st.hint > 0);
+    }
+    function found(st) {
+      st.phase = 'done';
+      run.rescued.push(alienOf(run.i));
+      saved().rescues++;
+      if (st.firstTry) {
+        run.combo++;
+        run.stars++;
+      }
+      if (run.i >= BOSS_FROM) run.freed++;
+    }
+    function nextQuestion() {
+      run.i++;
+      if (run.i >= RR.FLIGHT_LEVELS.length) return finish();
+      keep();
+      return showQuestion();
+    }
+    const shared = { run, lesson, keep, alienOf, makeBar, firstLaunch, found, nextQuestion, showQuestion, exampleDialog, readingLanguage, wordsOf, say, bossFrom: BOSS_FROM };
+
+    /* ---------- one question with four moons ---------- */
+    function buildQuestion(host, st) {
+      const { q } = st, boss = run.i >= BOSS_FROM, says = wordsFor(q), four = says !== MOONS, CHOICE = four ? '.ap-card' : '.mp', TRIED = four ? '.tried' : '.visited';
+      keep(); // which question came up is part of what is kept
+      const alien = alienOf(run.i);
+      let flying = false, readyAt = 0, shown = st.phase; // shown: the phase on screen. st.phase is already ahead while the rocket flies
+      const bar = makeBar({ boss, read: readAloud, coach }), { head, h1, combo, lamps, paintCombo } = bar;
 
       /* question, moons, report, buttons */
       const question = h('div.lq', { id: 'question' }, h('div.lq-text', null, RR.inLanguages(q.question, 'lines')));
-      if (q.image) question.append(h('img.lq-pic', { src: RR.pictureURI(unitId, RR.pick(q.image)), alt: RR.pick(q.alt) }));
+      if (q.image && q.reveal && q.reveal.type === 'fans') { // two fans: under each other where there is no room for both (A11Y-D07)
+        const [a, b] = RR.pick(q.alt).match(/[^.]+\./g);
+        question.append(h('div.lq-fans', null, [[a, '0 0 260 160'], [b, '260 0 260 160']].map(([alt, view]) => h('img', { src: RR.pictureURI(unitId, RR.pick(q.image), view), alt: alt.trim() }))));
+      } else if (q.image) question.append(h('img.lq-pic', { src: RR.pictureURI(unitId, RR.pick(q.image)), alt: RR.pick(q.alt) }));
+      if (q.angles) question.append(four ? h('p.sr', null, t('clockIntro')) : RR.angleArt.board(q.angles.items));
       const report = h('div.report.lr', { id: 'report' }), stage = h('div.stage.mp-stage');
-      const tip = h('p.lever-tip', { id: 'levertip', hidden: true }), leverArt = RR.art('lever'), leverText = h('span', null, t('launch'));
+      const tip = h('p.lever-tip', { id: 'levertip', hidden: true }), leverArt = says === MUNCHERS ? RR.angleArt.fruit() : RR.art('lever'), leverText = h('span', null, t(says.go));
       const lever = h('button.lever', { type: 'button', 'aria-disabled': 'true', 'aria-describedby': 'levertip' }, leverArt, leverText);
       const next = h('button.btn.next', { type: 'button', hidden: true, 'aria-describedby': 'report' }, h('span', null, t('next')), RR.icon('next'));
       const hintBtn = h('button.hint-btn', { type: 'button', 'aria-label': t('hint') }, RR.icon('hint'), h('span', null, t('hint')));
-      const foot = h('div.foot', null, tip, hintBtn, lever, next);
-      const grid = h('div.play-grid.t-moon-pick' + (boss ? '.boss' : ''), null, question, report, stage, foot);
+      const below = h('button.moons-below', { type: 'button', hidden: true, on: { click: () => showChoices() } }, h('span', null, t('moonsLabel')), RR.icon('next'));
+      const foot = h('div.foot', null, below, tip, hintBtn, lever, next);
+      const grid = h('div.play-grid.t-moon-pick' + (four ? '.t-angle-pick' : '') + (boss ? '.boss' : ''), null, question, report, stage, foot);
       host.append(h('section.screen.play', null, head, grid));
       game.layoutMode();
-      const hugsby = boss ? RR.boss.strip(run.freed) : null;
+      const hugsby = boss ? RR.boss.strip(run.freed, bossName, bossTrio()) : null;
 
-      const field = RR.types['moon-pick'].render(stage, q, {
+      const field = RR.types[says.type].render(stage, q, {
         order: st.order, visited: st.visited, alien, combo: run.combo, hugsby: hugsby && hugsby.el,
         firstTry: () => st.firstTry, space, onAim: () => { tip.hidden = true; tip.textContent = ''; fitFoot(); paintLever(); }
       });
       // height the moons may use without pushing the lever off the screen
       function space() {
-        if (root.dataset.layout !== 'narrow') return Math.max(200, stage.clientHeight);
+        if (root.dataset.layout !== 'narrow') return Math.max(200, four ? Math.min(stage.clientHeight, g.innerHeight - 86) : stage.clientHeight); // the cards stretch the stage, so it cannot be their measure (QA-23)
         const css = getComputedStyle(grid), gaps = parseFloat(css.rowGap) * 3 + parseFloat(css.paddingTop) + parseFloat(css.paddingBottom);
         const used = [head, question, foot].concat(report.childNodes.length ? report : []).reduce((sum, el) => sum + el.offsetHeight, gaps);
         return Math.max(250, g.innerHeight - used);
       }
+
+      // phones: point downwards while a picture keeps all four moons out of sight (QA-24)
+      function paintBelow() {
+        const moons = four || flying || shown === 'done' || root.dataset.layout !== 'narrow' || getComputedStyle(foot).position !== 'sticky' ? [] : [...stage.querySelectorAll('.mp-label')];
+        below.hidden = !moons.length || moons.some(m => m.getBoundingClientRect().bottom <= foot.getBoundingClientRect().top);
+      }
+      g.addEventListener('scroll', paintBelow, { passive: true });
 
       // side by side, the buttons stay at the bottom of the screen: keep their height free under the report
       function fitFoot() { grid.style.setProperty('--foot', foot.offsetHeight + 'px'); }
@@ -122,14 +205,8 @@
         lever.classList.toggle('glow', ok && (shown === 'collect' || run.i === 0 && !st.tries));
         leverArt.classList.toggle('is-pulled', flying);
         lever.classList.toggle('fired', flying);
-        leverText.textContent = t(shown === 'collect' ? 'goGet' : 'launch');
+        leverText.textContent = t(shown === 'collect' ? says.goLate : says.go);
       }
-      function paintCombo() {
-        const n = run.combo;
-        combo.setAttribute('aria-label', t('combo', { count: n }));
-        combo.replaceChildren(...[1, 2, 3].map(i => RR.art(i <= n ? 'star-link' : 'star-link-empty')), n > 3 ? h('b', null, '\u00d7' + n) : '');
-      }
-
       /* ---------- report ---------- */
       const tipBox = () => h('div.lr-tip', null, RR.icon('hint'), h('p', null, h('b.sr', null, t('tipTitle') + ': '), RR.marked(t(q.nudge))));
       const why = () => {
@@ -150,18 +227,18 @@
         if (st.phase === 'done') {
           kind = 'hit';
           const say = st.firstTry ? h('span.combo-say', null, RR.art('star-link'), t('combo' + Math.max(1, Math.min(3, run.combo)))) : null;
-          parts.push(h('div.rep-line', null, h('span.tick', null, RR.icon('check')), h('b', null, t(st.tries > 2 ? 'hitCollected' : 'hitFound')), say), ...why());
-          if (boss) parts.push(h('p.boss-line', null, t('bossHit' + run.freed)));
+          parts.push(h('div.rep-line', null, h('span.tick', null, RR.icon('check')), h('b', null, t(st.tries > 2 ? says.late : says.hit)), say), ...why());
+          if (boss) parts.push(h('p.boss-line', null, t((bossName === 'hungry' ? 'hungryHit' : 'bossHit') + run.freed)));
         } else if (st.phase === 'collect') {
           kind = 'late';
-          parts.push(h('p.lr-lead', null, t('missSecond')), ...why());
+          parts.push(h('p.lr-lead', null, t(says.twice)), ...why());
         } else {
           if (st.visited.length) {
             kind = 'miss';
-            parts.push(h('p.lr-lead', null, RR.icon('close'), t('missFirst')));
+            parts.push(h('p.lr-lead', null, RR.icon('close'), t(says.miss)));
           }
           if (st.visited.length || st.hint) parts.push(tipBox(), chartInMoons() || !digitsAllowed() ? null : RR.reveals.before(q, st.order));
-          else if (st.coach) parts.push(h('p.lr-lead', null, t('aimCoach')));
+          else if (st.coach) parts.push(h('p.lr-lead', null, t(says.coach)));
         }
         report.className = 'report lr ' + kind;
         report.replaceChildren(...parts.filter(Boolean));
@@ -180,7 +257,7 @@
       // After a miss or a hint: the tip and every moon that is left, above the buttons. Without room for both, the moons.
       function showChoices() {
         if (root.dataset.layout !== 'narrow') return showResult(); // the moons stay in view beside it
-        const left = [...stage.querySelectorAll(st.phase === 'collect' ? '.mp.right' : '.mp:not(.visited), .mp-limit')], y = g.scrollY;
+        const left = [...stage.querySelectorAll(st.phase === 'collect' ? CHOICE + '.right' : `${CHOICE}:not(${TRIED}), .mp-limit`)], y = g.scrollY;
         const free = g.innerHeight - (getComputedStyle(foot).position === 'sticky' ? foot.offsetHeight : 0) - 8;
         const lowest = Math.max(...left.map(m => m.getBoundingClientRect().bottom)) + y;
         return scrollTo(lowest > free ? lowest - free : 0);
@@ -193,6 +270,7 @@
         hintBtn.hidden = st.phase !== 'pick';
         paintLever();
         fitFoot();
+        paintBelow();
       }
 
       /* ---------- launching ---------- */
@@ -200,10 +278,10 @@
         if (flying || st.phase === 'done') return;
         RR.sound.unlock();
         if (!canLaunch()) {
-          tip.textContent = t('aimFirst');
+          tip.textContent = t(says.first);
           tip.hidden = false;
           fitFoot();
-          RR.announce(t('aimFirst'));
+          RR.announce(t(says.first));
           return;
         }
         const i = field.aimed, choice = field.choiceAt(i), right = choice === q.answer, first = st.tries === 0;
@@ -215,9 +293,9 @@
         RR.sound.play('lever');
         if (stage.getBoundingClientRect().bottom > g.innerHeight - foot.offsetHeight) showResult(stage); // see the whole flight
         const collecting = st.phase === 'collect';
-        if (first) firstLaunch(right);
+        if (first) firstLaunch(st, right);
         // the result counts from here, so a page closed in mid-air loses nothing. The screen follows after the flight.
-        if (right) found();
+        if (right) found(st);
         else {
           st.visited.push(i);
           if (st.visited.length > 1) st.phase = 'collect';
@@ -228,21 +306,6 @@
         await field.fly(right);
         if (right) await hit(collecting);
         else await miss();
-      }
-      function firstLaunch(right) {
-        st.firstTry = right;
-        if (!right) run.missed.set(q.skill.en, q.skill);
-        RR.recordFirstLaunch(record(), flight, q, right && !st.hint, right && st.hint > 0);
-      }
-      function found() {
-        st.phase = 'done';
-        saved().rescues++;
-        run.rescued.push(alien);
-        if (st.firstTry) {
-          run.combo++;
-          run.stars++;
-        }
-        if (boss) run.freed++;
       }
       async function hit(collecting) {
         if (boss) {
@@ -264,7 +327,7 @@
       async function miss() {
         if (boss) {
           hugsby.react('miss');
-          RR.sound.play('giggle');
+          RR.sound.play(bossName === 'captain' ? 'giggleCaptain' : 'giggle');
         }
         if (st.visited.length < 2) {
           paintReport();
@@ -272,7 +335,7 @@
           else field.layout();
           flying = false;
           paintButtons();
-          RR.announce(`${t('missFirst')} ${t(q.nudge)}`);
+          RR.announce(`${t(says.miss)} ${t(q.nudge)}`);
           showChoices();
           return;
         }
@@ -285,7 +348,7 @@
         paintButtons();
         if (document.activeElement === document.body) lever.focus({ preventScroll: true }); // the moon she chose from is gone
         const decision = RR.reveals.decisionText(q.reveal);
-        RR.announce([t('missSecond'), decision && RR.pick(decision) + '.', RR.pick(q.explanation)].filter(Boolean).join(' '));
+        RR.announce([t(says.twice), decision && RR.pick(decision) + '.', RR.pick(q.explanation)].filter(Boolean).join(' '));
         showChoices();
       }
 
@@ -306,62 +369,31 @@
         RR.announce(tipSeen ? `${t('chartTitle')}: ${inDigits()}` : t(q.nudge));
         return showChoices();
       }
-      function exampleDialog() {
-        const { problem, solution } = lesson.example;
-        const read = readingLanguage() ? RR.iconButton('read', t('readAloud'), () => RR.speech.say(readingLanguage() === 'ko' ? `${problem.ko} ${solution.ko}` : `${problem.en} ${solution.en}`, readingLanguage())) : null;
-        let d;
-        const back = h('button.btn.next', { type: 'button', on: { click: () => d.close() } }, h('span', null, t('hintClose')), RR.icon('check'));
-        d = game.dialog(t('hintExampleTitle'), h('div.dlg-body.lesson-example', null,
-          h('p.le-problem', null, RR.inLanguages(problem, 'lines')), h('p.le-solution', null, RR.inLanguages(solution, 'lines')), h('div.btn-row', null, read, back)), null, 'ex-dlg');
-        back.focus();
-      }
       function coach(asked) {
         if (flying || st.phase !== 'pick') return;
         st.coach = true;
         paintReport();
         field.glow(true);
         field.layout();
-        if (asked) RR.announce(t('aimCoach'));
-      }
-      // The page's language. In "Both" on a device with only an English voice, the English lines are read instead.
-      function readingLanguage() {
-        const page = RR.pageLang();
-        return RR.speech.has(page) ? page : RR.lang === 'both' && RR.speech.has('en') ? 'en' : null;
+        if (asked) RR.announce(t(says.coach));
       }
       function readAloud() {
         if (RR.speech.active) return RR.speech.stop();
-        const lang = readingLanguage(), words = el => [...el.querySelectorAll('.tx')].filter(e => e.lang === lang || !e.parentNode.querySelector(`.tx[lang=${lang}]`)).map(e => e.innerText.replace(/\n/g, '. '));
-        const bits = words(question);
-        if (st.phase === 'pick') st.order.forEach((c, i) => bits.push(`${i + 1}. ${q.choices[lang][c]}`));
+        const lang = readingLanguage(), bits = wordsOf(question, lang);
+        if (four) { if (lang === RR.pageLang()) bits.push(...field.texts()); }
+        else if (st.phase === 'pick') {
+          if (q.angles && lang === RR.pageLang()) bits.push(question.querySelector('.aa-board').getAttribute('aria-label'));
+          st.order.forEach((c, i) => bits.push(`${i + 1}. ${q.choices[lang][c]}`));
+        }
         if (lang === RR.pageLang()) report.querySelectorAll('.lr-lead, .lr-tip p, .rep-line > b, .boss-line').forEach(e => bits.push(e.textContent));
-        bits.push(...words(report));
-        return RR.speech.say(bits.join('. ').replace(/([.!?])\. /g, '$1 '), lang);
+        return say(bits.concat(wordsOf(report, lang)), lang);
       }
-      const paintRead = () => {
-        const label = t(RR.speech.active ? 'stopReading' : 'readAloud');
-        readBtn.hidden = !readingLanguage();
-        readBtn.classList.toggle('on', RR.speech.active);
-        readBtn.setAttribute('aria-label', label);
-        readBtn.title = label;
-      };
-
-      /* ---------- moving on ---------- */
-      function nextQuestion() {
-        if (performance.now() < readyAt) return;
-        run.i++;
-        if (run.i >= RR.FLIGHT_LEVELS.length) return finish();
-        keep();
-        return showQuestion();
-      }
-
       lever.addEventListener('click', launch);
-      next.addEventListener('click', nextQuestion);
+      next.addEventListener('click', () => { if (performance.now() >= readyAt) nextQuestion(); });
       hintBtn.addEventListener('click', hint);
-      RR.speech.onchange = paintRead;
-      paintRead();
-      paintCombo();
-      if (run.i === 0 && !saved().seen['lesson-planet']) {
-        saved().seen['lesson-planet'] = 1;
+      const newHere = four ? says.go : 'lesson-planet'; // the first Munchers, the first drawings and the first moons each get a line of help
+      if ((four || run.i === 0) && !saved().seen[newHere]) {
+        saved().seen[newHere] = 1;
         RR.store.save();
         st.coach = true;
         field.glow(true);
@@ -374,22 +406,23 @@
       field.layout();
       if (st.phase === 'collect') field.aimAtRight();
       game.setPlay({
-        launch, askHint: hint, handle: field, read: () => { if (!readBtn.hidden) readAloud(); },
-        relayout() { game.layoutMode(); game.setBars(head, foot); fitFoot(); if (!flying) field.layout(); },
+        launch, askHint: hint, handle: field, read: () => { if (bar.canRead()) readAloud(); },
+        relayout() { game.layoutMode(); game.setBars(head, foot); fitFoot(); if (!flying) field.layout(); paintBelow(); },
         get flying() { return flying; }, get done() { return st.phase === 'done' && !flying; }, get attempt() { return st.tries; },
-        test: () => ({ id: q.id, type: 'moon-pick', level: q.level, isBoss: boss, phase: st.phase, question: q, order: st.order.slice(), answer: { moon: st.order.indexOf(q.answer) } })
+        test: () => ({ id: q.id, type: says.type, level: q.level, isBoss: boss, phase: st.phase, question: q, order: st.order.slice(), answer: { moon: st.order.indexOf(q.answer) } })
       });
       game.setBars(head, foot);
       RR.event('puzzle_started', { puzzleId: q.id, goal: q.skill.en, step: q.level, isCheck: false });
       return {
-        focus: h1, docTitle: `${lessonName}. ${progress}`,
+        focus: h1, docTitle: bar.docTitle,
         // a language change mid-flight waits until the rocket is home
         relabel: () => {
           if (!flying) return showQuestion();
           const wait = setInterval(() => { if (!flying) { clearInterval(wait); if (stage.isConnected) showQuestion(); } }, 100);
           return undefined;
         },
-        destroy() { field.destroy(); RR.speech.onchange = null; root.style.scrollPaddingTop = root.style.scrollPaddingBottom = ''; }
+        shown: paintBelow,
+        destroy() { g.removeEventListener('scroll', paintBelow); field.destroy(); RR.speech.onchange = null; root.style.scrollPaddingTop = root.style.scrollPaddingBottom = ''; }
       };
     }
 
@@ -399,7 +432,9 @@
       r.flights++;
       delete r.now;
       r.best = Math.max(r.best, run.stars);
-      saved().hugsby |= 1 << game.planetIndex(planet.id);
+      // who may move into the base: the captain after a flight that ended with him, otherwise Hugsby
+      const homes = RR.game.planets(), bit = bossName === planet.boss ? game.planetIndex(planet.id) : homes.findIndex(p => p.status === 'lessons' && p.boss !== 'captain');
+      saved().hugsby |= 1 << Math.max(0, bit);
       RR.event('planet_finished', { planetId: planet.id, lesson: lessonId, stars: run.stars });
       RR.store.save();
       moment('finale', summary);
@@ -419,6 +454,7 @@
               h('div.star-row', { 'aria-hidden': 'true' }, run.items.map((_, i) => RR.art(i < run.stars ? 'star-link' : 'star-link-empty'))),
               h('p', null, `${t('summaryStars', { count: run.stars })} \u00b7 ${t('summaryRescued', { count: run.rescued.length })}`)),
             practise.length ? h('div.practise', null, h('h2', null, t('practiseNext')), h('ul', { role: 'list' }, practise.map(s => h('li', null, RR.marked(RR.pick(s)))))) : h('p.practise.none', null, t('practiseNone')),
+            RR.mergeOffer(),
             h('div.btn-row', null,
               button('launch', 'newFlight', () => RR.startLesson(planet, lessonId), '.next'),
               button('restart', 'moreLike', () => RR.startLesson(planet, lessonId, { plan: samePlan() })),

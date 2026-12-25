@@ -1,3 +1,232 @@
+# Build review: Unit 2 Lessons 1 and 3
+
+**2026-12-25. Stage: BUILD, `40739fa92f197e2193128abb0f3a6a2d80b4e7b1cc11e9521ea286a36b91400e`. Verdict: FAIL.** No Blocker: a whole flight of each lesson was finished by keyboard alone. One Major (A11Y-B28) and four Minor and two Polish findings are open. Not a WCAG conformance claim; no real screen reader was used. Fingerprint matched before and after; build not edited.
+
+| Input | SHA-256 |
+|---|---|
+| design-angles-1-3.md | 1b9a551013d5f4c98aea8ba709ebbae12ca53531f51d55994f74e00878a6b1bd |
+| fixes.md | a3099c0480214ae7e11684fa55c5f2b6d4489e1f3be98d0132292b4ffe9cd80d |
+| content.json | 4ec512e015e99b36812c49a695517693d58bf0ec26e513681dd1f801eb79f834 |
+| content.ko.json | 5e0abe75f82ad8a5ba58826fdb0e5fac3e8bf6c15503c908d2b79f1cdcf9fb8a |
+| lessons/4-1-U2.json | f6688683b527d5ebcc1294e9045558dab3ebf4988df4251c42b45cb59e99a438 |
+
+## New findings
+Owner for all: game-developer. State: OPEN.
+
+| ID | Severity | Steps and actual | Exact fix | Rule |
+|---|---|---|---|---|
+| A11Y-B28 | Major | Open L1-084 (put in order) or L1-026 (fans). Tab to the moons, press the right arrow. The page does not scroll, so the chosen moon is below the screen or wholly behind the button bar. At 360x640 the third and fourth order moons cannot be seen, at 320x568 three of them; also at 1280x800 with 200% text. A keyboard player cannot see what she has chosen. Muncher cards are fine | In `puzzles/moon-pick.js` lines 175 and 426, change `.focus({ preventScroll: true })` to `.focus()`. Tried on the running page: clear at all 9 sizes | 2.4.7, 2.4.11 |
+| A11Y-B29 | Minor | Korean and Both: the ">" between ①②③④ is sent unchanged to read-aloud and announcements, in 44 explanations. ①②③④ are sent as symbols in 94 explanations and in the 10 order questions' choices, in both languages. D09 asked for numbers. Some voices may skip them; raise to Major if a device does, because she could not hear the choices | In `i18n.js`, first in `RR.spokenKorean`: `.replace(/([①-④]) > (?=[①-④])/g, '$1, 그다음 ').replace(/([②④])예요/g, '$1이에요').replace(/[①-④]/g, c => '①②③④'.indexOf(c) + 1 + '번')`. In the English branch of `RR.spoken`: `.replace(/[①-④]/g, c => '①②③④'.indexOf(c) + 1)`. The Korean form was tried on all 200 explanations and reads "2번이에요", "3번만"; the English form was not run. Add a test over all 200 | D09; guidance |
+| A11Y-B30 | Minor | Number questions (L3-066 and all with "Type it"): while the number has focus, its ring covers part of "숫자로 쓰기". At 320 px with 200% text it covers the top half of the words | In `sling.css`: `.sa-spin:focus-visible{outline:4px solid var(--ink);outline-offset:-6px;box-shadow:none!important}`. Position tried and clear; the ink colour was not tried (mustard on cream is too faint) | 1.4.4; guidance |
+| A11Y-B31 | Minor | 320 px, 200% text, after an answer in words (L1-062, L3-042): the "정답" tag covers the top of the answer, such as "7시" | In `lessons.css`: `[data-big=yes] .mp.right{padding-top:1.6rem}`. Tried: clear | 1.4.4 |
+| A11Y-B32 | Minor | 320 px, 200% text, L1-091 to 100: the picture sticks out of its card by 3 px on the right. Nothing in it is lost | `[data-big=yes] .lq-pic{min-width:0}` | 1.4.10 |
+| A11Y-B33 | Polish | The star fruit has no seeds, and its SVG holds the text "[object SVGEllipseElement],...". It is not drawn and is hidden from screen readers | In `angle-art.js`, `fruitBody()`: put `...` before `[0, 1, 2, 3, 4].map(` | Guidance |
+| A11Y-B34 | Polish | With wider letter spacing at 320 px, the inner row's three-digit numbers run into each other. Each can still be worked out from the outer row | `.sa-numbers text{letter-spacing:0!important}`. Not tried | 1.4.12 |
+
+## Design findings
+| ID | State | Evidence |
+|---|---|---|
+| D01 | CLOSED | All 70 four-picture questions, two languages: each side drawn on screen agrees with its words within 3°, and its length word is right. The right answer follows from the words alone. No opening word or degrees |
+| D02 | CLOSED | Tap or arrow selects; L or the lever sends; one Tab stop |
+| D03 | CLOSED | All 24: dots drawn in the order told, both numbers given, no tower and nothing named after one miss |
+| D04 | CLOSED | Before the answer, 8 size and text settings: cards at least 140 px, sides at least 3 px, no shrinking. In "right angle" endings cards shrink to 122 px, which is still readable |
+| D05 | CLOSED | Less motion: things jump or fade, no travel seen in 17 kinds |
+| D06 | CLOSED | "Degrees more" / "더 벌릴 각도", start angle in the text. The past-180 message was read in the files only |
+| D07 | CLOSED | Fans stand one above the other; each has its own text |
+| D08 | CLOSED | No badges overlap in the pictures tried; the order is in the caption |
+| D09 | OPEN in part | Names and "tried" are right, shown by ring, dash and word. Reading ① to ④ as numbers: see B29 |
+
+## Slingshot recheck
+| ID | State | Evidence |
+|---|---|---|
+| B17 | CLOSED | Row names and "Type it" stay at 200%; at 1280x800 and 768x1024 the radius stays 330 and the numbers 23.8 px |
+| B18 | CLOSED | The dot questions' red side was seen too. Three red lines seen in question 085 |
+| B19 | CLOSED | Side passed is told in text and announcement, never by how much |
+| B20, B21, B22 | CLOSED | Typing, pad and control checks pass |
+| B23, B24 | CLOSED | No sideways scroll, cut or overlapping text found at 320 and 360 px, three text settings. The focus ring is new: B30 |
+| B25 | CLOSED | Read in the CSS: opacity .8. Contrast worked out in the last review, not measured again |
+| B26 | CLOSED | 320 px: map does not scroll sideways, label 25 px at 200% |
+| B27 | CLOSED | Texts name the solid line with the tick |
+
+## Also passed
+- Focus in 17 kinds: heading at the start, never lost after a miss, Next after a right answer. One announcement per miss.
+- Contrast: page text checked at 360 and 1280 px. The flags left were box edges or text passing under the button bar, judged by eye. Focus ring colours of the new cards were seen, not measured.
+
+## Tests and limits
+New: `angles-text.mjs`, `angles-keys.mjs`, `angles-layout.mjs` (`ONLY=layout|contrast|focusbar|motion`, `SIZE=0` to `9`). The speech check in `angles-text.mjs` stops at any ①, ">" or "°"; "°" is harmless. `angles-layout.mjs` still flags drawings after the answer (small reveals) and contrast at box edges, for a person to judge.
+
+Not tested: a real screen reader, voice control, phone, switch device, device voices, Safari, sound by ear, or a child. Whether a child can use the clock words is unknown. Speech was checked as text sent to a stand-in voice. The Korean needs a Korean speaker's eye. Criterion numbers were not checked again with W3C; confirm 2.4.11.
+
+Next owner: game-developer. B28 must be fixed and rechecked; B29 to B34 should go in the same pass.
+
+---
+
+# Design review: Unit 2 Lessons 1 and 3
+
+**2026-12-25. Stage: DESIGN, not the build. Verdict: FAIL until D01 to D05 are written into the design; then coding can start.** The idea is sound and nothing needs a new concept. This says nothing about the build reviewed below.
+
+Player: one Grade 3 child, Android phone or computer, private use.
+
+| Input | SHA-256 |
+|---|---|
+| design-angles-1-3.md | 6b2b4c7ff79eeb572c0b40f01ce02f30c57621a5ca7ae87f33f17cb402983457 |
+| design-slingshot.md | 5774fb5b4925653eb019a8a893473e46c017fec012019a4a52f14f6a229d2ab9 |
+| art-spec.md | b70c9694d43bca52f5d1a902e35b009351ba73950718bd4ae022aba429d92b94 |
+| studio/POLICY.md | a1584bef8740cd22efda9fd52c19d41a4fe3b73cfb8da98489f0696e7e1e8b47 |
+| rocket-rescue-grade-4-1.json (lesson source) | 99a1d03a602bff7ccf4f09c21b8032e120aff3486b6e46c70b379041348cd96e |
+
+## Can the angles be described without giving the answer?
+Yes, but not as the design says. An everyday word for the opening ("wide", "narrow") either names the answer or is the same for two pictures. Say where each side points on a clock face instead. She still has to work out how far apart the sides are, so the answer is not given.
+
+- Rule: `mark = (15 - Math.floor(a / 6 + 0.5) + 60) % 60`, where `a` is the side's direction in the file (0 = right, 90 = up). The file has only 5° steps apart from rounding, so round `a` to a whole degree first.
+- Checked on all 70 four-picture questions (L1 001 to 024, 041 to 060, 081 to 090; L3 025 to 040): the right answer, and the full order where there is one, can be worked out from these marks every time. Steps of half an hour are too coarse: L1-086 fails.
+- Limit to state in the reviews: this is harder than looking, and has not been tried with a child who cannot see the pictures.
+
+## Must change before coding
+Owner for all: main conversation for the design text, then game-developer. State: OPEN.
+
+| ID | Severity | Problem | Required change | Rule |
+|---|---|---|---|---|
+| A11Y-D01 | Major | The text form contradicts itself (see above), and the fallback leaves a child who needs it unable to answer | Use the clock marks. Intro: "Think of a clock face with the corner in the middle. A square corner is 15 minute marks wide." / "꼭짓점이 시계 한가운데 있다고 생각해요. 직각은 작은 눈금 15칸이에요." Each: "Muncher 1: one side points to minute 15 and is long. The other points to minute 53 and is long." / "1번 냠냠이: 한 변은 15분 자리를 가리키고 길어요. 다른 변은 53분 자리를 가리키고 길어요." Lengths in the file 55, 75, 95 = short, medium, long / 짧아요, 중간이에요, 길어요. Never say wide, narrow, the number of marks between, or degrees. Same for the drawings in L3 025 to 040, with "Picture 1" / "1번 그림" | 1.1.1 |
+| A11Y-D02 | Major | "She taps the Muncher" and "picks a dot by tapping" read as if one touch, or one arrow key, sends the answer. A slip would cost a try | Tapping only selects. The lever sends it: "Feed" / "먹이 주기", "Launch" for dots. One radio group: Tab enters, arrows move the selection, L or the lever sends, tried ones are skipped. Same as the "Who read it correctly" cards | 2.1.1, 2.5.2 intent; guidance |
+| A11Y-D03 | Major | The design does not say what else is drawn in L3 001 to 024. A tower at the right place gives the answer to a child who can see it; clouds hide it from the text only if the text says so. Dots that are buttons as well as the row below give eight stops for four choices | No tower before the hit, and say so in the text form. The four buttons below are the real controls. The dots are a pointer shortcut to them: `aria-hidden`, not in the Tab order. Text: "The red side is on the right 0. Dot 1: inner 50, outer 130. Dot 2: ..." / "빨간 변은 오른쪽 0에 맞았어요. 점 1: 안쪽 50, 바깥쪽 130." Always inner first, for every dot; never say which row starts at 0. Draw the side in `#FF8274`, since the question says "red line" | 1.1.1, 4.1.2; A11Y-B18 |
+| A11Y-D04 | Major | Nothing protects the lengths and openings on a small screen or while a Muncher moves. Lengths are the trap in this lesson: if cards are fitted one by one, or an idle mouth moves, the picture is wrong | One scale for all four. Before the answer the Munchers are completely still, with the same face, in every motion setting. Two columns down to 320 px, at any text size: each card at least 140 px wide with a drawing area of 200 by 150 file units, so the shortest side (55) is about 38 px. Sides at least 3 px, on top of the body, at least 3:1 against body and card. Body radius at most 38 file units, less than the shortest side. Keep the small arc, the same radius in all four. After a head shake the angle is back exactly as it was | 1.4.10, 1.4.11; guidance |
+| A11Y-D05 | Major | "Mouths close and angles overlap by fading" leaves out most of the new movement | Use the table below | Guidance (2.3.3 is AAA); 2.2.2 |
+| A11Y-D06 | Minor | In L3 066 to 080 the number means "how many more", but the control is called the angle. The likely slip, setting the whole angle, runs off the protractor (135 + 170) | Name it "Degrees more" / "더 벌릴 각도". Text: "The arm is already open to 135°. The tower is hidden in clouds." If the total passes 180, stop the arm at 180, count it as a normal miss and say "That goes past 180°. Set only how much more it must open." / "180°를 넘었어요. 더 벌려야 하는 만큼만 정해요." Do not block the number silently | 4.1.2, 3.3.1 |
+| A11Y-D07 | Minor | Fans at 320 px side by side: 520 units shrink to 288 px, so the thin lines become 0.7 px and the letters 11 px. Ten pieces cannot be counted | Under 480 px, put fan A above fan B, each at full width. Every fan line at least 1.5 px. Text gives what can be counted: "Fan A has 3 pieces. Fan B has 4 pieces." | 1.1.1, 1.4.10 |
+| A11Y-D08 | Minor | After the answer, four sides fan out from one corner, as little as 15° apart. Colour alone would not tell them apart | Put a badge ① to ④ (at least 20 px) at the end of each moving side. If two badges would be closer than 24 px, move the outer one further along its own line. Draw the overlap at full stage width. Add its order to the text report. The square corner must turn with the first side, which is tilted 8° or 15° in some pictures | 1.4.1, 1.1.1 |
+| A11Y-D09 | Minor | State and names of the choices | Name: "Muncher 2" / "2번 냠냠이", then ", tried" / ", 해 봤어요". Read ① to ④ aloud as numbers. Selected = thick ring and tick, tried = dashed ring and word; never colour alone. In 081 to 090 the Munchers are one picture, not buttons, and must not look pressable | 4.1.2, 1.4.1 |
+
+### Dots on the rim (part of D03)
+Measured in all 24 questions: dots are never closer than 20° and lie between 15° and 165°. So the design's worry about size is smaller than it thinks.
+
+| | 320 px wide | 360 px wide |
+|---|---|---|
+| Protractor radius, scene edge to edge | 132 (not under 131) | 150 (not under 146) |
+| Closest two dots, centre to centre | 45.8 px | 52.1 px |
+| Tap circle on each dot | 44 px, no overlap | 44 px, no overlap |
+| Dot | 12 px, centred on the rim | same |
+| Number badge | 24 px, its centre 14 px outside the rim | same |
+| Space above the rim | 28 px | 28 px |
+
+- Protractor numbers stay at least 12 px. Dot, badge, ring and sling never cover them. Badges go outside the rim only.
+- The nearest dot wins a tap. Pulling the sling must not select a dot.
+- Buttons ① to ④: one row of four, at least 44 px high and 60 px wide, always in counting order.
+- After a first miss: her line dashed in `#FF9A82`, not dimmed, with only her dot's number on it. Text and announcement: "Your line went to dot 3. Which row starts at 0 on the red side?" / "3번 점으로 선을 그었어요. 빨간 변의 0에서 시작하는 줄은 어느 쪽일까요?"
+
+### 200% text
+- Pictures and protractor keep the sizes above; they never shrink to make room for text (A11Y-B17 was this fault). The page scrolls down, never sideways.
+- Badges on the rim grow to 28 px, centre 17 px outside, no more; at 320 px that still fits. The buttons below carry the full 200% size, two by two if needed.
+- ① to ④ on a Muncher sits in its own strip above the drawing area, not over a side.
+- "Inner row" and "outer row" stay visible. Orders such as "④, ①, ③, ②" may wrap after a comma, never be cut.
+- At 360 x 640 with normal text, all four Munchers must be visible at once above the lever bar. At 200% she may scroll, but the bar may not cover the focused card.
+
+### Less motion (D05)
+| Moment | Full motion | Less motion |
+|---|---|---|
+| Right Muncher | Fruit flies in, mouth closes, wobble | Closed, happy Muncher with fruit fades in, 200 ms. No flight, no wobble |
+| Wrong Muncher | Head shake, up to 400 ms | No movement; "tried" mark appears |
+| Four angles overlap | Slide together | Fade from the four pictures to the finished overlap |
+| Line up and eat (081 to 090) | Walk and eat in turn | Finished line, numbered 1 to 4 |
+| Fans, counting, four drawing steps | One by one, at least 400 ms each, never blinking off | Finished picture at once, every part numbered, with the total |
+| Wedges join, inner wedge lifts out | Moves | Fade to the end state, both labelled |
+| Dot shot, arm opening from its start | Flies, swings | As in Lesson 2: arm at its place, line fades in |
+
+In full motion no reveal lasts over 5 seconds, and Next works from its start. The end state stays on screen.
+
+## Fine as designed
+- Munchers as the choices: no colour, reading, speed or dragging needed. Order ①②③④ kept.
+- Sizes are not shown after the first miss, and the other row is not named: neither gives the answer away.
+- Four moons for words, clocks, fans and counting. Clock faces appear only afterwards.
+- Hidden tower with a text form that says so. The number control and optional pull from Lesson 2.
+- No timer, no lost progress, tips, second-miss help, sound-off play, friendly tone.
+- The importer refusing uncertain pictures, with the original picture as fallback. That fallback needs the D01 text too.
+
+## How this was checked, and limits
+Angles, side lengths and dots were measured from the pictures by script; 11 pictures were looked at. The sizes above are calculated, not drawn. The current `sling-rules.js` was read only to see how the radius is chosen. Criteria were checked in W3C's own WCAG source on GitHub (w3c/wcag, 2026-12-25), because www.w3.org was blocked. No build, phone, screen reader or child was tested. The Korean needs a Korean speaker's eye.
+
+Next: put D01 to D05 into design-angles-1-3.md, with D06 to D09 in the same pass, then build. The build needs its own accessibility review.
+
+---
+
+# Build review of the slingshot (kept as written)
+
+FAIL
+
+**Stage: BUILD, `857160b25e804232e8bcec27467de8a3c435f93031979fe06210f17cfb962e3d`, 2026-12-25.** No Blocker: whole slingshot flights, captain included, were finished by keyboard alone in English, Korean and Both. A11Y-B08 to B16 are closed. Two Major and nine smaller slingshot or map findings are open. Not a WCAG conformance claim; no real screen reader was used. Earlier reviews are kept below, unchanged.
+
+# Angle slingshot review (Unit 2, Lesson 2)
+Fingerprint matched before and after testing; build not edited.
+
+| Input | SHA-256 |
+|---|---|
+| design-slingshot.md | 5774fb5b4925653eb019a8a893473e46c017fec012019a4a52f14f6a229d2ab9 |
+| fixes.md | 13388be8eae0012956c7b738ad185c2b952657ab867868d1e3b5492ffbca2fe4 |
+| art-spec.md | b70c9694d43bca52f5d1a902e35b009351ba73950718bd4ae022aba429d92b94 |
+| lessons/4-1-U2.json | 80fafd6dcee99416fae01b50221ead25d8998ce61ed9f58501b87efa46139dea |
+| content.json | 3ad84ac3b977d15224a69f55fc0d80046ac87db2a5580e145ccf80b5a7bee39c |
+| content.ko.json | d528cd3bdc2aec6dfb97909c14743ccb43b10733def4e70f55989eebe0a3af40 |
+
+## Old findings
+| ID | State | Evidence |
+|---|---|---|
+| A11Y-B08 | CLOSED | No digit cut in 86 long-number questions at 11 sizes, normal and 200% text (`lesson-digits.mjs`) |
+| A11Y-B09 | CLOSED | All 800 questions read through the speech rules: no `<`, `>`, `=`, minus or arrow left unspoken |
+| A11Y-B10 | CLOSED | Radio names whole at 390 and 1280 px after misses |
+| A11Y-B11 | CLOSED | Language switch keeps focus; second miss with L keeps focus in 8 cases |
+| A11Y-B12 | CLOSED | No unmarked Korean or English text, large-number and angle planets, three languages |
+| A11Y-B13 | CLOSED | 390 px at 200% passes. At 320 px with 200% some labels still leave the screen, as noted before |
+| A11Y-B14 | CLOSED | No target under 44 px at 6 sizes |
+| A11Y-B15 | CLOSED | Both with only an English voice reads the English lines. `lesson-keys.mjs` still expects the old behaviour here, so its one FAIL is out of date |
+| A11Y-B16 | CLOSED | Rocket clear of planets at 6 sizes; the left-out hop is said |
+
+## New findings
+Owner for all: game-developer. State: OPEN.
+
+| ID | Severity | Steps and actual | Exact fix | Rule |
+|---|---|---|---|---|
+| A11Y-B17 | Major | Large text makes the protractor smaller. At 1280x800, 200% text takes its numbers from 23.8 to 12 px and its radius from 330 to about 150; at 768x1024, from 23.8 to 12 in most states. "Inner row", "Outer row" and "Type it" vanish too, so the rows differ only by place and colour | In `sling.css`, replace `[data-big=yes] .t-sling .sa-stage{min-height:300px}` with `[data-layout=narrow][data-big=yes] .t-sling .sa-stage{min-height:min(520px,90vw)}`, `[data-layout*=wide][data-short=no][data-big=yes] .t-sling .sa-stage{min-height:calc(100dvh - 78px)}` and `[data-short=yes][data-layout*=wide][data-big=yes] .t-sling .sa-stage{min-height:calc(100dvh - 62px)}`. Replace the hidden legend with `[data-big=yes] .sa-legend{display:flex;font-size:16px}`. Tried: 23.8 px at 1280, 19.7 to 23.8 at 768 | 1.4.4; 1.4.1 for the lost names |
+| A11Y-B18 | Major | All ten three-line questions (081 to 090) say "red line", but the lines are cream. After a miss the only reddish line is her own wrong shot | Keep the question text. In `drawFace()` draw the sides of `scene.kind === 'three'` in `#FF8274` (4.26 on the face, 5.69 on the board) instead of cream. Her shots stay dashed and tagged | Guidance: words must match the picture |
+| A11Y-B19 | Minor | Text form after a miss. A sighted child sees her line, its number and which side of the tower it passed; the text gives none of these. In the 24 cloud questions this cannot be worked out from the text either. Minor because the question is fully solvable and the second miss explains all | In `paintReport()`, for each value in `st.misses` add to `looks`: "Your {value}° shot passed the tower: it opened too wide." or "... it did not open wide enough." (Korean: "{value}°로 쏜 공은 탑을 지나쳤어요. 더 많이 벌어졌어요." / "덜 벌어졌어요."). Say it in the first-miss announcement as well. Never say how many degrees | 1.1.1; design-slingshot.md |
+| A11Y-B20 | Minor | Type 60, change your mind, type 75 without leaving the number. Both digits are refused with "Use a number from 0 to 180", which does not help. After 12, typing 45 gives 124 | In `digit()`: `const over = Number(typed + d) > S.MAX, next = typed.length >= 3 \|\| over ? d : typed + d;` so a number that would pass 180 starts afresh. Call `onRefuse()` after `set()` only when `over` and the refused number was 181 to 199. The 12 then 45 case needs Backspace; add "Backspace clears it" to the tip | Guidance; 3.3.3 intent |
+| A11Y-B21 | Minor | The number is a `button` with `role=spinbutton` and `aria-expanded`, a mix ARIA does not allow. Nothing tells a screen reader that Enter opens a number pad. The visible words "Type it" are not in its name, so "click Type it" fails in voice control | Make `.sa-spin` a `div role=spinbutton tabindex=0` without `aria-expanded`, keep its key and click handling and add Enter and Space. Make "Type it" a real `button` beside it, at least 44 px, with `aria-expanded` and `aria-controls` for the pad | 4.1.2, 2.5.3 |
+| A11Y-B22 | Minor | (a) Number pad open, press L: focus drops to the page body for the whole shot. (b) Press + or −, slide off, let go, then press Enter on it: the first press does nothing | (a) In `lock(on)`, before the pad is hidden: `if (pad.contains(document.activeElement)) spin.focus({preventScroll:true})`. (b) In `arrow()`: `b.addEventListener('keydown', () => { held = false; })` | 2.4.3; 2.1.1 intent |
+| A11Y-B23 | Minor | 320 px wide: the number row is 2 to 9 px too wide in Korean and Both, up to 23 px with wider letter spacing. The page scrolls sideways and + is cut | `.sa-spin{min-width:0;gap:.4rem;padding-inline:.4rem}` and `@media(max-width:359px){.sa-number{gap:7px}.sa-step{flex-basis:52px}.sa-value{min-width:0;font-size:1.8rem}.sa-type{white-space:normal;line-height:1.1;min-width:0}}`. Tried: no sideways scroll at normal size | 1.4.10, 1.4.12 |
+| A11Y-B24 | Minor | The "Missed" label covers the child's name on small phones and phones held sideways, and the reading at 200% text. At 200% on phones her shot's tag covers the green answer tag | Inside the small-screen media block: `.sa-card.used .sa-used{position:static;transform:none;font-size:.72rem;line-height:1.05;padding:0 .3rem;letter-spacing:-.03em}`. Large text: `[data-big=yes] .sa-card.used{flex-wrap:wrap}`, `[data-big=yes] .sa-card.used .sa-used{position:static;transform:none;flex:0 0 100%;text-align:center}`, `[data-big=yes] .sa-tag{font-size:18px}`, `.sa-tag.right{z-index:1}`. Tried with B17: clear | 1.4.4 |
+| A11Y-B25 | Minor | After the answer the other row's numbers fade to 2.39 and 2.46:1. "Fixing a wrong reading" explanations talk about both rows | `.answered .sa-n:not(.row){opacity:.8}` gives 4.83 and 4.86. The chosen row still stands out by its marked numbers | 1.4.3 |
+| A11Y-B26 | Minor | Star map on phones: with wider letter spacing the Angles label covers the end of "Grade 4-1, Unit 1". That line is only 10.4 px at 320 px and stays 10.4 to 12.7 px at 200% text | `@media(max-width:599px){.b-elementary .pl-sub{white-space:normal;max-width:100%}}` and `[data-big=yes] .galaxy .pl .pl-sub{font-size:.78rem}`. Tried: labels clear, 25 px at 200% | 1.4.12, 1.4.4 |
+| A11Y-B27 | Polish | "The green line shows the right angle": for red-green colour blindness the green and coral lines look alike. The solid line and tick tag still tell them apart | "The solid line with the tick shows the right angle." / "체크 표시가 있는 이어진 선이 알맞은 각이에요." Same in `slingMatch` | 1.4.1 intent |
+
+The CSS was tried on the running page only. The script changes in B18 to B22 were written from reading the code and not run. The Korean needs a Korean speaker's eye.
+
+## What passed
+| Area | Evidence |
+|---|---|
+| Keyboard and buttons only | Three whole flights with Tab, arrows, typing, Enter and Space. The nine English sling questions were solved from the exposed text alone, all correctly. A hit by taps only, no drag |
+| Number control | Name, limits and value change; arrows, Page Up and Down, Home, End, Backspace; limits announced; typing works with shortcuts off |
+| Number pad | Opens on its first key, sensible Tab order, Esc closes it and returns to the number without opening Pause. It is an inline group, not a dialog, so nothing is trapped |
+| Four children | Named radio group, one tab stop, arrows skip missed cards, "Missed" is in the name |
+| Scene text | All 88 scenes in two languages give the marks a sighted child can see. Cloud scenes give only the start. In 052 and 093 a visible mark has the same number as the answer by chance |
+| Announcements and tips | One per miss, none on a hit; no first-miss tip names the answer in seven kinds of question |
+| Focus | Starts on the heading, stays on a control after a miss, goes to Next after a hit. Focus ring always visible |
+| Language and read-aloud | All parts marked in three languages; the right voice only. In Both with only an English voice, the scene text and tips are not read |
+| Contrast | Page text: 2,552 runs, no real failure; the ten flags were box edges behind good text (median 12.3 or more). Protractor on its face: outer row 6.54, inner row 6.71, sides 9.43, her line 4.99, right line 7.26. The wedge edge carries the wedge |
+| Colour | Rows differ by place and name, her line is dashed, the right line solid with a tick; checked in simulated red-green and no-colour pictures and in forced colours |
+| Targets and number size | Every button at least 44 px; protractor numbers at least 12 px at 7 sizes. At 320 px the protractor radius is 131 to 141, under the 146 in art-spec.md, but still readable in the pictures |
+| Less motion | No flying shot, no sweep, no loops |
+
+## Tests and limits
+`tests/accessibility/sling-keys.mjs` with `ONLY=flight`, `'semantics|typing|pad'`, `'misses|scene'`, `'lang|speech|settings|motion'`; `sling-layout.mjs` with `SIZE=0` to `6`, `contrast` and `looks`. Each part runs in under a minute and exits 1 while findings are open. The `misses` checks cover B19. `sling-layout.mjs` also lists protractors under radius 140, for information. `states.mjs` reports B26 and its known early 200% map checks; `lesson-layout.mjs` reports the 320 px with 200% text case.
+
+Not tested: a real screen reader, voice control, phone, switch device, device voices, Safari, sounds by ear, or a child. Speech was checked as text sent to a stand-in voice. B21 comes from the markup and from the ARIA rules as remembered. www.w3.org was blocked, so criterion numbers were not checked again; confirm 1.4.12, 2.5.3, 3.3.3 and 4.1.2 in particular.
+
+Next owner: game-developer. B17 and B18 must be fixed and rechecked; B19 to B26 should go in the same pass.
+
+---
+
+# Earlier recheck (kept as written)
+Its open findings B08 to B16 are closed above.
+
 FAIL
 
 **Stage: BUILD, recheck of `4a751db5bdb6d04ff4200dc38a08bba8dda933d6b601df286c33a9eb0b07a215`, 2026-12-25.** No Blocker: lesson flights were finished by keyboard alone in Korean, English and Both. All seven old findings are closed. Three new Major findings are open on the lesson planet. Not a WCAG conformance claim; no real screen reader was used. The review of the first build is kept below, unchanged.

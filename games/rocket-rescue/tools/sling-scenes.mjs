@@ -1,0 +1,120 @@
+// Turns a "measuring angles" question into exact numbers for the sling, read from its picture or its text.
+// Returns null unless everything agrees: the lines in the picture, the words of the question, the explanation and the marked answer.
+const CENTRE = [230, 215], RED = '#d43d16';
+
+// Directions of the red lines, in degrees anticlockwise from the right-hand 0. null when a line does not start at the centre
+// or does not point exactly at a whole number of fives.
+export function readRays(svg) {
+  const paths = [...svg.matchAll(/<path [^>]*>/g)].map(m => m[0]).filter(p => p.includes(`stroke="${RED}"`));
+  const dot = svg.match(/<circle cx="([\d.]+)" cy="([\d.]+)" r="4" fill="#d43d16"\/>/);
+  if (paths.length !== 1 || !dot || Number(dot[1]) !== CENTRE[0] || Number(dot[2]) !== CENTRE[1]) return null;
+  const d = paths[0].match(/ d="([^"]*)"/)[1], lines = [...d.matchAll(/M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)/g)].map(m => m.slice(1).map(Number));
+  if (lines.map(([a, b, c, e]) => `M${a} ${b}L${c} ${e}`).join('') !== d) return null; // something else is drawn too
+  const rays = lines.map(([x1, y1, x2, y2]) => {
+    if (x1 !== CENTRE[0] || y1 !== CENTRE[1]) return null;
+    const angle = Math.atan2(CENTRE[1] - y2, x2 - CENTRE[0]) * 180 / Math.PI, near = Math.round(angle / 5) * 5;
+    return Math.abs(angle - near) < 0.1 && near >= 0 && near <= 180 ? near : null;
+  });
+  return rays.includes(null) || new Set(rays).size !== rays.length ? null : rays.sort((a, b) => a - b);
+}
+
+// The picture must be the textbook protractor: inner row from 0 on the right, outer row from 0 on the left
+export function isProtractor(svg) {
+  const numbers = [...svg.matchAll(/<text [^>]*x="([\d.]+)" y="([\d.]+)"[^>]*>(\d+)<\/text>/g)].map(m => {
+    const x = Number(m[1]) - CENTRE[0], y = CENTRE[1] - (Number(m[2]) - 4);
+    return { v: Number(m[3]), angle: Math.atan2(y, x) * 180 / Math.PI, r: Math.hypot(x, y) };
+  });
+  return numbers.length === 38 && numbers.every(n => {
+    const inner = Math.abs(n.angle - n.v) < 4, outer = Math.abs(180 - n.angle - n.v) < 4;
+    return n.r < 149 ? inner : outer;
+  });
+}
+
+// Where the labelled dots stand on the rim, in degrees from the right-hand 0: { '①': 50, ... }. null unless all four are certain
+export function readDots(svg) {
+  const found = [...svg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="5"[^>]*\/><text[^>]*>([①②③④])<\/text>/g)].map(([, x, y, name]) => {
+    const dx = Number(x) - CENTRE[0], dy = CENTRE[1] - Number(y), angle = Math.atan2(dy, dx) * 180 / Math.PI, near = Math.round(angle / 5) * 5;
+    return Math.abs(angle - near) < 0.1 && Math.hypot(dx, dy) > 170 && near > 0 && near < 180 ? [name, near] : null;
+  });
+  const dots = found.includes(null) ? {} : Object.fromEntries(found);
+  return found.length === 4 && '①②③④'.split('').every(k => k in dots) && new Set(Object.values(dots)).size === 4 ? dots : null;
+}
+// The red side of a question about marking a dot lies on one of the two 0s: 0 or 180. null when it does not
+function redSide(svg) {
+  const red = [...svg.matchAll(/<path [^>]*>/g)].map(m => m[0]).filter(p => p.includes(`stroke="${RED}"`));
+  const line = red.length === 1 && red[0].match(/ d="M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)"/);
+  if (!line || Number(line[1]) !== CENTRE[0] || Number(line[2]) !== CENTRE[1] || Number(line[4]) !== CENTRE[1]) return null;
+  return Number(line[3]) > CENTRE[0] ? 0 : 180;
+}
+
+const degrees = text => [...text.matchAll(/(\d+)°/g)].map(m => Number(m[1]));
+const numbersIn = text => [...text.matchAll(/\d+/g)].map(m => Number(m[0]));
+
+export function sceneFor(q, images) {
+  const skill = q.skill.en, ko = q.question.ko, why = q.explanation.ko, choices = q.choices.ko.map(c => (/^\d+°$/.test(c) ? parseInt(c, 10) : null));
+  if (q.image && q.image.ko !== q.image.en) return null;
+  const svg = q.image ? images[q.image.ko] : null, rays = svg && isProtractor(svg) ? readRays(svg) : null;
+  const done = (scene, answer, list = choices) => {
+    const agrees = (scene.to - scene.from) * scene.dir === answer && list[q.answer] === answer && !(answer % 5) && (q.typed_answer === null || q.typed_answer === answer);
+    if (!agrees) throw new Error(`${q.id}: the picture says ${answer}, the marked answer is ${q.choices.ko[q.answer]}`);
+    return { ...scene, step: 5 };
+  };
+
+  if (skill === 'Reading from 0 on the right' && rays?.length === 2 && rays[0] === 0 && /오른쪽 0.*안쪽/.test(why)) {
+    return done({ kind: 'zero', from: 0, to: rays[1], dir: 1, rays }, rays[1]);
+  }
+  if (skill === 'Reading from 0 on the left' && rays?.length === 2 && rays[1] === 180 && /왼쪽 0.*바깥쪽/.test(why)) {
+    return done({ kind: 'zero', from: 180, to: rays[0], dir: -1, rays }, 180 - rays[0]);
+  }
+  if (skill === 'Who read it correctly' && rays?.length === 2 && (rays[0] === 0) !== (rays[1] === 180)) {
+    const said = Object.fromEntries([...ko.matchAll(/([가-힣]+): (\d+)°/g)].map(m => [m[1], Number(m[2])]));
+    const readings = q.choices.ko.map(name => said[name] ?? null), right = rays[0] === 0;
+    if (readings.includes(null)) return null;
+    return done({ kind: 'who', from: right ? 0 : 180, to: right ? rays[1] : rays[0], dir: right ? 1 : -1, rays, readings }, right ? rays[1] : 180 - rays[0], readings);
+  }
+  if (skill === 'Measuring without starting at 0' && rays?.length === 2 && rays[0] > 0 && rays[1] < 180) {
+    if (!/^안쪽/.test(why) || numbersIn(why).slice(0, 2).join() !== rays.join()) return null;
+    return done({ kind: 'between', from: rays[0], to: rays[1], dir: 1, rays }, rays[1] - rays[0]);
+  }
+  if (skill === 'Three rays on a protractor' && rays?.length === 3 && rays[0] === 0 && /오른쪽 0/.test(ko)) {
+    if (!/^안쪽/.test(why) || numbersIn(why).slice(0, 2).join() !== rays.slice(1).join()) return null;
+    return done({ kind: 'three', from: rays[1], to: rays[2], dir: 1, rays }, rays[2] - rays[1]);
+  }
+  // No picture: the tower waits in the clouds
+  if (skill === 'Fixing a wrong reading' && !svg) {
+    const [wrong, ...rest] = degrees(ko), answer = 180 - wrong;
+    if (rest.length || !/반대쪽 눈금/.test(ko) || /직각보다 작은/.test(ko) !== answer < 90) return null;
+    return done({ kind: 'fix', from: 0, to: answer, dir: 1, rays: [0], hidden: true }, answer);
+  }
+  if (skill === 'Difference of two angles' && !svg) {
+    const [a, b, ...rest] = degrees(ko);
+    if (rest.length || !(b > a) || !/같은 줄/.test(ko)) return null;
+    return done({ kind: 'gap', from: a, to: b, dir: 1, rays: [a], hidden: true }, b - a);
+  }
+  /* Lesson 3, drawing angles */
+  if (/^Marking the dot/.test(skill) && svg && isProtractor(svg)) {
+    const dots = readDots(svg), from = redSide(svg), wanted = degrees(ko), right = from === 0;
+    if (!dots || from === null || wanted.length !== 1 || !(right ? /안쪽 눈금/ : /바깥쪽 눈금/).test(why)) return null;
+    const readings = q.choices.ko.map(name => (name in dots ? (right ? dots[name] : 180 - dots[name]) : null));
+    if (readings.includes(null)) return null;
+    return done({ kind: 'dot', from, to: right ? wanted[0] : 180 - wanted[0], dir: right ? 1 : -1, rays: [from], hidden: true, readings }, wanted[0], readings);
+  }
+  if (svg) return null;
+  if (skill === 'Drawing with the wrong row') {
+    const [meant, ...rest] = numbersIn(ko);
+    if (rest.length !== 1 || rest[0] !== meant || !/반대쪽 줄/.test(ko)) return null;
+    return done({ kind: 'fix', from: 0, to: 180 - meant, dir: 1, rays: [0], hidden: true }, 180 - meant);
+  }
+  const [a, b, ...more] = degrees(ko);
+  if (more.length || !b) return null;
+  if (skill === 'How much more to open' && a > b && /°인 각을 그려야 하는데 .*더 벌려야/.test(ko)) {
+    return done({ kind: 'more', from: b, to: a, dir: 1, rays: [0, b], hidden: true }, a - b);
+  }
+  if (skill === 'Drawing one angle next to another' && a + b < 180 && /바깥쪽에 .*합한 전체 각/.test(ko)) {
+    return done({ kind: 'join', from: 0, to: a + b, dir: 1, rays: [0], hidden: true, parts: [a, b] }, a + b);
+  }
+  if (skill === 'Drawing one angle inside another' && a > b && /안쪽에 .*남은 부분/.test(ko)) {
+    return done({ kind: 'inside', from: 0, to: a - b, dir: 1, rays: [0], hidden: true, parts: [a, b] }, a - b);
+  }
+  return null; // four moons, with the picture if there is one
+}

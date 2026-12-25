@@ -1,0 +1,34 @@
+{
+ "1": {
+  "1": { "ko": "몽이", "en": "Mongi" },
+  "2": { "ko": "몽실이", "en": "Pufftail" },
+  "3": { "ko": "돌돌이", "en": "Swirly" },
+  "4": { "ko": "구름날개", "en": "Cloudwing" },
+  "5": { "ko": "회오리별", "en": "Whirlo" },
+  "6": { "ko": "하늘별님", "en": "Skyglow" }
+ },
+ "2": {
+  "1": { "ko": "노랑이", "en": "Sunbud" },
+  "2": { "ko": "꽃목이", "en": "Ruffy" },
+  "3": { "ko": "네손이", "en": "Fourhand" },
+  "4": { "ko": "해나비", "en": "Sunflutter" },
+  "5": { "ko": "해꽃이", "en": "Sunpetal" },
+  "6": { "ko": "햇살별님", "en": "Sunglow" }
+ },
+ "3": {
+  "1": { "ko": "등불이", "en": "Lampi" },
+  "2": { "ko": "겹겹이", "en": "Twocap" },
+  "3": { "ko": "방울등", "en": "Beadlo" },
+  "4": { "ko": "별천막", "en": "Startent" },
+  "5": { "ko": "둥실등", "en": "Floatlamp" },
+  "6": { "ko": "등불별님", "en": "Lampglow" }
+ },
+ "4": {
+  "1": { "ko": "새싹이", "en": "Sprouty" },
+  "2": { "ko": "잎귀", "en": "Flopleaf" },
+  "3": { "ko": "숲돌이", "en": "Junglo" },
+  "4": { "ko": "귀날개", "en": "Flapleaf" },
+  "5": { "ko": "네잎이", "en": "Luckleaf" },
+  "6": { "ko": "숲별님", "en": "Leafglow" }
+ }
+}

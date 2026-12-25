@@ -24,6 +24,7 @@
   const NUMBER = '([\\d,□억만조]*[\\d□억만조](?: [\\d□]+[억만조]?)*)';
   const BETWEEN = new RegExp(`${NUMBER} < ${NUMBER} < ${NUMBER}`, 'g'), LESS = new RegExp(`${NUMBER} < ${NUMBER}`, 'g'), MORE = new RegExp(`${NUMBER} > ${NUMBER}`, 'g');
   RR.spokenKorean = s => String(s)
+    .replace(/([①-④]) > (?=[①-④])/g, '$1, 그다음 ').replace(/([①-④])예요/g, '$1이에요').replace(/[①-④]/g, c => '①②③④'.indexOf(c) + 1 + '번')
     .replace(/\((−?\d+), (−?\d+)\)/g, '점 $1, $2')
     .replace(/(\d+) (\d+)\/(\d+)/g, '$1과 $3분의 $2')
     .replace(/(\d+)\/(\d+)/g, '$2분의 $1')
@@ -43,7 +44,7 @@
   };
   RR.spoken = s => {
     const text = spokenEnglish(s);
-    return RR.korean() ? text : text.replace(/(\d) - (\d)/g, '$1 minus $2').replace(/ < /g, ' is less than ').replace(/ > /g, ' is greater than ').replace(/□/g, 'box').replace(/ → /g, ', ');
+    return RR.korean() ? text : text.replace(/([①-④]) > (?=[①-④])/g, '$1, then ').replace(/[①-④]/g, c => '①②③④'.indexOf(c) + 1).replace(/(\d) - (\d)/g, '$1 minus $2').replace(/ < /g, ' is less than ').replace(/ > /g, ' is greater than ').replace(/□/g, 'box').replace(/ → /g, ', ');
   };
 
   /* ---------- language ---------- */

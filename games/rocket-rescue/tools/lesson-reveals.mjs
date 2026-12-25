@@ -198,7 +198,35 @@ const SKILLS = {
   'Reading a number line': ['nudgeLine', null],
   'Packing boxes': ['nudgeStory', null],
   'How long it takes to save': ['nudgeStory', null],
-  'Finding the odd one out': ['nudgeOdd', null]
+  'Finding the odd one out': ['nudgeOdd', null],
+  // Unit 2, Lesson 2. Its drawings are made in sling-scenes.mjs
+  'Reading from 0 on the right': ['nudgeRow', null],
+  'Reading from 0 on the left': ['nudgeRow', null],
+  'How to use a protractor': ['nudgeTool', null],
+  'Measuring without starting at 0': ['nudgeSides', null],
+  'Who read it correctly': ['nudgeWho', null],
+  'Fixing a wrong reading': ['nudgeOther', null],
+  'Three rays on a protractor': ['nudgeThree', null],
+  'Difference of two angles': ['nudgeApart', null],
+  // Unit 2, Lessons 1 and 3. Their drawings are made in angle-scenes.mjs and sling-scenes.mjs
+  'Finding the biggest angle': ['nudgeOpen', null],
+  'Finding the smallest angle': ['nudgeOpen', null],
+  'The second biggest angle': ['nudgeSecond', null],
+  'Comparing with a right angle': ['nudgeSquare', null],
+  'Counting equal pieces': ['nudgeFans', null],
+  'What angle size means': ['nudgeMeaning', null],
+  'Angles made by clock hands': ['nudgeClock', null],
+  'Side length and angle': ['nudgeLength', null],
+  'Putting angles in order': ['nudgeOrder', null],
+  'Counting angles in a figure': ['nudgeGroups', null],
+  'Marking the dot (0 on the right)': ['nudgeDot', null],
+  'Marking the dot (0 on the left)': ['nudgeDot', null],
+  'Finding the angle drawn correctly': ['nudgeDraw', null],
+  'Steps for drawing': ['nudgeSteps', null],
+  'Drawing with the wrong row': ['nudgeOther', null],
+  'How much more to open': ['nudgeMore', null],
+  'Drawing one angle next to another': ['nudgeJoin', null],
+  'Drawing one angle inside another': ['nudgeInside', null]
 };
 
 function landsOn(result, answer) {
@@ -232,6 +260,13 @@ function cards(x, v) {
   return altitude(v, x.answer, /가장 큰/.test(q) ? 'max' : 'min', { bad, ...(between ? { rails: between.slice(1).map(BigInt) } : {}) });
 }
 
+// Lining up a protractor is no help with questions about units or parts of a right angle
+function protractorNudge(x) {
+  const q = x.question.ko;
+  if (/단위|똑같이 90/.test(q)) return 'nudgeGeneral';
+  return /^직각은 몇 도|직각을 똑같이 \d개로/.test(q) ? 'nudgeRight' : 'nudgeTool';
+}
+
 export function revealFor(x) {
   const entry = SKILLS[x.skill.en];
   if (!entry) return { nudge: 'nudgeGeneral', reveal: null, known: false };
@@ -241,5 +276,5 @@ export function revealFor(x) {
   } catch {
     reveal = null; // the text did not match what this skill expects: show the written explanation only
   }
-  return { nudge: entry[0], reveal, known: true };
+  return { nudge: x.skill.en === 'How to use a protractor' ? protractorNudge(x) : entry[0], reveal, known: true };
 }

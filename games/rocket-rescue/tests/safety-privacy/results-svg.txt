@@ -1,0 +1,14 @@
+plain true
+script false
+xscript false
+image false
+onload false
+style false
+url false
+use false
+foreign false
+entity false
+cdata false
+single false
+upper false
+comment false

@@ -16,12 +16,13 @@
       row.last ? h('span', null, t('adultLatest', { alone: row.last[0], hinted: row.last[1], missed: row.last[2] })) : null)));
   }
   const question = lesson => (lesson.ask ? h('p.adult-ask', null, RR.marked(t('adultAsk', { question: RR.pick(lesson.ask) }))) : null);
+  const onPaper = lesson => (lesson.paper ? h('p.adult-paper', null, RR.marked(RR.pick(lesson.paper))) : null);
   // lessons: [{ lesson, questions, record }]
   RR.adultPanel = lessons => h('details.adult', null, h('summary', null, t('adultTitle')),
     h('p', null, t('adultSkillTitle')),
     lessons.length ? lessons.flatMap(({ lesson, questions, record }) => [
       lessons.length > 1 ? h('h2', null, `${t('lessonNumber', { number: lesson.number })} \u00b7 `, RR.marked(RR.pick(lesson.title))) : null,
-      skillList(questions, record), question(lesson)]) : h('p', null, t('adultNone')),
+      skillList(questions, record), question(lesson), onPaper(lesson)]) : h('p', null, t('adultNone')),
     h('p', null, t('adultSkillNote')), RR.game.untested ? h('p', null, t('adultUntested')) : null);
 
   function open(planet) {
@@ -35,6 +36,11 @@
       path.setAttribute('class', 'unit-path');
       path.setAttribute('aria-hidden', 'true');
       const stops = unit.file.lessons.map((lesson, i) => {
+        if (lesson.coming) { // listed, not playable yet
+          return h('li', { style: `--i:${i}` }, h('div.stop.soon', null,
+            h('span.stop-moon', { 'aria-hidden': 'true' }, RR.art('lunar-' + (i % FACES + 1), 'is-empty'), h('b', null, String(lesson.number))),
+            h('span.stop-text', null, h('span.sr', null, t('lessonNumber', { number: lesson.number }) + '. '), h('b', null, RR.marked(RR.pick(lesson.title))), h('span.stop-best', null, t('comingSoon')))));
+        }
         const now = lesson.number === p.currentLesson, record = records[lesson.id], best = record ? record.best : -1;
         const title = RR.pick(lesson.title);
         const flight = RR.unfinished(p.unit, lesson.id), resume = flight ? t('lessonResume', { number: flight.i + 1 }) : '';
@@ -52,7 +58,7 @@
             flight ? h('span.stop-best', null, RR.icon('play'), resume) : null));
         return h('li', { style: `--i:${i}` }, button);
       });
-      const list = h('ol.stops', null, stops);
+      const list = h('ol.stops' + (stops.length > 7 ? '.many' : ''), { style: `--n:${stops.length}` }, stops);
       const flown = unit.file.lessons.filter(l => records[l.id] && Object.keys(records[l.id].q).length)
         .sort((a, b) => (b.number === p.currentLesson) - (a.number === p.currentLesson))
         .map(lesson => ({ lesson, record: records[lesson.id], questions: RR.questionsOf(p.unit, lesson.id) }));

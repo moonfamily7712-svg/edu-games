@@ -76,6 +76,8 @@
       if (p.status === 'lessons') { // the questions live in their own file, checked by lessons.js
         K.id(p.unit, at + '.unit'); K.text(p.label, at + '.label');
         if (!Number.isInteger(p.currentLesson) || p.currentLesson < 1) say('errLessonNow', { planet: at });
+        if (p.art !== undefined) K.oneOf(p.art, at + '.art', ['planet-numbers', 'planet-angles']);
+        if (p.boss !== undefined) K.oneOf(p.boss, at + '.boss', ['hugsby', 'captain']);
         return;
       }
       if (p.status !== 'playable') return;

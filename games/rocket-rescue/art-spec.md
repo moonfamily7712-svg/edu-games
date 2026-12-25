@@ -261,6 +261,26 @@ Looked at in Chromium: every symbol and state, characters at 42 and 84 px, sling
 
 Next owner: accessibility-reviewer for this addendum, then game-developer.
 
+## Addendum: evolved aliens (2026-12-25)
+Input: design-evolve.md, SHA-256 `e9bdf01480dd4fef076db02b4854aace6f4d45d469b2b0c5e32570e03085bbe7`. Stage 1 is the unchanged `alien-1` to `alien-4`. Stages 2 to 6 are `alien-F-sN` in assets/evolve-sprites.svg (247 KB). Names: assets/evolve-names.json. Not owner-approved.
+
+| Family (what grows) | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|
+| 1 blue, one eye (antenna light) | Side tufts, puff tail | Two lights, cloud scarf, long tail | Cloud wings, star | Rides a whirlwind, planet light | Sky wings, ring with moons, star crown |
+| 2 yellow, three eyes (petals) | Petal ruff, leaf tail | Four arms, stripes | Butterfly wings | Open sunflower | Star-tipped rays, ribbon tails, star crown |
+| 3 orange cap (cap) | Two-storey cap | Onion dome, lamp, bead braids | Star tent, lanterns, cape | Balloon | Three-roof lantern tower, golden ribbons, star crown |
+| 4 green sprout (ears) | One ear flops, bud | Split-leaf ears, ruff | Ears are wings | Four-leaf clover, two blossom tails | Four leaf wings, blossom and star crown |
+
+- Same 160 × 180 canvas, `al-*` parts and `is-happy` / `is-waving` states as stage 1: `RR.art('alien-2-s4', 'is-happy')`. Keep `overflow: visible`.
+- `is-shape` on the `<svg>` gives the black silhouette, stage 1 included; it drops the ground shadow and glow. Show it on a light panel (paper), because black on deep green is hard to see.
+- All stages fill the same canvas. To make later stages feel bigger, scale the wrapper, for example 4% more per stage.
+- Load it after sprites.svg, which holds the shared idle loops. Wings also sway 2.5° over 2.8 s, only with `data-motion="full"`. The glow is still; nothing flashes.
+- Show the name and stage number in text beside the picture, never inside it.
+
+Checked in Chromium: all 24 idle, happy, as silhouettes, at 48 px and at one moment of the happy loop; both states resolve on all 20; ids are unique across the four sprite files; nothing passes the canvas edge by more than 1 unit when still. Not checked: other browsers, real phones, colour-blind simulation, or with children.
+
+Assets now total about 491 KB of SVG, within the 2 MB limit. Next owner: accessibility-reviewer, then game-developer.
+
 ## Provenance and credits
 All art is hand-written SVG made for this game. No outside images, icons, fonts, sounds or image generators. No credit line is needed. Register: assets/LICENSES.md.
 
