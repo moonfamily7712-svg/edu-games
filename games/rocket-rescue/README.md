@@ -9,8 +9,8 @@ A maths rescue game with two playable planets: adding to 20 (Planet Bobbin) and 
 ## Swap in your own questions
 1. Edit `content.json` in this folder (not the copy in `build/`). `copy.md` explains each number and its limits.
 2. Run `node tools/build.mjs`. It copies the content and sprites, rebuilds the preview and writes the fingerprint.
-3. Open the game. If a puzzle does not fit, the game names it and says what to change. Answers are worked out by the game, never typed in.
-4. When every puzzle is yours, set `"isSample": false` to remove the "Sample questions" label.
+3. Open the game. Every field, limit and worked example is checked first. If something does not fit, the game names it and says what to change. Answers are worked out by the game, never typed in.
+4. When every puzzle is yours, set `"isSample": false` to remove the "Sample questions" label. The adult note keeps saying "not been tried with students yet" until you set `"triedWithStudents": true`. Do that only after a real trial.
 
 More sums or lines need content only. A new kind of puzzle needs a file in `build/js/puzzles/` that calls `RR.registerPuzzleType(...)`, a script tag in `build/index.html`, and new reviews. `design.md` lists the functions.
 
@@ -29,10 +29,10 @@ More sums or lines need content only. A new kind of puzzle needs a file in `buil
 Needs Node 22 and Playwright with Chromium.
 ```
 node --test tests/developer/logic.test.mjs
-node tests/developer/play.mjs
+node tests/developer/play.mjs              # ONLY=QA-07 runs the checks whose name matches
 node tools/fingerprint.mjs --check
 ```
 `window.__rr` shows the current puzzle and state for tests, and can speed up the animation clock. It cannot change answers or scores.
 
 ## Privacy
-Optional progress sits in localStorage under `rocketRescue.v1`: settings, counts, puzzle ids and check results. No names, dates or times. Settings can switch it off or reset it. Learning events stay in memory; there is no code that sends them anywhere (`EXTERNAL_SINK_ENABLED` is false).
+Optional progress sits in localStorage under `rocketRescue.v1`: settings, counts, puzzle ids and check results. No names, dates or times. Settings can switch it off or reset it. When it is off, the entry holds only `{"v":1,"settings":{"save":false}}`, so the choice lasts. Learning events stay in memory; there is no code that sends them anywhere (`EXTERNAL_SINK_ENABLED` is false).

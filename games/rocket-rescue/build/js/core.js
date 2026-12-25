@@ -34,8 +34,9 @@
 
   /* ---------- text ---------- */
   RR.ui = {};
-  RR.fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => v && k in v ? v[k] : m);
-  RR.t = (key, v) => RR.fill(RR.ui[key] != null ? RR.ui[key] : (RR.FALLBACK && RR.FALLBACK[key]) || key, v);
+  RR.fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => v && Object.prototype.hasOwnProperty.call(v, k) ? v[k] : m);
+  const words = s => typeof s === 'string' && s.trim();
+  RR.t = (key, v) => RR.fill(words(RR.ui[key]) ? RR.ui[key] : (RR.FALLBACK && RR.FALLBACK[key]) || key, v);
 
   /* ---------- DOM ---------- */
   RR.h = (sel, attrs, ...kids) => {
@@ -51,8 +52,10 @@
     kids.flat().forEach(c => { if (c != null && c !== false) e.append(c); });
     return e;
   };
-  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  RR.mathHTML = s => esc(String(s)).replace(/(\d+)\/(\d+)/g, '<span class="fr"><span>$1</span><span>$2</span></span>')
+  // Everything from content.json goes through this before it joins an HTML or SVG string, even though the validator has seen it.
+  const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  RR.esc = s => String(s).replace(/[&<>"']/g, c => ESC[c]);
+  RR.mathHTML = s => RR.esc(s).replace(/(\d+)\/(\d+)/g, '<span class="fr"><span>$1</span><span>$2</span></span>')
     .replace(/(\d) (<span class="fr">)/g, '$1\u2009$2').replace(/\by\b(?= =)/g, '<i>y</i>').replace(/x(?= [+\u2212=]|$|\.)/g, '<i>x</i>');
   // visible maths plus a spoken twin, so nothing depends on how a reader says "−1/2"
   RR.rich = (el, text) => {
@@ -108,18 +111,23 @@
   /* ---------- saving: optional, resettable, may fail ---------- */
   const KEY = 'rocketRescue.v1';
   const fresh = () => ({ v: 1, settings: { sound: true, motion: null, shortcuts: true, save: true }, rescues: 0, hugsby: 0, setsPlayed: {}, launched: [], checks: [], session: 0, seen: {}, built: 0 });
+  // saved data may have been altered: keep only values of the right kind
+  const whole = (v, max) => Number.isInteger(v) && v >= 0 ? Math.min(v, max || 999999) : 0, group = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, list = v => Array.isArray(v) ? v : [];
+  const clean = d => {
+    const f = fresh(), s = group(d.settings), sp = group(d.setsPlayed), seen = group(d.seen);
+    ['sound', 'shortcuts', 'save', 'motion'].forEach(k => { if (typeof s[k] === 'boolean') f.settings[k] = s[k]; });
+    ['rescues', 'hugsby', 'session'].forEach(k => { f[k] = whole(d[k]); }); f.built = whole(d.built, 7);
+    Object.keys(sp).forEach(k => { if (whole(sp[k])) f.setsPlayed[k] = whole(sp[k]); }); Object.keys(seen).forEach(k => { if (seen[k] === 1) f.seen[k] = 1; });
+    f.launched = list(d.launched).filter(v => typeof v === 'string'); f.checks = list(d.checks).filter(q => q && typeof q.goal === 'string' && typeof q.ok === 'boolean').slice(-60);
+    return f;
+  };
   RR.store = {
     data: fresh(), failed: false, KEY,
     load() {
       try {
         const raw = g.localStorage.getItem(KEY);
         if (raw) {
-          const d = JSON.parse(raw), f = fresh();
-          if (d && d.v === 1) {
-            for (const k in f) if (d[k] != null && typeof d[k] === typeof f[k] && Array.isArray(d[k]) === Array.isArray(f[k])) f[k] = d[k];
-            f.settings = Object.assign(fresh().settings, d.settings || {}); f.rescues = Math.max(0, f.rescues | 0);
-            this.data = f;
-          }
+          const d = JSON.parse(raw); if (d && d.v === 1) this.data = clean(d);
         }
         this.data.session++;
       } catch (e) { this.failed = true; }
@@ -127,8 +135,8 @@
     },
     save() {
       try {
-        if (this.data.settings.save) g.localStorage.setItem(KEY, JSON.stringify(this.data));
-        else g.localStorage.removeItem(KEY);
+        // with saving off, only that choice is kept, so it still holds after a reload
+        g.localStorage.setItem(KEY, JSON.stringify(this.data.settings.save ? this.data : { v: 1, settings: { save: false } }));
         this.failed = false;
       } catch (e) { this.failed = true; }
     },

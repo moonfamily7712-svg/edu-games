@@ -14,7 +14,7 @@ i{font-style:italic}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button,summary,dialog,[tabindex]{outline:none}
 button:focus-visible,summary:focus-visible{outline:3px solid var(--mustard);outline-offset:2px;box-shadow:0 0 0 2px var(--ink),0 0 0 8px var(--ink)!important;z-index:6}
-@media (forced-colors:active){button:focus-visible,summary:focus-visible{outline:4px solid Highlight}button{border:2px solid ButtonText!important}}
+@media (forced-colors:active){button:focus-visible,summary:focus-visible{outline:4px solid Highlight}button{border:2px solid ButtonText!important}.board,.stage,.ex-holder,.pp-moon,.cell-num{forced-color-adjust:none}}
 
 /* ---------- sky ---------- */
 #sprites{position:absolute;width:0;height:0;overflow:hidden}
@@ -139,7 +139,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--mustard);outl
 .line-stage text{font-family:var(--font);font-weight:700}
 .moon-wrap,.rocket,.alien-wrap,.hop-pop,.mini{position:absolute;left:0;top:0;will-change:transform;pointer-events:none}
 .moon-num{position:absolute;left:0;right:0;top:53%;transform:translateY(-50%);text-align:center;color:var(--ink);font-size:1.12em;line-height:1}
-.rocket{transition:opacity .2s;z-index:2}.rocket.fade,.mini.fade{opacity:0}.ghost{z-index:1;opacity:.9}.alien-wrap{z-index:3}
+.rocket,.nums{z-index:2}.nums{pointer-events:none}.rocket{transition:opacity .2s}.rocket.fade,.mini.fade{opacity:0}.ghost{z-index:1;opacity:.9}.alien-wrap{z-index:3}
 .hop-pop{z-index:5;margin-left:-28px;width:56px;text-align:center;font-weight:900;font-size:1.5rem;color:var(--ink);background:var(--mustard);border:3px solid var(--ink);border-radius:99px;line-height:1.15}
 .fuel-controls{display:flex;flex-direction:column;gap:8px;--cw:min(84px,max(56px,10.4vh),calc((100% - (var(--n) - 1)*8px)/var(--n)))}
 .tank{display:flex;align-items:stretch;background:linear-gradient(#FFFDF4,#FFF0D2 55%,#E2BE93);border:3px solid #7A4632;border-radius:24px;overflow:visible;padding:0}
@@ -147,7 +147,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--mustard);outl
 .slots{flex:1;display:flex;justify-content:center;gap:5px;padding:5px;min-width:0}.slot{flex:1;max-width:74px;min-width:44px;aspect-ratio:56/70;max-height:min(96px,max(60px,11.4vh));background:#1B4A4D;border:3px solid #0F3236;border-radius:13px;display:grid;place-items:center;color:#7FB8AC;position:relative}.slot>.ic{grid-area:1/1;width:20px}
 .bin{display:flex;justify-content:center;gap:8px;background:rgba(15,50,54,.72);border-radius:18px;padding:6px 0;border:2px solid #2F6664}.home{width:var(--cw);max-width:84px;aspect-ratio:56/72;border-radius:14px;border:2px dashed #7FB8AC;display:block;position:relative}
 .home:has(.cell){border-color:transparent}
-.cell{position:relative;display:block;width:100%;height:100%;min-width:44px;min-height:44px;padding:0;background:none;border:0;border-radius:14px;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;container-type:inline-size}
+.cell{position:relative;display:block;width:100%;height:100%;min-width:44px;min-height:44px;padding:0;background:none;border:0;border-radius:14px;touch-action:pinch-zoom;user-select:none;-webkit-user-select:none;container-type:inline-size}
 .home .cell{position:absolute;inset:-2px;width:auto;height:auto}.slot .cell{grid-area:1/1;position:absolute;inset:-4px;width:auto;height:auto}
 .cell .art{width:100%;height:100%}.cell-num{position:absolute;left:0;right:0;top:57%;transform:translateY(-50%);text-align:center;color:var(--ink);font-size:clamp(24px,44cqw,40px);line-height:1;pointer-events:none}
 .cell.dotty .cell-num{top:43%;font-size:clamp(20px,36cqw,32px)}
@@ -236,6 +236,8 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--mustard);outl
 @media (max-height:480px){.party span{width:44px}}
 .error .btn{justify-self:center}.error ul{display:grid;gap:.5rem;list-style:disc;padding-left:1.2rem;overflow-wrap:anywhere}
 
+.loading{margin:40vh auto 0;width:max-content;max-width:90vw;font-size:1.3rem;font-weight:800;text-align:center;outline:none}
+
 /* ---------- moon base ---------- */
 .base{height:100vh;height:100dvh;overflow:hidden}.base .bar{flex:none}.base h1{font-size:1.2rem}
 .base-scene{position:absolute;inset:0;overflow:hidden;z-index:0}.base-scene .ground{position:absolute;left:0;bottom:0;width:100%;height:66%}
@@ -305,3 +307,9 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
 [data-layout=narrow] .t-line-path .log-card{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
 [data-layout=narrow] .comp-art{position:absolute;inset:0;padding:0 0 6px}[data-layout=narrow] .comp-art .art{width:min(110px,82cqh)}[data-layout=narrow] .comp-art::before{left:26%;right:26%;height:min(26%,44px)}}
 @container (max-height:56px){[data-layout=narrow] .companion .comp-art{display:none}}
+
+/* QA-08: phone on its side, boss. The report takes the prompt's place beside Hugsby. The track already shows the gap squares, so the report leaves them out and the cells and lever stay on screen */
+[data-short=yes][data-layout*=wide] .t-fuel-sum.boss:has(.report:not(.idle)){grid-template-areas:"boss report" "stage report" "stage report" "stage ctl" "stage foot"}
+[data-short=yes][data-layout*=wide] .t-fuel-sum.boss .report.miss .squares,[data-short=yes][data-layout*=wide] .t-fuel-sum.boss .report.miss .count-on,[data-short=yes][data-layout*=wide] .t-fuel-sum.boss .report.miss .boss-line{display:none}
+[data-short=yes][data-layout*=wide] .t-fuel-sum.boss .report.miss .big-sum{font-size:1.15rem}[data-short=yes][data-layout*=wide] .t-fuel-sum.boss .report.miss .gap-chip{font-size:1rem}
+[data-short=yes][data-layout*=wide] .t-fuel-sum.boss .report.miss{gap:0;padding-block:.2rem}[data-short=yes][data-layout*=wide] .t-fuel-sum.boss .report.miss .fb{font-size:.95rem;line-height:1.2}

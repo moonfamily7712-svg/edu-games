@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Rocket Rescue</title>
-<meta name="claude:search" content="Rocket Rescue, a maths game: add fuel cells to reach the moon, or set the slope and start of y = mx + b to fly through a star gate. Sample questions, elementary to high school.">
+<meta name="claude:search" content="Rocket Rescue, a maths game: add fuel cells to reach the moon, or set the slope and start of y = mx + b to fly through a star gate. Two topics so far: sums to 20, and y = mx + b.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0F3236">
 <link rel="icon" href="data:,">
@@ -24,7 +24,7 @@ i{font-style:italic}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button,summary,dialog,[tabindex]{outline:none}
 button:focus-visible,summary:focus-visible{outline:3px solid var(--mustard);outline-offset:2px;box-shadow:0 0 0 2px var(--ink),0 0 0 8px var(--ink)!important;z-index:6}
-@media (forced-colors:active){button:focus-visible,summary:focus-visible{outline:4px solid Highlight}button{border:2px solid ButtonText!important}}
+@media (forced-colors:active){button:focus-visible,summary:focus-visible{outline:4px solid Highlight}button{border:2px solid ButtonText!important}.board,.stage,.ex-holder,.pp-moon,.cell-num{forced-color-adjust:none}}
 
 /* ---------- sky ---------- */
 #sprites{position:absolute;width:0;height:0;overflow:hidden}
@@ -149,7 +149,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--mustard);outl
 .line-stage text{font-family:var(--font);font-weight:700}
 .moon-wrap,.rocket,.alien-wrap,.hop-pop,.mini{position:absolute;left:0;top:0;will-change:transform;pointer-events:none}
 .moon-num{position:absolute;left:0;right:0;top:53%;transform:translateY(-50%);text-align:center;color:var(--ink);font-size:1.12em;line-height:1}
-.rocket{transition:opacity .2s;z-index:2}.rocket.fade,.mini.fade{opacity:0}.ghost{z-index:1;opacity:.9}.alien-wrap{z-index:3}
+.rocket,.nums{z-index:2}.nums{pointer-events:none}.rocket{transition:opacity .2s}.rocket.fade,.mini.fade{opacity:0}.ghost{z-index:1;opacity:.9}.alien-wrap{z-index:3}
 .hop-pop{z-index:5;margin-left:-28px;width:56px;text-align:center;font-weight:900;font-size:1.5rem;color:var(--ink);background:var(--mustard);border:3px solid var(--ink);border-radius:99px;line-height:1.15}
 .fuel-controls{display:flex;flex-direction:column;gap:8px;--cw:min(84px,max(56px,10.4vh),calc((100% - (var(--n) - 1)*8px)/var(--n)))}
 .tank{display:flex;align-items:stretch;background:linear-gradient(#FFFDF4,#FFF0D2 55%,#E2BE93);border:3px solid #7A4632;border-radius:24px;overflow:visible;padding:0}
@@ -157,7 +157,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--mustard);outl
 .slots{flex:1;display:flex;justify-content:center;gap:5px;padding:5px;min-width:0}.slot{flex:1;max-width:74px;min-width:44px;aspect-ratio:56/70;max-height:min(96px,max(60px,11.4vh));background:#1B4A4D;border:3px solid #0F3236;border-radius:13px;display:grid;place-items:center;color:#7FB8AC;position:relative}.slot>.ic{grid-area:1/1;width:20px}
 .bin{display:flex;justify-content:center;gap:8px;background:rgba(15,50,54,.72);border-radius:18px;padding:6px 0;border:2px solid #2F6664}.home{width:var(--cw);max-width:84px;aspect-ratio:56/72;border-radius:14px;border:2px dashed #7FB8AC;display:block;position:relative}
 .home:has(.cell){border-color:transparent}
-.cell{position:relative;display:block;width:100%;height:100%;min-width:44px;min-height:44px;padding:0;background:none;border:0;border-radius:14px;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;container-type:inline-size}
+.cell{position:relative;display:block;width:100%;height:100%;min-width:44px;min-height:44px;padding:0;background:none;border:0;border-radius:14px;touch-action:pinch-zoom;user-select:none;-webkit-user-select:none;container-type:inline-size}
 .home .cell{position:absolute;inset:-2px;width:auto;height:auto}.slot .cell{grid-area:1/1;position:absolute;inset:-4px;width:auto;height:auto}
 .cell .art{width:100%;height:100%}.cell-num{position:absolute;left:0;right:0;top:57%;transform:translateY(-50%);text-align:center;color:var(--ink);font-size:clamp(24px,44cqw,40px);line-height:1;pointer-events:none}
 .cell.dotty .cell-num{top:43%;font-size:clamp(20px,36cqw,32px)}
@@ -246,6 +246,8 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--mustard);outl
 @media (max-height:480px){.party span{width:44px}}
 .error .btn{justify-self:center}.error ul{display:grid;gap:.5rem;list-style:disc;padding-left:1.2rem;overflow-wrap:anywhere}
 
+.loading{margin:40vh auto 0;width:max-content;max-width:90vw;font-size:1.3rem;font-weight:800;text-align:center;outline:none}
+
 /* ---------- moon base ---------- */
 .base{height:100vh;height:100dvh;overflow:hidden}.base .bar{flex:none}.base h1{font-size:1.2rem}
 .base-scene{position:absolute;inset:0;overflow:hidden;z-index:0}.base-scene .ground{position:absolute;left:0;bottom:0;width:100%;height:66%}
@@ -315,6 +317,12 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
 [data-layout=narrow] .t-line-path .log-card{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
 [data-layout=narrow] .comp-art{position:absolute;inset:0;padding:0 0 6px}[data-layout=narrow] .comp-art .art{width:min(110px,82cqh)}[data-layout=narrow] .comp-art::before{left:26%;right:26%;height:min(26%,44px)}}
 @container (max-height:56px){[data-layout=narrow] .companion .comp-art{display:none}}
+
+/* QA-08: phone on its side, boss. The report takes the prompt's place beside Hugsby. The track already shows the gap squares, so the report leaves them out and the cells and lever stay on screen */
+[data-short=yes][data-layout*=wide] .t-fuel-sum.boss:has(.report:not(.idle)){grid-template-areas:"boss report" "stage report" "stage report" "stage ctl" "stage foot"}
+[data-short=yes][data-layout*=wide] .t-fuel-sum.boss .report.miss .squares,[data-short=yes][data-layout*=wide] .t-fuel-sum.boss .report.miss .count-on,[data-short=yes][data-layout*=wide] .t-fuel-sum.boss .report.miss .boss-line{display:none}
+[data-short=yes][data-layout*=wide] .t-fuel-sum.boss .report.miss .big-sum{font-size:1.15rem}[data-short=yes][data-layout*=wide] .t-fuel-sum.boss .report.miss .gap-chip{font-size:1rem}
+[data-short=yes][data-layout*=wide] .t-fuel-sum.boss .report.miss{gap:0;padding-block:.2rem}[data-short=yes][data-layout*=wide] .t-fuel-sum.boss .report.miss .fb{font-size:.95rem;line-height:1.2}
 </style>
 </head>
 <body>
@@ -417,8 +425,8 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
 </div>
 <div id="sky" aria-hidden="true"></div>
 <div id="status" class="sr" role="status"></div>
-<main id="app"></main>
-<noscript>Rocket Rescue needs JavaScript turned on.</noscript>
+<main id="app"><p class="loading">Loading the puzzles...</p></main>
+<noscript><style>.loading{display:none}</style>Rocket Rescue needs JavaScript turned on.</noscript>
 <script>
 /* Generated by tools/build.mjs from content.json: needed when content.json itself cannot be read. Do not edit by hand. */
 (function (g) {
@@ -427,6 +435,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
   "targetMoon": "moon",
   "targetGate": "star gate",
   "loadCell": "Load {cell}",
+  "loading": "Loading the puzzles...",
   "loadError": "The puzzles did not load. Check your connection and try again.",
   "tryAgain": "Try again",
   "errTitle": "The puzzle file needs a fix",
@@ -456,11 +465,33 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
   "errSame": "Puzzle {id}: m and b are both {value}. Make them different.",
   "errGate": "Puzzle {id}: the star gate must be at least {need} to the left of the moon.",
   "errMix": "Set {set} on planet {planet}, step {step}: include at least one {kind} slope.",
+  "errOdd": "Part of the file is not in the shape this game expects. Compare it with your spare copy.",
+  "errNeed": "{key} needs {want}. The file has {value}.",
+  "errWantList": "a list in square brackets [ ]",
+  "errWantGroup": "a group in curly brackets { }",
+  "errWantYesNo": "true or false, without quotes",
+  "errWantWhole": "a whole number from {min} to {max}, without quotes",
+  "errWantPair": "two whole numbers in square brackets, smaller first, from {min} to {max}",
+  "errWantNull": "null, or two whole numbers in square brackets, smaller first, from {min} to {max}",
+  "errWantOne": "one of these: {list}",
+  "errWantWords": "words in quotes. They can be empty",
+  "errWantSlope": "slopes such as [2, 1], with rise from -9 to 9 and run from 1 to 9",
+  "errWantPlayable": "at least one planet with the status playable",
+  "errValueMissing": "nothing there",
+  "errValueList": "a list",
+  "errValueGroup": "a group",
+  "errId": "{key}: the id {value} will not work. Use only letters, numbers, - and _.",
+  "errWhole": "Puzzle {id}: {field} is {value}. It must be a whole number, without quotes.",
+  "errPoint": "Puzzle {id}: {field} needs two whole numbers in square brackets, such as [3, 6]. The file has {value}.",
+  "errExtra": "Puzzle {id}: take out {field}. This step does not use it.",
+  "errAlike": "Puzzle {id}: use the same number on at most three cells.",
+  "errExample": "Puzzle {id}: the example needs two cells that add up to the distance. They make {total}, and the distance is {distance}.",
+  "errBoss": "Planet {planet}: the boss steps need 3 puzzles in all, or none. They have {found}.",
   "kindNegative": "negative",
   "kindFraction": "fraction",
   "kindInteger": "whole number"
 };
-  RR.UI_KEYS = ["gapPathAbove","gapPathBelow","targetMoon","targetGate","stepNow","stepMax","stepMin","startFixed","cellIn","cellOut","flightLog","bossGo","baseNext","baseFull","adultRepeat","title","tagline","sampleLabel","play","playPlanet","comingLater","comingLaterPlanet","map","base","settings","close","back","next","soundOn","soundOff","readAloud","stopReading","pause","launch","launching","leverNeedsChange","hint","hintOffer","hintNext","hintClose","hintExampleTitle","tryAnother","tryAnotherNote","showMe","replayDemo","skipDemo","rescueCount","progress","combo","combo1","combo2","combo3","promptFuel","binLabel","tankLabel","tankEmpty","loadCell","removeCell","cellFirst","cellSecond","cellThird","gapShort","gapOver","sumLine","hitFuel","missFuel","countOn","demoFuel1","demoFuel2","demoFuel3","bossIntro","bossHit1","bossHit2","bossHit3","bossMiss","bossInvite","bossLamps","bossName","summaryTitle","summaryStars","summarySums","summaryTip","replay","goBase","goMap","baseEmpty","baseCount","baseNew","baseHugsby","stepUpRise","stepDownRise","stepUpRun","stepDownRun","stepUpB","stepDownB","rise","run","b","slope","fixed","start","moon","gate","promptG2","promptG3","gapAbove","gapBelow","gapAt","gateLit","gateMissed","moonHit","needUp","needDown","ghost","hitLine","missLine","explainG2","explainG3","tutorialLine1","tutorialLine2","tutorialLine3","summaryLines","adultTitle","adultChecks","adultNote","adultSample","pauseTitle","resume","restart","restartNote","setSound","setMotion","setShortcuts","setSave","setSaveNote","on","off","reset","resetAsk","resetYes","resetNo","resetDone","saveFailed","describeFuel","describeFuelResult","describeG2","describeG3","describeLineResult","loadError","tryAgain","errTitle","errIntro","errMore","errJson","errSchema","errDuplicate","errBand","errType","errText","errSetCount","errSetsMin","errPlanetStep","errRange","errNoGroup","errNoSpare","errSingle","errTrack","errGroups","errGroupSize","errTens","errGrid","errSlope","errB","errBZero","errSame","errGate","errMix","kindNegative","kindFraction","kindInteger"];
+  RR.UI_KEYS = ["gapPathAbove","gapPathBelow","targetMoon","targetGate","stepNow","stepMax","stepMin","startFixed","cellIn","cellOut","flightLog","bossGo","baseNext","baseFull","adultRepeat","title","tagline","sampleLabel","play","playPlanet","comingLater","comingLaterPlanet","map","base","settings","close","back","next","soundOn","soundOff","readAloud","stopReading","pause","launch","launching","leverNeedsChange","hint","hintOffer","hintNext","hintClose","hintExampleTitle","tryAnother","tryAnotherNote","showMe","replayDemo","skipDemo","rescueCount","progress","combo","combo1","combo2","combo3","promptFuel","binLabel","tankLabel","tankEmpty","loadCell","removeCell","cellFirst","cellSecond","cellThird","gapShort","gapOver","sumLine","hitFuel","missFuel","countOn","demoFuel1","demoFuel2","demoFuel3","bossIntro","bossHit1","bossHit2","bossHit3","bossMiss","bossInvite","bossLamps","bossName","summaryTitle","summaryStars","summarySums","summaryTip","replay","goBase","goMap","baseEmpty","baseCount","baseNew","baseHugsby","stepUpRise","stepDownRise","stepUpRun","stepDownRun","stepUpB","stepDownB","rise","run","b","slope","fixed","start","moon","gate","promptG2","promptG3","gapAbove","gapBelow","gapAt","gateLit","gateMissed","moonHit","needUp","needDown","ghost","hitLine","missLine","explainG2","explainG3","tutorialLine1","tutorialLine2","tutorialLine3","summaryLines","adultTitle","adultChecks","adultNote","adultSample","adultUntested","pauseTitle","resume","restart","restartNote","setSound","setMotion","setShortcuts","setSave","setSaveNote","on","off","reset","resetAsk","resetYes","resetNo","resetDone","saveFailed","describeFuel","describeFuelResult","describeG2","describeG3","describeLineResult","loading","loadError","tryAgain","errTitle","errIntro","errMore","errJson","errSchema","errDuplicate","errBand","errType","errText","errSetCount","errSetsMin","errPlanetStep","errRange","errNoGroup","errNoSpare","errSingle","errTrack","errGroups","errGroupSize","errTens","errGrid","errSlope","errB","errBZero","errSame","errGate","errMix","errOdd","errNeed","errWantList","errWantGroup","errWantYesNo","errWantWhole","errWantPair","errWantNull","errWantOne","errWantWords","errWantSlope","errWantPlayable","errValueMissing","errValueList","errValueGroup","errId","errWhole","errPoint","errExtra","errAlike","errExample","errBoss","kindNegative","kindFraction","kindInteger"];
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>
@@ -500,8 +531,9 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
 
   /* ---------- text ---------- */
   RR.ui = {};
-  RR.fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => v && k in v ? v[k] : m);
-  RR.t = (key, v) => RR.fill(RR.ui[key] != null ? RR.ui[key] : (RR.FALLBACK && RR.FALLBACK[key]) || key, v);
+  RR.fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => v && Object.prototype.hasOwnProperty.call(v, k) ? v[k] : m);
+  const words = s => typeof s === 'string' && s.trim();
+  RR.t = (key, v) => RR.fill(words(RR.ui[key]) ? RR.ui[key] : (RR.FALLBACK && RR.FALLBACK[key]) || key, v);
 
   /* ---------- DOM ---------- */
   RR.h = (sel, attrs, ...kids) => {
@@ -517,8 +549,10 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
     kids.flat().forEach(c => { if (c != null && c !== false) e.append(c); });
     return e;
   };
-  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  RR.mathHTML = s => esc(String(s)).replace(/(\d+)\/(\d+)/g, '<span class="fr"><span>$1</span><span>$2</span></span>')
+  // Everything from content.json goes through this before it joins an HTML or SVG string, even though the validator has seen it.
+  const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  RR.esc = s => String(s).replace(/[&<>"']/g, c => ESC[c]);
+  RR.mathHTML = s => RR.esc(s).replace(/(\d+)\/(\d+)/g, '<span class="fr"><span>$1</span><span>$2</span></span>')
     .replace(/(\d) (<span class="fr">)/g, '$1\u2009$2').replace(/\by\b(?= =)/g, '<i>y</i>').replace(/x(?= [+\u2212=]|$|\.)/g, '<i>x</i>');
   // visible maths plus a spoken twin, so nothing depends on how a reader says "−1/2"
   RR.rich = (el, text) => {
@@ -574,18 +608,23 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
   /* ---------- saving: optional, resettable, may fail ---------- */
   const KEY = 'rocketRescue.v1';
   const fresh = () => ({ v: 1, settings: { sound: true, motion: null, shortcuts: true, save: true }, rescues: 0, hugsby: 0, setsPlayed: {}, launched: [], checks: [], session: 0, seen: {}, built: 0 });
+  // saved data may have been altered: keep only values of the right kind
+  const whole = (v, max) => Number.isInteger(v) && v >= 0 ? Math.min(v, max || 999999) : 0, group = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, list = v => Array.isArray(v) ? v : [];
+  const clean = d => {
+    const f = fresh(), s = group(d.settings), sp = group(d.setsPlayed), seen = group(d.seen);
+    ['sound', 'shortcuts', 'save', 'motion'].forEach(k => { if (typeof s[k] === 'boolean') f.settings[k] = s[k]; });
+    ['rescues', 'hugsby', 'session'].forEach(k => { f[k] = whole(d[k]); }); f.built = whole(d.built, 7);
+    Object.keys(sp).forEach(k => { if (whole(sp[k])) f.setsPlayed[k] = whole(sp[k]); }); Object.keys(seen).forEach(k => { if (seen[k] === 1) f.seen[k] = 1; });
+    f.launched = list(d.launched).filter(v => typeof v === 'string'); f.checks = list(d.checks).filter(q => q && typeof q.goal === 'string' && typeof q.ok === 'boolean').slice(-60);
+    return f;
+  };
   RR.store = {
     data: fresh(), failed: false, KEY,
     load() {
       try {
         const raw = g.localStorage.getItem(KEY);
         if (raw) {
-          const d = JSON.parse(raw), f = fresh();
-          if (d && d.v === 1) {
-            for (const k in f) if (d[k] != null && typeof d[k] === typeof f[k] && Array.isArray(d[k]) === Array.isArray(f[k])) f[k] = d[k];
-            f.settings = Object.assign(fresh().settings, d.settings || {}); f.rescues = Math.max(0, f.rescues | 0);
-            this.data = f;
-          }
+          const d = JSON.parse(raw); if (d && d.v === 1) this.data = clean(d);
         }
         this.data.session++;
       } catch (e) { this.failed = true; }
@@ -593,8 +632,8 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
     },
     save() {
       try {
-        if (this.data.settings.save) g.localStorage.setItem(KEY, JSON.stringify(this.data));
-        else g.localStorage.removeItem(KEY);
+        // with saving off, only that choice is kept, so it still holds after a reload
+        g.localStorage.setItem(KEY, JSON.stringify(this.data.settings.save ? this.data : { v: 1, settings: { save: false } }));
         this.failed = false;
       } catch (e) { this.failed = true; }
     },
@@ -779,51 +818,96 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
     try { return { content: JSON.parse(text), errors: [] }; } catch (e) { return { content: null, errors: [RR.t('errJson', { line: RR.jsonErrorLine(text) })] }; }
   };
 
+  /* ---------- plain-language checks ---------- */
+  const isGroup = RR.isGroup = v => !!v && typeof v === 'object' && !Array.isArray(v), isText = v => typeof v === 'string' && !!v.trim();
+  // how a value from the file is named in a message: short, and never "undefined" or "[object Object]"
+  RR.show = (v, quote) => {
+    if (v === undefined || v === null || v === '') return RR.t('errValueMissing');
+    if (typeof v === 'string') { const s = v.length > 40 ? v.slice(0, 40) + '...' : v; return quote ? `"${s}"` : s; }
+    if (Array.isArray(v)) { const s = v.every(q => typeof q === 'number') ? `[${v.join(', ')}]` : ''; return s && s.length < 40 ? s : RR.t('errValueList'); }
+    return typeof v === 'object' ? RR.t('errValueGroup') : String(v);
+  };
+  // shared by the puzzle types: a whole number between two limits
+  RR.rangeCheck = add => (field, v, [min, max]) => {
+    if (!Number.isInteger(v)) { add(field, 'errWhole', { field, value: RR.show(v, true) }); return false; }
+    if (v < min || v > max) { add(field, 'errRange', { field, value: v, min, max }); return false; }
+    return true;
+  };
+  function makeChecks(say) {
+    const C = {
+      need(v, key, want) { say('errNeed', { key, want, value: RR.show(v, true) }); return false; },
+      text(v, key) { if (v === undefined || v === null || typeof v === 'string') return isText(v) || (say('errText', { key }), false); return C.need(v, key, RR.t('errWantWords')); },
+      words: (v, key) => typeof v === 'string' || C.need(v, key, RR.t('errWantWords')),
+      group: (v, key) => isGroup(v) || C.need(v, key, RR.t('errWantGroup')),
+      list: (v, key) => Array.isArray(v) && v.length > 0 || C.need(v, key, RR.t('errWantList')),
+      yesNo: (v, key) => typeof v === 'boolean' || C.need(v, key, RR.t('errWantYesNo')),
+      whole: (v, key, min, max) => Number.isInteger(v) && v >= min && v <= max || C.need(v, key, RR.t('errWantWhole', { min, max })),
+      pair: (v, key, min, max, want) => Array.isArray(v) && v.length === 2 && v.every(Number.isInteger) && v[0] >= min && v[1] <= max && v[0] <= v[1] || C.need(v, key, RR.t(want || 'errWantPair', { min, max })),
+      oneOf: (v, key, list) => list.includes(v) || C.need(v, key, RR.t('errWantOne', { list: list.join(', ') })),
+      id: (v, key) => typeof v === 'string' && /^[A-Za-z0-9][\w-]*$/.test(v) && !(v in {}) || (say('errId', { key, value: RR.show(v, true) }), false)
+    };
+    return C;
+  }
+
   RR.validateContent = c => {
-    const out = [], say = (k, v) => out.push(RR.t(k, v)), arr = v => Array.isArray(v) ? v : [];
-    if (!c || typeof c !== 'object' || c.schemaVersion !== 2) { say('errSchema', { value: c && c.schemaVersion !== undefined ? c.schemaVersion : '?' }); return out; }
-    const text = (v, key) => { if (typeof v !== 'string' || !v.trim()) say('errText', { key }); };
-    const ui = c.ui && typeof c.ui === 'object' ? c.ui : {};
-    RR.UI_KEYS.forEach(k => text(ui[k], 'ui.' + k));
-    const bands = arr(c.bands).map(b => b && b.id), seen = new Set(), planets = {};
-    if (!bands.length) say('errText', { key: 'bands' });
-    arr(c.bands).forEach((b, i) => text(b && b.name, `bands[${i}].name`));
-    const id = v => { if (seen.has(v)) say('errDuplicate', { id: v }); seen.add(v); };
-    if (!arr(c.planets).some(p => p && p.status === 'playable')) say('errText', { key: 'planets' });
-    arr(c.planets).forEach((p, i) => {
-      if (!p || typeof p !== 'object') return say('errText', { key: `planets[${i}]` });
-      id(p.id); text(p.id, `planets[${i}].id`); text(p.name, `${p.id}.name`);
-      if (!bands.includes(p.band)) say('errBand', { planet: p.id, value: p.band });
-      if (p.status !== 'playable') return;
-      const T = RR.types[p.puzzleType]; if (!T) return say('errType', { planet: p.id, value: p.puzzleType });
-      planets[p.id] = p; const goals = arr(p.goals).map(x => x && x.id);
-      if (!goals.length) say('errText', { key: `${p.id}.goals` });
-      arr(p.goals).forEach(q => {
-        ['name', 'hint1', 'nextTip'].forEach(k => text(q[k], `${p.id}.${q.id}.${k}`));
-        if (!q.example || !q.example.params || !arr(q.example.lines).length) say('errText', { key: `${p.id}.${q.id}.example` });
-        else q.example.lines.forEach((l, n) => text(l, `${p.id}.${q.id}.example.lines[${n}]`));
+    const out = [], say = (k, v) => { out.push(RR.t(k, v)); }, K = makeChecks(say);
+    if (!isGroup(c) || c.schemaVersion !== 2) { say('errSchema', { value: RR.show(isGroup(c) ? c.schemaVersion : undefined, true) }); return out; }
+    const once = (seen, id) => { if (seen.has(id)) say('errDuplicate', { id }); seen.add(id); };
+    K.text(c.contentVersion, 'contentVersion'); K.text(c.locale, 'locale'); K.yesNo(c.isSample, 'isSample'); if (c.triedWithStudents !== undefined) K.yesNo(c.triedWithStudents, 'triedWithStudents');
+    if (K.group(c.ui, 'ui')) RR.UI_KEYS.forEach(k => K.text(c.ui[k], 'ui.' + k));
+
+    const bands = new Set(), planetIds = new Set(), planets = {};
+    if (K.list(c.bands, 'bands')) c.bands.forEach((b, i) => { const at = `bands[${i}]`; if (!K.group(b, at)) return; if (K.id(b.id, at + '.id')) once(bands, b.id); K.text(b.name, at + '.name'); });
+    if (K.list(c.planets, 'planets')) {
+      if (!c.planets.some(p => isGroup(p) && p.status === 'playable')) K.need(undefined, 'planets', RR.t('errWantPlayable'));
+      c.planets.forEach((p, i) => planet(p, `planets[${i}]`));
+    }
+    function planet(p, at) {
+      if (!K.group(p, at)) return; const named = K.id(p.id, at + '.id'); if (named) { once(planetIds, p.id); at = p.id; }
+      K.text(p.name, at + '.name'); if (!bands.has(p.band)) say('errBand', { planet: at, value: RR.show(p.band) });
+      if (!K.oneOf(p.status, at + '.status', ['playable', 'coming']) || p.status !== 'playable') return;
+      const T = Object.prototype.hasOwnProperty.call(RR.types, String(p.puzzleType)) ? RR.types[p.puzzleType] : null; if (!T) return say('errType', { planet: at, value: RR.show(p.puzzleType) });
+      const goals = new Set(), steps = new Map(), examples = []; let boss = 0;
+      if (K.list(p.goals, at + '.goals')) p.goals.forEach((q, n) => {
+        let here = `${at}.goals[${n}]`; if (!K.group(q, here)) return; if (K.id(q.id, here + '.id')) { once(goals, q.id); here = `${at}.${q.id}`; }
+        ['name', 'hint1', 'nextTip'].forEach(k => K.text(q[k], `${here}.${k}`));
+        if (!K.group(q.example, here + '.example')) return;
+        if (K.list(q.example.lines, here + '.example.lines')) q.example.lines.forEach((l, m) => K.text(l, `${here}.example.lines[${m}]`));
+        if (K.group(q.example.params, here + '.example.params')) examples.push(q);
       });
-      T.tags.forEach(k => text(p.feedback && p.feedback[k], `${p.id}.feedback.${k}`));
-      if (!arr(p.steps).length) say('errText', { key: `${p.id}.steps` });
-      arr(p.steps).forEach(s => { if (!goals.includes(s.goal) || !s.rules || !(s.count > 0)) say('errText', { key: `${p.id}.steps[${s.step}]` }); });
-    });
-    const sets = {}, seenP = new Set();
-    arr(c.puzzles).forEach((z, i) => {
-      if (!z || typeof z !== 'object' || !z.id) return say('errText', { key: `puzzles[${i}].id` });
-      if (seenP.has(z.id)) say('errDuplicate', { id: z.id }); seenP.add(z.id);
-      const p = planets[z.planet], s = p && arr(p.steps).find(q => q.step === z.step);
-      if (!s) return say('errPlanetStep', { id: z.id, planet: z.planet, step: z.step });
-      ((sets[z.planet] = sets[z.planet] || {})[z.set] = sets[z.planet][z.set] || []).push(z);
-      if (s.rules) RR.types[p.puzzleType].validate(z.params || {}, s.rules, { id: z.id }).forEach(e => out.push(e.message));
+      if (K.group(p.feedback, at + '.feedback')) { T.tags.forEach(k => K.text(p.feedback[k], `${at}.feedback.${k}`)); K.words(p.feedback.other, at + '.feedback.other'); }
+      if (K.list(p.steps, at + '.steps')) p.steps.forEach((s, n) => {
+        const here = `${at}.steps[${n}]`, before = out.length; if (!K.group(s, here)) return;
+        const numbered = K.whole(s.step, here + '.step', 1, 99); if (numbered && steps.has(s.step)) say('errDuplicate', { id: `${at}, step ${s.step}` });
+        if (!goals.has(s.goal)) K.need(s.goal, here + '.goal', RR.t('errWantOne', { list: [...goals].join(', ') || RR.t('errValueMissing') }));
+        if (K.whole(s.count, here + '.count', 1, 10) && s.isBoss === true) boss += s.count;
+        K.yesNo(s.isCheck, here + '.isCheck'); K.yesNo(s.isBoss, here + '.isBoss');
+        if (!Array.isArray(s.support)) K.need(s.support, here + '.support', RR.t('errWantList')); else s.support.forEach((v, m) => K.oneOf(v, `${here}.support[${m}]`, T.support));
+        if (K.group(s.rules, here + '.rules')) T.validateRules(s.rules, here + '.rules', K);
+        if (numbered) steps.set(s.step, { s, ok: out.length === before }); // puzzles are only measured against rules that make sense
+      });
+      if (boss && boss !== 3) say('errBoss', { planet: at, found: boss });
+      examples.forEach(q => { const rules = [...steps.values()].filter(v => v.ok && v.s.goal === q.id).map(v => v.s.rules); T.validateExample(q.example.params, rules, { id: `${at}, example for ${RR.show(q.id)}` }).forEach(e => out.push(e.message)); });
+      if (named) planets[p.id] = { T, steps, sets: {} };
+    }
+
+    const seen = new Set(), bad = new Set();
+    if (K.list(c.puzzles, 'puzzles')) c.puzzles.forEach((z, i) => {
+      const at = `puzzles[${i}]`; if (!K.group(z, at)) return; if (!K.id(z.id, at + '.id')) return; once(seen, z.id);
+      const P = typeof z.planet === 'string' && Object.prototype.hasOwnProperty.call(planets, z.planet) ? planets[z.planet] : null, step = P && P.steps.get(z.step);
+      if (!step) return say('errPlanetStep', { id: z.id, planet: RR.show(z.planet), step: RR.show(z.step, true) });
+      if (!K.id(z.set, z.id + '.set')) return; (P.sets[z.set] = P.sets[z.set] || []).push(z);
+      if (!K.group(z.params, z.id + '.params')) return bad.add(z); if (!step.ok) return;
+      const errs = P.T.validate(z.params, step.s.rules, { id: z.id }); if (errs.length) bad.add(z); errs.forEach(e => out.push(e.message));
     });
     for (const pid in planets) {
-      const p = planets[pid], mine = sets[pid] || {}; let full = 0;
-      for (const set in mine) {
+      const { T, steps, sets } = planets[pid]; let full = 0;
+      for (const set in sets) {
         let ok = true;
-        arr(p.steps).forEach(s => {
-          const zs = mine[set].filter(z => z.step === s.step);
-          if (zs.length !== s.count) { ok = false; say('errSetCount', { set, planet: pid, step: s.step, found: zs.length, need: s.count }); }
-          else if (RR.types[p.puzzleType].validateGroup && s.rules) RR.types[p.puzzleType].validateGroup(zs.map(z => z.params || {}), s.rules, { set, planet: pid, step: s.step }).forEach(e => out.push(e.message));
+        steps.forEach(({ s, ok: fine }, n) => {
+          const zs = sets[set].filter(z => z.step === n); if (!fine) return;
+          if (zs.length !== s.count) { ok = false; say('errSetCount', { set, planet: pid, step: n, found: zs.length, need: s.count }); }
+          else if (T.validateGroup && !zs.some(z => bad.has(z))) T.validateGroup(zs.map(z => z.params), s.rules, { set, planet: pid, step: n }).forEach(e => out.push(e.message));
         });
         if (ok) full++;
       }
@@ -848,13 +932,14 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
 
   function validate(params, r, ctx) {
     const id = ctx && ctx.id, out = [], add = (field, key, v) => out.push({ field, message: RR.t(key, Object.assign({ id }, v)) });
-    const d = params.distance, cells = Array.isArray(params.cells) ? params.cells : [];
-    const range = (field, v, [min, max]) => { const ok = Number.isInteger(v) && v >= min && v <= max; if (!ok) add(field, 'errRange', { field, value: v, min, max }); return ok; };
+    const d = params.distance, cells = params.cells, range = RR.rangeCheck(add);
+    if (!Array.isArray(cells)) { add('cells', 'errNeed', { key: `${id}: cells`, want: RR.t('errWantList'), value: RR.show(cells) }); return out; }
     let ok = range('distance', d, r.distance);
     ok = range('cellCount', cells.length, r.cellCount) && ok;
     const tens = cells.filter(c => c === 10).length;
     if (r.tenCells && tens !== r.tenCells) { add('cells', 'errTens', {}); ok = false; }
     cells.forEach(c => { if (!(r.tenCells && c === 10)) ok = range('cells', c, r.cellValue) && ok; });
+    if (cells.some(c => cells.filter(q => q === c).length > 3)) add('cells', 'errAlike', {});
     if (!ok) return out;
     const all = cells.reduce((a, b) => a + b, 0), gs = groups(params);
     if (all <= d) add('cells', 'errNoSpare', { distance: d });
@@ -867,6 +952,19 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
       if (ways < r.minCorrectGroups) add('cells', 'errGroups', { need: r.minCorrectGroups, distance: d, found: ways });
       const s = gs[0].length; if (s < r.smallestGroup[0] || s > r.smallestGroup[1]) add('cells', 'errGroupSize', { distance: d, found: s, min: r.smallestGroup[0], max: r.smallestGroup[1] });
     }
+    return out;
+  }
+
+  function validateRules(r, at, C) {
+    C.pair(r.distance, at + '.distance', 1, 40); C.pair(r.cellCount, at + '.cellCount', 2, 5); C.pair(r.cellValue, at + '.cellValue', 1, 10); C.pair(r.smallestGroup, at + '.smallestGroup', 1, 5);
+    C.whole(r.trackMax, at + '.trackMax', 5, 40); C.whole(r.tenCells, at + '.tenCells', 0, 1); C.whole(r.minCorrectGroups, at + '.minCorrectGroups', 1, 30); C.yesNo(r.singleCellAllowed, at + '.singleCellAllowed');
+  }
+  // The worked example draws two ten-frames, so it needs exactly two cells of 1 to 10.
+  function validateExample(params, rules, ctx) {
+    const c = params.cells, d = params.distance, out = [], range = RR.rangeCheck((field, key, v) => out.push({ field, message: RR.t(key, Object.assign({ id: ctx.id }, v)) }));
+    if (!Array.isArray(c)) return [{ field: 'cells', message: RR.t('errNeed', { key: `${ctx.id}: cells`, want: RR.t('errWantList'), value: RR.show(c, true) }) }];
+    c.forEach(v => range('cells', v, [1, 10])); if (out.length) return out; const total = c.reduce((a, b) => a + b, 0);
+    if (c.length !== 2 || d !== total) out.push({ field: 'example', message: RR.t('errExample', { id: ctx.id, total, distance: RR.show(d) }) });
     return out;
   }
 
@@ -909,15 +1007,16 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
     const clock = RR.makeClock(), cells = params.cells, D = params.distance, max = opts.trackMax || 20;
     const stage = host.querySelector('[data-slot=stage]'), ctl = host.querySelector('[data-slot=controls]');
     let tank = [], locked = false, dots = opts.support.includes('dots') || opts.support.includes('tenFrame'), ticks = opts.support.includes('track');
-    let gap = null, arcs = [], pos = 0, geo = {}, squash = 1, tilt = 0, lift = 0, shake = 0, ghostAt = null, flying = false;
+    let gap = null, arcs = [], restAt = 0, pos = 0, geo = {}, squash = 1, tilt = 0, lift = 0, shake = 0, ghostAt = null, flying = false;
 
     stage.classList.add('fuel-stage');
     const track = document.createElementNS(RR.NS, 'svg'); track.setAttribute('class', 'track');
+    const nums = document.createElementNS(RR.NS, 'svg'); nums.setAttribute('class', 'track nums'); // hop numbers, above the moon and rocket
     const moon = h('div.moon-wrap', null, RR.art('moon'), h('b.moon-num', null, String(D)));
     const alien = opts.alien ? h('div.alien-wrap', null, RR.art('alien-' + opts.alien, 'is-waving')) : null;
     const rocketArt = RR.art('rocket'), rocket = h('div.rocket', null, rocketArt), ghost = h('div.rocket.ghost', { hidden: true }, RR.art('rocket-ghost'));
     const pop = h('div.hop-pop', { hidden: true });
-    stage.append(track, moon, ghost, rocket); if (alien) stage.append(alien);
+    stage.append(track, moon, ghost, rocket, nums); if (alien) stage.append(alien);
     const fx = RR.makeFx(stage, clock); stage.append(pop);
 
     const X = v => geo.pad + v * geo.u;
@@ -926,6 +1025,16 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
       rocket.style.transform = `translate(${X(pos) - geo.rw / 2 + shake}px,${y - geo.rb}px) rotate(${tilt}deg) scale(${sx},${squash})`;
     };
     const arcPath = (a, b) => { const H = Math.min(geo.rail * .42, 16 + (b - a) * geo.u * .55); return { d: `M${X(a)} ${geo.rail - 4}Q${(X(a) + X(b)) / 2} ${geo.rail - 4 - H * 2} ${X(b)} ${geo.rail - 4}`, H }; };
+    // a hop's number sits at the top of its arc, or slides along it to keep clear of the moon, the landed rocket and other numbers
+    function numberSpot(a, put) {
+      const H = arcPath(a.from, a.to).H, mx = X(D), my = geo.mt + geo.ms / 2, rx = X(restAt), rtop = geo.rail - geo.rb; let best = null, least = 1e9;
+      for (const t of [.5, .42, .58, .34, .66, .26, .74, .18, .82]) {
+        const x = X(a.from) + (X(a.to) - X(a.from)) * t, y = geo.rail - 4 - 4 * H * t * (1 - t);
+        const cost = Math.max(0, geo.ms * .46 + 12 - Math.hypot(x - mx, y - my)) + (y > rtop - 8 ? Math.max(0, geo.rw * .27 + 12 - Math.abs(x - rx)) : 0) + put.reduce((s, q) => s + Math.max(0, 25 - Math.hypot(x - q[0], y - q[1])), 0) + Math.abs(t - .5);
+        if (cost < least) { least = cost; best = [x, y]; }
+      }
+      return best;
+    }
     function draw() {
       const { W, H, rail, u } = geo, big = u >= 14, fs = big ? 15 : 13; let s = '';
       s += `<rect x="0" y="${rail - 6}" width="${W}" height="${H - rail + 6}" fill="#0F3236"/>`;
@@ -937,14 +1046,15 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
         const every = u >= 20 ? 1 : u >= 12 ? 2 : 5;
         for (let i = 0; i <= max; i++) s += `<path d="M${X(i)} ${rail + 3}v${i % 5 ? 6 : 10}" stroke="#BFD9CF" stroke-width="${i % 5 ? 1.5 : 2.5}"/>`;
         for (let i = 0; i <= max; i += every) if (i === D || Math.abs(X(i) - mx) > fs * 1.75) s += `<text x="${X(i)}" y="${geo.numY}" font-size="${fs}" fill="#BFD9CF">${i}</text>`;
-        s += `<text x="${mx}" y="${geo.numY}" font-size="${fs + 2}" fill="#FFF4DE" font-weight="800">${D}</text>`;
+        s += `<text x="${mx}" y="${geo.numY}" font-size="${fs + 2}" fill="#FFF4DE" font-weight="800">${RR.esc(D)}</text>`;
       }
       if (gap) {
         const lo = Math.min(gap.at, D), n = Math.abs(D - gap.at), q = Math.min(u, 20), y = geo.sqY, over = gap.at > D;
         for (let i = 0; i < n; i++) s += `<rect x="${X(lo + i) + (u - q) / 2 + 1.5}" y="${y}" width="${q - 3}" height="${q - 3}" rx="2.5" ${over ? 'fill="#FF9A82"' : `fill="none" stroke="#FF9A82" stroke-width="${u < 12 ? 2 : 3}"`}/>`;
       }
-      arcs.forEach(a => { const p = arcPath(a.from, a.to), cx = (X(a.from) + X(a.to)) / 2, cy = geo.rail - 4 - p.H; s += `<circle cx="${cx}" cy="${cy}" r="12" fill="#FFF9EA" stroke="#16363A" stroke-width="2.5"/><text x="${cx}" y="${cy + 5}" font-size="15" fill="#16363A" font-weight="800">${a.v}</text>`; });
-      track.setAttribute('viewBox', `0 0 ${W} ${H}`); track.innerHTML = s;
+      let n = ''; const put = [];
+      arcs.forEach(a => { const [cx, cy] = numberSpot(a, put); put.push([cx, cy]); n += `<circle cx="${cx}" cy="${cy}" r="12" fill="#FFF9EA" stroke="#16363A" stroke-width="2.5"/><text x="${cx}" y="${cy + 5}" font-size="15" fill="#16363A" font-weight="800">${RR.esc(a.v)}</text>`; });
+      [track, nums].forEach(e => e.setAttribute('viewBox', `0 0 ${W} ${H}`)); track.innerHTML = s; nums.innerHTML = n;
       ghost.hidden = ghostAt == null;
       if (ghostAt != null) ghost.style.transform = `translate(${X(ghostAt) - geo.rw / 2}px,${rail - geo.rb}px)`;
     }
@@ -997,7 +1107,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
     function drag(b, i) { // optional extra: a tap does everything a drag does (A11Y-D12)
       let s = null, skip = 0;
       b.addEventListener('click', e => { if (skip && e.timeStamp - skip < 400) { skip = 0; return; } skip = 0; toggle(i); });
-      b.addEventListener('pointerdown', e => { if (locked || e.button || !e.isPrimary) return; s = { x: e.clientX, y: e.clientY, on: false, id: e.pointerId }; });
+      b.addEventListener('pointerdown', e => { skip = 0; if (locked || e.button || !e.isPrimary) return; s = { x: e.clientX, y: e.clientY, on: false, id: e.pointerId }; });
       b.addEventListener('pointermove', e => {
         if (!s || e.pointerId !== s.id) return; const dx = e.clientX - s.x, dy = e.clientY - s.y;
         if (!s.on && Math.hypot(dx, dy) > 8) { s.on = true; try { b.setPointerCapture(s.id); } catch (x) { /* pointer already up */ } b.classList.add('dragging'); }
@@ -1006,15 +1116,16 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
       const drop = (e, ok) => {
         if (!s) return; const on = s.on; s = null; if (!on) return; skip = e.timeStamp; b.classList.remove('dragging');
         const hit = el => { const r = el.getBoundingClientRect(); return e.clientX > r.left - 12 && e.clientX < r.right + 12 && e.clientY > r.top - 12 && e.clientY < r.bottom + 12; };
-        const inTank = tank.includes(i), overTank = hit(tankEl), overBin = hit(bin);
-        if (ok && !locked && (overTank || overBin)) { if (overTank !== inTank || overBin === inTank) toggle(i); else arrange(); } else arrange();
+        const inTank = tank.includes(i), overTank = hit(tankEl), overBin = hit(bin), own = hit(inTank ? slots[tank.indexOf(i)] : homes[i]); // let go over its own cell: a tap that slipped
+        if (ok && !locked && own) toggle(i);
+        else if (ok && !locked && (overTank || overBin)) { if (overTank !== inTank || overBin === inTank) toggle(i); else arrange(); } else arrange();
         b.style.translate = b.style.rotate = '';
       };
       b.addEventListener('pointerup', e => drop(e, true)); b.addEventListener('pointercancel', e => drop(e, false));
     }
 
     async function fly(result) {
-      flying = true; ghostAt = null; gap = null; arcs = []; pos = 0; lift = tilt = 0; ticks = true; draw(); place();
+      flying = true; ghostAt = null; gap = null; arcs = []; restAt = result.total; pos = 0; lift = tilt = 0; ticks = true; draw(); place();
       const combo = opts.combo || 0, set = tank.slice();
       if (RR.reduced()) {
         let p = 0; set.forEach(i => { arcs.push({ from: p, to: p + cells[i], v: cells[i] }); p += cells[i]; });
@@ -1111,7 +1222,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
     const [a, b] = ex.params.cells, need = 10 - a, tenWay = ex.params.cells.length === 2 && a < 10 && b > need, S = 22; let s = '';
     const dot = (x, y, c) => `<circle cx="${x}" cy="${y}" r="8" fill="${c}" stroke="#16363A" stroke-width="2"/>`;
     const frame = (x, y) => { let o = ''; for (let i = 0; i < 10; i++) o += `<rect x="${x + (i % 5) * S}" y="${y + (i > 4 ? S : 0)}" width="${S}" height="${S}" fill="#0F3236" stroke="#BFD9CF" stroke-width="1.5"/>`; return o; };
-    const at = (x, y, i) => [x + (i % 5) * S + S / 2, y + (i > 4 ? S : 0) + S / 2], num = (x, v, c) => `<text x="${x}" y="24" font-size="24" font-weight="800" fill="${c || '#FFF4DE'}">${v}</text>`;
+    const at = (x, y, i) => [x + (i % 5) * S + S / 2, y + (i > 4 ? S : 0) + S / 2], num = (x, v, c) => `<text x="${x}" y="24" font-size="24" font-weight="800" fill="${c || '#FFF4DE'}">${RR.esc(v)}</text>`;
     s += frame(14, 38) + frame(176, 38);
     for (let i = 0; i < a; i++) s += dot(...at(14, 38, i), '#8CCB3F');
     const moved = tenWay && step >= 2;
@@ -1122,13 +1233,13 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
     if (!tenWay || step === 0) s += num(69, a) + num(150, '+') + num(231, b);
     else if (step === 1) s += num(69, a) + num(198, need, '#FFC94A') + num(231, '+', '#BFD9CF') + num(264, b - need, '#FF9A82') + `<path d="M${176 + need * S} 32v56" stroke="#FFF4DE" stroke-width="3" stroke-dasharray="4 4"/>`;
     else if (step === 2) s += num(69, 10, '#FFC94A') + num(231, b - need, '#FF9A82') + `<path d="M170 60h-32m10-8l-10 8 10 8" fill="none" stroke="#FFC94A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
-    else s += num(69, 10, '#FFC94A') + num(150, '+') + num(231, b - need, '#FF9A82') + `<rect x="98" y="92" width="104" height="36" rx="18" fill="#FFF9EA"/><text x="150" y="118" font-size="24" font-weight="800" fill="#16363A">= ${a + b}</text>`;
+    else s += num(69, 10, '#FFC94A') + num(150, '+') + num(231, b - need, '#FF9A82') + `<rect x="98" y="92" width="104" height="36" rx="18" fill="#FFF9EA"/><text x="150" y="118" font-size="24" font-weight="800" fill="#16363A">= ${RR.esc(a + b)}</text>`;
     host.innerHTML = `<svg viewBox="0 0 300 134" class="ex-art" aria-hidden="true">${s}</svg>`;
   }
 
   RR.registerPuzzleType({
-    type: 'fuel-sum', tags: ['biggest_only', 'all_cells', 'off_by_one'], needsTicksAfterLaunch: true, pictureDemo: true,
-    validate, evaluate, describe, render, demo, example, groups,
+    type: 'fuel-sum', tags: ['biggest_only', 'all_cells', 'off_by_one'], support: ['dots', 'track', 'tenFrame'], needsTicksAfterLaunch: true, pictureDemo: true,
+    validate, validateRules, validateExample, evaluate, describe, render, demo, example, groups,
     getAnswer: params => ({ cells: (groups(params)[0] || []).slice() }),
     hint: (goal, level) => level === 1 ? { level, text: goal.hint1, visual: 'dots' } : { level, text: goal.example.lines.join(' '), visual: 'example', steps: goal.example.lines },
     feedback: (planet, tag) => planet.feedback[tag] || '',
@@ -1153,25 +1264,34 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
 
   function validate(p, r, ctx) {
     const id = ctx && ctx.id, out = [], add = (field, key, v) => out.push({ field, message: RR.t(key, Object.assign({ id }, v)) });
-    const range = (field, v, [min, max]) => { const ok = Number.isInteger(v) && v >= min && v <= max; if (!ok) add(field, 'errRange', { field, value: v, min, max }); return ok; };
+    const range = RR.rangeCheck(add);
     const point = (name, q) => {
-      if (!Array.isArray(q) || q.length !== 2 || !q.every(Number.isInteger)) { add(name, 'errRange', { field: name, value: JSON.stringify(q) || '?', min: '[0, -10]', max: '[10, 10]' }); return false; }
+      if (!Array.isArray(q) || q.length !== 2 || !q.every(Number.isInteger)) { add(name, 'errPoint', { field: name, value: RR.show(q) }); return false; }
       if (q[0] < 0 || q[0] > 10 || q[1] < -10 || q[1] > 10) { add(name, 'errGrid', { target: RR.t(name === 'gate' ? 'targetGate' : 'targetMoon'), x: q[0], y: q[1] }); return false; }
       return true;
     };
     let ok = point('moon', p.moon); const g3 = !!r.gateX;
     if (g3) ok = point('gate', p.gate) && ok; else ok = range('b', p.b, r.b) && ok;
+    const extra = g3 ? 'b' : 'gate'; if (p[extra] != null) { add(extra, 'errExtra', { field: extra }); ok = false; } // a stray gate would turn a slope puzzle into a gate puzzle
     if (!ok) return out;
     if (g3) { ok = range('gate x', p.gate[0], r.gateX); if (p.moon[0] - p.gate[0] < Math.max(1, r.minGateToMoon || 1)) { add('gate', 'errGate', { need: Math.max(1, r.minGateToMoon || 1) }); return out; } }
     ok = range('moon x', p.moon[0], r.moonX) && ok; ok = range('moon y', p.moon[1], r.moonY) && ok;
     if (!g3 && p.moon[0] === 0) return out;
     const { m, b } = solve(p);
-    if (!r.slopes.some(([n, d]) => n === m.n && d === m.d) || Math.abs(m.n) > 9 || m.d > 9) add('moon', 'errSlope', { value: RR.slopeText(m.n, m.d) });
+    if (r.slopes && !r.slopes.some(([n, d]) => n * m.d === m.n * d) || Math.abs(m.n) > 9 || m.d > 9) add('moon', 'errSlope', { value: RR.slopeText(m.n, m.d) });
     if (b.d !== 1 || b.n < Math.max(-9, r.b[0]) || b.n > Math.min(9, r.b[1])) add('b', 'errB', { value: RR.slopeText(b.n, b.d), min: r.b[0], max: r.b[1] });
     if (!r.bZeroAllowed && b.n === 0) add('b', 'errBZero', {});
     if (!r.mEqualsBAllowed && m.d === 1 && b.d === 1 && m.n === b.n) add('b', 'errSame', { value: RR.num(b.n) });
     return out;
   }
+  function validateRules(r, at, C) {
+    C.pair(r.b, at + '.b', -9, 9); C.yesNo(r.bZeroAllowed, at + '.bZeroAllowed'); C.yesNo(r.mEqualsBAllowed, at + '.mEqualsBAllowed'); C.pair(r.moonX, at + '.moonX', 1, 10); C.pair(r.moonY, at + '.moonY', -10, 10);
+    if (r.gateX !== null) C.pair(r.gateX, at + '.gateX', 0, 9, 'errWantNull'); if (r.minGateToMoon !== null || r.gateX) C.whole(r.minGateToMoon, at + '.minGateToMoon', 1, 10);
+    if (C.list(r.slopes, at + '.slopes')) r.slopes.forEach((q, i) => { if (!Array.isArray(q) || q.length !== 2 || !q.every(Number.isInteger) || Math.abs(q[0]) > 9 || q[1] < 1 || q[1] > 9) C.need(q, `${at}.slopes[${i}]`, RR.t('errWantSlope')); });
+    if (C.group(r.slopeMix, at + '.slopeMix')) ['negative', 'fraction', 'integer'].forEach(k => C.whole(r.slopeMix[k], `${at}.slopeMix.${k}`, 0, 10));
+  }
+  // An example has no step rules of its own, only what the grid and steppers can show, plus a gate if its goal's steps use one.
+  const validateExample = (p, rules, ctx) => validate(p, { b: [-9, 9], bZeroAllowed: true, mEqualsBAllowed: true, slopes: null, moonX: [1, 10], moonY: [-10, 10], gateX: (rules.length ? rules.some(r => r.gateX) : isG3(p)) ? [0, 9] : null, minGateToMoon: 1 }, ctx);
   function validateGroup(list, r, ctx) {
     const ms = list.filter(p => Array.isArray(p.moon) && (isG3(p) ? p.moon[0] !== p.gate[0] : p.moon[0])).map(p => solve(p).m), mix = r.slopeMix || {}, out = [];
     const need = (kind, key, f) => { if (ms.filter(f).length < (mix[kind] || 0)) out.push({ field: 'moon', message: RR.t('errMix', Object.assign({ kind: RR.t(key) }, ctx)) }); };
@@ -1201,7 +1321,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
   const N = RR.num;
   const coords = p => isG3(p) ? { gateX: N(p.gate[0]), gateY: N(p.gate[1]), moonX: N(p.moon[0]), moonY: N(p.moon[1]) } : { b: N(p.b), moonX: N(p.moon[0]), moonY: N(p.moon[1]) };
   function describe(p, s, r) {
-    if (r) return RR.t('describeLineResult', { equation: r.equation + '.', label: r.gaps.map(q => q.text.replace(/\.?$/, '.')).join(' ') });
+    if (r) return RR.t('describeLineResult', { equation: r.equation, label: r.gaps.map(q => q.text.replace(/\.?$/, '.')).join(' ') });
     return RR.t(isG3(p) ? 'describeG3' : 'describeG2', Object.assign(coords(p), { rise: N(s.rise), run: s.run, b: N(s.b) }));
   }
 
@@ -1275,7 +1395,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
         s.minus.toggleAttribute('data-limit', set[k] <= LIM[k][0]); s.plus.toggleAttribute('data-limit', set[k] >= LIM[k][1]);
         [[s.minus, set[k] <= LIM[k][0]], [s.plus, set[k] >= LIM[k][1]]].forEach(([b, end]) => end || locked ? b.setAttribute('aria-disabled', 'true') : b.removeAttribute('aria-disabled'));
       });
-      const b = set.b; eq.innerHTML = `<i>y</i> = <span class="fr"><span class="c-rise">${RR.num(set.rise)}</span><span class="c-run">${set.run}</span></span><i>x</i> <span>${b < 0 ? '\u2212' : '+'}</span> <span class="c-b">${Math.abs(b)}</span>`;
+      const b = set.b; eq.innerHTML = `<i>y</i> = <span class="fr"><span class="c-rise">${RR.num(set.rise)}</span><span class="c-run">${RR.num(set.run)}</span></span><i>x</i> <span>${b < 0 ? '\u2212' : '+'}</span> <span class="c-b">${Math.abs(b)}</span>`;
       eqSr.textContent = `y equals ${RR.spoken(RR.num(set.rise))} over ${set.run}, times x, ${b < 0 ? 'minus' : 'plus'} ${Math.abs(b)}`;
     }
     function change() {
@@ -1290,23 +1410,31 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
     // where the "tilt this way" arrow sits after a sign mistake
     const arrowY = f => { if (f.tag !== 'sign_error') return null; const up = solve(p).m.n > 0; return Math.max(20, Math.min(G.h - 20, G.Y(f.b) + (up ? -1 : 1) * Math.max(38, G.u * 1.9))); };
     function gapMarks(f) {
-      let s = '', tags = '', last = null; const { X, Y, u } = G;
-      f.gaps.forEach(q => {
-        if (!q.n) return; const [x, y] = q.target === 'gate' ? p.gate : p.moon, py = f.rise * x / f.run + f.b, off = Math.abs(py) > 10, ey = Math.max(-10, Math.min(10, py)), px = X(x);
-        s += `<path d="M${px} ${Y(y)}V${Y(ey)}" stroke="#0F3236" stroke-width="8"/><path d="M${px} ${Y(y)}V${Y(ey)}" stroke="#FF9A82" stroke-width="4"/>`;
-        s += off ? `<path d="M${px - 7} ${Y(ey) + (py > 0 ? 9 : -9)}L${px} ${Y(ey)}L${px + 7} ${Y(ey) + (py > 0 ? 9 : -9)}" fill="none" stroke="#FF9A82" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` : `<path d="M${px - 7} ${Y(ey)}h14" stroke="#FF9A82" stroke-width="4" stroke-linecap="round"/>`;
-        const w = 14 + q.label.length * 7.4, side = (f.gaps.length > 1 ? q.target === 'gate' && px - 12 - w > 2 : x > 5) ? px - 12 - w : px + 12, lx = Math.max(2, Math.min(G.w - w - 2, side)); let ly = (Y(y) + Y(ey)) / 2;
-        if (Math.abs(Y(y) - ly) < u * 1.4) ly = Y(y) + (Y(ey) >= Y(y) ? 1 : -1) * u * 2.1; ly = Math.max(16, Math.min(G.h - 16, ly));
-        if (last != null && Math.abs(last - ly) < 26) ly = last + (ly >= last ? 27 : -27); last = ly;
-        const ay = arrowY(f); if (ay != null && lx < X(0) + 24 && Math.abs(ly - ay) < 30) ly = ay + (ay > G.h / 2 ? -31 : 31);
-        s += `<path d="M${px} ${ly}H${lx < px ? lx + w : lx}" stroke="#FF9A82" stroke-width="2.5"/>`;
-        tags += `<g class="gap-tag"><rect x="${lx}" y="${ly - 12}" width="${w}" height="24" rx="12" fill="#0F3236" stroke="#FF9A82" stroke-width="2"/><text x="${lx + w / 2}" y="${ly + 5}" font-size="14" font-weight="800" text-anchor="middle" fill="#FFF4DE">${q.label}</text></g>`;
+      let s = '', tags = ''; const { X, Y, u } = G, art = Math.max(21, u * 1.3), ay = arrowY(f), busyBoxes = []; // [centre x, centre y, half width, half height, how bad covering it is]
+      const bars = f.gaps.filter(q => q.n).map(q => { const [x, y] = q.target === 'gate' ? p.gate : p.moon, py = f.rise * x / f.run + f.b; return { q, py, px: X(x), y0: Y(y), y1: Y(Math.max(-10, Math.min(10, py))) }; });
+      [p.gate, p.moon].filter(Boolean).forEach(q => busyBoxes.push([X(q[0]), Y(q[1]), art, art, 2]));
+      if (ay != null) busyBoxes.push([X(0) + 18, ay, 15, 15, 6]);
+      busyBoxes.push([X(0) + 17, Y(Math.max(-10, Math.min(10, f.b + f.rise / 2))), 14, 12, 3], [X(Math.min(9.4, f.run / 2)), Y(f.b + f.rise) + (f.rise < 0 ? 16 : -16), 14, 12, 3], [X(0), Y(set.b), u, u * .6, 1]);
+      bars.forEach(({ q, py, px, y0, y1 }) => {
+        s += `<path d="M${px} ${y0}V${y1}" stroke="#0F3236" stroke-width="8"/><path d="M${px} ${y0}V${y1}" stroke="#FF9A82" stroke-width="4"/>`;
+        s += Math.abs(py) > 10 ? `<path d="M${px - 7} ${y1 + (py > 0 ? 9 : -9)}L${px} ${y1}L${px + 7} ${y1 + (py > 0 ? 9 : -9)}" fill="none" stroke="#FF9A82" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` : `<path d="M${px - 7} ${y1}h14" stroke="#FF9A82" stroke-width="4" stroke-linecap="round"/>`;
+        // the label always joins its own bar: try heights along the bar and both sides, and keep the least crowded
+        const fs = Math.min(u <= 18 ? 13 : 14, (G.w - 20) / (q.label.length * .53)), w = 12 + q.label.length * fs * .52; let best = null, least = 1e9;
+        for (const k of [.5, .65, .8, 1, .35, .2, 0]) for (const side of [1, -1]) for (const off of [8, 12, art + 3]) {
+          const ly = Math.max(13, Math.min(G.h - 13, y0 + (y1 - y0) * k)), want = side > 0 ? px + off : px - off - w, lx = Math.max(2, Math.min(G.w - w - 2, want)), cx = lx + w / 2;
+          let cost = Math.abs(lx - want) * 60 + off * 2 + Math.abs(k - .5) * 30;
+          busyBoxes.concat(bars.filter(o => o.px !== px).map(o => [o.px, (o.y0 + o.y1) / 2, 4, Math.abs(o.y0 - o.y1) / 2, 4])).forEach(([x, y, hw, hh, bad]) => { cost += bad * Math.max(0, Math.min(cx + w / 2, x + hw) - Math.max(cx - w / 2, x - hw)) * Math.max(0, Math.min(ly + 13, y + hh) - Math.max(ly - 13, y - hh)); });
+          if (cost < least) { least = cost; best = { lx, ly, side }; }
+        }
+        const { lx, ly } = best, end = lx + w / 2 > px ? lx : lx + w; busyBoxes.push([lx + w / 2, ly, w / 2 + 2, 13, 12]);
+        s += `<path d="M${px} ${ly}H${end}" stroke="#0F3236" stroke-width="6"/><path d="M${px} ${ly}H${end}" stroke="#FF9A82" stroke-width="2.5"/>`;
+        tags += `<g class="gap-tag"><rect x="${lx}" y="${ly - 12}" width="${w}" height="24" rx="12" fill="#0F3236" stroke="#FF9A82" stroke-width="2"/><text x="${lx + w / 2}" y="${ly + 5}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="#FFF4DE">${RR.esc(q.label)}</text></g>`;
       });
       return s + tags;
     }
     function draw() {
       if (!G) return; const { X, Y } = G; let s = `<defs>${clipDef(G, id)}</defs>` + gridSVG(G) + artSVG(G, p, lit, landed);
-      const tag = (f, i) => { const m = f.rise / f.run, ex = exitX(m, f.b), tx = Math.max(.6, ex * (.8 - i * .14)), x = X(tx), y = Y(m * tx + f.b); return `<circle cx="${x}" cy="${y}" r="9" fill="#0F3236" stroke="#8EDBE0" stroke-width="2"/><text x="${x}" y="${y + 4.5}" font-size="12" font-weight="800" text-anchor="middle" fill="#FFF4DE">${f.no}</text>`; };
+      const tag = (f, i) => { const m = f.rise / f.run, ex = exitX(m, f.b), tx = Math.max(.6, ex * (.8 - i * .14)), x = X(tx), y = Y(m * tx + f.b); return `<circle cx="${x}" cy="${y}" r="9" fill="#0F3236" stroke="#8EDBE0" stroke-width="2"/><text x="${x}" y="${y + 4.5}" font-size="12" font-weight="800" text-anchor="middle" fill="#FFF4DE">${RR.esc(f.no)}</text>`; };
       ghosts.forEach((f, i) => { s += `<path d="${pathD(f)}" fill="none" stroke="#8EDBE0" stroke-width="2.5" stroke-dasharray="${DASH[(f.no - 1) % 3]}"/>` + tag(f, i); });
       if (opts.support.includes('preview') && !flown && !busy) { const m = set.rise / set.run; s += `<path d="${line(G, m, set.b, 0, exitX(m, set.b))}" stroke="#FFF4DE" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round" fill="none"/>`; }
       if (hint && !g3) s += `<g clip-path="url(#${id})"><path d="M${X(0)} ${Y(p.b)}V${Y(p.moon[1])}H${X(p.moon[0])}" fill="none" stroke="#FFF4DE" stroke-width="3" stroke-dasharray="7 6"/></g>`;
@@ -1397,7 +1525,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
   }
 
   RR.registerPuzzleType({
-    type: 'line-path', tags: ['sign_error', 'rise_run_swap', 'ignored_b', 'm_b_swap', 'one_point_only'], validate, validateGroup, evaluate, describe, render, example, getAnswer, solve,
+    type: 'line-path', tags: ['sign_error', 'rise_run_swap', 'ignored_b', 'm_b_swap', 'one_point_only'], support: ['preview'], validate, validateRules, validateExample, validateGroup, evaluate, describe, render, example, getAnswer, solve,
     hint: (goal, level) => level === 1 ? { level, text: goal.hint1, visual: 'triangle' } : { level, text: goal.example.lines.join(' '), visual: 'example', steps: goal.example.lines },
     feedback: (planet, tag, p) => RR.fill(planet.feedback[tag] || '', p.b != null ? { b: RR.num(p.b) } : {}),
     missText: (p, r) => describe(p, null, r), hitText: (p, r) => RR.t('hitLine', { equation: r.equation }), explain
@@ -1456,23 +1584,25 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
   const RR = g.RR, h = RR.h, AT = [1, 5, 10, 15, 20, 30, 40];
   // centre x %, ground y %, size as % of the scene's smaller guide; for wide and tall scenes
   const WIDE = [[27, 67, 1], [45, 65, 1.06], [10, 65, 1.06], [62, 62, .95], [78, 66, 1.05], [93, 62, 1], [67, 82, 1.05]];
-  const TALL = [[19, 67, 1.05], [81, 66, 1.05], [17, 53, 1], [51, 51, .95], [51, 65, 1.05], [85, 52.5, 1], [50, 78, 1.05]];
-  const spots = tall => { const o = []; for (let i = 0; i < 14; i++) o.push(tall ? [10 + (i % 5) * 19 + (i > 4 ? 5 : 0), 84.5 + Math.floor(i / 5) * 6 + (i % 2) * 1.5] : [6 + (i % 7) * 8.2 + (i > 6 ? 4 : 0), 83 + Math.floor(i / 7) * 11 + (i % 2) * 2]); return o; };
+  const TALL = [[19, 63, 1.05], [81, 62.5, 1.05], [17, 48.5, 1], [50, 47.5, .95], [50, 62, 1.05], [84, 48, 1], [50, 74.5, 1.05]];
+  // tall scenes: feet of each alien. The two groups beside the fountain plot, two rows on the left, and last the places Hugsby takes when he moves in
+  const CROWD = [[9, 78], [91, 78.5], [24, 79.5], [76, 79.5], [29, 88.7], [43, 87.5], [15, 87.5], [8, 96], [36, 96.3], [22, 97.3], [50, 97.3], [64, 88.5], [78, 90], [92, 88.5], [71, 98], [86, 98]];
+  const spots = (tall, hugsby) => { if (tall) return CROWD.slice(0, hugsby ? 11 : 14); const o = []; for (let i = 0; i < 14; i++) o.push([6 + (i % 7) * 7.8 + (i > 6 ? 4 : 0), 83 + Math.floor(i / 7) * 11 + (i % 2) * 2]); return o; };
   RR.base = {
     AT, built: n => AT.filter(x => x <= n).length,
     scene(count, hugsby, newFrom) {
       const el = h('div.base-scene', { 'aria-hidden': 'true' }), built = this.built(count);
       const draw = () => {
         const W = el.clientWidth, H = el.clientHeight; if (!W) return; const tall = H > W * .95; el.replaceChildren();
-        const ground = RR.art('base-ground'); ground.classList.add('ground'); ground.style.height = tall ? '92%' : '78%'; el.append(ground);
+        const ground = RR.art('base-ground'); ground.classList.add('ground'); ground.style.height = tall ? '97%' : '78%'; el.append(ground);
         const unit = tall ? Math.min(W * .32, H * .165) : Math.min(W * .17, H * .36), items = [];
         AT.forEach((n, i) => {
           const [x, y, k] = (tall ? TALL : WIDE)[i], w = unit * k, on = i < built;
           const d = h('div.bld' + (on ? (newFrom != null && i >= newFrom ? '.fresh' : '') : '.plot'), { style: `left:${x}%;top:${y}%;width:${w}px;margin:${-w * .93}px 0 0 ${-w / 2}px;z-index:${Math.round(y * 10)}` }, on ? RR.art('base-' + (i + 1)) : h('b', null, String(n)));
           items.push(d);
         });
-        spots(tall).slice(0, Math.min(14, count)).forEach(([x, y], i) => { const w = unit * (tall ? .5 : .46) * (1 + (i * 7 % 5 - 2) * .06); items.push(h('div.res' + (i % 3 === 1 ? '.flip' : ''), { style: `left:${x}%;top:${y}%;width:${w}px;margin:${-w}px 0 0 ${-w / 2}px;z-index:${Math.round(y * 10)};--dl:${-i * .37}s` }, RR.art('alien-' + (i % 4 + 1), i % 2 ? 'is-happy' : i % 3 ? '' : 'is-waving'))); });
-        if (hugsby) { const w = unit * (tall ? 1.35 : 1.5), x = tall ? 74 : 86, y = tall ? 95 : 97; items.push(h('div.res', { style: `left:${x}%;top:${y}%;width:${w}px;margin:${-w * .62}px 0 0 ${-w / 2}px;z-index:${y * 10}` }, (() => { const o = RR.art('octopus', 'is-giggle'); o.querySelectorAll('.oc-hold').forEach(e => e.classList.add('free')); return o; })())); }
+        spots(tall, hugsby).slice(0, count).forEach(([x, y], i) => { const w = unit * (tall ? .45 : .46) * (1 + (i * 7 % 5 - 2) * (tall ? .03 : .06)); items.push(h('div.res' + (i % 3 === 1 ? '.flip' : ''), { style: `left:${x}%;top:${y}%;width:${w}px;margin:${-w}px 0 0 ${-w / 2}px;z-index:${Math.round(y * 10)};--dl:${-i * .37}s` }, RR.art('alien-' + (i % 4 + 1), i % 2 ? 'is-happy' : i % 3 ? '' : 'is-waving'))); });
+        if (hugsby) { const w = tall ? unit * 1.26 : Math.min(unit * 1.5, H * .448), x = tall ? 78 : 86, y = 97; items.push(h('div.res', { style: `left:${x}%;top:${y}%;width:${w}px;margin:${-w * .62}px 0 0 ${-w / 2}px;z-index:${y * 10}` }, (() => { const o = RR.art('octopus', 'is-giggle'); o.querySelectorAll('.oc-hold').forEach(e => e.classList.add('free')); return o; })())); }
         el.append(...items);
       };
       const ro = new ResizeObserver(draw); ro.observe(el); return { el, destroy: () => ro.disconnect() };
@@ -1552,7 +1682,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
   }
   // the nearest earlier step that is not a check, with a puzzle from the next set
   function easier(step) {
-    const steps = run.P.steps.filter(s => !s.isCheck), below = steps.filter(s => s.step < step), order = (below.length ? below.reverse() : [steps[0]]).concat(steps);
+    const steps = run.P.steps.filter(s => !s.isCheck), below = steps.filter(s => s.step < step), order = (below.length ? below.reverse() : steps.slice(0, 1)).concat(steps);
     for (const s of order) { const k = run.spare.findIndex(z => z.step === s.step); if (k >= 0) return run.spare.splice(k, 1)[0]; }
     return null;
   }
@@ -1640,7 +1770,8 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
       if (firstTry) { run.combo++; run.stars++; } paintCombo(); if (firstTry) comboEl.classList.add('bump');
       if (!item.isCheck && !item.extra) run.missRow = firstTry ? 0 : run.missRow + 1;
       run.cleanRow = firstTry && !st.hint ? run.cleanRow + 1 : 0; RR.store.save();
-      const lines = H.report(r, '', null); lines.unshift(h('span.sr', null, RR.spoken(T.hitText(params, r)))); const big = lines.find(e => e.classList && e.classList.contains('rep-line')); if (big && run.combo) big.append(h('span.combo-say', null, RR.art('star-link'), firstTry ? t('combo' + Math.min(3, run.combo)) : t('combo', { count: run.combo })));
+      const lines = H.report(r, '', null); lines.unshift(h('span.sr', null, RR.spoken(T.hitText(params, r)))); const big = lines.find(e => e.classList && e.classList.contains('rep-line')); if (big) big.querySelector('.big-sum').setAttribute('aria-hidden', 'true'); // the hidden line above already says it
+      if (big && run.combo) big.append(h('span.combo-say', null, RR.art('star-link'), firstTry ? t('combo' + Math.min(3, run.combo)) : t('combo', { count: run.combo })));
       if (boss) { run.freed++; strip.react('hit', run.freed); RR.sound.play('pop'); lamps.replaceChildren(RR.boss.lamps(run.freed)); lines.push(h('p.boss-line', null, t('bossHit' + run.freed))); }
       setReport('hit', lines); comp.classList.add('hit'); const ca = comp.querySelector('.comp-art svg'); if (ca) ca.setAttribute('class', 'art is-happy');
       paintLever(); lever.hidden = true; hintBtn.hidden = true; other.hidden = true; tip.hidden = true; next.hidden = false; st.ready = performance.now() + 350; facts.textContent = RR.spoken(T.describe(params, null, r));
@@ -1675,7 +1806,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
     }
     function readAloud() {
       if (RR.speech.active) return RR.speech.stop();
-      const bits = [prompt, report].map(e => [...e.querySelectorAll('p,b.big-sum,.gap-chip,li')].filter(q => !q.closest('ol[aria-hidden]')).map(q => { const sr = q.querySelector('.sr'); return sr ? sr.textContent : q.textContent; }).join('. ')).join('. '); RR.speech.say(bits || facts.textContent);
+      const bits = [prompt, report].map(e => [...e.querySelectorAll('p,b.big-sum,.gap-chip,li')].filter(q => !q.closest('ol[aria-hidden]')).map(q => { const sr = q.querySelector('.sr'), n = q.querySelector('.coach-n'); return sr ? sr.textContent : n ? q.textContent.slice(n.textContent.length) : q.textContent; }).filter(Boolean).join('. ')).filter(Boolean).join('. ').replace(/([.!?])\. /g, '$1 '); RR.speech.say(bits || facts.textContent);
     }
     const paintRead = () => { readBtn.hidden = !RR.speech.available(); readBtn.classList.toggle('on', RR.speech.active); const l = t(RR.speech.active ? 'stopReading' : 'readAloud'); readBtn.setAttribute('aria-label', l); readBtn.title = l; };
     RR.speech.onchange = paintRead; paintRead();
@@ -1718,7 +1849,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
     const r = run; show('summary', host => {
       const clock = RR.makeClock(), h1 = h('h1', null, t('summaryTitle')), line = r.T.type === 'line-path';
       const picks = [...new Map(r.solved.slice().reverse().map(s => [s.goal, s])).values()]; r.solved.slice().reverse().forEach(s => { if (picks.length < 2 && !picks.includes(s)) picks.push(s); });
-      const adult = h('details.adult', null, h('summary', null, t('adultTitle')), r.P.goals.map(q => { const c = r.checks[q.id] || []; return h('p', null, c.length || !r.repeat[q.id] ? t('adultChecks', { goal: q.name, hits: c.filter(Boolean).length, checks: c.length }) : t('adultRepeat', { goal: q.name })); }), h('p', null, t('adultNote')), C.isSample ? h('p', null, t('adultSample')) : null);
+      const adult = h('details.adult', null, h('summary', null, t('adultTitle')), r.P.goals.map(q => { const c = r.checks[q.id] || []; return h('p', null, c.length || !r.repeat[q.id] ? t('adultChecks', { goal: q.name, hits: c.filter(Boolean).length, checks: c.length }) : t('adultRepeat', { goal: q.name })); }), h('p', null, t('adultNote')), C.isSample ? h('p', null, t('adultSample')) : null, C.triedWithStudents === true ? null : h('p', null, t('adultUntested')));
       const el = h('section.screen.summary', null,
         h('div.party', { 'aria-hidden': 'true' }, r.rescued.slice(0, 13).map((a, i) => h('span' + (i % 3 === 1 ? '.flip' : ''), { style: `--dl:${-i * .13}s` }, RR.art('alien-' + a, 'is-happy')))),
         h('div.sum-card', null, h1,
@@ -1772,10 +1903,11 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
   function demoDialog(T, onClose) {
     if (document.querySelector('dialog[open]')) return;
     let demo = null, n = 0; const holder = h('div.demo-holder'), cap = h('p.demo-cap', { 'aria-live': 'polite' }), body = h('div.dlg-body.demo', null, holder, cap), again = h('button.btn', { type: 'button', on: { click: () => start() } }, RR.icon('restart'), h('span', null, t('replayDemo'))), ok = h('button.btn.next', { type: 'button', on: { click: () => d.close() } }, RR.icon('play'), h('span', null, t('skipDemo'))), nx = h('button.btn.next', { type: 'button', hidden: true }, h('span', null, t('hintNext')), RR.icon('next'));
-    body.append(h('div.btn-row', null, again, nx, ok)); const d = dialog(t('showMe'), body, () => { n++; if (demo) demo.destroy(); onClose && onClose(); }, 'demo-dlg');
+    const read = RR.speech.available() ? RR.iconButton('read', t('readAloud'), () => RR.speech.say(cap.textContent)) : null;
+    body.append(h('div.btn-row', null, read, again, nx, ok)); const d = dialog(t('showMe'), body, () => { n++; if (demo) demo.destroy(); onClose && onClose(); }, 'demo-dlg');
     async function start() {
       const me = ++n; if (demo) demo.destroy(); holder.replaceChildren(); demo = T.demo(holder, {}); ok.lastChild.textContent = t('skipDemo');
-      for (const s of demo.steps) { cap.textContent = s.text; await s.run(); if (me !== n) return; if (RR.reduced() && s !== demo.steps[demo.steps.length - 1]) { nx.hidden = false; nx.focus(); await new Promise(r => { nx.onclick = r; }); nx.hidden = true; if (me !== n) return; } }
+      for (const s of demo.steps) { RR.speech.stop(); cap.textContent = s.text; await s.run(); if (me !== n) return; if (RR.reduced() && s !== demo.steps[demo.steps.length - 1]) { nx.hidden = false; nx.focus(); await new Promise(r => { nx.onclick = r; }); if (document.activeElement === nx) ok.focus(); nx.hidden = true; if (me !== n) return; } }
       ok.lastChild.textContent = t('play'); if (RR.reduced()) ok.focus();
     }
     ok.focus(); start();
@@ -1799,7 +1931,9 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (name === 'play' && !document.querySelector('dialog[open]')) settingsDialog(true); else { RR.sound.hold(true); RR.speech.stop(); } } else if (!pausing) RR.sound.hold(!S().settings.sound); });
   document.addEventListener('pointerdown', () => RR.sound.unlock(), { passive: true });
-  let rz; g.addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (play && play.relayout) play.relayout(); else layoutMode(); }); });
+  let rz; const relay = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (play && play.relayout) play.relayout(); else layoutMode(); }); };
+  g.addEventListener('resize', relay);
+  if (g.ResizeObserver) { const rem = h('div', { 'aria-hidden': 'true', style: 'position:absolute;top:0;left:0;width:1rem;height:0;visibility:hidden' }); document.body.append(rem); new ResizeObserver(relay).observe(rem); } // text size can change without a window resize
 
   /* ---------- loading ---------- */
   function problem(title, lines) {
@@ -1807,13 +1941,15 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
     app.replaceChildren(h('section.screen.error', null, h('div.sum-card', null, h1, lines.length ? h('p', null, t('errIntro')) : null, lines.length ? h('ul', null, lines.slice(0, 10).map(l => h('li', null, l))) : null, more > 0 ? h('p', null, t('errMore', { count: more })) : null, h('button.btn.next', { type: 'button', on: { click: start } }, RR.icon('restart'), h('span', null, t('tryAgain')))))); h1.focus();
   }
   async function start() {
-    app = $('app');
+    app = $('app'); let text;
+    if (!app.querySelector('.loading')) { const p = h('p.loading', { tabindex: '-1' }, t('loading')); app.replaceChildren(p); p.focus(); }
     try {
       if (!document.getElementById('rocket')) { const r = await fetch('./sprites.svg'); if (!r.ok) throw 0; $('sprites').innerHTML = await r.text(); }
-      const inline = $('rr-content'); let text; if (inline) text = inline.textContent; else { const r = await fetch('./content.json', { cache: 'no-cache' }); if (!r.ok) throw 0; text = await r.text(); }
-      const p = RR.parseContent(text); if (p.content && p.content.ui) RR.ui = Object.assign({}, RR.FALLBACK, p.content.ui); const errs = p.errors.length ? p.errors : RR.validateContent(p.content);
-      if (errs.length) return problem(t('errTitle'), errs); C = p.content;
+      const inline = $('rr-content'); if (inline) text = inline.textContent; else { const r = await fetch('./content.json', { cache: 'no-cache' }); if (!r.ok) throw 0; text = await r.text(); }
     } catch (e) { return problem(t('loadError'), []); }
+    let errs; const p = RR.parseContent(text); RR.ui = Object.assign({}, RR.FALLBACK, RR.isGroup(p.content) && RR.isGroup(p.content.ui) ? p.content.ui : null);
+    try { errs = p.errors.length ? p.errors : RR.validateContent(p.content); } catch (e) { errs = [t('errOdd')]; } // a bad file is never blamed on the connection
+    if (errs.length) return problem(t('errTitle'), errs); C = p.content;
     if (!RR.started) { RR.started = true; RR.store.load(); applyMotion(); const sky = $('sky'); ['bg-sky', 'bg-stars-far', 'bg-stars-near'].forEach(k => sky.append(RR.art(k))); [1, 2].forEach(i => sky.append(h('div.meteor.m' + i, null, RR.art('meteor')))); }
     layoutMode(); goMap();
   }
@@ -1826,7 +1962,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
   RR.start = start;
 })(window);
 </script>
-<script type="application/json" id="rr-content">{"schemaVersion":2,"contentVersion":"sample-1","isSample":true,"locale":"en","ui":{"gapPathAbove":"Your path is {gap} above the {target}.","gapPathBelow":"Your path is {gap} below the {target}.","targetMoon":"moon","targetGate":"star gate","stepNow":"{name} {value}","stepMax":"{name} is {value}, the most","stepMin":"{name} is {value}, the least","startFixed":"Start b: {b}, fixed","cellIn":"Cell {cell} in tank","cellOut":"Cell {cell} in bin","flightLog":"Your flights","bossGo":"Let's go!","baseNext":"{count} more to the next building","baseFull":"Every building is up!","adultRepeat":"{goal}. These puzzles were repeats, so they are not counted.","title":"Rocket Rescue","tagline":"Set it. Launch it. Save the aliens!","sampleLabel":"Sample questions","play":"Play","playPlanet":"Play {planet}","comingLater":"Coming later","comingLaterPlanet":"{planet}, coming later","map":"Star map","base":"Moon base","settings":"Settings","close":"Close","back":"Back","next":"Next","soundOn":"Sound on","soundOff":"Sound off","readAloud":"Read aloud","stopReading":"Stop reading","pause":"Pause","launch":"Launch","launching":"Off we go!","leverNeedsChange":"Change something, then launch.","hint":"Hint","hintOffer":"Hint?","hintNext":"Next step","hintClose":"Back to my puzzle","hintExampleTitle":"Here is a different one","tryAnother":"Try another","tryAnotherNote":"A new puzzle to save this alien","showMe":"Show me how","replayDemo":"Show me again","skipDemo":"Skip","rescueCount":"Aliens rescued: {count}","progress":"Puzzle {number} of {total}","combo":"Star links: {count}","combo1":"Sparks!","combo2":"Star trail!","combo3":"Rainbow trail!","promptFuel":"Fuel the rocket to reach {distance}.","binLabel":"Fuel cells","tankLabel":"Fuel tank","tankEmpty":"empty","loadCell":"Load {cell}","removeCell":"Take out {cell}","cellFirst":"{value}, first","cellSecond":"{value}, second","cellThird":"{value}, third","gapShort":"{gap} short","gapOver":"{gap} too far","sumLine":"{sum} = {total}","hitFuel":"You did it! {sum} = {distance}","missFuel":"{sum} = {total}. Change it and relaunch.","countOn":"Start at {first}. Count on.","demoFuel1":"Tap cells to fill the tank.","demoFuel2":"Pull the lever.","demoFuel3":"Two and one make three!","bossIntro":"Hugsby wants company. Free three aliens!","bossHit1":"One alien free!","bossHit2":"Two aliens free!","bossHit3":"All free! Hugsby lets go!","bossMiss":"Hee hee! That tickled. Try again!","bossInvite":"Hugsby, come live with us!","bossLamps":"Lamps lit: {count} of 3","bossName":"Hugsby the octopus","summaryTitle":"Everyone is safe!","summaryStars":"First-launch stars: {count}","summarySums":"Look what you worked out","summaryTip":"Next time","replay":"Play again","goBase":"Visit the base","goMap":"Back to the stars","baseEmpty":"Rescue an alien to start building.","baseCount":"Living here: {count}","baseNew":"New building!","baseHugsby":"Hugsby lives here too!","stepUpRise":"Rise plus 1","stepDownRise":"Rise minus 1","stepUpRun":"Run plus 1","stepDownRun":"Run minus 1","stepUpB":"b plus 1","stepDownB":"b minus 1","rise":"Rise","run":"Run","b":"Start, b","slope":"Slope, m","fixed":"fixed","start":"Start","moon":"Moon","gate":"Star gate","promptG2":"Your start is fixed at (0, {b}). Set the slope to reach the moon at ({moonX}, {moonY}).","promptG3":"Fly through the star gate at ({gateX}, {gateY}), then reach the moon at ({moonX}, {moonY}).","gapAbove":"{gap} above","gapBelow":"{gap} below","gapAt":"{target}: {label}","gateLit":"Gate reached","gateMissed":"Gate missed","moonHit":"Moon reached","needUp":"The path needs to go up.","needDown":"The path needs to go down.","ghost":"Launch {number}: {equation}","hitLine":"You did it! {equation}","missLine":"You flew {equation}. Adjust it and launch again.","explainG2":"From the start to the moon: rise {rise}, run {run}. That makes m = {m}.","explainG3":"From the gate to the moon: rise {rise}, run {run}. So m = {m}, and the path starts at b = {b}.","tutorialLine1":"Here is the moon. An alien needs a ride!","tutorialLine2":"Rise moves the path up or down. Run moves it across.","tutorialLine3":"Happy with it? Pull the lever.","summaryLines":"Paths you worked out","adultTitle":"For adults","adultChecks":"{goal}. First-launch checks: {hits} of {checks}.","adultNote":"One session is practice, not proof. Only first launches with no hints or extra help are counted.","adultSample":"These are sample questions. They have not been tried with students yet.","pauseTitle":"Paused","resume":"Resume","restart":"Restart planet","restartNote":"Your rescued aliens stay safe.","setSound":"Sound","setMotion":"Less motion","setShortcuts":"Letter and number shortcuts","setSave":"Save my progress on this device","setSaveNote":"Turning this off clears what was saved. No names are ever saved.","on":"On","off":"Off","reset":"Reset progress","resetAsk":"Clear all rescued aliens and start fresh?","resetYes":"Yes, clear it","resetNo":"Keep my aliens","resetDone":"All clear. Ready for a new rescue!","saveFailed":"Saving is not working here. You can still play.","describeFuel":"Moon at distance {distance}. Cells {cells}. In tank: {tank}.","describeFuelResult":"The rocket flew {total}. The moon is at {distance}. {label}","describeG2":"Start at (0, {b}), fixed. Moon at ({moonX}, {moonY}). Rise {rise}, run {run}.","describeG3":"Star gate at ({gateX}, {gateY}). Moon at ({moonX}, {moonY}). Rise {rise}, run {run}, b {b}.","describeLineResult":"The rocket flew {equation}. {label}","loadError":"The puzzles did not load. Check your connection and try again.","tryAgain":"Try again","errTitle":"The puzzle file needs a fix","errIntro":"Nothing is broken. Fix the lines below in content.json, then try again.","errMore":"There are {count} more problems after these.","errJson":"The file could not be read. Look for a missing comma, quote or bracket near line {line}.","errSchema":"This game needs schemaVersion 2. The file says {value}.","errDuplicate":"The id {id} is used more than once. Give each one its own id.","errBand":"Planet {planet}: the band {value} is not in the bands list.","errType":"Planet {planet}: the puzzle type {value} is not one this game knows.","errText":"The text for {key} is missing. Add some words there.","errSetCount":"Set {set} on planet {planet}, step {step}: found {found} puzzles, but it needs {need}.","errSetsMin":"Planet {planet} needs at least two full sets of puzzles.","errPlanetStep":"Puzzle {id}: planet {planet} has no step {step}.","errRange":"Puzzle {id}: {field} is {value}. It must be from {min} to {max}.","errNoGroup":"Puzzle {id}: no group of cells makes {distance}. Change the distance or the cells.","errNoSpare":"Puzzle {id}: all the cells together must make more than {distance}. Add or raise a cell.","errSingle":"Puzzle {id}: one cell is already {distance}. Change that cell so the player has to add.","errTrack":"Puzzle {id}: the cells add up to {total}, but the track ends at {trackMax}. Use smaller cells.","errGroups":"Puzzle {id}: this step needs at least {need} ways to make {distance}. It has {found}.","errGroupSize":"Puzzle {id}: the quickest way to make {distance} uses {found} cells. This step needs {min} to {max}.","errTens":"Puzzle {id}: this step needs exactly one cell of 10.","errGrid":"Puzzle {id}: the {target} at ({x}, {y}) is off the grid.","errSlope":"Puzzle {id}: the slope works out as {value}. This step does not use that slope.","errB":"Puzzle {id}: the start works out as b = {value}. This step needs a whole number from {min} to {max}.","errBZero":"Puzzle {id}: b cannot be 0 in this step. Move the points.","errSame":"Puzzle {id}: m and b are both {value}. Make them different.","errGate":"Puzzle {id}: the star gate must be at least {need} to the left of the moon.","errMix":"Set {set} on planet {planet}, step {step}: include at least one {kind} slope.","kindNegative":"negative","kindFraction":"fraction","kindInteger":"whole number"},"bands":[{"id":"elementary","name":"Elementary"},{"id":"middle","name":"Middle"},{"id":"high","name":"High"}],"planets":[{"id":"p1","band":"elementary","name":"Planet Bobbin","puzzleType":"fuel-sum","status":"playable","goals":[{"id":"G1","name":"Making numbers to 20","hint1":"Count the dots on each cell.","nextTip":"Try making a ten first.","example":{"params":{"distance":13,"cells":[8,5]},"lines":["Reach 13 with 8 and 5.","Split the 5 into 2 and 3.","8 and 2 make 10.","10 and 3 make 13."]}}],"steps":[{"step":1,"goal":"G1","count":1,"isCheck":false,"isBoss":false,"support":["dots","track"],"rules":{"distance":[3,5],"cellCount":[3,3],"cellValue":[1,4],"trackMax":20,"tenCells":0,"singleCellAllowed":true,"minCorrectGroups":1,"smallestGroup":[1,3]}},{"step":2,"goal":"G1","count":1,"isCheck":false,"isBoss":false,"support":["dots","track"],"rules":{"distance":[6,9],"cellCount":[4,4],"cellValue":[1,8],"trackMax":20,"tenCells":0,"singleCellAllowed":false,"minCorrectGroups":1,"smallestGroup":[2,4]}},{"step":3,"goal":"G1","count":1,"isCheck":false,"isBoss":false,"support":["tenFrame"],"rules":{"distance":[10,10],"cellCount":[5,5],"cellValue":[1,9],"trackMax":30,"tenCells":0,"singleCellAllowed":false,"minCorrectGroups":2,"smallestGroup":[2,5]}},{"step":4,"goal":"G1","count":2,"isCheck":false,"isBoss":false,"support":[],"rules":{"distance":[11,19],"cellCount":[4,4],"cellValue":[1,9],"trackMax":30,"tenCells":1,"singleCellAllowed":false,"minCorrectGroups":1,"smallestGroup":[2,4]}},{"step":5,"goal":"G1","count":2,"isCheck":true,"isBoss":false,"support":[],"rules":{"distance":[11,20],"cellCount":[5,5],"cellValue":[2,9],"trackMax":30,"tenCells":0,"singleCellAllowed":false,"minCorrectGroups":1,"smallestGroup":[2,3]}},{"step":6,"goal":"G1","count":3,"isCheck":true,"isBoss":true,"support":[],"rules":{"distance":[11,20],"cellCount":[5,5],"cellValue":[2,9],"trackMax":30,"tenCells":0,"singleCellAllowed":false,"minCorrectGroups":1,"smallestGroup":[2,3]}}],"feedback":{"biggest_only":"One big cell needs some help.","all_cells":"That was every cell! Leave some out.","off_by_one":"So close! Just one space away.","other":""}},{"id":"p2","band":"high","name":"Planet Slantara","puzzleType":"line-path","status":"playable","goals":[{"id":"G2","name":"Finding the slope","hint1":"Follow the triangle from your start to the moon. How far up or down? How far across?","nextTip":"Count up or down from the start first, then count across.","example":{"params":{"b":2,"moon":[4,10]},"lines":["Start at (0, 2). The moon is at (4, 10).","From 2 up to 10 is a rise of 8.","From 0 across to 4 is a run of 4.","8 divided by 4 is 2, so m = 2."]}},{"id":"G3","name":"Finding the slope and the start","hint1":"Find the tilt between the two points first.","nextTip":"Find the slope between the two points, then work back to x = 0.","example":{"params":{"gate":[1,5],"moon":[3,9]},"lines":["The gate is at (1, 5). The moon is at (3, 9).","From the gate to the moon: up 4, across 2. So m = 2.","Put the gate into y = 2x + b. That gives 5 = 2 + b.","So b = 3. The path is y = 2x + 3."]}}],"steps":[{"step":1,"goal":"G2","count":1,"isCheck":false,"isBoss":false,"support":["preview"],"rules":{"b":[0,0],"bZeroAllowed":true,"mEqualsBAllowed":true,"slopes":[[2,1],[3,1]],"moonX":[1,3],"moonY":[-10,10],"gateX":null,"minGateToMoon":null,"slopeMix":{"negative":0,"fraction":0,"integer":0}}},{"step":2,"goal":"G2","count":1,"isCheck":false,"isBoss":false,"support":[],"rules":{"b":[1,4],"bZeroAllowed":false,"mEqualsBAllowed":false,"slopes":[[2,1],[3,1]],"moonX":[2,3],"moonY":[-10,10],"gateX":null,"minGateToMoon":null,"slopeMix":{"negative":0,"fraction":0,"integer":0}}},{"step":3,"goal":"G2","count":3,"isCheck":true,"isBoss":false,"support":[],"rules":{"b":[-6,6],"bZeroAllowed":false,"mEqualsBAllowed":false,"slopes":[[2,1],[-2,1],[3,1],[-3,1],[1,2],[-1,2],[1,3],[-1,3],[2,3],[-2,3]],"moonX":[2,9],"moonY":[-10,10],"gateX":null,"minGateToMoon":null,"slopeMix":{"negative":1,"fraction":1,"integer":0}}},{"step":4,"goal":"G3","count":1,"isCheck":false,"isBoss":false,"support":[],"rules":{"b":[-9,9],"bZeroAllowed":false,"mEqualsBAllowed":false,"slopes":[[2,1],[-2,1],[3,1],[-3,1]],"moonX":[2,5],"moonY":[-10,10],"gateX":[0,0],"minGateToMoon":2,"slopeMix":{"negative":0,"fraction":0,"integer":0}}},{"step":5,"goal":"G3","count":1,"isCheck":false,"isBoss":false,"support":[],"rules":{"b":[-8,8],"bZeroAllowed":false,"mEqualsBAllowed":false,"slopes":[[2,1],[-2,1],[3,1],[-3,1]],"moonX":[4,6],"moonY":[-10,10],"gateX":[1,3],"minGateToMoon":1,"slopeMix":{"negative":0,"fraction":0,"integer":0}}},{"step":6,"goal":"G3","count":3,"isCheck":true,"isBoss":true,"support":[],"rules":{"b":[-8,8],"bZeroAllowed":false,"mEqualsBAllowed":false,"slopes":[[2,1],[-2,1],[3,1],[-3,1],[1,2],[-1,2],[1,3],[-1,3],[2,3],[-2,3]],"moonX":[3,10],"moonY":[-10,10],"gateX":[1,4],"minGateToMoon":2,"slopeMix":{"negative":1,"fraction":1,"integer":1}}}],"feedback":{"sign_error":"Good steepness, but it tilts the other way. Check the sign of m.","rise_run_swap":"Rise and run may have traded places. Rise goes up or down. Run goes across.","ignored_b":"That slope would work from (0, 0). Your rocket starts at (0, {b}).","m_b_swap":"m and b may have traded places. b is the start. m is the tilt.","one_point_only":"You reached one point. Now find a path that goes through both.","other":""}},{"id":"p3","band":"elementary","name":"Planet Quillow","status":"coming"},{"id":"p4","band":"middle","name":"Planet Murmble","status":"coming"},{"id":"p5","band":"high","name":"Planet Zanfer","status":"coming"}],"puzzles":[{"id":"p1-a-01","planet":"p1","set":"a","step":1,"params":{"distance":5,"cells":[2,3,3]}},{"id":"p1-a-02","planet":"p1","set":"a","step":2,"params":{"distance":8,"cells":[6,4,5,3]}},{"id":"p1-a-03","planet":"p1","set":"a","step":3,"params":{"distance":10,"cells":[1,5,4,2,6]}},{"id":"p1-a-04","planet":"p1","set":"a","step":4,"params":{"distance":13,"cells":[10,3,2,5]}},{"id":"p1-a-05","planet":"p1","set":"a","step":4,"params":{"distance":16,"cells":[7,4,5,10]}},{"id":"p1-a-06","planet":"p1","set":"a","step":5,"params":{"distance":14,"cells":[8,4,3,9,5]}},{"id":"p1-a-07","planet":"p1","set":"a","step":5,"params":{"distance":18,"cells":[5,4,2,8,9]}},{"id":"p1-a-08","planet":"p1","set":"a","step":6,"params":{"distance":12,"cells":[6,5,3,2,7]}},{"id":"p1-a-09","planet":"p1","set":"a","step":6,"params":{"distance":15,"cells":[7,3,2,8,5]}},{"id":"p1-a-10","planet":"p1","set":"a","step":6,"params":{"distance":19,"cells":[3,9,7,6,5]}},{"id":"p1-b-01","planet":"p1","set":"b","step":1,"params":{"distance":4,"cells":[3,1,3]}},{"id":"p1-b-02","planet":"p1","set":"b","step":2,"params":{"distance":7,"cells":[1,3,4,2]}},{"id":"p1-b-03","planet":"p1","set":"b","step":3,"params":{"distance":10,"cells":[3,5,8,2,7]}},{"id":"p1-b-04","planet":"p1","set":"b","step":4,"params":{"distance":14,"cells":[4,10,8,5]}},{"id":"p1-b-05","planet":"p1","set":"b","step":4,"params":{"distance":18,"cells":[3,6,2,10]}},{"id":"p1-b-06","planet":"p1","set":"b","step":5,"params":{"distance":11,"cells":[3,2,9,5,4]}},{"id":"p1-b-07","planet":"p1","set":"b","step":5,"params":{"distance":17,"cells":[2,6,3,8,5]}},{"id":"p1-b-08","planet":"p1","set":"b","step":6,"params":{"distance":15,"cells":[4,2,6,8,7]}},{"id":"p1-b-09","planet":"p1","set":"b","step":6,"params":{"distance":13,"cells":[4,3,8,2,9]}},{"id":"p1-b-10","planet":"p1","set":"b","step":6,"params":{"distance":20,"cells":[6,4,8,9,3]}},{"id":"p1-c-01","planet":"p1","set":"c","step":1,"params":{"distance":5,"cells":[1,4,3]}},{"id":"p1-c-02","planet":"p1","set":"c","step":2,"params":{"distance":9,"cells":[7,2,1,3]}},{"id":"p1-c-03","planet":"p1","set":"c","step":3,"params":{"distance":10,"cells":[5,2,7,6,3]}},{"id":"p1-c-04","planet":"p1","set":"c","step":4,"params":{"distance":12,"cells":[4,3,2,10]}},{"id":"p1-c-05","planet":"p1","set":"c","step":4,"params":{"distance":17,"cells":[10,3,8,6]}},{"id":"p1-c-06","planet":"p1","set":"c","step":5,"params":{"distance":13,"cells":[5,4,3,6,7]}},{"id":"p1-c-07","planet":"p1","set":"c","step":5,"params":{"distance":19,"cells":[4,6,7,2,8]}},{"id":"p1-c-08","planet":"p1","set":"c","step":6,"params":{"distance":16,"cells":[2,9,4,7,8]}},{"id":"p1-c-09","planet":"p1","set":"c","step":6,"params":{"distance":14,"cells":[7,6,5,8,3]}},{"id":"p1-c-10","planet":"p1","set":"c","step":6,"params":{"distance":18,"cells":[5,7,6,3,4]}},{"id":"p2-a-01","planet":"p2","set":"a","step":1,"params":{"b":0,"moon":[3,6]}},{"id":"p2-a-02","planet":"p2","set":"a","step":2,"params":{"b":1,"moon":[2,5]}},{"id":"p2-a-03","planet":"p2","set":"a","step":3,"params":{"b":4,"moon":[3,-2]}},{"id":"p2-a-04","planet":"p2","set":"a","step":3,"params":{"b":-6,"moon":[2,-5]}},{"id":"p2-a-05","planet":"p2","set":"a","step":3,"params":{"b":-5,"moon":[9,-8]}},{"id":"p2-a-06","planet":"p2","set":"a","step":4,"params":{"gate":[0,-8],"moon":[4,4]}},{"id":"p2-a-07","planet":"p2","set":"a","step":5,"params":{"gate":[2,1],"moon":[5,7]}},{"id":"p2-a-08","planet":"p2","set":"a","step":6,"params":{"gate":[4,1],"moon":[6,5]}},{"id":"p2-a-09","planet":"p2","set":"a","step":6,"params":{"gate":[2,-6],"moon":[8,-9]}},{"id":"p2-a-10","planet":"p2","set":"a","step":6,"params":{"gate":[3,-1],"moon":[9,1]}},{"id":"p2-b-01","planet":"p2","set":"b","step":1,"params":{"b":0,"moon":[2,6]}},{"id":"p2-b-02","planet":"p2","set":"b","step":2,"params":{"b":1,"moon":[2,7]}},{"id":"p2-b-03","planet":"p2","set":"b","step":3,"params":{"b":-6,"moon":[5,9]}},{"id":"p2-b-04","planet":"p2","set":"b","step":3,"params":{"b":-2,"moon":[4,-4]}},{"id":"p2-b-05","planet":"p2","set":"b","step":3,"params":{"b":-5,"moon":[6,-1]}},{"id":"p2-b-06","planet":"p2","set":"b","step":4,"params":{"gate":[0,9],"moon":[3,3]}},{"id":"p2-b-07","planet":"p2","set":"b","step":5,"params":{"gate":[3,-1],"moon":[6,-10]}},{"id":"p2-b-08","planet":"p2","set":"b","step":6,"params":{"gate":[2,-2],"moon":[4,-8]}},{"id":"p2-b-09","planet":"p2","set":"b","step":6,"params":{"gate":[3,7],"moon":[6,9]}},{"id":"p2-b-10","planet":"p2","set":"b","step":6,"params":{"gate":[3,0],"moon":[9,-2]}},{"id":"p2-c-01","planet":"p2","set":"c","step":1,"params":{"b":0,"moon":[2,4]}},{"id":"p2-c-02","planet":"p2","set":"c","step":2,"params":{"b":4,"moon":[2,8]}},{"id":"p2-c-03","planet":"p2","set":"c","step":3,"params":{"b":-4,"moon":[2,-10]}},{"id":"p2-c-04","planet":"p2","set":"c","step":3,"params":{"b":-3,"moon":[6,-1]}},{"id":"p2-c-05","planet":"p2","set":"c","step":3,"params":{"b":6,"moon":[3,4]}},{"id":"p2-c-06","planet":"p2","set":"c","step":4,"params":{"gate":[0,-9],"moon":[2,-5]}},{"id":"p2-c-07","planet":"p2","set":"c","step":5,"params":{"gate":[3,1],"moon":[6,-5]}},{"id":"p2-c-08","planet":"p2","set":"c","step":6,"params":{"gate":[2,1],"moon":[4,7]}},{"id":"p2-c-09","planet":"p2","set":"c","step":6,"params":{"gate":[2,6],"moon":[10,10]}},{"id":"p2-c-10","planet":"p2","set":"c","step":6,"params":{"gate":[3,-5],"moon":[6,-7]}},{"id":"p2-d-01","planet":"p2","set":"d","step":1,"params":{"b":0,"moon":[3,9]}},{"id":"p2-d-02","planet":"p2","set":"d","step":2,"params":{"b":4,"moon":[2,10]}},{"id":"p2-d-03","planet":"p2","set":"d","step":3,"params":{"b":-4,"moon":[5,6]}},{"id":"p2-d-04","planet":"p2","set":"d","step":3,"params":{"b":-4,"moon":[6,-6]}},{"id":"p2-d-05","planet":"p2","set":"d","step":3,"params":{"b":1,"moon":[8,5]}},{"id":"p2-d-06","planet":"p2","set":"d","step":4,"params":{"gate":[0,2],"moon":[2,-4]}},{"id":"p2-d-07","planet":"p2","set":"d","step":5,"params":{"gate":[2,-1],"moon":[4,5]}},{"id":"p2-d-08","planet":"p2","set":"d","step":6,"params":{"gate":[3,2],"moon":[5,-2]}},{"id":"p2-d-09","planet":"p2","set":"d","step":6,"params":{"gate":[4,4],"moon":[10,1]}},{"id":"p2-d-10","planet":"p2","set":"d","step":6,"params":{"gate":[3,-5],"moon":[6,-3]}}]}</script>
+<script type="application/json" id="rr-content">{"schemaVersion":2,"contentVersion":"sample-1","isSample":true,"triedWithStudents":false,"locale":"en","ui":{"gapPathAbove":"Your path is {gap} above the {target}.","gapPathBelow":"Your path is {gap} below the {target}.","targetMoon":"moon","targetGate":"star gate","stepNow":"{name} {value}","stepMax":"{name} is {value}, the most","stepMin":"{name} is {value}, the least","startFixed":"Start b: {b}, fixed","cellIn":"Cell {cell} in tank","cellOut":"Cell {cell} in bin","flightLog":"Your flights","bossGo":"Let's go!","baseNext":"{count} more to the next building","baseFull":"Every building is up!","adultRepeat":"{goal}. These puzzles were repeats, so they are not counted.","title":"Rocket Rescue","tagline":"Set it. Launch it. Save the aliens!","sampleLabel":"Sample questions","play":"Play","playPlanet":"Play {planet}","comingLater":"Coming later","comingLaterPlanet":"{planet}, coming later","map":"Star map","base":"Moon base","settings":"Settings","close":"Close","back":"Back","next":"Next","soundOn":"Sound on","soundOff":"Sound off","readAloud":"Read aloud","stopReading":"Stop reading","pause":"Pause","launch":"Launch","launching":"Off we go!","leverNeedsChange":"Change something, then launch.","hint":"Hint","hintOffer":"Hint?","hintNext":"Next step","hintClose":"Back to my puzzle","hintExampleTitle":"Here is a different one","tryAnother":"Try another","tryAnotherNote":"A new puzzle to save this alien","showMe":"Show me how","replayDemo":"Show me again","skipDemo":"Skip","rescueCount":"Aliens rescued: {count}","progress":"Puzzle {number} of {total}","combo":"Star links: {count}","combo1":"Sparks!","combo2":"Star trail!","combo3":"Rainbow trail!","promptFuel":"Fuel the rocket to reach {distance}.","binLabel":"Fuel cells","tankLabel":"Fuel tank","tankEmpty":"empty","loadCell":"Load {cell}","removeCell":"Take out {cell}","cellFirst":"{value}, first","cellSecond":"{value}, second","cellThird":"{value}, third","gapShort":"{gap} short","gapOver":"{gap} too far","sumLine":"{sum} = {total}","hitFuel":"You did it! {sum} = {distance}","missFuel":"{sum} = {total}. Change it and relaunch.","countOn":"Start at {first}. Count on.","demoFuel1":"Tap cells to fill the tank.","demoFuel2":"Pull the lever.","demoFuel3":"Two and one make three!","bossIntro":"Hugsby wants company. Free three aliens!","bossHit1":"One alien free!","bossHit2":"Two aliens free!","bossHit3":"All free! Hugsby lets go!","bossMiss":"Hee hee! That tickled. Try again!","bossInvite":"Hugsby, come live with us!","bossLamps":"Lamps lit: {count} of 3","bossName":"Hugsby the octopus","summaryTitle":"Everyone is safe!","summaryStars":"First-launch stars: {count}","summarySums":"Look what you worked out","summaryTip":"Next time","replay":"Play again","goBase":"Visit the base","goMap":"Back to the stars","baseEmpty":"Rescue an alien to start building.","baseCount":"Living here: {count}","baseNew":"New building!","baseHugsby":"Hugsby lives here too!","stepUpRise":"Rise plus 1","stepDownRise":"Rise minus 1","stepUpRun":"Run plus 1","stepDownRun":"Run minus 1","stepUpB":"b plus 1","stepDownB":"b minus 1","rise":"Rise","run":"Run","b":"Start, b","slope":"Slope, m","fixed":"fixed","start":"Start","moon":"Moon","gate":"Star gate","promptG2":"Your start is fixed at (0, {b}). Set the slope to reach the moon at ({moonX}, {moonY}).","promptG3":"Fly through the star gate at ({gateX}, {gateY}), then reach the moon at ({moonX}, {moonY}).","gapAbove":"{gap} above","gapBelow":"{gap} below","gapAt":"{target}: {label}","gateLit":"Gate reached","gateMissed":"Gate missed","moonHit":"Moon reached","needUp":"The path needs to go up.","needDown":"The path needs to go down.","ghost":"Launch {number}: {equation}","hitLine":"You did it! {equation}","missLine":"You flew {equation}. Adjust it and launch again.","explainG2":"From the start to the moon: rise {rise}, run {run}. That makes m = {m}.","explainG3":"From the gate to the moon: rise {rise}, run {run}. So m = {m}, and the path starts at b = {b}.","tutorialLine1":"Here is the moon. An alien needs a ride!","tutorialLine2":"Rise moves the path up or down. Run moves it across.","tutorialLine3":"Happy with it? Pull the lever.","summaryLines":"Paths you worked out","adultTitle":"For adults","adultChecks":"{goal}. First-launch checks: {hits} of {checks}.","adultNote":"One session is practice, not proof. Only first launches with no hints or extra help are counted.","adultSample":"These are sample questions.","adultUntested":"These questions have not been tried with students yet.","pauseTitle":"Paused","resume":"Resume","restart":"Restart planet","restartNote":"Your rescued aliens stay safe.","setSound":"Sound","setMotion":"Less motion","setShortcuts":"Letter and number shortcuts","setSave":"Save my progress on this device","setSaveNote":"Turning this off clears what was saved. Only this choice is remembered. No names are ever saved.","on":"On","off":"Off","reset":"Reset progress","resetAsk":"Clear all rescued aliens and start fresh?","resetYes":"Yes, clear it","resetNo":"Keep my aliens","resetDone":"All clear. Ready for a new rescue!","saveFailed":"Saving is not working here. You can still play.","describeFuel":"Moon at distance {distance}. Cells {cells}. In tank: {tank}.","describeFuelResult":"The rocket flew {total}. The moon is at {distance}. {label}","describeG2":"Start at (0, {b}), fixed. Moon at ({moonX}, {moonY}). Rise {rise}, run {run}.","describeG3":"Star gate at ({gateX}, {gateY}). Moon at ({moonX}, {moonY}). Rise {rise}, run {run}, b {b}.","describeLineResult":"The rocket flew {equation}. {label}","loading":"Loading the puzzles...","loadError":"The puzzles did not load. Check your connection and try again.","tryAgain":"Try again","errTitle":"The puzzle file needs a fix","errIntro":"Nothing is broken. Fix the lines below in content.json, then try again.","errMore":"There are {count} more problems after these.","errJson":"The file could not be read. Look for a missing comma, quote or bracket near line {line}.","errSchema":"This game needs schemaVersion 2. The file says {value}.","errDuplicate":"The id {id} is used more than once. Give each one its own id.","errBand":"Planet {planet}: the band {value} is not in the bands list.","errType":"Planet {planet}: the puzzle type {value} is not one this game knows.","errText":"The text for {key} is missing. Add some words there.","errSetCount":"Set {set} on planet {planet}, step {step}: found {found} puzzles, but it needs {need}.","errSetsMin":"Planet {planet} needs at least two full sets of puzzles.","errPlanetStep":"Puzzle {id}: planet {planet} has no step {step}.","errRange":"Puzzle {id}: {field} is {value}. It must be from {min} to {max}.","errNoGroup":"Puzzle {id}: no group of cells makes {distance}. Change the distance or the cells.","errNoSpare":"Puzzle {id}: all the cells together must make more than {distance}. Add or raise a cell.","errSingle":"Puzzle {id}: one cell is already {distance}. Change that cell so the player has to add.","errTrack":"Puzzle {id}: the cells add up to {total}, but the track ends at {trackMax}. Use smaller cells.","errGroups":"Puzzle {id}: this step needs at least {need} ways to make {distance}. It has {found}.","errGroupSize":"Puzzle {id}: the quickest way to make {distance} uses {found} cells. This step needs {min} to {max}.","errTens":"Puzzle {id}: this step needs exactly one cell of 10.","errGrid":"Puzzle {id}: the {target} at ({x}, {y}) is off the grid.","errSlope":"Puzzle {id}: the slope works out as {value}. This step does not use that slope.","errB":"Puzzle {id}: the start works out as b = {value}. This step needs a whole number from {min} to {max}.","errBZero":"Puzzle {id}: b cannot be 0 in this step. Move the points.","errSame":"Puzzle {id}: m and b are both {value}. Make them different.","errGate":"Puzzle {id}: the star gate must be at least {need} to the left of the moon.","errMix":"Set {set} on planet {planet}, step {step}: include at least one {kind} slope.","errOdd":"Part of the file is not in the shape this game expects. Compare it with your spare copy.","errNeed":"{key} needs {want}. The file has {value}.","errWantList":"a list in square brackets [ ]","errWantGroup":"a group in curly brackets { }","errWantYesNo":"true or false, without quotes","errWantWhole":"a whole number from {min} to {max}, without quotes","errWantPair":"two whole numbers in square brackets, smaller first, from {min} to {max}","errWantNull":"null, or two whole numbers in square brackets, smaller first, from {min} to {max}","errWantOne":"one of these: {list}","errWantWords":"words in quotes. They can be empty","errWantSlope":"slopes such as [2, 1], with rise from -9 to 9 and run from 1 to 9","errWantPlayable":"at least one planet with the status playable","errValueMissing":"nothing there","errValueList":"a list","errValueGroup":"a group","errId":"{key}: the id {value} will not work. Use only letters, numbers, - and _.","errWhole":"Puzzle {id}: {field} is {value}. It must be a whole number, without quotes.","errPoint":"Puzzle {id}: {field} needs two whole numbers in square brackets, such as [3, 6]. The file has {value}.","errExtra":"Puzzle {id}: take out {field}. This step does not use it.","errAlike":"Puzzle {id}: use the same number on at most three cells.","errExample":"Puzzle {id}: the example needs two cells that add up to the distance. They make {total}, and the distance is {distance}.","errBoss":"Planet {planet}: the boss steps need 3 puzzles in all, or none. They have {found}.","kindNegative":"negative","kindFraction":"fraction","kindInteger":"whole number"},"bands":[{"id":"elementary","name":"Elementary"},{"id":"middle","name":"Middle"},{"id":"high","name":"High"}],"planets":[{"id":"p1","band":"elementary","name":"Planet Bobbin","puzzleType":"fuel-sum","status":"playable","goals":[{"id":"G1","name":"Making numbers to 20","hint1":"Count the dots on each cell.","nextTip":"Try making a ten first.","example":{"params":{"distance":13,"cells":[8,5]},"lines":["Reach 13 with 8 and 5.","Split the 5 into 2 and 3.","8 and 2 make 10.","10 and 3 make 13."]}}],"steps":[{"step":1,"goal":"G1","count":1,"isCheck":false,"isBoss":false,"support":["dots","track"],"rules":{"distance":[3,5],"cellCount":[3,3],"cellValue":[1,4],"trackMax":20,"tenCells":0,"singleCellAllowed":true,"minCorrectGroups":1,"smallestGroup":[1,3]}},{"step":2,"goal":"G1","count":1,"isCheck":false,"isBoss":false,"support":["dots","track"],"rules":{"distance":[6,9],"cellCount":[4,4],"cellValue":[1,8],"trackMax":20,"tenCells":0,"singleCellAllowed":false,"minCorrectGroups":1,"smallestGroup":[2,4]}},{"step":3,"goal":"G1","count":1,"isCheck":false,"isBoss":false,"support":["tenFrame"],"rules":{"distance":[10,10],"cellCount":[5,5],"cellValue":[1,9],"trackMax":30,"tenCells":0,"singleCellAllowed":false,"minCorrectGroups":2,"smallestGroup":[2,5]}},{"step":4,"goal":"G1","count":2,"isCheck":false,"isBoss":false,"support":[],"rules":{"distance":[11,19],"cellCount":[4,4],"cellValue":[1,9],"trackMax":30,"tenCells":1,"singleCellAllowed":false,"minCorrectGroups":1,"smallestGroup":[2,4]}},{"step":5,"goal":"G1","count":2,"isCheck":true,"isBoss":false,"support":[],"rules":{"distance":[11,20],"cellCount":[5,5],"cellValue":[2,9],"trackMax":30,"tenCells":0,"singleCellAllowed":false,"minCorrectGroups":1,"smallestGroup":[2,3]}},{"step":6,"goal":"G1","count":3,"isCheck":true,"isBoss":true,"support":[],"rules":{"distance":[11,20],"cellCount":[5,5],"cellValue":[2,9],"trackMax":30,"tenCells":0,"singleCellAllowed":false,"minCorrectGroups":1,"smallestGroup":[2,3]}}],"feedback":{"biggest_only":"One big cell needs some help.","all_cells":"That was every cell! Leave some out.","off_by_one":"So close! Just one space away.","other":""}},{"id":"p2","band":"high","name":"Planet Slantara","puzzleType":"line-path","status":"playable","goals":[{"id":"G2","name":"Finding the slope","hint1":"Follow the triangle from your start to the moon. How far up or down? How far across?","nextTip":"Count up or down from the start first, then count across.","example":{"params":{"b":2,"moon":[4,10]},"lines":["Start at (0, 2). The moon is at (4, 10).","From 2 up to 10 is a rise of 8.","From 0 across to 4 is a run of 4.","8 divided by 4 is 2, so m = 2."]}},{"id":"G3","name":"Finding the slope and the start","hint1":"Find the tilt between the two points first.","nextTip":"Find the slope between the two points, then work back to x = 0.","example":{"params":{"gate":[1,5],"moon":[3,9]},"lines":["The gate is at (1, 5). The moon is at (3, 9).","From the gate to the moon: up 4, across 2. So m = 2.","Put the gate into y = 2x + b. That gives 5 = 2 + b.","So b = 3. The path is y = 2x + 3."]}}],"steps":[{"step":1,"goal":"G2","count":1,"isCheck":false,"isBoss":false,"support":["preview"],"rules":{"b":[0,0],"bZeroAllowed":true,"mEqualsBAllowed":true,"slopes":[[2,1],[3,1]],"moonX":[1,3],"moonY":[-10,10],"gateX":null,"minGateToMoon":null,"slopeMix":{"negative":0,"fraction":0,"integer":0}}},{"step":2,"goal":"G2","count":1,"isCheck":false,"isBoss":false,"support":[],"rules":{"b":[1,4],"bZeroAllowed":false,"mEqualsBAllowed":false,"slopes":[[2,1],[3,1]],"moonX":[2,3],"moonY":[-10,10],"gateX":null,"minGateToMoon":null,"slopeMix":{"negative":0,"fraction":0,"integer":0}}},{"step":3,"goal":"G2","count":3,"isCheck":true,"isBoss":false,"support":[],"rules":{"b":[-6,6],"bZeroAllowed":false,"mEqualsBAllowed":false,"slopes":[[2,1],[-2,1],[3,1],[-3,1],[1,2],[-1,2],[1,3],[-1,3],[2,3],[-2,3]],"moonX":[2,9],"moonY":[-10,10],"gateX":null,"minGateToMoon":null,"slopeMix":{"negative":1,"fraction":1,"integer":0}}},{"step":4,"goal":"G3","count":1,"isCheck":false,"isBoss":false,"support":[],"rules":{"b":[-9,9],"bZeroAllowed":false,"mEqualsBAllowed":false,"slopes":[[2,1],[-2,1],[3,1],[-3,1]],"moonX":[2,5],"moonY":[-10,10],"gateX":[0,0],"minGateToMoon":2,"slopeMix":{"negative":0,"fraction":0,"integer":0}}},{"step":5,"goal":"G3","count":1,"isCheck":false,"isBoss":false,"support":[],"rules":{"b":[-8,8],"bZeroAllowed":false,"mEqualsBAllowed":false,"slopes":[[2,1],[-2,1],[3,1],[-3,1]],"moonX":[4,6],"moonY":[-10,10],"gateX":[1,3],"minGateToMoon":1,"slopeMix":{"negative":0,"fraction":0,"integer":0}}},{"step":6,"goal":"G3","count":3,"isCheck":true,"isBoss":true,"support":[],"rules":{"b":[-8,8],"bZeroAllowed":false,"mEqualsBAllowed":false,"slopes":[[2,1],[-2,1],[3,1],[-3,1],[1,2],[-1,2],[1,3],[-1,3],[2,3],[-2,3]],"moonX":[3,10],"moonY":[-10,10],"gateX":[1,4],"minGateToMoon":2,"slopeMix":{"negative":1,"fraction":1,"integer":1}}}],"feedback":{"sign_error":"Good steepness, but it tilts the other way. Check the sign of m.","rise_run_swap":"Rise and run may have traded places. Rise goes up or down. Run goes across.","ignored_b":"That slope would work from (0, 0). Your rocket starts at (0, {b}).","m_b_swap":"m and b may have traded places. b is the start. m is the tilt.","one_point_only":"You reached one point. Now find a path that goes through both.","other":""}},{"id":"p3","band":"elementary","name":"Planet Quillow","status":"coming"},{"id":"p4","band":"middle","name":"Planet Murmble","status":"coming"},{"id":"p5","band":"high","name":"Planet Zanfer","status":"coming"}],"puzzles":[{"id":"p1-a-01","planet":"p1","set":"a","step":1,"params":{"distance":5,"cells":[2,3,3]}},{"id":"p1-a-02","planet":"p1","set":"a","step":2,"params":{"distance":8,"cells":[6,4,5,3]}},{"id":"p1-a-03","planet":"p1","set":"a","step":3,"params":{"distance":10,"cells":[1,5,4,2,6]}},{"id":"p1-a-04","planet":"p1","set":"a","step":4,"params":{"distance":13,"cells":[10,3,2,5]}},{"id":"p1-a-05","planet":"p1","set":"a","step":4,"params":{"distance":16,"cells":[7,4,5,10]}},{"id":"p1-a-06","planet":"p1","set":"a","step":5,"params":{"distance":14,"cells":[8,4,3,9,5]}},{"id":"p1-a-07","planet":"p1","set":"a","step":5,"params":{"distance":18,"cells":[5,4,2,8,9]}},{"id":"p1-a-08","planet":"p1","set":"a","step":6,"params":{"distance":12,"cells":[6,5,3,2,7]}},{"id":"p1-a-09","planet":"p1","set":"a","step":6,"params":{"distance":15,"cells":[7,3,2,8,5]}},{"id":"p1-a-10","planet":"p1","set":"a","step":6,"params":{"distance":19,"cells":[3,9,7,6,5]}},{"id":"p1-b-01","planet":"p1","set":"b","step":1,"params":{"distance":4,"cells":[3,1,3]}},{"id":"p1-b-02","planet":"p1","set":"b","step":2,"params":{"distance":7,"cells":[1,3,4,2]}},{"id":"p1-b-03","planet":"p1","set":"b","step":3,"params":{"distance":10,"cells":[3,5,8,2,7]}},{"id":"p1-b-04","planet":"p1","set":"b","step":4,"params":{"distance":14,"cells":[4,10,8,5]}},{"id":"p1-b-05","planet":"p1","set":"b","step":4,"params":{"distance":18,"cells":[3,6,2,10]}},{"id":"p1-b-06","planet":"p1","set":"b","step":5,"params":{"distance":11,"cells":[3,2,9,5,4]}},{"id":"p1-b-07","planet":"p1","set":"b","step":5,"params":{"distance":17,"cells":[2,6,3,8,5]}},{"id":"p1-b-08","planet":"p1","set":"b","step":6,"params":{"distance":15,"cells":[4,2,6,8,7]}},{"id":"p1-b-09","planet":"p1","set":"b","step":6,"params":{"distance":13,"cells":[4,3,8,2,9]}},{"id":"p1-b-10","planet":"p1","set":"b","step":6,"params":{"distance":20,"cells":[6,4,8,9,3]}},{"id":"p1-c-01","planet":"p1","set":"c","step":1,"params":{"distance":5,"cells":[1,4,3]}},{"id":"p1-c-02","planet":"p1","set":"c","step":2,"params":{"distance":9,"cells":[7,2,1,3]}},{"id":"p1-c-03","planet":"p1","set":"c","step":3,"params":{"distance":10,"cells":[5,2,7,6,3]}},{"id":"p1-c-04","planet":"p1","set":"c","step":4,"params":{"distance":12,"cells":[4,3,2,10]}},{"id":"p1-c-05","planet":"p1","set":"c","step":4,"params":{"distance":17,"cells":[10,3,8,6]}},{"id":"p1-c-06","planet":"p1","set":"c","step":5,"params":{"distance":13,"cells":[5,4,3,6,7]}},{"id":"p1-c-07","planet":"p1","set":"c","step":5,"params":{"distance":19,"cells":[4,6,7,2,8]}},{"id":"p1-c-08","planet":"p1","set":"c","step":6,"params":{"distance":16,"cells":[2,9,4,7,8]}},{"id":"p1-c-09","planet":"p1","set":"c","step":6,"params":{"distance":14,"cells":[7,6,5,8,3]}},{"id":"p1-c-10","planet":"p1","set":"c","step":6,"params":{"distance":18,"cells":[5,7,6,3,4]}},{"id":"p2-a-01","planet":"p2","set":"a","step":1,"params":{"b":0,"moon":[3,6]}},{"id":"p2-a-02","planet":"p2","set":"a","step":2,"params":{"b":1,"moon":[2,5]}},{"id":"p2-a-03","planet":"p2","set":"a","step":3,"params":{"b":4,"moon":[3,-2]}},{"id":"p2-a-04","planet":"p2","set":"a","step":3,"params":{"b":-6,"moon":[2,-5]}},{"id":"p2-a-05","planet":"p2","set":"a","step":3,"params":{"b":-5,"moon":[9,-8]}},{"id":"p2-a-06","planet":"p2","set":"a","step":4,"params":{"gate":[0,-8],"moon":[4,4]}},{"id":"p2-a-07","planet":"p2","set":"a","step":5,"params":{"gate":[2,1],"moon":[5,7]}},{"id":"p2-a-08","planet":"p2","set":"a","step":6,"params":{"gate":[4,1],"moon":[6,5]}},{"id":"p2-a-09","planet":"p2","set":"a","step":6,"params":{"gate":[2,-6],"moon":[8,-9]}},{"id":"p2-a-10","planet":"p2","set":"a","step":6,"params":{"gate":[3,-1],"moon":[9,1]}},{"id":"p2-b-01","planet":"p2","set":"b","step":1,"params":{"b":0,"moon":[2,6]}},{"id":"p2-b-02","planet":"p2","set":"b","step":2,"params":{"b":1,"moon":[2,7]}},{"id":"p2-b-03","planet":"p2","set":"b","step":3,"params":{"b":-6,"moon":[5,9]}},{"id":"p2-b-04","planet":"p2","set":"b","step":3,"params":{"b":-2,"moon":[4,-4]}},{"id":"p2-b-05","planet":"p2","set":"b","step":3,"params":{"b":-5,"moon":[6,-1]}},{"id":"p2-b-06","planet":"p2","set":"b","step":4,"params":{"gate":[0,9],"moon":[3,3]}},{"id":"p2-b-07","planet":"p2","set":"b","step":5,"params":{"gate":[3,-1],"moon":[6,-10]}},{"id":"p2-b-08","planet":"p2","set":"b","step":6,"params":{"gate":[2,-2],"moon":[4,-8]}},{"id":"p2-b-09","planet":"p2","set":"b","step":6,"params":{"gate":[3,7],"moon":[6,9]}},{"id":"p2-b-10","planet":"p2","set":"b","step":6,"params":{"gate":[3,0],"moon":[9,-2]}},{"id":"p2-c-01","planet":"p2","set":"c","step":1,"params":{"b":0,"moon":[2,4]}},{"id":"p2-c-02","planet":"p2","set":"c","step":2,"params":{"b":4,"moon":[2,8]}},{"id":"p2-c-03","planet":"p2","set":"c","step":3,"params":{"b":-4,"moon":[2,-10]}},{"id":"p2-c-04","planet":"p2","set":"c","step":3,"params":{"b":-3,"moon":[6,-1]}},{"id":"p2-c-05","planet":"p2","set":"c","step":3,"params":{"b":6,"moon":[3,4]}},{"id":"p2-c-06","planet":"p2","set":"c","step":4,"params":{"gate":[0,-9],"moon":[2,-5]}},{"id":"p2-c-07","planet":"p2","set":"c","step":5,"params":{"gate":[3,1],"moon":[6,-5]}},{"id":"p2-c-08","planet":"p2","set":"c","step":6,"params":{"gate":[2,1],"moon":[4,7]}},{"id":"p2-c-09","planet":"p2","set":"c","step":6,"params":{"gate":[2,6],"moon":[10,10]}},{"id":"p2-c-10","planet":"p2","set":"c","step":6,"params":{"gate":[3,-5],"moon":[6,-7]}},{"id":"p2-d-01","planet":"p2","set":"d","step":1,"params":{"b":0,"moon":[3,9]}},{"id":"p2-d-02","planet":"p2","set":"d","step":2,"params":{"b":4,"moon":[2,10]}},{"id":"p2-d-03","planet":"p2","set":"d","step":3,"params":{"b":-4,"moon":[5,6]}},{"id":"p2-d-04","planet":"p2","set":"d","step":3,"params":{"b":-4,"moon":[6,-6]}},{"id":"p2-d-05","planet":"p2","set":"d","step":3,"params":{"b":1,"moon":[8,5]}},{"id":"p2-d-06","planet":"p2","set":"d","step":4,"params":{"gate":[0,2],"moon":[2,-4]}},{"id":"p2-d-07","planet":"p2","set":"d","step":5,"params":{"gate":[2,-1],"moon":[4,5]}},{"id":"p2-d-08","planet":"p2","set":"d","step":6,"params":{"gate":[3,2],"moon":[5,-2]}},{"id":"p2-d-09","planet":"p2","set":"d","step":6,"params":{"gate":[4,4],"moon":[10,1]}},{"id":"p2-d-10","planet":"p2","set":"d","step":6,"params":{"gate":[3,-5],"moon":[6,-3]}}]}</script>
 <script>RR.start();</script>
 </body>
 </html>

@@ -69,7 +69,7 @@
   }
   // the nearest earlier step that is not a check, with a puzzle from the next set
   function easier(step) {
-    const steps = run.P.steps.filter(s => !s.isCheck), below = steps.filter(s => s.step < step), order = (below.length ? below.reverse() : [steps[0]]).concat(steps);
+    const steps = run.P.steps.filter(s => !s.isCheck), below = steps.filter(s => s.step < step), order = (below.length ? below.reverse() : steps.slice(0, 1)).concat(steps);
     for (const s of order) { const k = run.spare.findIndex(z => z.step === s.step); if (k >= 0) return run.spare.splice(k, 1)[0]; }
     return null;
   }
@@ -157,7 +157,8 @@
       if (firstTry) { run.combo++; run.stars++; } paintCombo(); if (firstTry) comboEl.classList.add('bump');
       if (!item.isCheck && !item.extra) run.missRow = firstTry ? 0 : run.missRow + 1;
       run.cleanRow = firstTry && !st.hint ? run.cleanRow + 1 : 0; RR.store.save();
-      const lines = H.report(r, '', null); lines.unshift(h('span.sr', null, RR.spoken(T.hitText(params, r)))); const big = lines.find(e => e.classList && e.classList.contains('rep-line')); if (big && run.combo) big.append(h('span.combo-say', null, RR.art('star-link'), firstTry ? t('combo' + Math.min(3, run.combo)) : t('combo', { count: run.combo })));
+      const lines = H.report(r, '', null); lines.unshift(h('span.sr', null, RR.spoken(T.hitText(params, r)))); const big = lines.find(e => e.classList && e.classList.contains('rep-line')); if (big) big.querySelector('.big-sum').setAttribute('aria-hidden', 'true'); // the hidden line above already says it
+      if (big && run.combo) big.append(h('span.combo-say', null, RR.art('star-link'), firstTry ? t('combo' + Math.min(3, run.combo)) : t('combo', { count: run.combo })));
       if (boss) { run.freed++; strip.react('hit', run.freed); RR.sound.play('pop'); lamps.replaceChildren(RR.boss.lamps(run.freed)); lines.push(h('p.boss-line', null, t('bossHit' + run.freed))); }
       setReport('hit', lines); comp.classList.add('hit'); const ca = comp.querySelector('.comp-art svg'); if (ca) ca.setAttribute('class', 'art is-happy');
       paintLever(); lever.hidden = true; hintBtn.hidden = true; other.hidden = true; tip.hidden = true; next.hidden = false; st.ready = performance.now() + 350; facts.textContent = RR.spoken(T.describe(params, null, r));
@@ -192,7 +193,7 @@
     }
     function readAloud() {
       if (RR.speech.active) return RR.speech.stop();
-      const bits = [prompt, report].map(e => [...e.querySelectorAll('p,b.big-sum,.gap-chip,li')].filter(q => !q.closest('ol[aria-hidden]')).map(q => { const sr = q.querySelector('.sr'); return sr ? sr.textContent : q.textContent; }).join('. ')).join('. '); RR.speech.say(bits || facts.textContent);
+      const bits = [prompt, report].map(e => [...e.querySelectorAll('p,b.big-sum,.gap-chip,li')].filter(q => !q.closest('ol[aria-hidden]')).map(q => { const sr = q.querySelector('.sr'), n = q.querySelector('.coach-n'); return sr ? sr.textContent : n ? q.textContent.slice(n.textContent.length) : q.textContent; }).filter(Boolean).join('. ')).filter(Boolean).join('. ').replace(/([.!?])\. /g, '$1 '); RR.speech.say(bits || facts.textContent);
     }
     const paintRead = () => { readBtn.hidden = !RR.speech.available(); readBtn.classList.toggle('on', RR.speech.active); const l = t(RR.speech.active ? 'stopReading' : 'readAloud'); readBtn.setAttribute('aria-label', l); readBtn.title = l; };
     RR.speech.onchange = paintRead; paintRead();
@@ -235,7 +236,7 @@
     const r = run; show('summary', host => {
       const clock = RR.makeClock(), h1 = h('h1', null, t('summaryTitle')), line = r.T.type === 'line-path';
       const picks = [...new Map(r.solved.slice().reverse().map(s => [s.goal, s])).values()]; r.solved.slice().reverse().forEach(s => { if (picks.length < 2 && !picks.includes(s)) picks.push(s); });
-      const adult = h('details.adult', null, h('summary', null, t('adultTitle')), r.P.goals.map(q => { const c = r.checks[q.id] || []; return h('p', null, c.length || !r.repeat[q.id] ? t('adultChecks', { goal: q.name, hits: c.filter(Boolean).length, checks: c.length }) : t('adultRepeat', { goal: q.name })); }), h('p', null, t('adultNote')), C.isSample ? h('p', null, t('adultSample')) : null);
+      const adult = h('details.adult', null, h('summary', null, t('adultTitle')), r.P.goals.map(q => { const c = r.checks[q.id] || []; return h('p', null, c.length || !r.repeat[q.id] ? t('adultChecks', { goal: q.name, hits: c.filter(Boolean).length, checks: c.length }) : t('adultRepeat', { goal: q.name })); }), h('p', null, t('adultNote')), C.isSample ? h('p', null, t('adultSample')) : null, C.triedWithStudents === true ? null : h('p', null, t('adultUntested')));
       const el = h('section.screen.summary', null,
         h('div.party', { 'aria-hidden': 'true' }, r.rescued.slice(0, 13).map((a, i) => h('span' + (i % 3 === 1 ? '.flip' : ''), { style: `--dl:${-i * .13}s` }, RR.art('alien-' + a, 'is-happy')))),
         h('div.sum-card', null, h1,
@@ -289,10 +290,11 @@
   function demoDialog(T, onClose) {
     if (document.querySelector('dialog[open]')) return;
     let demo = null, n = 0; const holder = h('div.demo-holder'), cap = h('p.demo-cap', { 'aria-live': 'polite' }), body = h('div.dlg-body.demo', null, holder, cap), again = h('button.btn', { type: 'button', on: { click: () => start() } }, RR.icon('restart'), h('span', null, t('replayDemo'))), ok = h('button.btn.next', { type: 'button', on: { click: () => d.close() } }, RR.icon('play'), h('span', null, t('skipDemo'))), nx = h('button.btn.next', { type: 'button', hidden: true }, h('span', null, t('hintNext')), RR.icon('next'));
-    body.append(h('div.btn-row', null, again, nx, ok)); const d = dialog(t('showMe'), body, () => { n++; if (demo) demo.destroy(); onClose && onClose(); }, 'demo-dlg');
+    const read = RR.speech.available() ? RR.iconButton('read', t('readAloud'), () => RR.speech.say(cap.textContent)) : null;
+    body.append(h('div.btn-row', null, read, again, nx, ok)); const d = dialog(t('showMe'), body, () => { n++; if (demo) demo.destroy(); onClose && onClose(); }, 'demo-dlg');
     async function start() {
       const me = ++n; if (demo) demo.destroy(); holder.replaceChildren(); demo = T.demo(holder, {}); ok.lastChild.textContent = t('skipDemo');
-      for (const s of demo.steps) { cap.textContent = s.text; await s.run(); if (me !== n) return; if (RR.reduced() && s !== demo.steps[demo.steps.length - 1]) { nx.hidden = false; nx.focus(); await new Promise(r => { nx.onclick = r; }); nx.hidden = true; if (me !== n) return; } }
+      for (const s of demo.steps) { RR.speech.stop(); cap.textContent = s.text; await s.run(); if (me !== n) return; if (RR.reduced() && s !== demo.steps[demo.steps.length - 1]) { nx.hidden = false; nx.focus(); await new Promise(r => { nx.onclick = r; }); if (document.activeElement === nx) ok.focus(); nx.hidden = true; if (me !== n) return; } }
       ok.lastChild.textContent = t('play'); if (RR.reduced()) ok.focus();
     }
     ok.focus(); start();
@@ -316,7 +318,9 @@
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (name === 'play' && !document.querySelector('dialog[open]')) settingsDialog(true); else { RR.sound.hold(true); RR.speech.stop(); } } else if (!pausing) RR.sound.hold(!S().settings.sound); });
   document.addEventListener('pointerdown', () => RR.sound.unlock(), { passive: true });
-  let rz; g.addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (play && play.relayout) play.relayout(); else layoutMode(); }); });
+  let rz; const relay = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (play && play.relayout) play.relayout(); else layoutMode(); }); };
+  g.addEventListener('resize', relay);
+  if (g.ResizeObserver) { const rem = h('div', { 'aria-hidden': 'true', style: 'position:absolute;top:0;left:0;width:1rem;height:0;visibility:hidden' }); document.body.append(rem); new ResizeObserver(relay).observe(rem); } // text size can change without a window resize
 
   /* ---------- loading ---------- */
   function problem(title, lines) {
@@ -324,13 +328,15 @@
     app.replaceChildren(h('section.screen.error', null, h('div.sum-card', null, h1, lines.length ? h('p', null, t('errIntro')) : null, lines.length ? h('ul', null, lines.slice(0, 10).map(l => h('li', null, l))) : null, more > 0 ? h('p', null, t('errMore', { count: more })) : null, h('button.btn.next', { type: 'button', on: { click: start } }, RR.icon('restart'), h('span', null, t('tryAgain')))))); h1.focus();
   }
   async function start() {
-    app = $('app');
+    app = $('app'); let text;
+    if (!app.querySelector('.loading')) { const p = h('p.loading', { tabindex: '-1' }, t('loading')); app.replaceChildren(p); p.focus(); }
     try {
       if (!document.getElementById('rocket')) { const r = await fetch('./sprites.svg'); if (!r.ok) throw 0; $('sprites').innerHTML = await r.text(); }
-      const inline = $('rr-content'); let text; if (inline) text = inline.textContent; else { const r = await fetch('./content.json', { cache: 'no-cache' }); if (!r.ok) throw 0; text = await r.text(); }
-      const p = RR.parseContent(text); if (p.content && p.content.ui) RR.ui = Object.assign({}, RR.FALLBACK, p.content.ui); const errs = p.errors.length ? p.errors : RR.validateContent(p.content);
-      if (errs.length) return problem(t('errTitle'), errs); C = p.content;
+      const inline = $('rr-content'); if (inline) text = inline.textContent; else { const r = await fetch('./content.json', { cache: 'no-cache' }); if (!r.ok) throw 0; text = await r.text(); }
     } catch (e) { return problem(t('loadError'), []); }
+    let errs; const p = RR.parseContent(text); RR.ui = Object.assign({}, RR.FALLBACK, RR.isGroup(p.content) && RR.isGroup(p.content.ui) ? p.content.ui : null);
+    try { errs = p.errors.length ? p.errors : RR.validateContent(p.content); } catch (e) { errs = [t('errOdd')]; } // a bad file is never blamed on the connection
+    if (errs.length) return problem(t('errTitle'), errs); C = p.content;
     if (!RR.started) { RR.started = true; RR.store.load(); applyMotion(); const sky = $('sky'); ['bg-sky', 'bg-stars-far', 'bg-stars-near'].forEach(k => sky.append(RR.art(k))); [1, 2].forEach(i => sky.append(h('div.meteor.m' + i, null, RR.art('meteor')))); }
     layoutMode(); goMap();
   }

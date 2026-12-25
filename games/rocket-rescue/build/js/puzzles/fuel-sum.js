@@ -12,13 +12,14 @@
 
   function validate(params, r, ctx) {
     const id = ctx && ctx.id, out = [], add = (field, key, v) => out.push({ field, message: RR.t(key, Object.assign({ id }, v)) });
-    const d = params.distance, cells = Array.isArray(params.cells) ? params.cells : [];
-    const range = (field, v, [min, max]) => { const ok = Number.isInteger(v) && v >= min && v <= max; if (!ok) add(field, 'errRange', { field, value: v, min, max }); return ok; };
+    const d = params.distance, cells = params.cells, range = RR.rangeCheck(add);
+    if (!Array.isArray(cells)) { add('cells', 'errNeed', { key: `${id}: cells`, want: RR.t('errWantList'), value: RR.show(cells) }); return out; }
     let ok = range('distance', d, r.distance);
     ok = range('cellCount', cells.length, r.cellCount) && ok;
     const tens = cells.filter(c => c === 10).length;
     if (r.tenCells && tens !== r.tenCells) { add('cells', 'errTens', {}); ok = false; }
     cells.forEach(c => { if (!(r.tenCells && c === 10)) ok = range('cells', c, r.cellValue) && ok; });
+    if (cells.some(c => cells.filter(q => q === c).length > 3)) add('cells', 'errAlike', {});
     if (!ok) return out;
     const all = cells.reduce((a, b) => a + b, 0), gs = groups(params);
     if (all <= d) add('cells', 'errNoSpare', { distance: d });
@@ -31,6 +32,19 @@
       if (ways < r.minCorrectGroups) add('cells', 'errGroups', { need: r.minCorrectGroups, distance: d, found: ways });
       const s = gs[0].length; if (s < r.smallestGroup[0] || s > r.smallestGroup[1]) add('cells', 'errGroupSize', { distance: d, found: s, min: r.smallestGroup[0], max: r.smallestGroup[1] });
     }
+    return out;
+  }
+
+  function validateRules(r, at, C) {
+    C.pair(r.distance, at + '.distance', 1, 40); C.pair(r.cellCount, at + '.cellCount', 2, 5); C.pair(r.cellValue, at + '.cellValue', 1, 10); C.pair(r.smallestGroup, at + '.smallestGroup', 1, 5);
+    C.whole(r.trackMax, at + '.trackMax', 5, 40); C.whole(r.tenCells, at + '.tenCells', 0, 1); C.whole(r.minCorrectGroups, at + '.minCorrectGroups', 1, 30); C.yesNo(r.singleCellAllowed, at + '.singleCellAllowed');
+  }
+  // The worked example draws two ten-frames, so it needs exactly two cells of 1 to 10.
+  function validateExample(params, rules, ctx) {
+    const c = params.cells, d = params.distance, out = [], range = RR.rangeCheck((field, key, v) => out.push({ field, message: RR.t(key, Object.assign({ id: ctx.id }, v)) }));
+    if (!Array.isArray(c)) return [{ field: 'cells', message: RR.t('errNeed', { key: `${ctx.id}: cells`, want: RR.t('errWantList'), value: RR.show(c, true) }) }];
+    c.forEach(v => range('cells', v, [1, 10])); if (out.length) return out; const total = c.reduce((a, b) => a + b, 0);
+    if (c.length !== 2 || d !== total) out.push({ field: 'example', message: RR.t('errExample', { id: ctx.id, total, distance: RR.show(d) }) });
     return out;
   }
 
@@ -73,15 +87,16 @@
     const clock = RR.makeClock(), cells = params.cells, D = params.distance, max = opts.trackMax || 20;
     const stage = host.querySelector('[data-slot=stage]'), ctl = host.querySelector('[data-slot=controls]');
     let tank = [], locked = false, dots = opts.support.includes('dots') || opts.support.includes('tenFrame'), ticks = opts.support.includes('track');
-    let gap = null, arcs = [], pos = 0, geo = {}, squash = 1, tilt = 0, lift = 0, shake = 0, ghostAt = null, flying = false;
+    let gap = null, arcs = [], restAt = 0, pos = 0, geo = {}, squash = 1, tilt = 0, lift = 0, shake = 0, ghostAt = null, flying = false;
 
     stage.classList.add('fuel-stage');
     const track = document.createElementNS(RR.NS, 'svg'); track.setAttribute('class', 'track');
+    const nums = document.createElementNS(RR.NS, 'svg'); nums.setAttribute('class', 'track nums'); // hop numbers, above the moon and rocket
     const moon = h('div.moon-wrap', null, RR.art('moon'), h('b.moon-num', null, String(D)));
     const alien = opts.alien ? h('div.alien-wrap', null, RR.art('alien-' + opts.alien, 'is-waving')) : null;
     const rocketArt = RR.art('rocket'), rocket = h('div.rocket', null, rocketArt), ghost = h('div.rocket.ghost', { hidden: true }, RR.art('rocket-ghost'));
     const pop = h('div.hop-pop', { hidden: true });
-    stage.append(track, moon, ghost, rocket); if (alien) stage.append(alien);
+    stage.append(track, moon, ghost, rocket, nums); if (alien) stage.append(alien);
     const fx = RR.makeFx(stage, clock); stage.append(pop);
 
     const X = v => geo.pad + v * geo.u;
@@ -90,6 +105,16 @@
       rocket.style.transform = `translate(${X(pos) - geo.rw / 2 + shake}px,${y - geo.rb}px) rotate(${tilt}deg) scale(${sx},${squash})`;
     };
     const arcPath = (a, b) => { const H = Math.min(geo.rail * .42, 16 + (b - a) * geo.u * .55); return { d: `M${X(a)} ${geo.rail - 4}Q${(X(a) + X(b)) / 2} ${geo.rail - 4 - H * 2} ${X(b)} ${geo.rail - 4}`, H }; };
+    // a hop's number sits at the top of its arc, or slides along it to keep clear of the moon, the landed rocket and other numbers
+    function numberSpot(a, put) {
+      const H = arcPath(a.from, a.to).H, mx = X(D), my = geo.mt + geo.ms / 2, rx = X(restAt), rtop = geo.rail - geo.rb; let best = null, least = 1e9;
+      for (const t of [.5, .42, .58, .34, .66, .26, .74, .18, .82]) {
+        const x = X(a.from) + (X(a.to) - X(a.from)) * t, y = geo.rail - 4 - 4 * H * t * (1 - t);
+        const cost = Math.max(0, geo.ms * .46 + 12 - Math.hypot(x - mx, y - my)) + (y > rtop - 8 ? Math.max(0, geo.rw * .27 + 12 - Math.abs(x - rx)) : 0) + put.reduce((s, q) => s + Math.max(0, 25 - Math.hypot(x - q[0], y - q[1])), 0) + Math.abs(t - .5);
+        if (cost < least) { least = cost; best = [x, y]; }
+      }
+      return best;
+    }
     function draw() {
       const { W, H, rail, u } = geo, big = u >= 14, fs = big ? 15 : 13; let s = '';
       s += `<rect x="0" y="${rail - 6}" width="${W}" height="${H - rail + 6}" fill="#0F3236"/>`;
@@ -101,14 +126,15 @@
         const every = u >= 20 ? 1 : u >= 12 ? 2 : 5;
         for (let i = 0; i <= max; i++) s += `<path d="M${X(i)} ${rail + 3}v${i % 5 ? 6 : 10}" stroke="#BFD9CF" stroke-width="${i % 5 ? 1.5 : 2.5}"/>`;
         for (let i = 0; i <= max; i += every) if (i === D || Math.abs(X(i) - mx) > fs * 1.75) s += `<text x="${X(i)}" y="${geo.numY}" font-size="${fs}" fill="#BFD9CF">${i}</text>`;
-        s += `<text x="${mx}" y="${geo.numY}" font-size="${fs + 2}" fill="#FFF4DE" font-weight="800">${D}</text>`;
+        s += `<text x="${mx}" y="${geo.numY}" font-size="${fs + 2}" fill="#FFF4DE" font-weight="800">${RR.esc(D)}</text>`;
       }
       if (gap) {
         const lo = Math.min(gap.at, D), n = Math.abs(D - gap.at), q = Math.min(u, 20), y = geo.sqY, over = gap.at > D;
         for (let i = 0; i < n; i++) s += `<rect x="${X(lo + i) + (u - q) / 2 + 1.5}" y="${y}" width="${q - 3}" height="${q - 3}" rx="2.5" ${over ? 'fill="#FF9A82"' : `fill="none" stroke="#FF9A82" stroke-width="${u < 12 ? 2 : 3}"`}/>`;
       }
-      arcs.forEach(a => { const p = arcPath(a.from, a.to), cx = (X(a.from) + X(a.to)) / 2, cy = geo.rail - 4 - p.H; s += `<circle cx="${cx}" cy="${cy}" r="12" fill="#FFF9EA" stroke="#16363A" stroke-width="2.5"/><text x="${cx}" y="${cy + 5}" font-size="15" fill="#16363A" font-weight="800">${a.v}</text>`; });
-      track.setAttribute('viewBox', `0 0 ${W} ${H}`); track.innerHTML = s;
+      let n = ''; const put = [];
+      arcs.forEach(a => { const [cx, cy] = numberSpot(a, put); put.push([cx, cy]); n += `<circle cx="${cx}" cy="${cy}" r="12" fill="#FFF9EA" stroke="#16363A" stroke-width="2.5"/><text x="${cx}" y="${cy + 5}" font-size="15" fill="#16363A" font-weight="800">${RR.esc(a.v)}</text>`; });
+      [track, nums].forEach(e => e.setAttribute('viewBox', `0 0 ${W} ${H}`)); track.innerHTML = s; nums.innerHTML = n;
       ghost.hidden = ghostAt == null;
       if (ghostAt != null) ghost.style.transform = `translate(${X(ghostAt) - geo.rw / 2}px,${rail - geo.rb}px)`;
     }
@@ -161,7 +187,7 @@
     function drag(b, i) { // optional extra: a tap does everything a drag does (A11Y-D12)
       let s = null, skip = 0;
       b.addEventListener('click', e => { if (skip && e.timeStamp - skip < 400) { skip = 0; return; } skip = 0; toggle(i); });
-      b.addEventListener('pointerdown', e => { if (locked || e.button || !e.isPrimary) return; s = { x: e.clientX, y: e.clientY, on: false, id: e.pointerId }; });
+      b.addEventListener('pointerdown', e => { skip = 0; if (locked || e.button || !e.isPrimary) return; s = { x: e.clientX, y: e.clientY, on: false, id: e.pointerId }; });
       b.addEventListener('pointermove', e => {
         if (!s || e.pointerId !== s.id) return; const dx = e.clientX - s.x, dy = e.clientY - s.y;
         if (!s.on && Math.hypot(dx, dy) > 8) { s.on = true; try { b.setPointerCapture(s.id); } catch (x) { /* pointer already up */ } b.classList.add('dragging'); }
@@ -170,15 +196,16 @@
       const drop = (e, ok) => {
         if (!s) return; const on = s.on; s = null; if (!on) return; skip = e.timeStamp; b.classList.remove('dragging');
         const hit = el => { const r = el.getBoundingClientRect(); return e.clientX > r.left - 12 && e.clientX < r.right + 12 && e.clientY > r.top - 12 && e.clientY < r.bottom + 12; };
-        const inTank = tank.includes(i), overTank = hit(tankEl), overBin = hit(bin);
-        if (ok && !locked && (overTank || overBin)) { if (overTank !== inTank || overBin === inTank) toggle(i); else arrange(); } else arrange();
+        const inTank = tank.includes(i), overTank = hit(tankEl), overBin = hit(bin), own = hit(inTank ? slots[tank.indexOf(i)] : homes[i]); // let go over its own cell: a tap that slipped
+        if (ok && !locked && own) toggle(i);
+        else if (ok && !locked && (overTank || overBin)) { if (overTank !== inTank || overBin === inTank) toggle(i); else arrange(); } else arrange();
         b.style.translate = b.style.rotate = '';
       };
       b.addEventListener('pointerup', e => drop(e, true)); b.addEventListener('pointercancel', e => drop(e, false));
     }
 
     async function fly(result) {
-      flying = true; ghostAt = null; gap = null; arcs = []; pos = 0; lift = tilt = 0; ticks = true; draw(); place();
+      flying = true; ghostAt = null; gap = null; arcs = []; restAt = result.total; pos = 0; lift = tilt = 0; ticks = true; draw(); place();
       const combo = opts.combo || 0, set = tank.slice();
       if (RR.reduced()) {
         let p = 0; set.forEach(i => { arcs.push({ from: p, to: p + cells[i], v: cells[i] }); p += cells[i]; });
@@ -275,7 +302,7 @@
     const [a, b] = ex.params.cells, need = 10 - a, tenWay = ex.params.cells.length === 2 && a < 10 && b > need, S = 22; let s = '';
     const dot = (x, y, c) => `<circle cx="${x}" cy="${y}" r="8" fill="${c}" stroke="#16363A" stroke-width="2"/>`;
     const frame = (x, y) => { let o = ''; for (let i = 0; i < 10; i++) o += `<rect x="${x + (i % 5) * S}" y="${y + (i > 4 ? S : 0)}" width="${S}" height="${S}" fill="#0F3236" stroke="#BFD9CF" stroke-width="1.5"/>`; return o; };
-    const at = (x, y, i) => [x + (i % 5) * S + S / 2, y + (i > 4 ? S : 0) + S / 2], num = (x, v, c) => `<text x="${x}" y="24" font-size="24" font-weight="800" fill="${c || '#FFF4DE'}">${v}</text>`;
+    const at = (x, y, i) => [x + (i % 5) * S + S / 2, y + (i > 4 ? S : 0) + S / 2], num = (x, v, c) => `<text x="${x}" y="24" font-size="24" font-weight="800" fill="${c || '#FFF4DE'}">${RR.esc(v)}</text>`;
     s += frame(14, 38) + frame(176, 38);
     for (let i = 0; i < a; i++) s += dot(...at(14, 38, i), '#8CCB3F');
     const moved = tenWay && step >= 2;
@@ -286,13 +313,13 @@
     if (!tenWay || step === 0) s += num(69, a) + num(150, '+') + num(231, b);
     else if (step === 1) s += num(69, a) + num(198, need, '#FFC94A') + num(231, '+', '#BFD9CF') + num(264, b - need, '#FF9A82') + `<path d="M${176 + need * S} 32v56" stroke="#FFF4DE" stroke-width="3" stroke-dasharray="4 4"/>`;
     else if (step === 2) s += num(69, 10, '#FFC94A') + num(231, b - need, '#FF9A82') + `<path d="M170 60h-32m10-8l-10 8 10 8" fill="none" stroke="#FFC94A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
-    else s += num(69, 10, '#FFC94A') + num(150, '+') + num(231, b - need, '#FF9A82') + `<rect x="98" y="92" width="104" height="36" rx="18" fill="#FFF9EA"/><text x="150" y="118" font-size="24" font-weight="800" fill="#16363A">= ${a + b}</text>`;
+    else s += num(69, 10, '#FFC94A') + num(150, '+') + num(231, b - need, '#FF9A82') + `<rect x="98" y="92" width="104" height="36" rx="18" fill="#FFF9EA"/><text x="150" y="118" font-size="24" font-weight="800" fill="#16363A">= ${RR.esc(a + b)}</text>`;
     host.innerHTML = `<svg viewBox="0 0 300 134" class="ex-art" aria-hidden="true">${s}</svg>`;
   }
 
   RR.registerPuzzleType({
-    type: 'fuel-sum', tags: ['biggest_only', 'all_cells', 'off_by_one'], needsTicksAfterLaunch: true, pictureDemo: true,
-    validate, evaluate, describe, render, demo, example, groups,
+    type: 'fuel-sum', tags: ['biggest_only', 'all_cells', 'off_by_one'], support: ['dots', 'track', 'tenFrame'], needsTicksAfterLaunch: true, pictureDemo: true,
+    validate, validateRules, validateExample, evaluate, describe, render, demo, example, groups,
     getAnswer: params => ({ cells: (groups(params)[0] || []).slice() }),
     hint: (goal, level) => level === 1 ? { level, text: goal.hint1, visual: 'dots' } : { level, text: goal.example.lines.join(' '), visual: 'example', steps: goal.example.lines },
     feedback: (planet, tag) => planet.feedback[tag] || '',

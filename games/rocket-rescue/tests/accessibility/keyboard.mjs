@@ -18,9 +18,9 @@ for (const k of [1, 2]) await run('keyboard planet ' + k, async () => {
     if (!/Puzzle \d+ of/.test(await p.title())) log('title not updated');
     const facts = await p.locator('#facts').textContent(), a = solveText(facts), missNow = i === 0 || i === 8;
     const setv = async (key, v) => { const cls = '.s-' + key; for (let j = 0; j < 20; j++) { const cur = (await st(p)).setting[key]; if (cur === v) return; await tabTo(p, `${cls} button`); await p.keyboard.press(cur < v ? 'ArrowUp' : 'ArrowDown'); } };
-    const pull = async () => { await tabTo(p, 'button.lever'); const at = (await st(p)).attempt; await p.evaluate(() => { __said.length = 0; }); await p.keyboard.press('Enter'); await fired(p, at); };
+    const pull = async () => { await tabTo(p, 'button.lever'); const at = (await st(p)).attempt; await p.evaluate(() => { __said.length = 0; }); await p.keyboard.press('Enter'); try { await p.waitForFunction(n => __rr.state.attempt === n + 1 && !__rr.state.flying, at, { timeout: 4000 }); } catch (e) { throw new Error('launch refused: puzzle ' + i + ' ' + facts + ' set ' + JSON.stringify((await st(p)).setting) + ' tip ' + await p.locator('.lever-tip').innerText()); } };
     if (missNow) {
-      if (k === 1) { await tabTo(p, 'button.cell', a.cells[0]); await p.keyboard.press('Space'); if (!await p.evaluate(() => document.activeElement.matches('.cell[aria-pressed=true]'))) log('cell lost focus or pressed state'); } else await setv('rise', a.rise === 1 ? 2 : a.rise + (a.rise > 0 ? -1 : 1));
+      if (k === 1) { await tabTo(p, 'button.cell', a.cells[0]); await p.keyboard.press('Space'); if (!await p.evaluate(() => document.activeElement.matches('.cell[aria-pressed=true]'))) log('cell lost focus or pressed state'); } else await setv('rise', Math.abs(a.rise) === 1 ? 2 * a.rise : a.rise + (a.rise > 0 ? -1 : 1));
       await pull(); await p.waitForTimeout(250); const said = await p.evaluate(() => __said.slice()); missed++;
       if (said.length !== 1) log('miss messages: ' + JSON.stringify(said)); samples.push('miss: ' + said[0]); if (!await p.evaluate(() => document.activeElement.matches('.lever'))) log('miss: focus left lever');
       if (k === 2) { const l = await p.locator('.flight-log li').allTextContents(); if (!l.length || !/equals/.test(l[0])) log('no flight log'); }
@@ -37,7 +37,7 @@ await run('dialogs', async () => {
   const p = await open(); await tabTo(p, 'button', 'Settings'); await p.keyboard.press('Enter'); const seen = new Set(); for (let i = 0; i < 14; i++) { seen.add(await p.evaluate(() => { const e = document.activeElement; return e.closest('dialog') ? 'in' : e === document.body ? 'browser' : 'OUT ' + e.outerHTML.slice(0, 60); })); await p.keyboard.press('Tab'); }
   await p.keyboard.press('Escape'); await p.waitForTimeout(50); say('D15 settings dialog', ![...seen].some(s => s.startsWith('OUT')) && await p.evaluate(() => document.activeElement.getAttribute('aria-label')) === 'Settings', [...seen].join());
   await p.locator('.look-1 button').click(); await p.locator('dialog[open]').waitFor(); await p.waitForTimeout(300); const foc = [];
-  await p.evaluate(() => { __rr.speed = 1; }); for (let i = 0; i < 2; i++) { await p.waitForFunction(() => document.activeElement.innerText.trim() === 'Next step', null, { timeout: 6000 }); await p.keyboard.press('Enter'); await p.waitForTimeout(80); foc.push(await p.evaluate(() => document.activeElement.tagName + ' ' + document.activeElement.innerText.slice(0, 20).trim())); }
+  await p.evaluate(() => { __rr.speed = 1; }); for (let i = 0; i < 2; i++) { await p.waitForFunction(() => document.activeElement.innerText.trim() === 'Next step', null, { timeout: 6000 }); await p.keyboard.press('Enter'); await p.waitForTimeout(+(process.env.W || 80)); foc.push(await p.evaluate(() => document.activeElement.tagName + ' ' + document.activeElement.innerText.slice(0, 20).trim())); }
   say('D15 demo keeps focus on a control (less motion)', foc.every(f => f.startsWith('BUTTON')), 'after pressing Next step, focus on: ' + JSON.stringify(foc)); 
 });
 await done();

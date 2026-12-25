@@ -86,3 +86,46 @@ test('gaps, equations and spoken maths', () => {
 test('describe never gives the total away before launch', () => {
   const s = F.describe({ distance: 14, cells: [9, 5, 3, 6, 2] }, { cells: [0, 2] }); assert.equal(s, 'Moon at distance 14. Cells 9, 5, 3, 6, 2. In tank: 9, 3.'); assert.doesNotMatch(s, /12/);
 });
+
+/* ---------- content safety: S-02, QA-01, QA-04, QA-05 ---------- */
+const plain = m => { assert.equal(typeof m, 'string'); assert.ok(m.length > 12 && m.length < 420 && / /.test(m), m); assert.doesNotMatch(m, /undefined|NaN|\[object|TypeError|null is|\{\w+\}/, m); };
+const run = c => { // everything the game computes from an accepted file, without a browser
+  RR.ui = Object.assign({}, RR.FALLBACK, c.ui); let html = '';
+  for (const p of c.planets.filter(q => q.status === 'playable')) {
+    const T = RR.types[p.puzzleType];
+    for (const s of p.steps) { const goal = p.goals.find(q => q.id === s.goal); s.support.includes('dots'); [1, 2].forEach(l => assert.equal(typeof T.hint(goal, l).text, 'string')); for (let i = 0; i < 4; i++) { const host = {}; T.example(host, goal.example, i); html += host.innerHTML; } }
+    for (const z of c.puzzles.filter(q => q.planet === p.id)) {
+      const a = T.getAnswer(z.params), hit = T.evaluate(z.params, a); assert.ok(hit.correct, z.id); T.describe(z.params, a); T.hitText(z.params, hit); T.explain(z.params);
+      const w = a.cells ? { cells: [0] } : { ...a, rise: a.rise ? -a.rise : 1 }, r = T.evaluate(z.params, w); T.describe(z.params, w); assert.doesNotMatch(T.missText(z.params, r) + T.feedback(p, r.tag, z.params), /undefined|NaN|\[object/);
+    }
+  }
+  assert.doesNotMatch(html, /undefined|NaN|\[object/); RR.ui = C.ui;
+};
+test('fuzz: every node of content.json deleted or given another type is refused in plain words, or still plays', () => {
+  const c = content(), swaps = [undefined, null, '', 'zz', '4', -1, 0, 3.5, 99, true, false, [], [null], ['a', {}], {}, { a: 1 }], DEL = {}; let tried = 0, refused = 0;
+  const at = (o, path) => { for (const k of Object.keys(o)) {
+    const old = o[k], here = `${path}.${k}`, kept = Array.isArray(o) ? o.slice() : null;
+    for (const v of [DEL, ...swaps]) {
+      if (v === DEL) { if (kept) o.splice(+k, 1); else delete o[k]; } else if (JSON.stringify(v) === JSON.stringify(old)) continue; else o[k] = v;
+      tried++;
+      try { RR.ui = Object.assign({}, RR.FALLBACK, RR.isGroup(c.ui) ? c.ui : null); const list = [...RR.validateContent(c)]; if (list.length) { refused++; if (!here.startsWith('.ui.err')) list.forEach(plain); } else run(c); }
+      catch (e) { throw new Error(`${here} = ${v === DEL ? 'deleted' : JSON.stringify(v)}: ${e.stack}`); }
+      if (kept) { o.length = 0; o.push(...kept); } else o[k] = old;
+    }
+    if (old && typeof old === 'object') at(old, here);
+  } };
+  at(c, ''); RR.ui = C.ui; assert.ok(tried > 15000, `${tried}`); assert.ok(refused > tried * .7, `${refused} of ${tried}`);
+});
+test('validator: worked examples, step rules, ids and boss size', () => {
+  const ex = (c, i, j = 0) => c.planets[i].goals[j].example;
+  has(errs(c => { ex(c, 0).params = {}; }), /example for G1: cells needs a list/); has(errs(c => { ex(c, 0).params.cells = [99, 5]; }), /example for G1: cells is 99/); has(errs(c => { ex(c, 0).params.distance = 14; }), /They make 13, and the distance is 14/);
+  has(errs(c => { ex(c, 1).params.b = 'x'; }), /b is "x"\. It must be a whole number/); has(errs(c => { ex(c, 1, 1).params = { gate: [1, 1], moon: [3, 2] }; }), /start works out as b = 1\/2/); has(errs(c => { ex(c, 1, 1).params = { b: 1, moon: [2, 5] }; }), /gate needs two whole numbers/);
+  has(errs(c => { delete c.planets[0].steps[0].support; }), /p1\.steps\[0\]\.support needs a list/); has(errs(c => { c.planets[0].steps[0].support = ['dot']; }), /one of these: dots, track, tenFrame/); has(errs(c => { c.planets[0].steps[0].rules = {}; }), /rules\.distance needs two whole numbers/); has(errs(c => { c.planets[0].goals = [null]; }), /goals\[0\] needs a group/);
+  has(errs(c => { z(c, 'p2-a-03').params.gate = [1, 2]; }), /take out gate/); has(errs(c => { z(c, 'p1-a-01').params.distance = '5'; }), /distance is "5"\. It must be a whole number, without quotes/); has(errs(c => { c.planets[0].id = 'a b'; }), /only letters, numbers/); has(errs(c => { c.planets[0].steps[4].isBoss = true; }), /boss steps need 3/); has(errs(c => { c.planets[0].steps[0].rules.cellCount = [40, 40]; }), /from 2 to 5/);
+});
+test('text from the file is escaped in every drawing, with no help from the validator', () => {
+  const evil = '<img src=x onerror="a()">', host = {}, safe = s => assert.doesNotMatch(s, /<img/);
+  for (let i = 0; i < 4; i++) { F.example(host, { params: { distance: 13, cells: [evil, 5] } }, i); safe(host.innerHTML); F.example(host, { params: { distance: 13, cells: [8, evil] } }, i); safe(host.innerHTML); L.example(host, { params: { b: evil, moon: [evil, 4] } }, i); safe(host.innerHTML); L.example(host, { params: { gate: [evil, 1], moon: [4, evil] } }, i); safe(host.innerHTML); }
+  safe(RR.mathHTML(evil + ' 1/2')); assert.equal(RR.esc(`<"'&>`), '&lt;&quot;&#39;&amp;&gt;');
+});
+test('A11Y-B07: no double stop after an equation', () => { const p = { b: 4, moon: [6, 1] }, s = L.missText(p, L.evaluate(p, { rise: 1, run: 1, b: 4 })); assert.match(s, /y = x \+ 4\. Your path/); assert.doesNotMatch(s, /\.\./); });

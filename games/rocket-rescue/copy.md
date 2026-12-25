@@ -22,7 +22,7 @@ You need a plain text editor, not a word processor. Save a spare copy of `conten
    - **Planet 2, slope and start:** `"gate"` and `"moon"` are the two points. The gate is on the left.
 3. **Stay inside the step's limits** in the table below. Each planet's `"rules"` hold the same limits.
 4. **Save and open the game.** If something does not fit, the game names the puzzle and says what to change. Fix it and reopen.
-5. **When all the puzzles are yours,** change `"isSample": true` to `false` to remove the "Sample questions" label, and give `"contentVersion"` a new name.
+5. **When all the puzzles are yours,** change `"isSample": true` to `false` to remove the "Sample questions" label, and give `"contentVersion"` a new name. Leave `"triedWithStudents": false` until students have really tried them; adults see a note about it.
 
 | Planet, step | Puzzles per set | Limits |
 |---|---|---|

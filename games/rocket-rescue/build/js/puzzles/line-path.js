@@ -12,25 +12,34 @@
 
   function validate(p, r, ctx) {
     const id = ctx && ctx.id, out = [], add = (field, key, v) => out.push({ field, message: RR.t(key, Object.assign({ id }, v)) });
-    const range = (field, v, [min, max]) => { const ok = Number.isInteger(v) && v >= min && v <= max; if (!ok) add(field, 'errRange', { field, value: v, min, max }); return ok; };
+    const range = RR.rangeCheck(add);
     const point = (name, q) => {
-      if (!Array.isArray(q) || q.length !== 2 || !q.every(Number.isInteger)) { add(name, 'errRange', { field: name, value: JSON.stringify(q) || '?', min: '[0, -10]', max: '[10, 10]' }); return false; }
+      if (!Array.isArray(q) || q.length !== 2 || !q.every(Number.isInteger)) { add(name, 'errPoint', { field: name, value: RR.show(q) }); return false; }
       if (q[0] < 0 || q[0] > 10 || q[1] < -10 || q[1] > 10) { add(name, 'errGrid', { target: RR.t(name === 'gate' ? 'targetGate' : 'targetMoon'), x: q[0], y: q[1] }); return false; }
       return true;
     };
     let ok = point('moon', p.moon); const g3 = !!r.gateX;
     if (g3) ok = point('gate', p.gate) && ok; else ok = range('b', p.b, r.b) && ok;
+    const extra = g3 ? 'b' : 'gate'; if (p[extra] != null) { add(extra, 'errExtra', { field: extra }); ok = false; } // a stray gate would turn a slope puzzle into a gate puzzle
     if (!ok) return out;
     if (g3) { ok = range('gate x', p.gate[0], r.gateX); if (p.moon[0] - p.gate[0] < Math.max(1, r.minGateToMoon || 1)) { add('gate', 'errGate', { need: Math.max(1, r.minGateToMoon || 1) }); return out; } }
     ok = range('moon x', p.moon[0], r.moonX) && ok; ok = range('moon y', p.moon[1], r.moonY) && ok;
     if (!g3 && p.moon[0] === 0) return out;
     const { m, b } = solve(p);
-    if (!r.slopes.some(([n, d]) => n === m.n && d === m.d) || Math.abs(m.n) > 9 || m.d > 9) add('moon', 'errSlope', { value: RR.slopeText(m.n, m.d) });
+    if (r.slopes && !r.slopes.some(([n, d]) => n * m.d === m.n * d) || Math.abs(m.n) > 9 || m.d > 9) add('moon', 'errSlope', { value: RR.slopeText(m.n, m.d) });
     if (b.d !== 1 || b.n < Math.max(-9, r.b[0]) || b.n > Math.min(9, r.b[1])) add('b', 'errB', { value: RR.slopeText(b.n, b.d), min: r.b[0], max: r.b[1] });
     if (!r.bZeroAllowed && b.n === 0) add('b', 'errBZero', {});
     if (!r.mEqualsBAllowed && m.d === 1 && b.d === 1 && m.n === b.n) add('b', 'errSame', { value: RR.num(b.n) });
     return out;
   }
+  function validateRules(r, at, C) {
+    C.pair(r.b, at + '.b', -9, 9); C.yesNo(r.bZeroAllowed, at + '.bZeroAllowed'); C.yesNo(r.mEqualsBAllowed, at + '.mEqualsBAllowed'); C.pair(r.moonX, at + '.moonX', 1, 10); C.pair(r.moonY, at + '.moonY', -10, 10);
+    if (r.gateX !== null) C.pair(r.gateX, at + '.gateX', 0, 9, 'errWantNull'); if (r.minGateToMoon !== null || r.gateX) C.whole(r.minGateToMoon, at + '.minGateToMoon', 1, 10);
+    if (C.list(r.slopes, at + '.slopes')) r.slopes.forEach((q, i) => { if (!Array.isArray(q) || q.length !== 2 || !q.every(Number.isInteger) || Math.abs(q[0]) > 9 || q[1] < 1 || q[1] > 9) C.need(q, `${at}.slopes[${i}]`, RR.t('errWantSlope')); });
+    if (C.group(r.slopeMix, at + '.slopeMix')) ['negative', 'fraction', 'integer'].forEach(k => C.whole(r.slopeMix[k], `${at}.slopeMix.${k}`, 0, 10));
+  }
+  // An example has no step rules of its own, only what the grid and steppers can show, plus a gate if its goal's steps use one.
+  const validateExample = (p, rules, ctx) => validate(p, { b: [-9, 9], bZeroAllowed: true, mEqualsBAllowed: true, slopes: null, moonX: [1, 10], moonY: [-10, 10], gateX: (rules.length ? rules.some(r => r.gateX) : isG3(p)) ? [0, 9] : null, minGateToMoon: 1 }, ctx);
   function validateGroup(list, r, ctx) {
     const ms = list.filter(p => Array.isArray(p.moon) && (isG3(p) ? p.moon[0] !== p.gate[0] : p.moon[0])).map(p => solve(p).m), mix = r.slopeMix || {}, out = [];
     const need = (kind, key, f) => { if (ms.filter(f).length < (mix[kind] || 0)) out.push({ field: 'moon', message: RR.t('errMix', Object.assign({ kind: RR.t(key) }, ctx)) }); };
@@ -60,7 +69,7 @@
   const N = RR.num;
   const coords = p => isG3(p) ? { gateX: N(p.gate[0]), gateY: N(p.gate[1]), moonX: N(p.moon[0]), moonY: N(p.moon[1]) } : { b: N(p.b), moonX: N(p.moon[0]), moonY: N(p.moon[1]) };
   function describe(p, s, r) {
-    if (r) return RR.t('describeLineResult', { equation: r.equation + '.', label: r.gaps.map(q => q.text.replace(/\.?$/, '.')).join(' ') });
+    if (r) return RR.t('describeLineResult', { equation: r.equation, label: r.gaps.map(q => q.text.replace(/\.?$/, '.')).join(' ') });
     return RR.t(isG3(p) ? 'describeG3' : 'describeG2', Object.assign(coords(p), { rise: N(s.rise), run: s.run, b: N(s.b) }));
   }
 
@@ -134,7 +143,7 @@
         s.minus.toggleAttribute('data-limit', set[k] <= LIM[k][0]); s.plus.toggleAttribute('data-limit', set[k] >= LIM[k][1]);
         [[s.minus, set[k] <= LIM[k][0]], [s.plus, set[k] >= LIM[k][1]]].forEach(([b, end]) => end || locked ? b.setAttribute('aria-disabled', 'true') : b.removeAttribute('aria-disabled'));
       });
-      const b = set.b; eq.innerHTML = `<i>y</i> = <span class="fr"><span class="c-rise">${RR.num(set.rise)}</span><span class="c-run">${set.run}</span></span><i>x</i> <span>${b < 0 ? '\u2212' : '+'}</span> <span class="c-b">${Math.abs(b)}</span>`;
+      const b = set.b; eq.innerHTML = `<i>y</i> = <span class="fr"><span class="c-rise">${RR.num(set.rise)}</span><span class="c-run">${RR.num(set.run)}</span></span><i>x</i> <span>${b < 0 ? '\u2212' : '+'}</span> <span class="c-b">${Math.abs(b)}</span>`;
       eqSr.textContent = `y equals ${RR.spoken(RR.num(set.rise))} over ${set.run}, times x, ${b < 0 ? 'minus' : 'plus'} ${Math.abs(b)}`;
     }
     function change() {
@@ -149,23 +158,31 @@
     // where the "tilt this way" arrow sits after a sign mistake
     const arrowY = f => { if (f.tag !== 'sign_error') return null; const up = solve(p).m.n > 0; return Math.max(20, Math.min(G.h - 20, G.Y(f.b) + (up ? -1 : 1) * Math.max(38, G.u * 1.9))); };
     function gapMarks(f) {
-      let s = '', tags = '', last = null; const { X, Y, u } = G;
-      f.gaps.forEach(q => {
-        if (!q.n) return; const [x, y] = q.target === 'gate' ? p.gate : p.moon, py = f.rise * x / f.run + f.b, off = Math.abs(py) > 10, ey = Math.max(-10, Math.min(10, py)), px = X(x);
-        s += `<path d="M${px} ${Y(y)}V${Y(ey)}" stroke="#0F3236" stroke-width="8"/><path d="M${px} ${Y(y)}V${Y(ey)}" stroke="#FF9A82" stroke-width="4"/>`;
-        s += off ? `<path d="M${px - 7} ${Y(ey) + (py > 0 ? 9 : -9)}L${px} ${Y(ey)}L${px + 7} ${Y(ey) + (py > 0 ? 9 : -9)}" fill="none" stroke="#FF9A82" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` : `<path d="M${px - 7} ${Y(ey)}h14" stroke="#FF9A82" stroke-width="4" stroke-linecap="round"/>`;
-        const w = 14 + q.label.length * 7.4, side = (f.gaps.length > 1 ? q.target === 'gate' && px - 12 - w > 2 : x > 5) ? px - 12 - w : px + 12, lx = Math.max(2, Math.min(G.w - w - 2, side)); let ly = (Y(y) + Y(ey)) / 2;
-        if (Math.abs(Y(y) - ly) < u * 1.4) ly = Y(y) + (Y(ey) >= Y(y) ? 1 : -1) * u * 2.1; ly = Math.max(16, Math.min(G.h - 16, ly));
-        if (last != null && Math.abs(last - ly) < 26) ly = last + (ly >= last ? 27 : -27); last = ly;
-        const ay = arrowY(f); if (ay != null && lx < X(0) + 24 && Math.abs(ly - ay) < 30) ly = ay + (ay > G.h / 2 ? -31 : 31);
-        s += `<path d="M${px} ${ly}H${lx < px ? lx + w : lx}" stroke="#FF9A82" stroke-width="2.5"/>`;
-        tags += `<g class="gap-tag"><rect x="${lx}" y="${ly - 12}" width="${w}" height="24" rx="12" fill="#0F3236" stroke="#FF9A82" stroke-width="2"/><text x="${lx + w / 2}" y="${ly + 5}" font-size="14" font-weight="800" text-anchor="middle" fill="#FFF4DE">${q.label}</text></g>`;
+      let s = '', tags = ''; const { X, Y, u } = G, art = Math.max(21, u * 1.3), ay = arrowY(f), busyBoxes = []; // [centre x, centre y, half width, half height, how bad covering it is]
+      const bars = f.gaps.filter(q => q.n).map(q => { const [x, y] = q.target === 'gate' ? p.gate : p.moon, py = f.rise * x / f.run + f.b; return { q, py, px: X(x), y0: Y(y), y1: Y(Math.max(-10, Math.min(10, py))) }; });
+      [p.gate, p.moon].filter(Boolean).forEach(q => busyBoxes.push([X(q[0]), Y(q[1]), art, art, 2]));
+      if (ay != null) busyBoxes.push([X(0) + 18, ay, 15, 15, 6]);
+      busyBoxes.push([X(0) + 17, Y(Math.max(-10, Math.min(10, f.b + f.rise / 2))), 14, 12, 3], [X(Math.min(9.4, f.run / 2)), Y(f.b + f.rise) + (f.rise < 0 ? 16 : -16), 14, 12, 3], [X(0), Y(set.b), u, u * .6, 1]);
+      bars.forEach(({ q, py, px, y0, y1 }) => {
+        s += `<path d="M${px} ${y0}V${y1}" stroke="#0F3236" stroke-width="8"/><path d="M${px} ${y0}V${y1}" stroke="#FF9A82" stroke-width="4"/>`;
+        s += Math.abs(py) > 10 ? `<path d="M${px - 7} ${y1 + (py > 0 ? 9 : -9)}L${px} ${y1}L${px + 7} ${y1 + (py > 0 ? 9 : -9)}" fill="none" stroke="#FF9A82" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` : `<path d="M${px - 7} ${y1}h14" stroke="#FF9A82" stroke-width="4" stroke-linecap="round"/>`;
+        // the label always joins its own bar: try heights along the bar and both sides, and keep the least crowded
+        const fs = Math.min(u <= 18 ? 13 : 14, (G.w - 20) / (q.label.length * .53)), w = 12 + q.label.length * fs * .52; let best = null, least = 1e9;
+        for (const k of [.5, .65, .8, 1, .35, .2, 0]) for (const side of [1, -1]) for (const off of [8, 12, art + 3]) {
+          const ly = Math.max(13, Math.min(G.h - 13, y0 + (y1 - y0) * k)), want = side > 0 ? px + off : px - off - w, lx = Math.max(2, Math.min(G.w - w - 2, want)), cx = lx + w / 2;
+          let cost = Math.abs(lx - want) * 60 + off * 2 + Math.abs(k - .5) * 30;
+          busyBoxes.concat(bars.filter(o => o.px !== px).map(o => [o.px, (o.y0 + o.y1) / 2, 4, Math.abs(o.y0 - o.y1) / 2, 4])).forEach(([x, y, hw, hh, bad]) => { cost += bad * Math.max(0, Math.min(cx + w / 2, x + hw) - Math.max(cx - w / 2, x - hw)) * Math.max(0, Math.min(ly + 13, y + hh) - Math.max(ly - 13, y - hh)); });
+          if (cost < least) { least = cost; best = { lx, ly, side }; }
+        }
+        const { lx, ly } = best, end = lx + w / 2 > px ? lx : lx + w; busyBoxes.push([lx + w / 2, ly, w / 2 + 2, 13, 12]);
+        s += `<path d="M${px} ${ly}H${end}" stroke="#0F3236" stroke-width="6"/><path d="M${px} ${ly}H${end}" stroke="#FF9A82" stroke-width="2.5"/>`;
+        tags += `<g class="gap-tag"><rect x="${lx}" y="${ly - 12}" width="${w}" height="24" rx="12" fill="#0F3236" stroke="#FF9A82" stroke-width="2"/><text x="${lx + w / 2}" y="${ly + 5}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="#FFF4DE">${RR.esc(q.label)}</text></g>`;
       });
       return s + tags;
     }
     function draw() {
       if (!G) return; const { X, Y } = G; let s = `<defs>${clipDef(G, id)}</defs>` + gridSVG(G) + artSVG(G, p, lit, landed);
-      const tag = (f, i) => { const m = f.rise / f.run, ex = exitX(m, f.b), tx = Math.max(.6, ex * (.8 - i * .14)), x = X(tx), y = Y(m * tx + f.b); return `<circle cx="${x}" cy="${y}" r="9" fill="#0F3236" stroke="#8EDBE0" stroke-width="2"/><text x="${x}" y="${y + 4.5}" font-size="12" font-weight="800" text-anchor="middle" fill="#FFF4DE">${f.no}</text>`; };
+      const tag = (f, i) => { const m = f.rise / f.run, ex = exitX(m, f.b), tx = Math.max(.6, ex * (.8 - i * .14)), x = X(tx), y = Y(m * tx + f.b); return `<circle cx="${x}" cy="${y}" r="9" fill="#0F3236" stroke="#8EDBE0" stroke-width="2"/><text x="${x}" y="${y + 4.5}" font-size="12" font-weight="800" text-anchor="middle" fill="#FFF4DE">${RR.esc(f.no)}</text>`; };
       ghosts.forEach((f, i) => { s += `<path d="${pathD(f)}" fill="none" stroke="#8EDBE0" stroke-width="2.5" stroke-dasharray="${DASH[(f.no - 1) % 3]}"/>` + tag(f, i); });
       if (opts.support.includes('preview') && !flown && !busy) { const m = set.rise / set.run; s += `<path d="${line(G, m, set.b, 0, exitX(m, set.b))}" stroke="#FFF4DE" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round" fill="none"/>`; }
       if (hint && !g3) s += `<g clip-path="url(#${id})"><path d="M${X(0)} ${Y(p.b)}V${Y(p.moon[1])}H${X(p.moon[0])}" fill="none" stroke="#FFF4DE" stroke-width="3" stroke-dasharray="7 6"/></g>`;
@@ -256,7 +273,7 @@
   }
 
   RR.registerPuzzleType({
-    type: 'line-path', tags: ['sign_error', 'rise_run_swap', 'ignored_b', 'm_b_swap', 'one_point_only'], validate, validateGroup, evaluate, describe, render, example, getAnswer, solve,
+    type: 'line-path', tags: ['sign_error', 'rise_run_swap', 'ignored_b', 'm_b_swap', 'one_point_only'], support: ['preview'], validate, validateRules, validateExample, validateGroup, evaluate, describe, render, example, getAnswer, solve,
     hint: (goal, level) => level === 1 ? { level, text: goal.hint1, visual: 'triangle' } : { level, text: goal.example.lines.join(' '), visual: 'example', steps: goal.example.lines },
     feedback: (planet, tag, p) => RR.fill(planet.feedback[tag] || '', p.b != null ? { b: RR.num(p.b) } : {}),
     missText: (p, r) => describe(p, null, r), hitText: (p, r) => RR.t('hitLine', { equation: r.equation }), explain
