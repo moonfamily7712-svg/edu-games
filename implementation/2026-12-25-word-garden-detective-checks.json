@@ -1,0 +1,2638 @@
+{
+  "purpose": "Local checks only; not device/accessibility/learning certification",
+  "results": [
+    {
+      "group": "regression",
+      "cwd": "games/little-letter-catcher/.sites-checkout",
+      "command": [
+        "node",
+        "check-improvements.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "Passed: denied tutorial storage, anonymous explorer choices, untimed keyboard/button spelling, zero life/time penalties, pause, duplicate completion, replay, live instructions, and full bundled parity.\n",
+      "stderr": "",
+      "seconds": 0.08
+    },
+    {
+      "group": "regression",
+      "cwd": "games/little-letter-catcher/.sites-checkout",
+      "command": [
+        "node",
+        "check-letter-names.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS letter names by default: catching and word review, one-time move of older settings, later choices and teacher recordings kept.\n",
+      "stderr": "",
+      "seconds": 0.04
+    },
+    {
+      "group": "regression",
+      "cwd": "games/little-letter-catcher/.sites-checkout",
+      "command": [
+        "node",
+        "check-phonics.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS teacher actual handlers: reviewed save/delete, denied-write honest deletion, and delayed upload isolation after close/reopen\nPASS: real recorded vowels, no-schwa consonant letter fallback, contextual digraph/split-vowel clips, invalid/unreviewed clip rejection, audio failure/no local voice recovery, teacher controls and early speech guard.\n",
+      "stderr": "",
+      "seconds": 0.07
+    },
+    {
+      "group": "regression",
+      "cwd": "games/little-letter-catcher/.sites-checkout",
+      "command": [
+        "node",
+        "check-review-fixes.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS review fixes: SP-C-04/QA-C-12, QA-C-11, QA-C-15, QA-C-14, SP-C-06, QA-C-13/SP-C-07, QA-C-09, QA-C-16, QA-C-08/QA-C-10.\n",
+      "stderr": "",
+      "seconds": 0.17
+    },
+    {
+      "group": "regression",
+      "cwd": "games/little-letter-catcher/.sites-checkout",
+      "command": [
+        "node",
+        "check-rounds.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "Passed: eight guided rounds with speech/audio stuck after round two, bounded recovery, replay/session isolation, missed-letter timer isolation, falling-letter motion, separated alphabet waves, free mode, duplicate submission guard, and word-goal completion.\n",
+      "stderr": "",
+      "seconds": 0.16
+    },
+    {
+      "group": "regression",
+      "cwd": "games/little-letter-catcher/.sites-checkout",
+      "command": [
+        "node",
+        "check-teacher-auth.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS Letter Catcher teacher auth: gate: adult check, create, lock, wrong/right password; legacy PIN migration keeps settings/setups/media; next student: confirm, clears catcher-tutorial + in-memory game, keeps teacher data, honest failure\n",
+      "stderr": "",
+      "seconds": 0.36
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/little-letter-catcher/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/app.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.04
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/little-letter-catcher/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/audio-player.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.04
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/little-letter-catcher/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/speech-safety.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/little-letter-catcher/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/teacher-auth.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.08
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/little-letter-catcher/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/word-lists.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "regression",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "check-compound-writing.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "Passed: written compound words, tries, kept letters, erase, hint, saved letters and seal.\n",
+      "stderr": "",
+      "seconds": 0.17
+    },
+    {
+      "group": "regression",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "check-continuous-practice.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "Passed: 10 distinct consecutive questions, single and mixed skills, balanced rotation, spelling and compound paths, summary/continue, pause/resume same question, empty-choice validation, and return to full adventure.\n",
+      "stderr": "",
+      "seconds": 0.1
+    },
+    {
+      "group": "regression",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "check-escape-rooms.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "Passed: searchable places, clue puzzles, five rising rooms over 40 adventures, gate words, small banks, practice draws and language setting.\n",
+      "stderr": "",
+      "seconds": 1.35
+    },
+    {
+      "group": "regression",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "check-feedback.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "Passed: inline-script syntax, correct/wrong sound routes, five answer integration points, final-gate celebration hook, single-fire victory, animated confetti, replay cleanup, mute behavior, reduced motion, WAV assets, and default/custom avatar handling.\n",
+      "stderr": "",
+      "seconds": 0.04
+    },
+    {
+      "group": "regression",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "check-helping-verbs.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "Passed: 36 helping-verb items, existing categories, three sentence bands, answer formats, teacher-content preservation, one-time migration and no reappearance of removed rows.\n",
+      "stderr": "",
+      "seconds": 0.1
+    },
+    {
+      "group": "regression",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "check-learning-support.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "Passed: concept classification, foundation/all presets, persisted filters with advanced content retained, short-session completion, first-attempt/help separation, summary and slot/question/answer focus.\n",
+      "stderr": "",
+      "seconds": 0.09
+    },
+    {
+      "group": "regression",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "check-picture-compounds.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "Passed: 29 picture-only compounds, butterfly art mapping, no written-part hints or answer illustrations, distinct deck IDs, choices, syllable filters, custom emoji pairs, and invalid custom-picture rejection.\n",
+      "stderr": "",
+      "seconds": 0.03
+    },
+    {
+      "group": "regression",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "check-quantifiers.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "Passed: 24 balanced quantifier questions, unchanged categories, all sentence bands, saved teacher content and filters, one-time migration without duplicates, and preserved teacher removals.\n",
+      "stderr": "",
+      "seconds": 0.08
+    },
+    {
+      "group": "regression",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "check-resume-review-fixes.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: paused practice item rebuilt on restore/resume with labels and help kept; scene objects reopen the current item; old dialog:null checkpoints; teacher Save keeps a matching checkpoint; removeItem opt-out and warning; validate-then-commit with rollback and persistent failure note; saved support signature; in-page confirm dialog (focus, Cancel, Escape, no lockout); stale checkpoint replaced without asking; note not rewritten.\n",
+      "stderr": "",
+      "seconds": 0.58
+    },
+    {
+      "group": "regression",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "check-session-resume.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: opt-in, spelling refresh/attempt/help recovery, exact grammar choices and current results, no duplicate evidence, stale/corrupt checkpoint rejection, storage-denied in-tab play/resume, confirmed clear and early speech guard load.\n",
+      "stderr": "",
+      "seconds": 0.28
+    },
+    {
+      "group": "regression",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "check-skill-options.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "Passed: full script startup, six seals, separate compound answers, filtered save/reload, hidden inactive objects, five-round practice, long-only questions, and invalid settings rejection.\nPassed: complete 30-puzzle adventure, all five gate transitions, legacy backup migration, staged import/save, syllable-filtered compounds, and complete compound-only practice.\n",
+      "stderr": "",
+      "seconds": 0.15
+    },
+    {
+      "group": "regression",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "check-teacher-access.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: teacher-auth.js byte-identical and loaded second; header and mode-menu entries gated; real create/lock/wrong/login; expired-session click guard; Next student clears checkpoint and Remember only, keeps categories/effects/decks/login, locks and fresh-starts; cancel; honest delete failure; fail-closed without the module. VM harness, not a browser.\n",
+      "stderr": "",
+      "seconds": 0.21
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/assets/clue-puzzles.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/assets/compound-crops.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/assets/compound-words.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/assets/compound-writing.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/assets/continuous-practice.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/assets/escape-rooms.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/assets/escape-scenes.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/assets/garden-feedback.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/assets/garden-language.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/assets/mystery-art.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/assets/room-props.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/assets/session-resume.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/assets/skill-menu.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/assets/skill-options.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/assets/teacher-access.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/speech-safety.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/little-word-garden/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/teacher-auth.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "regression",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "check-rescue-improvements.mjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: all260 mysteries have valid clue-linked tasks; first-try/help/legacy summaries, synonyms, debounced draft saves and page-exit flush.\n",
+      "stderr": "",
+      "seconds": 0.05
+    },
+    {
+      "group": "regression",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "check-rescue.mjs"
+      ],
+      "exit_code": 0,
+      "stdout": "Passed: 260 unique words, 13 categories, full-cycle nonrepeat rotation, restart persistence, category reconciliation, accepted answers, 4-choice rounds, zoom stages, hint thresholds, 46 valid questions, and import validation.\nPassed: category-switch regression and unsafe image import rejection.\n",
+      "stderr": "",
+      "seconds": 0.06
+    },
+    {
+      "group": "regression",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "tests/mathquest-art.test.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: eight isolated character crop regions, unique clip IDs, contained proportions, and safe padding.\n",
+      "stderr": "",
+      "seconds": 0.03
+    },
+    {
+      "group": "regression",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "tests/mathquest-audio.test.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: gesture unlock, shared suspended-context resume, sound/mute settings, music start/stop, synchronous bilingual speech, matching-language voice fallback, retained utterances, story completion, explicit audio test, and background cleanup.\n",
+      "stderr": "",
+      "seconds": 0.03
+    },
+    {
+      "group": "regression",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "tests/mathquest-audit-state.test.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: refreshed built-in checkpoints/review, unchanged score and completion counters, preserved teacher content, question-specific charts, missing-data masking, and two-graph comparison.\n",
+      "stderr": "",
+      "seconds": 0.08
+    },
+    {
+      "group": "regression",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "tests/mathquest-content-audit.test.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: independently recomputed 19200 generated answers from prompts/data, 36 manually cross-checked authored answers, incorrect-answer rejection, sequence indexing, and polygon validity.\n",
+      "stderr": "",
+      "seconds": 0.32
+    },
+    {
+      "group": "regression",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "tests/mathquest-described-fixes.test.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: route switch keeps hint/limit/slider/hint text, sticky per-encounter help, route-tagged evidence kept out of diagram Secure, clock marker only as recorded hint, persistent short live announcements, locked select, bilingual labels, described prompt, CSS contrast fixes.\n",
+      "stderr": "",
+      "seconds": 0.09
+    },
+    {
+      "group": "regression",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "tests/mathquest-described.test.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: described angle interval math, eight distinct primary/mosaic landmark transformations, masked answers, original controls/checkers, representation evidence and safe locked-state switching.\n",
+      "stderr": "",
+      "seconds": 0.07
+    },
+    {
+      "group": "regression",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "tests/mathquest-expansion.test.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: 10,800 unique generated variations, 36 authored items, 1,800 solved puzzle cases, math invariants, supplementary rewards, analytics, checkpoints, story isolation, rotation, village movement and saving.\n",
+      "stderr": "",
+      "seconds": 0.32
+    },
+    {
+      "group": "regression",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "tests/mathquest-improvements.test.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: hint-aware independent evidence, legacy migration, rendered dashboard, retry/hint independence, focused-button Space, real map jump, chart/polygon alternatives and guided saved-story route.\n",
+      "stderr": "",
+      "seconds": 0.07
+    },
+    {
+      "group": "regression",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "tests/mathquest-learning.test.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: one-time introductions, replay/help, timer pause/resume, lesson and generated topic exclusions, no-reward story skips, incorrect-answer animation, interactive puzzle flow, collision-only automatic exits, short bilingual scenes, and saved settings.\n",
+      "stderr": "",
+      "seconds": 0.11
+    },
+    {
+      "group": "regression",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "tests/mathquest-levels.test.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: five-question gates, checkpoint migration, all three player difficulties, fixed set difficulty after reload, teacher count overrides, beginner consistency, 600 accurate generated polygons, and 181 angle rays.\n",
+      "stderr": "",
+      "seconds": 0.09
+    },
+    {
+      "group": "regression",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "tests/mathquest-overworld.test.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: movement, jump physics/no double jump, platform landings, touch auto-walk to elevated quests, story routing, side-quest routing, sequential locks, automatic next-world exit, final village exit, saved positions, and cleanup.\n",
+      "stderr": "",
+      "seconds": 0.05
+    },
+    {
+      "group": "regression",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "tests/mathquest-place.test.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: 7 versus 7,000 rejection/acceptance, zero, 180 digit/value questions, bilingual hints and solutions, distinct teaching examples, saved-checkpoint refresh, and recovered prototype wording.\n",
+      "stderr": "",
+      "seconds": 0.07
+    },
+    {
+      "group": "regression",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "tests/mathquest-progression.test.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: 102 generated pool progressions, overlapping small steps, five first-try mastery gate, mistakes/hints, level caps, saved progression/rewards, bounded automatic review, teacher filters, and 18 mathematically checked place-value transition questions.\n",
+      "stderr": "",
+      "seconds": 0.67
+    },
+    {
+      "group": "regression",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "tests/mathquest-story.test.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: 32 scenes, bilingual content, 28 unique lesson gates, six crystals, full story completion, locked progression, interaction choices, rewards, resume before/after answers, multi-question scenes, free-practice isolation, and village preservation.\n",
+      "stderr": "",
+      "seconds": 0.08
+    },
+    {
+      "group": "regression",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "tests/mathquest.test.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: 8,400 pool items, geometry validity, answer formats, rewards, penalties, rotation, progression, village inventory, crafting, and question validation.\n",
+      "stderr": "",
+      "seconds": 0.13
+    },
+    {
+      "group": "regression",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "tests/piano-band.test.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "TAP version 13\n# Subtest: every song from the first piano game is here, plus Flight of the Bumblebee and the 27 added later\nok 1 - every song from the first piano game is here, plus Flight of the Bumblebee and the 27 added later\n  ---\n  duration_ms: 1.20559\n  type: 'test'\n  ...\n# Subtest: every song has a band that lasts to the end, and nothing sounds after it\nok 2 - every song has a band that lasts to the end, and nothing sounds after it\n  ---\n  duration_ms: 6.036464\n  type: 'test'\n  ...\n# Subtest: every song has three clearly different levels\nok 3 - every song has three clearly different levels\n  ---\n  duration_ms: 7.66563\n  type: 'test'\n  ...\n# Subtest: added harmony sits under the tune, only on Hard, and never doubles a key\nok 4 - added harmony sits under the tune, only on Hard, and never doubles a key\n  ---\n  duration_ms: 7.70876\n  type: 'test'\n  ...\n# Subtest: levels add notes and never take them away\nok 5 - levels add notes and never take them away\n  ---\n  duration_ms: 1.199743\n  type: 'test'\n  ...\n# Subtest: the player and the game together play the whole tune at its real pitch\nok 6 - the player and the game together play the whole tune at its real pitch\n  ---\n  duration_ms: 2.842634\n  type: 'test'\n  ...\n# Subtest: every key fits the screen and the computer keyboard\nok 7 - every key fits the screen and the computer keyboard\n  ---\n  duration_ms: 8.598407\n  type: 'test'\n  ...\n# Subtest: Easy leaves time between notes at full speed\nok 8 - Easy leaves time between notes at full speed\n  ---\n  duration_ms: 0.834695\n  type: 'test'\n  ...\n# Subtest: a perfect run reaches both goals at every speed\nok 9 - a perfect run reaches both goals at every speed\n  ---\n  duration_ms: 25.247811\n  type: 'test'\n  ...\n# Subtest: missing every note never stops the song\nok 10 - missing every note never stops the song\n  ---\n  duration_ms: 0.352173\n  type: 'test'\n  ...\n# Subtest: pressing every key in turn cannot reach the right-key goal\nok 11 - pressing every key in turn cannot reach the right-key goal\n  ---\n  duration_ms: 114.55194\n  type: 'test'\n  ...\n# Subtest: early, late and wrong presses are told apart\nok 12 - early, late and wrong presses are told apart\n  ---\n  duration_ms: 0.244689\n  type: 'test'\n  ...\n# Subtest: Learn accepts chord notes in any order\nok 13 - Learn accepts chord notes in any order\n  ---\n  duration_ms: 0.098372\n  type: 'test'\n  ...\n# Subtest: Learn phrases cover every note once and run to the end\nok 14 - Learn phrases cover every note once and run to the end\n  ---\n  duration_ms: 4.311095\n  type: 'test'\n  ...\n# Subtest: known tunes keep their shape\nok 15 - known tunes keep their shape\n  ---\n  duration_ms: 0.424931\n  type: 'test'\n  ...\n# Subtest: recordings exist, are credited and stay under the 2 MB target\nok 16 - recordings exist, are credited and stay under the 2 MB target\n  ---\n  duration_ms: 5.831461\n  type: 'test'\n  ...\n# Subtest: nothing is loaded from other sites\nok 17 - nothing is loaded from other sites\n  ---\n  duration_ms: 0.873435\n  type: 'test'\n  ...\n# Subtest: teacher files are the shared copies and Next student clears both versions\u2019 scores\nok 18 - teacher files are the shared copies and Next student clears both versions\u2019 scores\n  ---\n  duration_ms: 1.543813\n  type: 'test'\n  ...\n# Subtest: every song has a Korean title and composer, and no two titles are the same\nok 19 - every song has a Korean title and composer, and no two titles are the same\n  ---\n  duration_ms: 0.955063\n  type: 'test'\n  ...\n# Subtest: every phrase in the code has Korean, with the same blanks to fill\nok 20 - every phrase in the code has Korean, with the same blanks to fill\n  ---\n  duration_ms: 0.676779\n  type: 'test'\n  ...\n# Subtest: the homepage card opens this game, states its real song count, and the first game is still there for old links\nok 21 - the homepage card opens this game, states its real song count, and the first game is still there for old links\n  ---\n  duration_ms: 0.304677\n  type: 'test'\n  ...\n# Subtest: nobody has to hit one key twice in under a fifth of a second\nok 22 - nobody has to hit one key twice in under a fifth of a second\n  ---\n  duration_ms: 2.448652\n  type: 'test'\n  ...\n# Subtest: a right key that is late still counts as the right key, but not as on the beat\nok 23 - a right key that is late still counts as the right key, but not as on the beat\n  ---\n  duration_ms: 0.16859\n  type: 'test'\n  ...\n# Subtest: a bounced second touch changes nothing, and a later wrong press still counts\nok 24 - a bounced second touch changes nothing, and a later wrong press still counts\n  ---\n  duration_ms: 0.078929\n  type: 'test'\n  ...\n# Subtest: pressing the whole keyboard on every note earns no star\nok 25 - pressing the whole keyboard on every note earns no star\n  ---\n  duration_ms: 64.073999\n  type: 'test'\n  ...\n# Subtest: no two keys on one keyboard share a spoken name\nok 26 - no two keys on one keyboard share a spoken name\n  ---\n  duration_ms: 1.702754\n  type: 'test'\n  ...\n1..26\n# tests 26\n# suites 0\n# pass 26\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 282.094774\n",
+      "stderr": "",
+      "seconds": 0.39
+    },
+    {
+      "group": "regression",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "tests/piano-controls.test.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "TAP version 13\n# Subtest: physical key events score, ignore repeats, release holds, and pause/resume\nok 1 - physical key events score, ignore repeats, release holds, and pause/resume\n  ---\n  duration_ms: 7.458975\n  type: 'test'\n  ...\n# Subtest: touch and keyboard can combine on a chord and release independently\nok 2 - touch and keyboard can combine on a chord and release independently\n  ---\n  duration_ms: 3.061191\n  type: 'test'\n  ...\n# Subtest: typing in the song search never plays notes, and settings block shortcuts\nok 3 - typing in the song search never plays notes, and settings block shortcuts\n  ---\n  duration_ms: 5.059061\n  type: 'test'\n  ...\n# Subtest: pause freezes a held note until re-pressed without a duplicate onset or penalty\nok 4 - pause freezes a held note until re-pressed without a duplicate onset or penalty\n  ---\n  duration_ms: 3.567615\n  type: 'test'\n  ...\n# Subtest: suspended chords wait for every held key to be re-established\nok 5 - suspended chords wait for every held key to be re-established\n  ---\n  duration_ms: 2.237544\n  type: 'test'\n  ...\n# Subtest: Space on a native focused piano button is not stolen by global pause\nok 6 - Space on a native focused piano button is not stolen by global pause\n  ---\n  duration_ms: 2.359482\n  type: 'test'\n  ...\n# Subtest: text cues identify target pitches and suspended chords; practice never claims timing perfection\nok 7 - text cues identify target pitches and suspended chords; practice never claims timing perfection\n  ---\n  duration_ms: 4.820978\n  type: 'test'\n  ...\n# Subtest: settings pause and repeated pause cannot consume pending holds\nok 8 - settings pause and repeated pause cannot consume pending holds\n  ---\n  duration_ms: 4.510111\n  type: 'test'\n  ...\n# Subtest: window blur and hidden tab pause active holds without grading them\nok 9 - window blur and hidden tab pause active holds without grading them\n  ---\n  duration_ms: 3.718105\n  type: 'test'\n  ...\n# Subtest: result summary separates key starts, long holds and timing evidence\nok 10 - result summary separates key starts, long holds and timing evidence\n  ---\n  duration_ms: 4.414598\n  type: 'test'\n  ...\n# Subtest: calm practice draws steady cards and keeps the named learning target\nok 11 - calm practice draws steady cards and keeps the named learning target\n  ---\n  duration_ms: 2.532268\n  type: 'test'\n  ...\n1..11\n# tests 11\n# suites 0\n# pass 11\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 67.88482\n",
+      "stderr": "",
+      "seconds": 0.1
+    },
+    {
+      "group": "regression",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "tests/piano.test.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "TAP version 13\n# Subtest: all 58 selections have playable notes and sequential nonoverlapping events\nok 1 - all 58 selections have playable notes and sequential nonoverlapping events\n  ---\n  duration_ms: 2.83694\n  type: 'test'\n  ...\n# Subtest: practice gates each chord until all fingers have played\nok 2 - practice gates each chord until all fingers have played\n  ---\n  duration_ms: 0.356048\n  type: 'test'\n  ...\n# Subtest: practice waits, rhythm marks misses and can finish\nok 3 - practice waits, rhythm marks misses and can finish\n  ---\n  duration_ms: 0.215486\n  type: 'test'\n  ...\n# Subtest: short releases lose hold bonus, successful holds finish once\nok 4 - short releases lose hold bonus, successful holds finish once\n  ---\n  duration_ms: 0.108732\n  type: 'test'\n  ...\n# Subtest: every song completes in both modes with perfect touches and releases\nok 5 - every song completes in both modes with perfect touches and releases\n  ---\n  duration_ms: 10.349231\n  type: 'test'\n  ...\n# Subtest: keyboard covers every piano key with unique physical codes\nok 6 - keyboard covers every piano key with unique physical codes\n  ---\n  duration_ms: 0.370476\n  type: 'test'\n  ...\n# Subtest: Canon is available as a melody and a separately labelled harmony arrangement\nok 7 - Canon is available as a melody and a separately labelled harmony arrangement\n  ---\n  duration_ms: 0.297747\n  type: 'test'\n  ...\n1..7\n# tests 7\n# suites 0\n# pass 7\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 21.10493\n",
+      "stderr": "",
+      "seconds": 0.05
+    },
+    {
+      "group": "regression",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "tests/teacher-auth-hub.test.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS teacher-auth hub: gating, per-game Next student, homepage key list, legacy saves\n",
+      "stderr": "",
+      "seconds": 0.15
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/hub-teacher.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.04
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/letter-catcher/app.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.03
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/letter-catcher/audio-player.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/letter-catcher/speech-safety.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/letter-catcher/teacher-auth.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/letter-catcher/word-lists.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mathquest/accessibility.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mathquest/adventure.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mathquest/audio.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.03
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mathquest/authored.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mathquest/content-audit.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mathquest/engine.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.03
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mathquest/expansion-art.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mathquest/expansion-engine.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mathquest/expansion.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mathquest/geometry.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.03
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mathquest/learning.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mathquest/levels.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mathquest/overworld.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mathquest/painted-art.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mathquest/place-support.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mathquest/progression-engine.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mathquest/progression.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mathquest/prototype.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mathquest/speech-safety.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mathquest/story-data.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mathquest/story-state.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mathquest/story.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mathquest/student-reset.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mathquest/teacher-auth.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mathquest/teacher-gate.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mystery-rescue/app.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mystery-rescue/data.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.03
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mystery-rescue/engine.mjs"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mystery-rescue/speech-safety.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mystery-rescue/student-reset.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/mystery-rescue/teacher-auth.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.03
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/piano/app.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/piano/engine.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/piano/input.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/piano/songs.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/piano/student-reset.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/piano/teacher-auth.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/piano/teacher.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/piano-band/app.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/piano-band/audio.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.03
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/piano-band/credits.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/piano-band/engine.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.03
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/piano-band/keys.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/piano-band/songs.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/piano-band/student-reset.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/piano-band/teacher-auth.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.03
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/piano-band/teacher.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/piano-band/text.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/piano-band/tunes.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.03
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/sentence-bridge/app.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.03
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/sentence-bridge/engine.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.03
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/sentence-bridge/teacher-auth.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/story-builder/narrator.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/story-builder/speech-safety.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/story-builder/speech.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.03
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/story-builder/stories.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.03
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/story-builder/story-tools.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/story-builder/teacher-auth.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/student-reset.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.03
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/teacher-auth.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/word-garden/assets/clue-puzzles.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/word-garden/assets/compound-crops.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/word-garden/assets/compound-words.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/word-garden/assets/compound-writing.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/word-garden/assets/continuous-practice.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/word-garden/assets/escape-rooms.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.03
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/word-garden/assets/escape-scenes.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/word-garden/assets/garden-feedback.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/word-garden/assets/garden-language.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/word-garden/assets/mystery-art.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.04
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/word-garden/assets/room-props.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/word-garden/assets/session-resume.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.03
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/word-garden/assets/skill-menu.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/word-garden/assets/skill-options.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/word-garden/assets/teacher-access.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/word-garden/speech-safety.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/moons-game-corner/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/word-garden/teacher-auth.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "regression",
+      "cwd": "games/sentence-bridge/.sites-checkout",
+      "command": [
+        "node",
+        "check-game.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "Passed: all 84 bilingual items, word-count coverage 3\u201315, unique multiple-choice answers, blank choices, punctuation/spacing normalization, alternative translations, placement thresholds, level promotion, all three full lessons, review handling, saved profiles, teacher validation, and range settings.\n",
+      "stderr": "",
+      "seconds": 0.47
+    },
+    {
+      "group": "regression",
+      "cwd": "games/sentence-bridge/.sites-checkout",
+      "command": [
+        "node",
+        "check-improvements.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "Passed: pending/accept/reject/double-review counts, current-result alternative, placement pending, zero-denominator progression, legacy name removal with preserved aggregates, content-only export, save failure honesty, deletion, authored contrast answers, targeted hints, and required-input announcement.\n",
+      "stderr": "",
+      "seconds": 0.07
+    },
+    {
+      "group": "regression",
+      "cwd": "games/sentence-bridge/.sites-checkout",
+      "command": [
+        "node",
+        "check-korean-review.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "Passed: all 84 reviewed pairs, 62 revised models, removed four invalid adjective forms, unchanged sentence lengths, tense/quantity/time/place checks, matching Korean word banks, unique choice answers, saved-default migration, retained teacher edits, and idempotent updates.\n",
+      "stderr": "",
+      "seconds": 0.2
+    },
+    {
+      "group": "regression",
+      "cwd": "games/sentence-bridge/.sites-checkout",
+      "command": [
+        "node",
+        "check-teacher-auth.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS Sentence Bridge teacher auth: gate: adult check, create, lock, wrong/right password; next student: confirm, slot-only, all slots, keeps settings/login; honest failure\n",
+      "stderr": "",
+      "seconds": 0.16
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/sentence-bridge/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/app.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/sentence-bridge/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/engine.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/sentence-bridge/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/teacher-auth.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "regression",
+      "cwd": "games/silly-story-builder/.sites-checkout",
+      "command": [
+        "node",
+        "tests/improvements.test.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: actual renderer a/an examples; teacher sound overrides; multi-context/reload drafts; revision role check and story update; denied/invalid storage; all60 built-in stories retain sentences/prompts. VM DOM harness, not a browser.\n",
+      "stderr": "",
+      "seconds": 0.08
+    },
+    {
+      "group": "regression",
+      "cwd": "games/silly-story-builder/.sites-checkout",
+      "command": [
+        "node",
+        "tests/review-fixes.test.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: cross-tab/bfcache clear cannot resurrect drafts (generation + per-draft markers, storage/pageshow sync, merge-on-save, legacy payloads); clear-all keeps teacher dialog with persistent status; stale status reset; honest per-draft failure; made-up-name copy; voice list rebuilt only on real change and not while focused. VM harness, not a browser.\n",
+      "stderr": "",
+      "seconds": 0.2
+    },
+    {
+      "group": "regression",
+      "cwd": "games/silly-story-builder/.sites-checkout",
+      "command": [
+        "node",
+        "tests/teacher-access.test.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: teacher-auth.js byte-identical and loaded second; settings/upload/clear-all/save gated (no login, after Lock, after expiry); real create/lock/wrong/login; Next student clears all drafts across contexts and tabs, keeps config/reading level/rotation, locks, fresh start; cancel; honest storage failure; fail-closed without module. VM harness, not a browser.\n",
+      "stderr": "",
+      "seconds": 0.13
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/silly-story-builder/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/narrator.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/silly-story-builder/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/speech-safety.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/silly-story-builder/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/speech.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/silly-story-builder/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/stories.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/silly-story-builder/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/story-tools.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "syntax",
+      "cwd": "games/silly-story-builder/.sites-checkout",
+      "command": [
+        "node",
+        "--check",
+        "dist/teacher-auth.js"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.02
+    },
+    {
+      "group": "integration",
+      "cwd": ".",
+      "command": [
+        "node",
+        "implementation/2026-12-21/check-speech-safety.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: local voices only; remote preference cannot send text to remote voice; missing-language fallback is text plus error callback.\nPASS: all6 actual entrypoints load the speech guard exactly once before game code.\n",
+      "stderr": "",
+      "seconds": 0.03
+    },
+    {
+      "group": "integration",
+      "cwd": ".",
+      "command": [
+        "node",
+        "implementation/2026-12-21/qa/check-rendered-assets.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: actual DOM rendering of 29 compounds generated 58 existing WebP image paths; all8 MathQuest environments and8 character/player sprites reference existing WebP assets.\n",
+      "stderr": "",
+      "seconds": 0.03
+    },
+    {
+      "group": "integration",
+      "cwd": ".",
+      "command": [
+        "node",
+        "studio/shared/tests/teacher-auth.test.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS teacher-auth core\n",
+      "stderr": "",
+      "seconds": 0.23
+    },
+    {
+      "group": "integration",
+      "cwd": ".",
+      "command": [
+        "node",
+        "studio/shared/tests/sync.test.cjs"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS shared teacher-auth copies (13) and bundled games in sync\n",
+      "stderr": "",
+      "seconds": 0.05
+    }
+  ],
+  "fingerprints": {
+    "little-letter-catcher": {
+      "files": {
+        "dist/app.js": "5335a74d557d4aa60862c065d2f3c7dcd5443dc7b7346ea309a7ac01d2ae15cc",
+        "dist/audio/short-a.mp3": "896bb06c2443f2109fa9a077ac7034269e61a787a3c3fc8e3b58e27e15e26e2d",
+        "dist/audio/short-a.ogg": "f39d69b2fb9da9d4282d48166be7abb472caf477a8ccacb976343ea60d9cf955",
+        "dist/audio/short-e.mp3": "5f71480a30abcc26320b3f867a334a6572ae63d47ae9724cd0f8fab747ed3188",
+        "dist/audio/short-e.ogg": "041feefb7ea8189da551ab891dfefdccf221d1505c7c505e5bf43a1e29196545",
+        "dist/audio/short-i.mp3": "12e1d946c36c7cfec7ffb52c411f6a40ba6acc9d12fd3bb413a01d7d06fe0174",
+        "dist/audio/short-i.ogg": "fc34118464b409416c3948c247a277d6b499ca0dec8efed446514668c140b0d8",
+        "dist/audio/short-o.mp3": "9fdbf2934dabb63141eb2cf4616101fbd6811f19ed840bf31e449feb25201176",
+        "dist/audio/short-o.ogg": "2e42451090be15df64c4d738863e743b290311fc9a7236926941f5f2f0a465c7",
+        "dist/audio/short-u.mp3": "ad53d671685a3ab97532a84eb3b4e9b57ea33c2c42ad40210bc4145d7e31969c",
+        "dist/audio/short-u.ogg": "470d2ee5e4775884f9c5fab1b17a1340d68221f21cbc1c77d427d42d5a3fec01",
+        "dist/audio-credits.html": "858d7e7ef5d0c6c1cab7dd4c0be103bf9a3967836df6ba7ec86092d59c128835",
+        "dist/audio-player.js": "178aacae7397daab5e5f139f7a2c1502b2d9dd0fa2258bdb6fc5c74eb55b3492",
+        "dist/index.html": "9636e5507c6d2c47f49dd2bbd31d95c6b0a2e75c661445504bf80b13a325f05a",
+        "dist/speech-safety.js": "6946cfe7bd977bed8b686d3bc4f69c92c2e60caff34d0d0b451542314b915b57",
+        "dist/style.css": "0741e42f16b875435d107eeb0fdd114c892dc5d32aae030861e93dbd4dc8efad",
+        "dist/teacher-auth.js": "e5c2d42ba695c9d85cfd267ccbf7a2f86eb42ca80da19462c52338677e7a84d9",
+        "dist/word-list-notes.html": "fa79533895e3807c80f58790fd5dd6d0f1aa2fbc8ef49a766c55cbcd8ece3453",
+        "dist/word-lists.js": "a27cedf22a83d02c00b6eee2a20b1ea33c7cadc27fead5f39cc2b961647301ba"
+      },
+      "aggregate_sha256": "b96869465663cf612e900b314dcd8f901bed1e0acbe460525f83c61f5fd78bf1"
+    },
+    "little-word-garden": {
+      "files": {
+        "dist/assets/answer-bell.wav": "4ec8dd2001db726aa136622987c4962014ba3326baa68e4453c19d1ea9e66e14",
+        "dist/assets/answer-buzzer.wav": "8b77035782ca8b02ca1e69315e2d14ee83e5fd65298e793d2a274e63de4ce210",
+        "dist/assets/clue-puzzles.js": "46b4a2fa970abf326f6f9012ec049ac877550b071b5deec4ed879cb518efe489",
+        "dist/assets/compound-crops.js": "2e03045b55c7890e8a6150e1ba04e186a2a7d49150777a25826668b21b3f146a",
+        "dist/assets/compound-parts-0.webp": "2f7f0aa0976b2aee7d137e3df4144646b30f306bd7cd737d8ac19038f65d50ad",
+        "dist/assets/compound-parts-1.webp": "556733546287b2ef7c749969bb12cd6c0d7de0cf51a02afc876a0a3f60dcea9d",
+        "dist/assets/compound-parts-2.webp": "67ac6f0774b6b936735c4b6f0dffa2b4de4e430673be47f2880f9730cd3459a4",
+        "dist/assets/compound-parts-3.webp": "246b9b5af61e3a7e7db5c7a410df2c61c8ee99891dad3ec1f6c028d4bab1dbe7",
+        "dist/assets/compound-parts-4.webp": "8e3b4501e14c67fdbb19a1346bc39834340462b136d100d3ff38f3c739ca90dd",
+        "dist/assets/compound-pictures.css": "d9e0b8525d5e62e4584a78047432f920b8694043fef59413d617609f9cf2e211",
+        "dist/assets/compound-word-shelf.webp": "bea6f654aaf25d7f42c7a13d9bbfb1b1a7d4804f156f129106ef8618eb6e8cc1",
+        "dist/assets/compound-words.js": "b3852a9060012340124019e85d5682bd8477aaec5ff309eac05703172f5d76b8",
+        "dist/assets/compound-writing.js": "7feaa9e12f65c0a6afa3cf1f263095f5824cadccc7b4ea279422d8a797e271ae",
+        "dist/assets/continuous-practice.js": "c8ab12b4329ee29964c663ecfa683a30952d532a22b76727ff108263034b6d7b",
+        "dist/assets/enchanted-word-garden.webp": "7a9c2c50582efc44c71db9be3e8ad6c08e4032ada3a3c3ca80d2ba662c0d6fee",
+        "dist/assets/escape-rooms.css": "9c715f89757023d31eab6f064b34feed1d8941fc75bc57bf5b614f0ee00a8589",
+        "dist/assets/escape-rooms.js": "d0bb127e3472aeca4e3f910b29936c1c00b821b6054e821472f90ee7e8ac22fd",
+        "dist/assets/escape-scenes.js": "4156dac12b01cbd69441a4d56f378a1fa7b7588360c042b328fdc225835c5823",
+        "dist/assets/floor-garden.webp": "48987636b11a5a2e10d2c96bce13a19bccd4929e6dbf10ce4b898ef7018e2303",
+        "dist/assets/floor-kitchen.webp": "41a985629786cf0dce30ac4ff801add930d70af7b34169f53d3e96c1a79d217c",
+        "dist/assets/floor-library.webp": "25885ba0e12b0eaae760f23aa2d8525608962af30e847a6adfcbe41ababf54ab",
+        "dist/assets/floor-moon.webp": "d5f6b4ee11a7ca08b4dfb6639641567b388e617b0bbcb98d0cfda7a278da3902",
+        "dist/assets/floor-potting.webp": "98ed37c3d713d7a0fcfdf91f97e23544b323e090fa995bb0eac969ab2be6db9e",
+        "dist/assets/garden-feedback.js": "67c444cb8c587dc39ab17318628078b93327a17adee72fcf5e94338769b3b7e3",
+        "dist/assets/garden-language.js": "01f455a3a796515a0dbfb16db2959dfcf620bcc706952e878b5d1ba694e3ed40",
+        "dist/assets/garden-victory.wav": "3fbb56de5cb42f52f943d995b0ba72ec87a15b69e5915867a20ec86fdba16f0e",
+        "dist/assets/mystery-art.js": "2a7916e8373c7998c424f8842d4ad298b548b210fc21775c574cf1beb15784bf",
+        "dist/assets/pip-mouse.webp": "ce6ccfa87d30393e39a21cd64c4f0255256dd57289d2259463ccb71b635182a1",
+        "dist/assets/room-kitchen.webp": "94e06ddb87a02c6cb393b2daa0ef82999eeb2d82e854960c66427d583d5541b7",
+        "dist/assets/room-library.webp": "7d11a5a6b44a3f7a5e87af17c30cb8c7ed2b0d6b4e41f74b3950d3405643ec7e",
+        "dist/assets/room-moon.webp": "cd9b7d5f5c35ab1b1ad1e54f479704bb4b35fd402279643d5ddbc5cb724c2a10",
+        "dist/assets/room-potting.webp": "f488d96d4ad892e461e9b4b1230ac7d20b29dd3ee4406ada47f72210cb52c719",
+        "dist/assets/room-props.js": "b0528cf62d909df2b07e7dec25d7a540791536d981474f24a0e4d49aee4356cf",
+        "dist/assets/room-props.webp": "63fb6e81ff63bbdbccf97e01f9607b680b7accf811d826b384295164830651cb",
+        "dist/assets/session-resume.js": "8c89aa528f54b35d7ad0f07ab8f3ce65c4a3fe6d4759b695d1e6ac78cc66bcc6",
+        "dist/assets/skill-menu.js": "be2c5ec18708cfaa488e4c89e4d37cc7c3d47225929872abe503d4b023b2ac1c",
+        "dist/assets/skill-options.js": "91760b59446c8b6b3f06846d1ceed45fffd909896e502c1b344fe1ac9cda7e23",
+        "dist/assets/teacher-access.js": "170754d601935ca0c24d5f981750c7566b5241a31c38cffb30cd10db5f117f34",
+        "dist/assets/uniform-garden.webp": "e6203977506d52a74619e0c4ac8c18359cdef36ad9b8528e7ab14e7fdf553dc7",
+        "dist/assets/uniform-icons.css": "cd7fc113642004c5e0a8ff6b2d9de7e6b59aa73ab965b9c6ae3cc57bb35dc8df",
+        "dist/assets/uniform-icons.webp": "c4cd92c8a620c77086f842d165cea896800e436fcbb7b2824228eacddf1f2c7a",
+        "dist/assets/uniform-kitchen.webp": "818a507d3c64d584b7a415099818b61bdf1a0da2ea20b31a7372c245eed2f813",
+        "dist/assets/uniform-library.webp": "8d60a7496aa09ecd02ee5ab5c6ceb2b83bd15f5b1050a428dba91c26aabb7d4c",
+        "dist/assets/uniform-moon.webp": "6e5a2173ad99c6c7c3bb353b721c9ad1be1c14afe95c8dac3b0938760a86b2aa",
+        "dist/assets/uniform-potting.webp": "f7d7291617e5b2953cc778d2516e6c082274e9e94e58a3098595ec01210033a2",
+        "dist/index.html": "c2c1865e13e135d197169c765d4f6d4b1e95e64b11868640d8f16c232e875104",
+        "dist/speech-safety.js": "6946cfe7bd977bed8b686d3bc4f69c92c2e60caff34d0d0b451542314b915b57",
+        "dist/teacher-auth.js": "e5c2d42ba695c9d85cfd267ccbf7a2f86eb42ca80da19462c52338677e7a84d9"
+      },
+      "aggregate_sha256": "984c2953c5160e5f1fe627c08883e05f06302b16422eb4adee1ab1fdede4afa9"
+    },
+    "moons-game-corner": {
+      "files": {
+        "dist/hub-teacher.js": "b3e2c94ae3394f62ae89e78eea8b4f5b581c99a3f6020b56a83be0392c183949",
+        "dist/index.html": "8eb6167075e3da5b05dfc3999a7b0def61d0e1fcbd1f4c0a061ead3def00d67d",
+        "dist/letter-catcher/app.js": "5335a74d557d4aa60862c065d2f3c7dcd5443dc7b7346ea309a7ac01d2ae15cc",
+        "dist/letter-catcher/audio/short-a.mp3": "896bb06c2443f2109fa9a077ac7034269e61a787a3c3fc8e3b58e27e15e26e2d",
+        "dist/letter-catcher/audio/short-a.ogg": "f39d69b2fb9da9d4282d48166be7abb472caf477a8ccacb976343ea60d9cf955",
+        "dist/letter-catcher/audio/short-e.mp3": "5f71480a30abcc26320b3f867a334a6572ae63d47ae9724cd0f8fab747ed3188",
+        "dist/letter-catcher/audio/short-e.ogg": "041feefb7ea8189da551ab891dfefdccf221d1505c7c505e5bf43a1e29196545",
+        "dist/letter-catcher/audio/short-i.mp3": "12e1d946c36c7cfec7ffb52c411f6a40ba6acc9d12fd3bb413a01d7d06fe0174",
+        "dist/letter-catcher/audio/short-i.ogg": "fc34118464b409416c3948c247a277d6b499ca0dec8efed446514668c140b0d8",
+        "dist/letter-catcher/audio/short-o.mp3": "9fdbf2934dabb63141eb2cf4616101fbd6811f19ed840bf31e449feb25201176",
+        "dist/letter-catcher/audio/short-o.ogg": "2e42451090be15df64c4d738863e743b290311fc9a7236926941f5f2f0a465c7",
+        "dist/letter-catcher/audio/short-u.mp3": "ad53d671685a3ab97532a84eb3b4e9b57ea33c2c42ad40210bc4145d7e31969c",
+        "dist/letter-catcher/audio/short-u.ogg": "470d2ee5e4775884f9c5fab1b17a1340d68221f21cbc1c77d427d42d5a3fec01",
+        "dist/letter-catcher/audio-credits.html": "858d7e7ef5d0c6c1cab7dd4c0be103bf9a3967836df6ba7ec86092d59c128835",
+        "dist/letter-catcher/audio-player.js": "178aacae7397daab5e5f139f7a2c1502b2d9dd0fa2258bdb6fc5c74eb55b3492",
+        "dist/letter-catcher/index.html": "9636e5507c6d2c47f49dd2bbd31d95c6b0a2e75c661445504bf80b13a325f05a",
+        "dist/letter-catcher/speech-safety.js": "6946cfe7bd977bed8b686d3bc4f69c92c2e60caff34d0d0b451542314b915b57",
+        "dist/letter-catcher/style.css": "0741e42f16b875435d107eeb0fdd114c892dc5d32aae030861e93dbd4dc8efad",
+        "dist/letter-catcher/teacher-auth.js": "e5c2d42ba695c9d85cfd267ccbf7a2f86eb42ca80da19462c52338677e7a84d9",
+        "dist/letter-catcher/word-list-notes.html": "fa79533895e3807c80f58790fd5dd6d0f1aa2fbc8ef49a766c55cbcd8ece3453",
+        "dist/letter-catcher/word-lists.js": "a27cedf22a83d02c00b6eee2a20b1ea33c7cadc27fead5f39cc2b961647301ba",
+        "dist/mathquest/accessibility.js": "8105d75646ca8d248ee82a031f9c1e7a8c58ffc0abe0911d4cb009303a4394c5",
+        "dist/mathquest/adventure.js": "9652d9267bb85651aa50ea1e7578b6ab4f77c8880e007e3f6f75e34a0fef9e0d",
+        "dist/mathquest/assets/card.svg": "38c899c9900dc8062c2d1f8f39ffefac7e868eb86c90cfbe49622e03fd0aff04",
+        "dist/mathquest/assets/painted/characters.webp": "018852db16518b1c85d3a7bcbaf7f34fb487e2a42f11ef878969314de8a3be90",
+        "dist/mathquest/assets/painted/home-thumbnail.webp": "44aab894b27ff35b5c775e17a716e41e3158fed47a67fe5c10a933639f99146f",
+        "dist/mathquest/assets/painted/prompts.json": "0d74f0c3b1b2053276ad39490a2f02578ea104b60d2ad3779d4ace2407514ff5",
+        "dist/mathquest/assets/painted/worlds-a.webp": "3f32446e099976034258a69529e3f206ed254999eafd0a3b20dbf2e6bfc4ec60",
+        "dist/mathquest/assets/painted/worlds-b.webp": "513cbe5b6fb5c341bed82b1076d8299c53764ac17785b60baf13a809a3b62031",
+        "dist/mathquest/audio.js": "2b1e5fe7ee1f4a6115884f69fe592aed887d6232761f96d77a60af3ed439947d",
+        "dist/mathquest/authored.js": "05ea7725dc2c34f5afd5f601ec93819e3a9ff9244fd621a0e784ec8529c78c14",
+        "dist/mathquest/content-audit.js": "8f33fde3dab99c45d427bb308621600846ba5e91d7276e49035a301e093e4032",
+        "dist/mathquest/engine.js": "8e433e06a3c619d3b9187b1a45c7c2820aeee3d22cfbd050bf5c2458463cf463",
+        "dist/mathquest/expansion-art.js": "db32c2137f55d72e8d431f953fa8ac4fa8486a624b59954f09f76660588dc971",
+        "dist/mathquest/expansion-engine.js": "e1814783d4fd8257e9c51cf68b267a2f79a660c366a627b5edcff70ea8882601",
+        "dist/mathquest/expansion.js": "36a31d10da63cd6a2339459553a0888d1898742489b5f98b3c1aad56399c49ec",
+        "dist/mathquest/geometry.js": "e1db38f0647449937371902dcf9f6bb8d4c3c2fa394b067d48619fec80f763de",
+        "dist/mathquest/index.html": "bf01323c31c5eae669981c30ae105543c15844b371fd582ac607436b37bdf3a6",
+        "dist/mathquest/learning.js": "4c2c1bc77647627069d035d1cdd608c2c5fe0f87e357493763faba92ad6ae5c9",
+        "dist/mathquest/levels.js": "a4287f352da43c0971c2a80a9491e1884df29b852ba5ffd5f8f4fe0b2f2de4e1",
+        "dist/mathquest/original/MathQuest.html": "b79203810933e3fd49f822715ab7052f20012931d0849b045868fbf33eb64ab5",
+        "dist/mathquest/overworld.js": "9417a2da6455a844658256a612cdd888ce0bd51f8cb2f3c2bc9b44e85085dbc6",
+        "dist/mathquest/painted-art.js": "e543405113a8f4311c81facb0edac960c644a72a8e6d3b2e687647123f53d7ab",
+        "dist/mathquest/place-support.js": "9194090746f89d982ba074b9f62b931bf11159950c0dc15f0f22b4db194dca02",
+        "dist/mathquest/progression-engine.js": "efcd28b01396597ab0e228ad0aca050d5ec8ac68c498c1b6bc8f0734766aa7d7",
+        "dist/mathquest/progression.js": "486718bd6a2ccd0ba3bb24e3072db73836bd219478edf48b0db12cccc3c6c117",
+        "dist/mathquest/prototype.js": "bb092d57f4127900a897881c23d6f6d40ad5918c60b1d575e6aeb3bd62c1b9ac",
+        "dist/mathquest/speech-safety.js": "6946cfe7bd977bed8b686d3bc4f69c92c2e60caff34d0d0b451542314b915b57",
+        "dist/mathquest/story-data.js": "876da926a26ef4995756d577b984e7d081a400e943715ad4b86daa6e214325df",
+        "dist/mathquest/story-state.js": "75cdc7619a1abf4aecbea9392e4b31aa4dafea2cac7f8191930dcc258b0100cb",
+        "dist/mathquest/story.js": "d254bf4631ae2baa92947ab3d30dccb786cae262d53bc1767e42b86c0f6acb8e",
+        "dist/mathquest/student-reset.js": "72747999c18a882f7c5f01f70e5e338a5e62a13d211c616d85fa342b8f0844cc",
+        "dist/mathquest/style.css": "2f4774f53a2a334a46597fac852c3ca071d28b01e5d77a25bd6e010ba7c7f444",
+        "dist/mathquest/teacher-auth.js": "e5c2d42ba695c9d85cfd267ccbf7a2f86eb42ca80da19462c52338677e7a84d9",
+        "dist/mathquest/teacher-gate.js": "3addf4dd71ccece09f1ee1d14d5cc1d05797ff161b0567bd06f8c4c1583abc3c",
+        "dist/mystery-rescue/app.js": "ff1d82cf9d6da3d0f968f997b833dfe14110bd416744533a56231a5240381101",
+        "dist/mystery-rescue/assets/forest.webp": "5aeeef665d3ca416232a14d1d0071aa74c3fd09f1180fa2d761baf3ccb0602ec",
+        "dist/mystery-rescue/assets/scout.webp": "030b1ba7e17d572af7cf13bcbb10122e824c044dc835e9f42838f6b5fa4ceaeb",
+        "dist/mystery-rescue/assets/words/0-0.webp": "ffa3b68d579ee5eadd07baec3ead8a64853c31df8edb51863bb9dc8d90f99b51",
+        "dist/mystery-rescue/assets/words/0-1.webp": "a49a98edd1fbccca02ea2b239a0566d1bc48abbd96519a3846ccfa7f7f030ce5",
+        "dist/mystery-rescue/assets/words/0-10.webp": "e1447b8dd1a72d7e7d289ff36c20ddda58c595e55f489dbe9853f5bc82c3667d",
+        "dist/mystery-rescue/assets/words/0-11.webp": "5ba61bbf74607921739c3e9677c327a657bad6e1b45d1699fbb12b63d27b2d86",
+        "dist/mystery-rescue/assets/words/0-12.webp": "ca3e188c96e026e9c208b64bb49f5269c8101668f96a4ad709498b6ca7e78d9d",
+        "dist/mystery-rescue/assets/words/0-13.webp": "bd2d802cd315ece644dd3d380945808b4c11add1683dfc99f27d22a38f7b8275",
+        "dist/mystery-rescue/assets/words/0-14.webp": "6f5fe7dfaaa5f4a30bf29750846bfa89f204e2a9d877ea3afed9b990d2c188bb",
+        "dist/mystery-rescue/assets/words/0-15.webp": "fb5df7fd86965e0d115bcc8288f0246930299cf23f6e73e571f9b6fc5ed47fa7",
+        "dist/mystery-rescue/assets/words/0-16.webp": "1e9756bfd6bf82aea12ce1475306717b1edb9402d39bb94677f24a2f11218da0",
+        "dist/mystery-rescue/assets/words/0-17.webp": "0b39ef7f88076dd542d4d36529cd19b5b402d517087c203eea024fbcd77842f7",
+        "dist/mystery-rescue/assets/words/0-18.webp": "7b998409e62ac0ab7a9e402d55b5d70e8f017bcc595c98db5272350fa5dac445",
+        "dist/mystery-rescue/assets/words/0-19.webp": "18189cbec689b0bdf496fab04c2d16ab27171c4259c339fa9cdb22625c3d52c7",
+        "dist/mystery-rescue/assets/words/0-2.webp": "4cc7cb972e963bd1b8b49bfb2632a3542eaa6ddbbb1365dab1497ea2a7fa46fe",
+        "dist/mystery-rescue/assets/words/0-20.webp": "32cf9f9aff4318684215ecc10e0c42ef6ffde431ea925f16ca47598671503555",
+        "dist/mystery-rescue/assets/words/0-21.webp": "950271963722482c47b7009b3fc429d97f0087996ef84de10402a68de6830ac0",
+        "dist/mystery-rescue/assets/words/0-22.webp": "99344334bb8d59f63f68999d178b2774c46e1f8ef6ee4ef695d5c5466271764c",
+        "dist/mystery-rescue/assets/words/0-23.webp": "7cab44bef7a437f4fd3e63a0b308d4f0e7fbbca8635a5ffe8f44f123252199cf",
+        "dist/mystery-rescue/assets/words/0-24.webp": "869b96f3b0a0a96b3faf93b8e2c194904693954efd22f724511dedd5533ccedd",
+        "dist/mystery-rescue/assets/words/0-25.webp": "f61f775d22bbab6f5911a09dc2f54a6d7db4d81a5e652176e39aab67ce3ea0f6",
+        "dist/mystery-rescue/assets/words/0-26.webp": "b4e5b743ddc7e50a42bce7a5173e88774d7b821958a8831fd1c35246dfe137d2",
+        "dist/mystery-rescue/assets/words/0-27.webp": "43a015d955493868c22a31082b7c7e25fef93e6d6a497d55c62ee9f29c3ad053",
+        "dist/mystery-rescue/assets/words/0-28.webp": "000b52ca5d856170e14a71a047d9ca1ec029c3b32a6b77c8e4dbb1fdcf8d50f1",
+        "dist/mystery-rescue/assets/words/0-29.webp": "c9ccfbd6092b27c38be5c0a17022fff5771e4d5f9dfe70e2d582fd348f984924",
+        "dist/mystery-rescue/assets/words/0-3.webp": "c29c8a1ccb09821b15c137696edf40a77403924d45e161de64230f2078a42103",
+        "dist/mystery-rescue/assets/words/0-30.webp": "4debb0cae3ad8fc20a00c642c44718374263d674ea1e02dcecc697d27132682a",
+        "dist/mystery-rescue/assets/words/0-31.webp": "ffb3789abfbda13401ce44cd272999565b13ac5fb433e30d310918282fa59ac8",
+        "dist/mystery-rescue/assets/words/0-32.webp": "83d01ee8934c8095973e91c7e6b1e46d8e25ff7d6521bdf10211cbfc43cb747a",
+        "dist/mystery-rescue/assets/words/0-33.webp": "bbb3cab6d6795e99f472a3662b0c1ddca3e876e83860c57684c8bed918575a44",
+        "dist/mystery-rescue/assets/words/0-34.webp": "29c0ab4de3851205443d16f7202c7b1ec42d71eacf9fb1a3eb52537c5666ec2e",
+        "dist/mystery-rescue/assets/words/0-35.webp": "5c4d95ca18dd769d60e10c7128501f5f821bc78660820f333659c8307bc247ad",
+        "dist/mystery-rescue/assets/words/0-36.webp": "25bf934c628a6b8c44fe300dd2c72ab3300c122afc779f0773e38703409a607e",
+        "dist/mystery-rescue/assets/words/0-37.webp": "cfd70c61281b68ad82893e0d3717aaa441856d87e2ed5f0ed706091cc33bc647",
+        "dist/mystery-rescue/assets/words/0-38.webp": "bd11b221781e20ece13463a2f37fcc1cb125d182238ba23fe26ad7dac56b9db5",
+        "dist/mystery-rescue/assets/words/0-39.webp": "f3a8fc2d74dc5cfda38602ad284611d78cb3d980a0c3e5965e367472a04170a4",
+        "dist/mystery-rescue/assets/words/0-4.webp": "cef8f4bc7f5538c2c841ec5a9225889dc6807a94448029828653d4a14c084ba6",
+        "dist/mystery-rescue/assets/words/0-5.webp": "71109955c4d59bb15bc8d2871be6d666daecf482cc203dc3c4399a2a8ddc7781",
+        "dist/mystery-rescue/assets/words/0-6.webp": "5db7700995ab501378927632d7b1641fc13e437b36bb43575448cb97b4721ac6",
+        "dist/mystery-rescue/assets/words/0-7.webp": "71bd9072dd08ec2be49ea15403435badd6b5671833d9523580458e12a9f03965",
+        "dist/mystery-rescue/assets/words/0-8.webp": "69ba14ad0464a459e968657cd1806f2b1808497feff922cc8b94e7f01ba419a8",
+        "dist/mystery-rescue/assets/words/0-9.webp": "716b9ed24dab6a84dedbcc2831c591d342d9d1b59375ab7fdd723fbcc813276e",
+        "dist/mystery-rescue/assets/words/1-0.webp": "594c59b742b1c3f1fd19df08fec1da9dc6b3311badd88d88b2e7b85889063b6a",
+        "dist/mystery-rescue/assets/words/1-1.webp": "d324c6360de295b90d6e75511b2bc197fc0733ff69ac8dca430b28f694636a51",
+        "dist/mystery-rescue/assets/words/1-10.webp": "2a3eb27925939fe4337df17635f003ef41e1bd0053e8833c0b7e155b4b22a4a5",
+        "dist/mystery-rescue/assets/words/1-11.webp": "d3df0a97742d23b791e7ba444559af690a3b58b62c771bed7a0005a983c7cbd4",
+        "dist/mystery-rescue/assets/words/1-12.webp": "5dab0e1defd12b43d78a614e01ad5523999670283cc8ec0609dc98144f0deebb",
+        "dist/mystery-rescue/assets/words/1-13.webp": "2e5bb68c18f7fd2cce6fb8c17cae6e4f2a8e643c12c48d031101aeb6fd47b91d",
+        "dist/mystery-rescue/assets/words/1-14.webp": "21d3228a7c073406984f1f2953deed085c9829f48180f5c3d2071801dd3ab812",
+        "dist/mystery-rescue/assets/words/1-15.webp": "653bcfa134df9cad74b7bd79bcd1a201f203cf229bc39bb28eba9b3d1390a844",
+        "dist/mystery-rescue/assets/words/1-16.webp": "297a0bd11be3fe9042d77a15bc30934570a6e6a942f405b878ce86bccecd920f",
+        "dist/mystery-rescue/assets/words/1-17.webp": "35efecdba9dda0d9f5b33269952c7f0aba712fcd0bc3e8f9adad0be6885b3d7d",
+        "dist/mystery-rescue/assets/words/1-18.webp": "6f5873a167c19a89a9a72d03269f868db16638c8a30fa06aef801a77fec602b8",
+        "dist/mystery-rescue/assets/words/1-19.webp": "017bcfff73f1d728170b9d3d4eef2e4f3e9757370cc29039717e480b67798217",
+        "dist/mystery-rescue/assets/words/1-2.webp": "5b13b149114ba42c7092be5313c997e03eb938780c148bb33874cee80720ca41",
+        "dist/mystery-rescue/assets/words/1-20.webp": "441b093862c158aff13707f8b338062c27eb3c32d201264310068d164654845f",
+        "dist/mystery-rescue/assets/words/1-21.webp": "16313cfff41e2088a25525ab78f39a0e68189eecd0ed4f09b217b6ecc71be570",
+        "dist/mystery-rescue/assets/words/1-22.webp": "62d49e5639a6f301484ef957705b32bbf005f4c8f5a88ecf85327f563ff25bb6",
+        "dist/mystery-rescue/assets/words/1-23.webp": "9ea3da1a3b3c1730a0ae715a94b8aa04441ee98fd09bdb5ce4f1967081a671f6",
+        "dist/mystery-rescue/assets/words/1-24.webp": "dd478134f52742792d1ee7aeb5217d9f621f9eb01cc4ea6fedf4940af6f762d1",
+        "dist/mystery-rescue/assets/words/1-25.webp": "7fd6d16ba3c6d30faaf61a2b5d76ef4a212635fcfd63d9d8e95c5356a3f150b3",
+        "dist/mystery-rescue/assets/words/1-26.webp": "bca6da0913560b1c5f823d53bce084d8bb7fc8321457609f2a400d38684cda9d",
+        "dist/mystery-rescue/assets/words/1-27.webp": "3cb12e69bca77559b8ba8af2e511700a31c11dee91054d2905d284254d29e248",
+        "dist/mystery-rescue/assets/words/1-28.webp": "677dcfd8f197f113ff5c2b96302d28d18e3f689e6261fcbf214c0e2c78a7a192",
+        "dist/mystery-rescue/assets/words/1-29.webp": "e9386ffb7debc140a7ceac4311b7b85ab182207b323e8082b2c6644c9942dddc",
+        "dist/mystery-rescue/assets/words/1-3.webp": "7dea26103153acee0c541553256fca26c88365aa9c9c670ef0d536448d3aae01",
+        "dist/mystery-rescue/assets/words/1-30.webp": "719c0f38f3605ec9df0fde72d26cdd29c3be508e684c2c16dd8969d7d1bbed33",
+        "dist/mystery-rescue/assets/words/1-31.webp": "7729da90a3d9b9f195053e18ffe2c6eb94ef0646e121ee4b6a82ab253d525a70",
+        "dist/mystery-rescue/assets/words/1-32.webp": "2c58daeffdb23ff31f47c0ae670dade4d164a33750d569757a9ffba60a00a59d",
+        "dist/mystery-rescue/assets/words/1-33.webp": "385644f5bd67810b6815f7c7102f5052a67b22246f860646e0175ff618b306e2",
+        "dist/mystery-rescue/assets/words/1-34.webp": "214cdaedf272cd19154991517b33cb72b158c1f723f244a695f285876064c2ea",
+        "dist/mystery-rescue/assets/words/1-35.webp": "12b84408617bfb635808c961c5e6e800918690ba5a284c929fbc43bf17d2db03",
+        "dist/mystery-rescue/assets/words/1-36.webp": "2ac0b6e3293991df881af773eb932710ec9f32f66c55adfcde8e08d1e3f9c890",
+        "dist/mystery-rescue/assets/words/1-37.webp": "cba6daf47fee98614f9f57e11e3548fd2a7100fe230a2fdf9001c910aadad944",
+        "dist/mystery-rescue/assets/words/1-38.webp": "19efe0a1fff176adc151174a03b12461485fef83c7147f65322872969e9d4cfa",
+        "dist/mystery-rescue/assets/words/1-39.webp": "ccfaf7989910094339b2d255619b2adb735975bf1fe8bc4738eb9e8a2581e78a",
+        "dist/mystery-rescue/assets/words/1-4.webp": "87921ca1510b6e157663f2f948b43aeb2004dbd1ea30c1df61e665e5072af668",
+        "dist/mystery-rescue/assets/words/1-5.webp": "57a88c2487c29a9753d95e47d230ae6b1b5a841d139c12e8b440b56f21ba58e2",
+        "dist/mystery-rescue/assets/words/1-6.webp": "c0823666cf3330882a67c67f345c80554fa7633b2a06845eafde96fc2136f748",
+        "dist/mystery-rescue/assets/words/1-7.webp": "2b97ee6b7329606dc0150f8f8dfcee9ce879259099547f797b133a176ec018b8",
+        "dist/mystery-rescue/assets/words/1-8.webp": "b2ff2be2dfc69e26afb26ba12f312c09951e74a5118d73bed7e8f25e613d2977",
+        "dist/mystery-rescue/assets/words/1-9.webp": "7e685ce5a0331b578b9a65bc892b7a9891c49ca8fabafa796d850fca726fb99d",
+        "dist/mystery-rescue/assets/words/2-0.webp": "5768594e4fdc28e2822a79e62a34708bade384960ab2291b5271c351b602b8bb",
+        "dist/mystery-rescue/assets/words/2-1.webp": "9f65f83f632598b4794eaa97eacd30437d73239d03b9eeba00a30b08cc37c52e",
+        "dist/mystery-rescue/assets/words/2-10.webp": "11e6eda5e44935d3d42f5b92dd165884035773cd8f985dbf548de97fa0f4f1cb",
+        "dist/mystery-rescue/assets/words/2-11.webp": "bd436e5831613ffcf3c1f9b8c3f4859032f1a58fe7716c1084001197b034b277",
+        "dist/mystery-rescue/assets/words/2-12.webp": "1469686433d9e3a5612f534e25827a5aaf688a100401e8c395ca666a65dbe0ef",
+        "dist/mystery-rescue/assets/words/2-13.webp": "db720f84b6e7b3e15afb7187ae02062b7889c9268d73f333cc24d4e1efbb54f6",
+        "dist/mystery-rescue/assets/words/2-14.webp": "2f4be0cb4f97a339c51a839f90ce8be088d1e3bf80d1282c5011c6a248cf21df",
+        "dist/mystery-rescue/assets/words/2-15.webp": "846de9b9c14ad7db44b3f0b1f589e14d52b6dae998de7f1e959bd4b4aa3891bb",
+        "dist/mystery-rescue/assets/words/2-16.webp": "16084318a88ca073af5dafd02cff0390c0a6a4055e5b3667a2362dd70f4fb37b",
+        "dist/mystery-rescue/assets/words/2-17.webp": "646be3374f1e7bc1f93ea9c25a094ec782046826090803a748a6838a6986c1d3",
+        "dist/mystery-rescue/assets/words/2-18.webp": "36c2a5de46e959c7eee7e27349c2b4a2b2708464e0eb56f50b359858f4fb1d75",
+        "dist/mystery-rescue/assets/words/2-19.webp": "b65abe8656b19652a885012ed7fa68525e107fd26efc961ed5b34bb8dc56d5a0",
+        "dist/mystery-rescue/assets/words/2-2.webp": "2221a21b8521da976a07d1e34e77aa387b71e89a2519e5c962d4068fc4412af2",
+        "dist/mystery-rescue/assets/words/2-20.webp": "0f1629a3ed699e4f586a0679a5aaeb947e84e64ef8e7ff92b8f38905ba48bbbb",
+        "dist/mystery-rescue/assets/words/2-21.webp": "b37bb4601588a68c7fdea6bd8cb89f279207ecd8774a70ee9b7ac95021da5c51",
+        "dist/mystery-rescue/assets/words/2-22.webp": "436f1ec20b194e99f5c2bb5a98f99c3d4d68c34669b859831284211ea4507b94",
+        "dist/mystery-rescue/assets/words/2-23.webp": "79eaa5fb6f9ebf7e2a50a9f36a9d168c45218de2065b23fa69f874575e6fee17",
+        "dist/mystery-rescue/assets/words/2-24.webp": "df0d3402994c44da5871b994b15ce952056702a6e022db2bcb043ca30456ca52",
+        "dist/mystery-rescue/assets/words/2-25.webp": "184323a0e3fc8a958ed94e45e50245d85045dff0ba14743fdadd5c7cce29275d",
+        "dist/mystery-rescue/assets/words/2-26.webp": "264db6f453a281590d8cadec9a838d301298927716ae1aeccb9a87f5d1fe10e7",
+        "dist/mystery-rescue/assets/words/2-27.webp": "a33ade24f197e9b869e52aeb046793180c0e2e904a1f0a0dab4f2223e9a52e50",
+        "dist/mystery-rescue/assets/words/2-28.webp": "ead2c42d2d40db8d37a361b4e9a43a4d4a526cbc027093770250ffe1fd875f26",
+        "dist/mystery-rescue/assets/words/2-29.webp": "bc74883cf546216af4068805fb2eb69e7183efa160e18b0aa4ebd410780bbbf2",
+        "dist/mystery-rescue/assets/words/2-3.webp": "430198f1b9725eaad7c4e1bbdeb2ec2be1b5f5acda0797bf38714b636a0e2ab2",
+        "dist/mystery-rescue/assets/words/2-30.webp": "e70187f8bbc3292a8d4fd383727f29e9d8834add7509acc2f84f65b3fe6f4411",
+        "dist/mystery-rescue/assets/words/2-31.webp": "ebaa278c6370afb6ba345fa20a918604c2d39ddf92cc3abfcd89d26b3005313b",
+        "dist/mystery-rescue/assets/words/2-32.webp": "3ac6c4ea4f7b1276934d82b068c05c946ee2e7fa140494fcab3c83030d121925",
+        "dist/mystery-rescue/assets/words/2-33.webp": "48366d47d1f03017f12b8c06012b4a9993d7568fd525ca0f0a6d459f545f2b18",
+        "dist/mystery-rescue/assets/words/2-34.webp": "fe2bd1f1496378055efe128b689fb0e6abf4fa8b09483c64393c9f37d52a4386",
+        "dist/mystery-rescue/assets/words/2-35.webp": "ae171f529a67562d993427189173102f9448474d3fd62d78f33151fe096bc7e5",
+        "dist/mystery-rescue/assets/words/2-36.webp": "ab3eef0c87cc27fa8232cf5d277bb0491df9d96e2966ed806fdcf5b8b1dee30e",
+        "dist/mystery-rescue/assets/words/2-37.webp": "fe31883c72a860f09d1422701d546b93dadee8c01bfe23080ac66ce2b71df9b8",
+        "dist/mystery-rescue/assets/words/2-38.webp": "8f0ef54d613638d3220b2955a60fed34980557eb79d243d1189dedc9f9fd4617",
+        "dist/mystery-rescue/assets/words/2-39.webp": "5ddb2f5df09c248696c529778554d3a68ea60fe4c85a475d3b15b50aaa229848",
+        "dist/mystery-rescue/assets/words/2-4.webp": "f6862b7b62bcf2f8b3b5093dadd2faaa0562032d912f4eb18676408e63df5384",
+        "dist/mystery-rescue/assets/words/2-5.webp": "37dcee59ae728173c0212a58f7c70d294665ba5a63c4f29fabe42fa19811629b",
+        "dist/mystery-rescue/assets/words/2-6.webp": "e0b0b8898bf5d8b9a48f020fb0b674ea8334c44d588064658346aab44c982267",
+        "dist/mystery-rescue/assets/words/2-7.webp": "d1bc691d2bf0160be20b47a440bbc7af808ef94098d5a0073438a16325074d41",
+        "dist/mystery-rescue/assets/words/2-8.webp": "b859d4ae77831509ed5b3c14ca90c815f23a14548d48272b73c1e09bf044c8df",
+        "dist/mystery-rescue/assets/words/2-9.webp": "767c5eea74b85715cddaf24e80b6a3dba60c0096c1d41e2946b037e2a4b00b22",
+        "dist/mystery-rescue/assets/words/3-0.webp": "31cdd44d878046c2181b5a475668797fe22e588cc6cd1896688e26e37585a44c",
+        "dist/mystery-rescue/assets/words/3-1.webp": "3f73a665238e5f76d033b8c82de1ad46fcb00cfe08cd1d6fd32a84148390031c",
+        "dist/mystery-rescue/assets/words/3-10.webp": "61f9b0775d8c290ec46b905075164b5a111d8ef4f2a022b18c0c38659c4d6dfd",
+        "dist/mystery-rescue/assets/words/3-11.webp": "c53898245c66779c8eb24d0dfe288a445913bc4b763572280c4d8e0076d30d11",
+        "dist/mystery-rescue/assets/words/3-12.webp": "6df5221bdc88fbcec2c8c46f36e768c13f4580718331f301d04632fe9d05b3bc",
+        "dist/mystery-rescue/assets/words/3-13.webp": "7c008e3032e3444d02d05f39267973f28a0447305e27ec078525d9b1cdcb793a",
+        "dist/mystery-rescue/assets/words/3-14.webp": "23c2dc82fc300d11d370121ddc27252e32526d489ad4a6ff4fe0a42b578ff0d7",
+        "dist/mystery-rescue/assets/words/3-15.webp": "491d2c988da058ce71c34d12bfca05f77152147ad383fb38b2f891a821b5c32c",
+        "dist/mystery-rescue/assets/words/3-16.webp": "0711420332bc15a1b7a595747d3f26944e9ebecab9d7adbf8f0f014e1d7cdca8",
+        "dist/mystery-rescue/assets/words/3-17.webp": "ecec9dc0a403b0755bf14eb64173cfdde15b07da42e4d4a0d11ec5da77c03663",
+        "dist/mystery-rescue/assets/words/3-18.webp": "f87fb981585771c9e8b6dc8ef657ee5a9259ac9d88215ca74c3f1f24d44829ab",
+        "dist/mystery-rescue/assets/words/3-19.webp": "dc237c0d4ffa0f52850b86fde22c068ed2829930e9d5ed0efac848f6151f05ab",
+        "dist/mystery-rescue/assets/words/3-2.webp": "4d1b98e4dea27270b631a84f3ec3a08e7cacfb6138bc1cd00cc1b2059afbc17b",
+        "dist/mystery-rescue/assets/words/3-20.webp": "74c7fbd7a9bde8da83f915cd49739173d5565b0d28fd513bfabb8f81c2de1ab3",
+        "dist/mystery-rescue/assets/words/3-21.webp": "d2afe8ad147b3dd403fc4ed8434f55395a1a752ba2216575f1332244db30a03e",
+        "dist/mystery-rescue/assets/words/3-22.webp": "18116cc81aa247d52ad169846dd52a77ab87fd9c800825eddaa2973c83d97099",
+        "dist/mystery-rescue/assets/words/3-23.webp": "42c7bdce623cea71e565d326021dd12006ec2e3c221745a1802a926a60a70dcd",
+        "dist/mystery-rescue/assets/words/3-24.webp": "abdfde95525412e410bf369418c8753d73ea84f061adb7b4ec5164d171154682",
+        "dist/mystery-rescue/assets/words/3-25.webp": "b7c6c25c86615910fb6f425cd748f904ed24fd6e8a07cfcafe3b2e5e8e4870ea",
+        "dist/mystery-rescue/assets/words/3-26.webp": "afc8313303c0914772a68b7bbca23d1237b4c0218445431c547b910ced37dd96",
+        "dist/mystery-rescue/assets/words/3-27.webp": "4755f7e07e67e1913fd88d3241d4f799b4e526145f0b28f82436de9f5db4b6f4",
+        "dist/mystery-rescue/assets/words/3-28.webp": "593bb1cd72d2967801ba8789f22784fd36a36d566ae2c06ab6cd2bf89ed6c239",
+        "dist/mystery-rescue/assets/words/3-29.webp": "31cf0c40532c3ca3dfd087b2a07fd6215997e21350d06c80b5169e495a2a40fe",
+        "dist/mystery-rescue/assets/words/3-3.webp": "403a5304ef6a022759b2fa6acd7dcf3859371ddff8da9b01a45d8a16938e7e23",
+        "dist/mystery-rescue/assets/words/3-30.webp": "686bdacaadc18dace665b328afc48027e3620bf86e00aa12b1f0683962e6104c",
+        "dist/mystery-rescue/assets/words/3-31.webp": "f37617d4257a3319d3b53edc649cc881da39b07e83960afb26dcba1c253fd18d",
+        "dist/mystery-rescue/assets/words/3-32.webp": "17c596e91712475a12c32917f3cd8886c2bec38b276849fb39bb878c5fa04167",
+        "dist/mystery-rescue/assets/words/3-33.webp": "0e30058f54b8e0814de9077bfa0825c88843a4fd3759aab338a42f81a990fe4e",
+        "dist/mystery-rescue/assets/words/3-34.webp": "06ed26eb72535c3d9ec60d031d41ecb0c3c91fa7abe8a1e6da33a989fc0c9589",
+        "dist/mystery-rescue/assets/words/3-35.webp": "3dfa76b43a229de6d913c7f27a72266a3cfdf7f0e4b0a2b7fc18a0428e0cc3d6",
+        "dist/mystery-rescue/assets/words/3-36.webp": "5a352c964bca55b41c61c1bea78ad97e4331986f00dbfb3d5f77db6a430bd2de",
+        "dist/mystery-rescue/assets/words/3-37.webp": "7ae72e8a6ea5dcbc6b8e8da5fa0c6b659dfe443d3c5f4c391283a42783fc9a7d",
+        "dist/mystery-rescue/assets/words/3-38.webp": "787f75a760953e979cd372d68e3e49d98a1306c80b9d341accc0e3309dac17b3",
+        "dist/mystery-rescue/assets/words/3-39.webp": "c5e02a78b8617cd25979594c73ba71bbaaa27d82570fe53533d4cd34bac07148",
+        "dist/mystery-rescue/assets/words/3-4.webp": "ceb6698a572a824476465bcd4a35fe4cd62840e8abd4fe4272e722b6aac3cfca",
+        "dist/mystery-rescue/assets/words/3-5.webp": "d7f2c806ba3fb6c5d8289592efd6fa85fc8db742f2d82ad0b7b5b9fe0223ecd0",
+        "dist/mystery-rescue/assets/words/3-6.webp": "1658ec100ccb5bd6d242eca4e7c19bbec745710bd9af7d546f42ba8b35667e3c",
+        "dist/mystery-rescue/assets/words/3-7.webp": "1fe39055d0a963d2be136fe40b7aaf6b80c25cd0003df384e3fbf8a906ab581d",
+        "dist/mystery-rescue/assets/words/3-8.webp": "1c92ce89675ed35e6416605443131e8fa5a3dae344c82479e4d5628b416a8aef",
+        "dist/mystery-rescue/assets/words/3-9.webp": "654cd4cd9badfc641fb7f478059debc958fcef15b1812396dd3d7e89a8bcad46",
+        "dist/mystery-rescue/assets/words/4-0.webp": "828c869b0b61303e433211d70c8590a94eb16a83bba554d953fa25ba2408dbb1",
+        "dist/mystery-rescue/assets/words/4-1.webp": "9e1780a5e1db73ab8abd8663caed926917000776fbc77fbfe420ce4f9e1375b9",
+        "dist/mystery-rescue/assets/words/4-10.webp": "9e3bf05b1dd6169ed7ba1ba7d83fac2c96c7a7afddc530dc62506136b6c67e00",
+        "dist/mystery-rescue/assets/words/4-11.webp": "01c850cd8c3d9c0111d0d57ebe9babaa5dd43ac4ae0e528f35c936cda8050a02",
+        "dist/mystery-rescue/assets/words/4-12.webp": "81bba8cccd94eb8d8be3f96eef4ea680e6e245605375e8bdf083ffeed244b0e6",
+        "dist/mystery-rescue/assets/words/4-13.webp": "1e0bb5db33be443bb526d221234e85bf49926bbd21b5d3192f310f1e6d3ab592",
+        "dist/mystery-rescue/assets/words/4-14.webp": "84318308ddb09b37ec5279f30e5b8394c7fb57057ab9492137eb1749a8900b71",
+        "dist/mystery-rescue/assets/words/4-15.webp": "9cca99b95d7ab2a427c7ac9367c158780c5a814e914e3e543b5a9a4b0f77f121",
+        "dist/mystery-rescue/assets/words/4-16.webp": "4eff09be33013a204321b1517623c648282a8e245dd6fb9d41e7f6609317284c",
+        "dist/mystery-rescue/assets/words/4-17.webp": "650f1aea356e640eea19de62764cb5b2bf85d03674647e962f6bc573b7883516",
+        "dist/mystery-rescue/assets/words/4-18.webp": "b95488048f703c9fa313cf217f880beb7e52f9bbbbe11cfb6cabef49fdb36d42",
+        "dist/mystery-rescue/assets/words/4-19.webp": "2f7c6085faa914d12be1607f2448c57339ca1f8632f69b9cd82b8b780a6e0388",
+        "dist/mystery-rescue/assets/words/4-2.webp": "4361e302faecef85c148a259ac266e241711dec5351ef6eaf482ec76aa8c7561",
+        "dist/mystery-rescue/assets/words/4-20.webp": "deb8a2cf5d132a71c0c47a7f54eb6d5dea9638e30c82f4e8ce474f215cf21548",
+        "dist/mystery-rescue/assets/words/4-21.webp": "ef6e7bca7f317e5d7fc1b12e85f277a6e75f72916b910f636d5d15ebf4d40740",
+        "dist/mystery-rescue/assets/words/4-22.webp": "a21c6b8f7ef0793d2e6ba53122347a591c0cdd81270b3d566b41307f28651ed2",
+        "dist/mystery-rescue/assets/words/4-23.webp": "4bfad0d69a9f973a0cb057d93b253878936d4ce834243630e21bf42bf0cd39d1",
+        "dist/mystery-rescue/assets/words/4-24.webp": "b951f48d06ad7305ead7768b4f2537df5a3ad3a616e0a4d07e0a37132d71b1c4",
+        "dist/mystery-rescue/assets/words/4-25.webp": "059cd00079dbff473c88cfaa1607dbaa4e0eb20c9e6c05e18e5978aae89b10a4",
+        "dist/mystery-rescue/assets/words/4-26.webp": "54d82b4842eb0730dbcfab5583dedef4e09be6e5c4032027e9418c09c9365041",
+        "dist/mystery-rescue/assets/words/4-27.webp": "5c5dd89cac14056b621d476beece5817fac91c46e83631c6cfac02c5077739bf",
+        "dist/mystery-rescue/assets/words/4-28.webp": "3e9f622debdc373d7aebb1fe2896beb59e3ac85311f50604a4a014b4157417ed",
+        "dist/mystery-rescue/assets/words/4-29.webp": "1369e9cfa9669e06c5a660c5fb9d27b6fc51583ebe04faf75449f936ea75d422",
+        "dist/mystery-rescue/assets/words/4-3.webp": "b1ed8b6872c1a1dcd24158305c414806b7053935da55efed73aa23d1b5490356",
+        "dist/mystery-rescue/assets/words/4-30.webp": "4b71d3be0a62a25dd2126e0417480c4640d991eab09e46c2ab947100f3787644",
+        "dist/mystery-rescue/assets/words/4-31.webp": "434bcc93ffc45e478661354748dc4fce6a7f0bfa12190b6d9bd15990ea09e5a7",
+        "dist/mystery-rescue/assets/words/4-32.webp": "a4e32712dbc7a0a286e1be22ff3ecf5ea0d2fc50568d6719271849c2031faad5",
+        "dist/mystery-rescue/assets/words/4-33.webp": "7a951016758270ef1cf2728fceb64f7b9cd09f5d1a44077dc879ab35b65a0c7c",
+        "dist/mystery-rescue/assets/words/4-34.webp": "298e4a6aa24ff622f736af395598138218784be345cad35da12a773827001fa2",
+        "dist/mystery-rescue/assets/words/4-35.webp": "bc79f1dc7390b1ea82ccb6527d2e66c5e3dce2704c53ee09d3171d6f430412d5",
+        "dist/mystery-rescue/assets/words/4-36.webp": "63589c7dfb59541e2914ea2df5350c8c2d26d2b919c7092bbd4e2a74d0208b73",
+        "dist/mystery-rescue/assets/words/4-37.webp": "317ffc3e510eb24cdb3f4201e0e1793f104b3b6290eaf570a2e93cf6f1531eef",
+        "dist/mystery-rescue/assets/words/4-38.webp": "0d4b42aba5fdcd980e10d704a79ba81e73c74fbe60abb3072b585c667574dba0",
+        "dist/mystery-rescue/assets/words/4-39.webp": "de6d3060720f13ee52d4190e27b1ec93087aae213931288e9e8238494b11b0e8",
+        "dist/mystery-rescue/assets/words/4-4.webp": "7622506e4a6d485ac255a606d82832e4ec627fae5f46d16fc6ff5e81775f2102",
+        "dist/mystery-rescue/assets/words/4-5.webp": "333e73f5d31301d5322db11744c08f5c950faf2bca18dd105f6e91fe8ebc5b8f",
+        "dist/mystery-rescue/assets/words/4-6.webp": "361f98702db8394e835d81cc0d47b54973adfa134e6b43afee0451495d9bfcbb",
+        "dist/mystery-rescue/assets/words/4-7.webp": "9a75e3953ab8f5c2bf901b0da91f8c7f9bde3318560e8dd691a89268d983435f",
+        "dist/mystery-rescue/assets/words/4-8.webp": "4b66cdec84d9c0a928081c400ca060545c9eecce8995992fd66fd33b03e773cf",
+        "dist/mystery-rescue/assets/words/4-9.webp": "069006f463544e26ffd22623616d467a651e75dbb9d21e6162f1f8d8791fb997",
+        "dist/mystery-rescue/assets/words/5-0.webp": "3ce2cc3f99a389046cd024e76664ccd3c5bfea3d5d1878eea1577821f2c9b3bc",
+        "dist/mystery-rescue/assets/words/5-1.webp": "b4a54f202c657830262e76d721bcff3de0f710fc4410d4402b760d701105e3db",
+        "dist/mystery-rescue/assets/words/5-10.webp": "02cc2d88bbb5295e6e519adfc1feb449416bf5c525e5c13a5e31e62ce0542195",
+        "dist/mystery-rescue/assets/words/5-11.webp": "29b8eaee1fd7ed52f965911681b396785fb42ae40a6aded6394cd54adf1d9c96",
+        "dist/mystery-rescue/assets/words/5-12.webp": "eb681ca91f870927eac6ea6459db5fe7d3f8f99bd1f2b211e2e9e533a46d0634",
+        "dist/mystery-rescue/assets/words/5-13.webp": "03e19372e96d7b4c0fcd6701b65c83fa78a180407179305ded1facaa8e679887",
+        "dist/mystery-rescue/assets/words/5-14.webp": "d3f5b2fe60f92d639fff3899103dced76150457423533825d4037004bb8a4d5f",
+        "dist/mystery-rescue/assets/words/5-15.webp": "9006f905c8be15477cebcb82ca276c5afb6c8e0899b98c3c77603114499fa19e",
+        "dist/mystery-rescue/assets/words/5-16.webp": "5cd3de3f24f5ccf5b83a5ea319bb8d92b50a8c75308bb2ff115c4011979d7882",
+        "dist/mystery-rescue/assets/words/5-17.webp": "8f0fe5b1cdc8df7a2a65a891e108eb6cc457e10460006af7fff1c8a3099e468f",
+        "dist/mystery-rescue/assets/words/5-18.webp": "7457e805bfba71e38e9d960a829803ebc2e78d642af18172e5289bb7a40d0296",
+        "dist/mystery-rescue/assets/words/5-19.webp": "b3a547e5dcb9721297bb3209ab9199da884f6c466cf0882bf5a4b32c698e726a",
+        "dist/mystery-rescue/assets/words/5-2.webp": "533ad7e86f4e3977303cd61682b86e9dc19e0acf3c5051eaa302e9a26658b9f7",
+        "dist/mystery-rescue/assets/words/5-20.webp": "32fcfffbe59fca89586703bf5b360c28db0304fda768604ab9fd13c6f84dd3e6",
+        "dist/mystery-rescue/assets/words/5-21.webp": "4e3a2a71fdda31b2f9fa63a839c2fdce32d203270281d90b5d0edf952a4c13c3",
+        "dist/mystery-rescue/assets/words/5-22.webp": "040bb28d2164b35a7176931326d8cbfbeb71e1793cd390de3f5d86d7ec6908ee",
+        "dist/mystery-rescue/assets/words/5-23.webp": "42feaf0213575001bda1c471be04d0721752c0a7e23c0fc498741e04922fec3a",
+        "dist/mystery-rescue/assets/words/5-24.webp": "37be6eb420b0903be47ebd878e57b31a7fd813f1acec4a8b12b8fc0fd4605b9b",
+        "dist/mystery-rescue/assets/words/5-25.webp": "d5a3d01fcf56168f8e8c8f8aa27b27232451b13f9ef00fc6fdaedc0ed9c14639",
+        "dist/mystery-rescue/assets/words/5-26.webp": "b2789e40e3d9725d55b9fff260eb8f1a63c5de2ba06ef9baeee87f99fb344887",
+        "dist/mystery-rescue/assets/words/5-27.webp": "8e3afd1a91f4b0880b31c33d60c2fde38fbf2a8dd7f3e10809e1d0f47a48fba3",
+        "dist/mystery-rescue/assets/words/5-28.webp": "177fc38b3dceaaff44024ba45c77f1b933d0ff93f02f0a99755bcdb66d3d9599",
+        "dist/mystery-rescue/assets/words/5-29.webp": "39dbfec5552b199baf6ba72175acbc9c844f7d50028a7b6d954f05a2fff6e06c",
+        "dist/mystery-rescue/assets/words/5-3.webp": "7384a086b436790c631cb5a478dc470caae57fe2f02ff6afa7cb5a51371bde68",
+        "dist/mystery-rescue/assets/words/5-30.webp": "16d117b0fef6b9dc1cc6d6727c70ab4025ec2b6d5bbe90fd4fc110e030824158",
+        "dist/mystery-rescue/assets/words/5-31.webp": "c0208b6d695962f98f9e0147e6a2d574cae0d8f7bc7d5dc458b8a14347a9aba9",
+        "dist/mystery-rescue/assets/words/5-32.webp": "203521e8596999bfe3171b3d6270c94c840ebfe6958bee4bf8173a9310d9f682",
+        "dist/mystery-rescue/assets/words/5-33.webp": "3cad714fb3af0537aa29629e6aed4587f3bed3e6629d4400d51b0980d18086db",
+        "dist/mystery-rescue/assets/words/5-34.webp": "e57a987db3cccee24f99774a35f9aeca41fbb69ba8f568df9353c54b30e3f6bb",
+        "dist/mystery-rescue/assets/words/5-35.webp": "17a84a53fec9567c8738f9f37912e2bd90da2026667a3813b2f6a185285a59c4",
+        "dist/mystery-rescue/assets/words/5-36.webp": "f5870dbc20ff791c8ba5845b0e9d4c7b6354092d89a6b36c87d68d6955b757c6",
+        "dist/mystery-rescue/assets/words/5-37.webp": "3f086a2f5e61e146ebf533edd5ac441e5f6a725f329a19f2ea6ee0064add8f86",
+        "dist/mystery-rescue/assets/words/5-38.webp": "926f81b7d5a6f90922cbb3ee660cbd5c469facb87931515c5219ffa988ed5c59",
+        "dist/mystery-rescue/assets/words/5-39.webp": "2574c4043b5e30215131c67511eaa111eb07446d1bce3b0838133a56c3647b5b",
+        "dist/mystery-rescue/assets/words/5-4.webp": "8bd19cd9f94f2504e5c0c4d6a86804e74b2f28a27c46a4fbe7ad7a33246c06ca",
+        "dist/mystery-rescue/assets/words/5-5.webp": "8635b1b2255aa747e23347fbf48ee98a70bf5d79ddc1f4c8542bc18635d94799",
+        "dist/mystery-rescue/assets/words/5-6.webp": "de668fea8c67708c578d8c141dd8ab8c983e5d9db866ee5d0ac1b75354bd5177",
+        "dist/mystery-rescue/assets/words/5-7.webp": "db2dc8848968e8674fbd408ca5ca15c862395cb348f02106d00c8295dd0b5a5c",
+        "dist/mystery-rescue/assets/words/5-8.webp": "51354ea0c8d94ff6c0521060a983df6918082acb30659154d9e08acc035cb3f1",
+        "dist/mystery-rescue/assets/words/5-9.webp": "633c2b9f0acc2069995e028e7cb6c5d24bbe122b6bece1f7c6bbebf5787a3d5d",
+        "dist/mystery-rescue/assets/words/6-0.webp": "412f3d778fbc814277d3b2e57b6384d636a811ea085dccfdb7f15eeab5b29ef0",
+        "dist/mystery-rescue/assets/words/6-1.webp": "b49f099bf9093219dda9776f8082b70eb7964a6161267632eabf906b3f546bbc",
+        "dist/mystery-rescue/assets/words/6-10.webp": "e24efa5b5a6e91e0405beb5358bc8feda96e3f000b4bd789ae7b1c7031efc0e4",
+        "dist/mystery-rescue/assets/words/6-11.webp": "46f02af8177f14190343d0e9b28d5f6d56589ea544f94fea5a272ce7cb20776b",
+        "dist/mystery-rescue/assets/words/6-12.webp": "b4b16784a68ac2051e0a4a37ea178d7f67e9e4e168387abf306b66f487859df8",
+        "dist/mystery-rescue/assets/words/6-13.webp": "bd12ed3ff1dc715c4a1f212c3ac3d085e998abef31ffea44d2b2e59364853aa2",
+        "dist/mystery-rescue/assets/words/6-14.webp": "e1d67b0b1aaef6e4348aa5b2a209fd72ff873eae70071403ee35de85ed3e1650",
+        "dist/mystery-rescue/assets/words/6-15.webp": "2e3fb6a15e1e6baecb609745f391a16d626cb9ebfc40deeef729dcb60c5f2106",
+        "dist/mystery-rescue/assets/words/6-16.webp": "9137af2bfc7e8b53ba6032f60d4d261ac5e0f736d666809c4b3ce080b8ce516b",
+        "dist/mystery-rescue/assets/words/6-17.webp": "72eb579e95915330ad9646aa1dcbd25161edc66789d4aa001097f355cc2c3c4c",
+        "dist/mystery-rescue/assets/words/6-18.webp": "fa326cde77501b6b2670d9ec26ef1a4413a5f97521a663fa6ae6923582e167c0",
+        "dist/mystery-rescue/assets/words/6-19.webp": "1470a39aab43e3e7b8676aaf8f51cb662e5fc66fc5072b53d0b6079a20ffe89c",
+        "dist/mystery-rescue/assets/words/6-2.webp": "c3f494001dbd8cf4e5abde20b70669b5f35364044073e739d5de56e84636c437",
+        "dist/mystery-rescue/assets/words/6-3.webp": "857d5c71770eb4d803b5a63d04ad89a5b8910c0e41e513a300b192f8e46c17c8",
+        "dist/mystery-rescue/assets/words/6-4.webp": "31e7131d8b255246984bb779b7017619c5d21e520566da89cbcbc1dd184c8f2e",
+        "dist/mystery-rescue/assets/words/6-5.webp": "15893cbe9256d9ff8d96ed99b6c99427440a227b5a45ebfaacff43ad43c724ea",
+        "dist/mystery-rescue/assets/words/6-6.webp": "d5cb16dc07f3ab8d6e94217c06bc90e0aec415e90ea674ae7f51a5d0ff82622c",
+        "dist/mystery-rescue/assets/words/6-7.webp": "5aa52c4dc8eb53f93796c4311bfbc0b90be5bbd6ad4a83925d8e5e778a08875b",
+        "dist/mystery-rescue/assets/words/6-8.webp": "2a3aa51028ef4311dd7f398127810a49db9e5db54b152d14c77aa4b761a5b845",
+        "dist/mystery-rescue/assets/words/6-9.webp": "a3f382a278338091286998629ec8c980a0f04e0b753a00d061b3299a40e5e78f",
+        "dist/mystery-rescue/data.js": "b04a85d9746740a1f2a5128d013e808434b04abe320958b828f7a3b2da2a6d18",
+        "dist/mystery-rescue/engine.mjs": "97f5882bea48f2d400b98d4a695d50bcc182863abbf22ac5deb25f7b8cf23bc3",
+        "dist/mystery-rescue/index.html": "c09f14c76466c40bd09ae472e22797b7a16ec75a4a9e7189b53088574e971566",
+        "dist/mystery-rescue/speech-safety.js": "6946cfe7bd977bed8b686d3bc4f69c92c2e60caff34d0d0b451542314b915b57",
+        "dist/mystery-rescue/student-reset.js": "72747999c18a882f7c5f01f70e5e338a5e62a13d211c616d85fa342b8f0844cc",
+        "dist/mystery-rescue/style.css": "824f87806432cc224a1527fe3618754bf0e9211ef3725315762247c7984d2b65",
+        "dist/mystery-rescue/teacher-auth.js": "e5c2d42ba695c9d85cfd267ccbf7a2f86eb42ca80da19462c52338677e7a84d9",
+        "dist/piano/app.js": "eb7a3d92e781903b8e8d67cc1ee7f23f7998b3ebc3c057ee560dd7309d54833e",
+        "dist/piano/engine.js": "ad5b56d8f16433b4d821732d16379c99454d7bccfa3e43709aa2e677b873c438",
+        "dist/piano/index.html": "8c718457d938f5e28090a028e1197f55c75dad3d7cf2d0a5a4b2bf500cc260ff",
+        "dist/piano/input.js": "fbc0458b27b0cfc8a739422028335e1f1c1da118b4a1e45049a40ec250efadb4",
+        "dist/piano/songs.js": "1578c25d53ad957c834710c7833c29e9195defa6b608f33034e4decb081205ca",
+        "dist/piano/student-reset.js": "72747999c18a882f7c5f01f70e5e338a5e62a13d211c616d85fa342b8f0844cc",
+        "dist/piano/style.css": "481a10261f0e1b1ded972b52104c3403b12266c4b3d283addd51a0b10f761ffe",
+        "dist/piano/teacher-auth.js": "e5c2d42ba695c9d85cfd267ccbf7a2f86eb42ca80da19462c52338677e7a84d9",
+        "dist/piano/teacher.js": "35a33d994fdd5f4d4e0b83610fa2e0eb243c49d1fcba95ac292b460fd06a93ab",
+        "dist/piano-band/app.js": "de03fb0d3d81d28104eb79ff254431d34c98189609ad92f23ee7a670096b68bd",
+        "dist/piano-band/audio.js": "e13eec7ab888e4b06931193f18cae4068e8124b3c04f4fad79713f953af8ce4c",
+        "dist/piano-band/credits.html": "7e782e8cacb8d7c470b5845bd8b6c3a815d402646b8a7f2cea6cf0ec49cdab14",
+        "dist/piano-band/credits.js": "2acf4a0ef896b696a0d6e56ad618542eda014dc3aba152428734ac2e66021b54",
+        "dist/piano-band/engine.js": "2ed28b258e18166426a0b5de4431e171ae1839897756d582a9c57df8636f6a6c",
+        "dist/piano-band/index.html": "6dad0303e980b6d3a40f4da784e05a55f2be9a86f698dec39972a7058ec34ebc",
+        "dist/piano-band/keys.js": "3760703045625ddeec6b87482f923bcc50a91adf6dd3544dc5191a56a59e8925",
+        "dist/piano-band/samples/cello-38.mp3": "283adc77495b55e462274a4be6dabd34938e8daa55d49dbc4e252f0bac5a5fed",
+        "dist/piano-band/samples/cello-43.mp3": "e6b6561472e74e2327832764618d1852ff783847171590467971045b654300ae",
+        "dist/piano-band/samples/cello-47.mp3": "6ee5e0959d53ef4f3ece8520cfc399c794caadc7641ecdefdb0cf2e9c4f38758",
+        "dist/piano-band/samples/cello-50.mp3": "9a7586ade1190ca2268aee92823f4849237e8535ea02d77fdd05f29b907cb510",
+        "dist/piano-band/samples/harp-50.mp3": "a66cc43d856c0b7be3f4f5deaf177004fe73bbb07e6b6ffd04ccf7cb67e8c71c",
+        "dist/piano-band/samples/harp-57.mp3": "d5eb3b0e6c815c04cc4d6a03a34c5504e249f8564fbec7ceb4943b61b98740d2",
+        "dist/piano-band/samples/harp-62.mp3": "a98d0a0740d04dc186d7df5419e1e478cdb3021f552a8a8a3e29c8921b081f20",
+        "dist/piano-band/samples/harp-69.mp3": "0f34811f9777ea4cbf276f80794693ce52536de50754ca648296a761ee7e3dc7",
+        "dist/piano-band/samples/piano-39.mp3": "8f08bcf5ae89ba7710429e2792e00474be5663547a47a953f0d0d45044b0d035",
+        "dist/piano-band/samples/piano-45.mp3": "2ec492f22a828d8a874ba7c3fd7a9f82b31a31555a534201c32140fd280f945d",
+        "dist/piano-band/samples/piano-51.mp3": "7b159bb0d2dafda0e33b215a7f8b25fa9f01403e43911bf8410c0dad0e7619df",
+        "dist/piano-band/samples/piano-57.mp3": "63912deefd24d19081e50645fa22d9fc89dc356f041cb2435778d0d8179b802e",
+        "dist/piano-band/samples/piano-60.mp3": "cd3ba5ec8a19250ce5e9ca5628cba30fc20d127b54532f3f24347fd4d8bf79e8",
+        "dist/piano-band/samples/piano-63.mp3": "dfe358de5c55601117e12d37d10209cdb8a571760b21a3578bbd09b760bebd90",
+        "dist/piano-band/samples/piano-66.mp3": "19c68814ebace657827cc48a59719ccd37a9131794f2ff06e1c0646acdbc7336",
+        "dist/piano-band/samples/piano-69.mp3": "ff687a016654a29bbc2a7905776784bb6d1f3a531a50d5805c7999c5f4f83606",
+        "dist/piano-band/samples/piano-72.mp3": "165cb2a4e4d9df11ff1ec2b5b25eca1b2a9e38f8df0ce918fb3dea244ad82433",
+        "dist/piano-band/samples/piano-75.mp3": "ee93823f9d496f8b478f9baf009cf2722837d6b1641dbe02cc0b490de48796b5",
+        "dist/piano-band/samples/piano-78.mp3": "15ee5309c4ff70327fce7950d2772ebbaf15f3533b3080dd26a6b8d6c57b3e0b",
+        "dist/piano-band/samples/piano-81.mp3": "99bf9eee8286dabbb427ffa774d61e8c8f05419c21a88226ca9d538ae9778f60",
+        "dist/piano-band/samples/piano-84.mp3": "2e93f21ea7db41e77213b59391efdd9ce71ed25681e9af4236b64df148c6eb61",
+        "dist/piano-band/samples/piano-87.mp3": "2ce795be2ca98c818e4188fb5bcd73b20c2a747eabe129aebf6cc749b7e3ff73",
+        "dist/piano-band/samples/violin-62.mp3": "a47a83f27dfe5d4bb23cafffe12650b0cf8d267ab8a3337f19c8ff78020968cf",
+        "dist/piano-band/samples/violin-66.mp3": "b30d583c5b5ecd4f7ecddbc63951a981977afa5251df26a76ed3f685a33f9ba4",
+        "dist/piano-band/samples/violin-69.mp3": "b1e1c7f1bff6459400e28310610e46a01ad147c67294b7f51c7fdf95548e100a",
+        "dist/piano-band/samples/violin-73.mp3": "d9abfa82a6ab19e9cef14e1e31949ed5f1aad16e5d6ee167dbba056be99ba8ce",
+        "dist/piano-band/samples/violin-76.mp3": "bcdb74cdb947ee57d48d9c544cd32907a68380475ecc9138581d41ab06954b37",
+        "dist/piano-band/songs.js": "d1bbd4aa5013b3413f45c685496cf34cbd0d593855f1d7e9f1f7d9058340398d",
+        "dist/piano-band/student-reset.js": "72747999c18a882f7c5f01f70e5e338a5e62a13d211c616d85fa342b8f0844cc",
+        "dist/piano-band/style.css": "f1532ee70d5c718d462f9efac4eb7453be5e6f33fe7162f6f1b07482166a17bd",
+        "dist/piano-band/teacher-auth.js": "e5c2d42ba695c9d85cfd267ccbf7a2f86eb42ca80da19462c52338677e7a84d9",
+        "dist/piano-band/teacher.js": "329f48fa42bc3eb96cef976304eff7bd8fccf5c364e34d726dff05946446cf90",
+        "dist/piano-band/text.js": "ac3fce39c22705eeced31d1664ad4d37d761bf97bf6e1725ce556c6d8436814a",
+        "dist/piano-band/tunes.js": "2ac6161eafffd76af50f2c8eeead2b20fc27aa82637a946d8204d6465e7b9980",
+        "dist/sentence-bridge/app.js": "24071fa36b5e10b0d982f596b546b6cb3c00ce85d3557f3fa3df2e2a3682ae0a",
+        "dist/sentence-bridge/bank-v1.json": "691218018acae9f2d4a179f2554f0c50be709302bd6ded885c9cec613136f4ff",
+        "dist/sentence-bridge/bank.json": "3dd6a7783eff0833146ffe99c2cf383aa793a87a9970976dcf976f27f687e175",
+        "dist/sentence-bridge/engine.js": "5a59cd3e86ff42b2656b710684e6b3f72ddb072339ebd0f670527c8b775e4186",
+        "dist/sentence-bridge/index.html": "13c1afd639291d498af8b8e441ee10a1f123980d076b7f4d461c7e4ae8f1da01",
+        "dist/sentence-bridge/style.css": "880110ab7894b2fcdbf278bd3d129f999feb16dc823e10ff6abdfcd7805649b3",
+        "dist/sentence-bridge/teacher-auth.js": "e5c2d42ba695c9d85cfd267ccbf7a2f86eb42ca80da19462c52338677e7a84d9",
+        "dist/story-builder/index.html": "8c8adcb6b5b86bb76b31a2c43b7a1cc1bf78d234c1e7bb9a4e5a4526fd3660fe",
+        "dist/story-builder/narrator.js": "5cdb95928c4bd630c11adf675fda6c676fc464e153ccd37da8632fa9c01c6286",
+        "dist/story-builder/quill.svg": "af8829b3f3b778fba4e7d50815e2c6da2f11ae79ff0db1cff741dbb4d3640591",
+        "dist/story-builder/quill.webp": "34fe8c259cf46b704e6b071a344b9f71dd9463610a623294c8ea8915dc327d95",
+        "dist/story-builder/speech-safety.js": "6946cfe7bd977bed8b686d3bc4f69c92c2e60caff34d0d0b451542314b915b57",
+        "dist/story-builder/speech.js": "081f5983ba32c922a677cfc54deaabe6412e90c154d8bedb5eb0790d1eb3c767",
+        "dist/story-builder/stories.js": "4d2d59132b790ccb8db7a1208342393a0d783c29447f0e66017f88cdd34aff21",
+        "dist/story-builder/story-tools.js": "59176d3cd33924abf1e57fceec8718f600c84ba63827619bea19de43465611f1",
+        "dist/story-builder/teacher-auth.js": "e5c2d42ba695c9d85cfd267ccbf7a2f86eb42ca80da19462c52338677e7a84d9",
+        "dist/student-reset.js": "72747999c18a882f7c5f01f70e5e338a5e62a13d211c616d85fa342b8f0844cc",
+        "dist/teacher-auth.js": "e5c2d42ba695c9d85cfd267ccbf7a2f86eb42ca80da19462c52338677e7a84d9",
+        "dist/word-garden/assets/answer-bell.wav": "4ec8dd2001db726aa136622987c4962014ba3326baa68e4453c19d1ea9e66e14",
+        "dist/word-garden/assets/answer-buzzer.wav": "8b77035782ca8b02ca1e69315e2d14ee83e5fd65298e793d2a274e63de4ce210",
+        "dist/word-garden/assets/clue-puzzles.js": "46b4a2fa970abf326f6f9012ec049ac877550b071b5deec4ed879cb518efe489",
+        "dist/word-garden/assets/compound-crops.js": "2e03045b55c7890e8a6150e1ba04e186a2a7d49150777a25826668b21b3f146a",
+        "dist/word-garden/assets/compound-parts-0.webp": "2f7f0aa0976b2aee7d137e3df4144646b30f306bd7cd737d8ac19038f65d50ad",
+        "dist/word-garden/assets/compound-parts-1.webp": "556733546287b2ef7c749969bb12cd6c0d7de0cf51a02afc876a0a3f60dcea9d",
+        "dist/word-garden/assets/compound-parts-2.webp": "67ac6f0774b6b936735c4b6f0dffa2b4de4e430673be47f2880f9730cd3459a4",
+        "dist/word-garden/assets/compound-parts-3.webp": "246b9b5af61e3a7e7db5c7a410df2c61c8ee99891dad3ec1f6c028d4bab1dbe7",
+        "dist/word-garden/assets/compound-parts-4.webp": "8e3b4501e14c67fdbb19a1346bc39834340462b136d100d3ff38f3c739ca90dd",
+        "dist/word-garden/assets/compound-pictures.css": "d9e0b8525d5e62e4584a78047432f920b8694043fef59413d617609f9cf2e211",
+        "dist/word-garden/assets/compound-word-shelf.webp": "bea6f654aaf25d7f42c7a13d9bbfb1b1a7d4804f156f129106ef8618eb6e8cc1",
+        "dist/word-garden/assets/compound-words.js": "b3852a9060012340124019e85d5682bd8477aaec5ff309eac05703172f5d76b8",
+        "dist/word-garden/assets/compound-writing.js": "7feaa9e12f65c0a6afa3cf1f263095f5824cadccc7b4ea279422d8a797e271ae",
+        "dist/word-garden/assets/continuous-practice.js": "c8ab12b4329ee29964c663ecfa683a30952d532a22b76727ff108263034b6d7b",
+        "dist/word-garden/assets/enchanted-word-garden.webp": "7a9c2c50582efc44c71db9be3e8ad6c08e4032ada3a3c3ca80d2ba662c0d6fee",
+        "dist/word-garden/assets/escape-rooms.css": "9c715f89757023d31eab6f064b34feed1d8941fc75bc57bf5b614f0ee00a8589",
+        "dist/word-garden/assets/escape-rooms.js": "d0bb127e3472aeca4e3f910b29936c1c00b821b6054e821472f90ee7e8ac22fd",
+        "dist/word-garden/assets/escape-scenes.js": "4156dac12b01cbd69441a4d56f378a1fa7b7588360c042b328fdc225835c5823",
+        "dist/word-garden/assets/floor-garden.webp": "48987636b11a5a2e10d2c96bce13a19bccd4929e6dbf10ce4b898ef7018e2303",
+        "dist/word-garden/assets/floor-kitchen.webp": "41a985629786cf0dce30ac4ff801add930d70af7b34169f53d3e96c1a79d217c",
+        "dist/word-garden/assets/floor-library.webp": "25885ba0e12b0eaae760f23aa2d8525608962af30e847a6adfcbe41ababf54ab",
+        "dist/word-garden/assets/floor-moon.webp": "d5f6b4ee11a7ca08b4dfb6639641567b388e617b0bbcb98d0cfda7a278da3902",
+        "dist/word-garden/assets/floor-potting.webp": "98ed37c3d713d7a0fcfdf91f97e23544b323e090fa995bb0eac969ab2be6db9e",
+        "dist/word-garden/assets/garden-feedback.js": "67c444cb8c587dc39ab17318628078b93327a17adee72fcf5e94338769b3b7e3",
+        "dist/word-garden/assets/garden-language.js": "01f455a3a796515a0dbfb16db2959dfcf620bcc706952e878b5d1ba694e3ed40",
+        "dist/word-garden/assets/garden-victory.wav": "3fbb56de5cb42f52f943d995b0ba72ec87a15b69e5915867a20ec86fdba16f0e",
+        "dist/word-garden/assets/mystery-art.js": "2a7916e8373c7998c424f8842d4ad298b548b210fc21775c574cf1beb15784bf",
+        "dist/word-garden/assets/pip-mouse.webp": "ce6ccfa87d30393e39a21cd64c4f0255256dd57289d2259463ccb71b635182a1",
+        "dist/word-garden/assets/room-kitchen.webp": "94e06ddb87a02c6cb393b2daa0ef82999eeb2d82e854960c66427d583d5541b7",
+        "dist/word-garden/assets/room-library.webp": "7d11a5a6b44a3f7a5e87af17c30cb8c7ed2b0d6b4e41f74b3950d3405643ec7e",
+        "dist/word-garden/assets/room-moon.webp": "cd9b7d5f5c35ab1b1ad1e54f479704bb4b35fd402279643d5ddbc5cb724c2a10",
+        "dist/word-garden/assets/room-potting.webp": "f488d96d4ad892e461e9b4b1230ac7d20b29dd3ee4406ada47f72210cb52c719",
+        "dist/word-garden/assets/room-props.js": "b0528cf62d909df2b07e7dec25d7a540791536d981474f24a0e4d49aee4356cf",
+        "dist/word-garden/assets/room-props.webp": "63fb6e81ff63bbdbccf97e01f9607b680b7accf811d826b384295164830651cb",
+        "dist/word-garden/assets/session-resume.js": "8c89aa528f54b35d7ad0f07ab8f3ce65c4a3fe6d4759b695d1e6ac78cc66bcc6",
+        "dist/word-garden/assets/skill-menu.js": "be2c5ec18708cfaa488e4c89e4d37cc7c3d47225929872abe503d4b023b2ac1c",
+        "dist/word-garden/assets/skill-options.js": "91760b59446c8b6b3f06846d1ceed45fffd909896e502c1b344fe1ac9cda7e23",
+        "dist/word-garden/assets/teacher-access.js": "170754d601935ca0c24d5f981750c7566b5241a31c38cffb30cd10db5f117f34",
+        "dist/word-garden/assets/uniform-garden.webp": "e6203977506d52a74619e0c4ac8c18359cdef36ad9b8528e7ab14e7fdf553dc7",
+        "dist/word-garden/assets/uniform-icons.css": "cd7fc113642004c5e0a8ff6b2d9de7e6b59aa73ab965b9c6ae3cc57bb35dc8df",
+        "dist/word-garden/assets/uniform-icons.webp": "c4cd92c8a620c77086f842d165cea896800e436fcbb7b2824228eacddf1f2c7a",
+        "dist/word-garden/assets/uniform-kitchen.webp": "818a507d3c64d584b7a415099818b61bdf1a0da2ea20b31a7372c245eed2f813",
+        "dist/word-garden/assets/uniform-library.webp": "8d60a7496aa09ecd02ee5ab5c6ceb2b83bd15f5b1050a428dba91c26aabb7d4c",
+        "dist/word-garden/assets/uniform-moon.webp": "6e5a2173ad99c6c7c3bb353b721c9ad1be1c14afe95c8dac3b0938760a86b2aa",
+        "dist/word-garden/assets/uniform-potting.webp": "f7d7291617e5b2953cc778d2516e6c082274e9e94e58a3098595ec01210033a2",
+        "dist/word-garden/index.html": "c2c1865e13e135d197169c765d4f6d4b1e95e64b11868640d8f16c232e875104",
+        "dist/word-garden/speech-safety.js": "6946cfe7bd977bed8b686d3bc4f69c92c2e60caff34d0d0b451542314b915b57",
+        "dist/word-garden/teacher-auth.js": "e5c2d42ba695c9d85cfd267ccbf7a2f86eb42ca80da19462c52338677e7a84d9"
+      },
+      "aggregate_sha256": "df47d7aa2982c438f43dcec95195d458bddbbdcfdfd339447805eecef7ab4bee"
+    },
+    "sentence-bridge": {
+      "files": {
+        "dist/app.js": "24071fa36b5e10b0d982f596b546b6cb3c00ce85d3557f3fa3df2e2a3682ae0a",
+        "dist/bank-v1.json": "691218018acae9f2d4a179f2554f0c50be709302bd6ded885c9cec613136f4ff",
+        "dist/bank.json": "3dd6a7783eff0833146ffe99c2cf383aa793a87a9970976dcf976f27f687e175",
+        "dist/engine.js": "5a59cd3e86ff42b2656b710684e6b3f72ddb072339ebd0f670527c8b775e4186",
+        "dist/index.html": "13c1afd639291d498af8b8e441ee10a1f123980d076b7f4d461c7e4ae8f1da01",
+        "dist/style.css": "880110ab7894b2fcdbf278bd3d129f999feb16dc823e10ff6abdfcd7805649b3",
+        "dist/teacher-auth.js": "e5c2d42ba695c9d85cfd267ccbf7a2f86eb42ca80da19462c52338677e7a84d9"
+      },
+      "aggregate_sha256": "3c06bbd7cb6d219f3990523ac21e1a0e4ca4ef403345a8040637c9263f9f36f0"
+    },
+    "silly-story-builder": {
+      "files": {
+        "dist/index.html": "8c8adcb6b5b86bb76b31a2c43b7a1cc1bf78d234c1e7bb9a4e5a4526fd3660fe",
+        "dist/narrator.js": "5cdb95928c4bd630c11adf675fda6c676fc464e153ccd37da8632fa9c01c6286",
+        "dist/quill.svg": "af8829b3f3b778fba4e7d50815e2c6da2f11ae79ff0db1cff741dbb4d3640591",
+        "dist/quill.webp": "34fe8c259cf46b704e6b071a344b9f71dd9463610a623294c8ea8915dc327d95",
+        "dist/speech-safety.js": "6946cfe7bd977bed8b686d3bc4f69c92c2e60caff34d0d0b451542314b915b57",
+        "dist/speech.js": "081f5983ba32c922a677cfc54deaabe6412e90c154d8bedb5eb0790d1eb3c767",
+        "dist/stories.js": "4d2d59132b790ccb8db7a1208342393a0d783c29447f0e66017f88cdd34aff21",
+        "dist/story-tools.js": "59176d3cd33924abf1e57fceec8718f600c84ba63827619bea19de43465611f1",
+        "dist/teacher-auth.js": "e5c2d42ba695c9d85cfd267ccbf7a2f86eb42ca80da19462c52338677e7a84d9"
+      },
+      "aggregate_sha256": "6aa9315884c4e8adeb54fe36cd56c57c064770c7b628fd7689d0caadbe062713"
+    }
+  }
+}

@@ -65,21 +65,21 @@ const roomPlaces={
   {id:'pot',sprite:'pot',x:1100,z:450,w:105,name:['Big pot','큰 냄비'],clue:['Look inside the big pot.','큰 냄비 안을 찾아보세요.']},
   {id:'plant',sprite:'plant',x:230,z:380,w:105,name:['Potted plant','화분'],clue:['Look behind the potted plant.','화분 뒤를 찾아보세요.']}]}
 };
-/* Who locked the gates? One clue after each of the first four rooms. */
+/* Pip the detective: who locked the garden? */
+// traits: [fur 1 or feathers 0, red striped scarf 1 or blue dotted 0, boots 1 or bare paws 0, cookie 1 or apple 0].
+// Every friend can be the answer: some order of four clues always leaves 4, 3, 2 and then 1 friend.
 const mysteryFriends=[
- {id:'puppy',name:['Puppy','강아지'],clues:[
-  ['paw','Look, footprints! They have four round toes.','발자국이에요! 동그란 발가락이 네 개 있어요.'],
-  ['bone','Somebody dropped a bone.','누군가 뼈다귀를 떨어뜨렸어요.'],
-  ['fur','Here is some soft brown fur.','부드러운 갈색 털이 있어요.'],
-  ['woof','Listen! Somebody said “Woof!”','들어 봐요! 누군가 “멍멍!” 했어요.']]},
- {id:'bird',name:['Bird','새'],clues:[
-  ['birdfoot','Look, footprints! They have three thin toes.','발자국이에요! 가느다란 발가락이 세 개 있어요.'],
-  ['nest','Somebody made a nest.','누군가 둥지를 만들었어요.'],
-  ['feather','Here is a blue feather.','파란 깃털이 있어요.'],
-  ['tweet','Listen! Somebody said “Tweet!”','들어 봐요! 누군가 “짹짹!” 했어요.']]},
- {id:'beetle',name:['Beetle','딱정벌레'],clues:[
-  ['bugfoot','Look, tiny footprints! They come from six little legs.','아주 작은 발자국이에요! 다리가 여섯 개 있나 봐요.'],
-  ['leaf','Somebody nibbled this leaf.','누군가 이 나뭇잎을 갉아 먹었어요.'],
-  ['wing','Here is a shiny green shell.','반짝이는 초록색 껍데기가 있어요.'],
-  ['buzz','Listen! Somebody said “Buzz!”','들어 봐요! 누군가 “윙윙!” 했어요.']]}
+ {id:'puppy',name:['Puppy','강아지'],traits:[1,1,1,0]},{id:'cat',name:['Cat','고양이'],traits:[1,1,0,1]},{id:'owl',name:['Owl','부엉이'],traits:[0,0,1,1]},
+ {id:'rabbit',name:['Rabbit','토끼'],traits:[1,1,0,0]},{id:'duck',name:['Duck','오리'],traits:[0,1,1,1]},{id:'fox',name:['Fox','여우'],traits:[1,0,1,1]}
+];
+// For each trait, [value 0, value 1]: found = what Pip finds and thinks, cross = who to cross out when the OTHER value was found, has = what a friend has.
+const mysteryTraits=[
+ [{art:'feather',found:['A feather! The one who locked the garden has feathers.','깃털이에요! 정원을 잠근 친구는 깃털이 있어요.'],cross:['Cross out the friends with feathers.','깃털이 있는 친구를 지우세요.'],has:['has feathers','깃털이 있어요']},
+  {art:'fur',found:['Some soft fur! The one who locked the garden has fur.','부드러운 털이에요! 정원을 잠근 친구는 털이 있어요.'],cross:['Cross out the friends with fur.','털이 있는 친구를 지우세요.'],has:['has fur','털이 있어요']}],
+ [{art:'bluescarf',found:['A bit of a blue scarf with dots! The one who locked the garden has a blue scarf.','점무늬 파란 목도리 조각이에요! 정원을 잠근 친구는 파란 목도리를 했어요.'],cross:['Cross out the friends with a blue scarf.','파란 목도리를 한 친구를 지우세요.'],has:['has a blue scarf','파란 목도리를 했어요']},
+  {art:'redscarf',found:['A bit of a red scarf with stripes! The one who locked the garden has a red scarf.','줄무늬 빨간 목도리 조각이에요! 정원을 잠근 친구는 빨간 목도리를 했어요.'],cross:['Cross out the friends with a red scarf.','빨간 목도리를 한 친구를 지우세요.'],has:['has a red scarf','빨간 목도리를 했어요']}],
+ [{art:'paw',found:['Paw prints with toes! The one who locked the garden wears no boots.','발가락이 보이는 발자국이에요! 정원을 잠근 친구는 장화를 안 신었어요.'],cross:['Cross out the friends with no boots.','장화를 안 신은 친구를 지우세요.'],has:['has no boots','장화를 안 신었어요']},
+  {art:'bootprint',found:['Boot prints! The one who locked the garden wears boots.','장화 발자국이에요! 정원을 잠근 친구는 장화를 신었어요.'],cross:['Cross out the friends with boots.','장화를 신은 친구를 지우세요.'],has:['has boots','장화를 신었어요']}],
+ [{art:'core',found:['An apple core! The one who locked the garden has apples.','먹고 남은 사과예요! 정원을 잠근 친구는 사과를 들고 있어요.'],cross:['Cross out the friends with an apple.','사과를 든 친구를 지우세요.'],has:['has an apple','사과를 들고 있어요']},
+  {art:'crumbs',found:['Cookie crumbs! The one who locked the garden has cookies.','쿠키 부스러기예요! 정원을 잠근 친구는 쿠키를 들고 있어요.'],cross:['Cross out the friends with a cookie.','쿠키를 든 친구를 지우세요.'],has:['has a cookie','쿠키를 들고 있어요']}]
 ];
