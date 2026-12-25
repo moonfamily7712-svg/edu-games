@@ -9,22 +9,7 @@ const CatcherAudio=(()=>{
  audio.onended=()=>finish(true);audio.onerror=()=>finish(false);timer=setTimeout(()=>finish(false),9000);audio.play().catch(()=>finish(false));});}
  function speechNow(text,token){return new Promise(resolve=>{if(token!==epoch||muted||!window.speechSynthesis)return resolve();let done=false,timer;const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.7;const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>v.lang==='en-US')||voices.find(v=>/^en[-_]/i.test(v.lang));if(voice)u.voice=voice;
  const finish=()=>{if(done)return;done=true;clearTimeout(timer);if(complete===finish)complete=null;resolve();};complete=finish;u.onend=u.onerror=finish;timer=setTimeout(()=>{if(token===epoch)window.speechSynthesis.cancel();finish();},8000);try{window.speechSynthesis.speak(u)}catch{finish()}});}
- // Bundled recordings in audio/. Built-in words use the checked letter-by-letter table in phonics-map.js.
- // Other words use these general rules; a spelling with several common sounds stays unmatched and gets letter names.
- const general={c:'k',q:'qu',ck:'k',ph:'f',wh:'w',qu:'qu',sh:'sh',ch:'ch',th:'th',ng:'ng',ai:'long-a',ay:'long-a',eigh:'long-a',ee:'long-e',igh:'long-i',oa:'long-o',oi:'oi',oy:'oi',au:'aw',aw:'aw',a_e:'long-a',e_e:'long-e',i_e:'long-i',o_e:'long-o',u_e:'long-u'};
- // Returns a sound name, '-' for a silent letter, or '' when no single sound can be promised.
- function soundFor(unit,word,options={}){
-  const text=String(word||'').toLowerCase().replace(/[^a-z]/g,''),key=unit.key,at=unit.indices?.[0];
-  if(typeof phonicsMap==='object'&&Object.hasOwn(phonicsMap,text)&&at!==undefined){const s=phonicsMap[text].split(' ')[at];return s==='?'?'':s==='+'?'-':s||'';}
-  if(at!==undefined&&key.length===1){
-   if(at>0&&text[at-1]===key&&!/[aeiou]/.test(key))return '-';
-   if(key==='c'&&/[eiy]/.test(text[at+1]||''))return 's';
-   if(key==='y'&&at>0)return '';
-  }
-  if(general[key])return general[key];
-  if(/^[aeiou]$/.test(key))return options.shortVowels===false?'':'short-'+key;
-  return /^[a-z]$/.test(key)?key:'';
- }
+ const vowels={a:'apple',e:'egg',i:'igloo',o:'octopus',u:'up'};
  // Written groups are not assumed to have one universal pronunciation.
  // A teacher can provide a reviewed general recording, or a word-specific one.
  const units='eigh igh ai ay ee ea oa ow oe ie ue ew ei ey ou oi oy oo au aw sh ch th ng ck ph wh qu'.split(' ');
@@ -56,14 +41,12 @@ const CatcherAudio=(()=>{
  async function unitNow(key,token,options={}){
   const clip=recording(key,options);if(clip&&await clipNow(clip,token))return {kind:'recorded',key};
   if(token!==epoch||muted)return {kind:'unavailable',key};
-  const sound=soundFor(options.unit||{key},options.word,options);
-  if(sound==='-')return {kind:'silent',key};
-  if(sound&&await clipNow('audio/'+sound+'.mp3',token))return {kind:sound==='short-'+key?'recorded-vowel':'recorded-sound',key};
+  if(key.length===1&&vowels[key]&&options.shortVowels!==false){const ok=await clipNow('audio/short-'+key+'.mp3',token);if(ok)return {kind:'recorded-vowel',key};}
   if(token===epoch&&!muted)await speechNow([...key.replace('_','')].join(', '),token);
   return {kind:'letter-names',key};
  }
 
- return {stop,parts,soundFor,soundMap,validAudio,cleanAudio,audioType,validKey,playable,supported,recording,idle:()=>queue,speak:text=>schedule(t=>speechNow(text,t)),clip:url=>schedule(t=>clipNow(url,t)),letter:(letter,kind='sounds',options={})=>schedule(async token=>{
+ return {stop,parts,soundMap,validAudio,cleanAudio,audioType,validKey,playable,supported,recording,idle:()=>queue,speak:text=>schedule(t=>speechNow(text,t)),clip:url=>schedule(t=>clipNow(url,t)),letter:(letter,kind='sounds',options={})=>schedule(async token=>{
   const l=letter.toLowerCase();if(kind==='effects')return {kind:'effects',key:l};if(kind==='names'){await speechNow(l,token);return {kind:'letter-names',key:l};}
   return unitNow(l,token,options);
  }),
@@ -72,16 +55,9 @@ const CatcherAudio=(()=>{
   if(kind==='names')return speechNow(l,token);
   const unit=parts(word,options.group,{...options,word}).find(p=>p.indices.includes(count-1));
   if(unit&&recording(unit.key,{...options,word})){if(Math.max(...unit.indices)===count-1)return unitNow(unit.key,token,{...options,word});return {kind:'group-pending',key:unit.key};}
-  const sound=unit&&soundFor(unit,word,options);
-  if(sound){
-   // A split vowel (a_e) sounds at its vowel and its final e is silent; other groups sound once complete.
-   const due=unit.key.includes('_')?unit.indices[0]:Math.max(...unit.indices);
-   if(count-1!==due)return {kind:'group-pending',key:unit.key};
-   return unitNow(unit.key,token,{...options,word,unit});
-  }
-  return unitNow(l,token,{...options,word,shortVowels:false,unit:{key:l,indices:[count-1]}});
+  return unitNow(l,token,{...options,word});
  }),
  blend:(word,kind='sounds',options={})=>schedule(async token=>{
-  for(const part of parts(word,options.group,{...options,word})){if(token!==epoch||muted)return;if(kind==='effects')return;if(kind==='names'){await speechNow([...part.key.replace('_','')].join(', '),token);continue;}await unitNow(part.key,token,{...options,word,unit:part});}
+  for(const part of parts(word,options.group,{...options,word})){if(token!==epoch||muted)return;if(kind==='effects')return;if(kind==='names'){await speechNow([...part.key.replace('_','')].join(', '),token);continue;}await unitNow(part.key,token,{...options,word});}
  })};
 })();

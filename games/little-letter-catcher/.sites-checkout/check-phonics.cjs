@@ -3,21 +3,10 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
  let spoken=[],played=[],failAudio=false,voices=[{voiceURI:'local-en',lang:'en-US',localService:true}];
  const synth={getVoices:()=>voices,cancel(){},speak:u=>{spoken.push(u.text);queueMicrotask(()=>u.onend?.())}};
  const c={muted:false,window:{speechSynthesis:synth},Audio:class{constructor(url){this.url=url}play(){played.push(this.url);if(failAudio)return Promise.reject(Error('failed'));queueMicrotask(()=>this.onended?.());return Promise.resolve()}pause(){}},SpeechSynthesisUtterance:class{constructor(text){this.text=text}},setTimeout,clearTimeout,queueMicrotask,document:{getElementById:()=>null,body:{prepend(){}},createElement:()=>({setAttribute(){},style:{}})}};
- vm.createContext(c);vm.runInContext(fs.readFileSync('dist/speech-safety.js','utf8'),c);vm.runInContext(fs.readFileSync('dist/phonics-map.js','utf8'),c);vm.runInContext(fs.readFileSync('dist/audio-player.js','utf8'),c);const run=s=>vm.runInContext(s,c);
+ vm.createContext(c);vm.runInContext(fs.readFileSync('dist/speech-safety.js','utf8'),c);vm.runInContext(fs.readFileSync('dist/audio-player.js','utf8'),c);const run=s=>vm.runInContext(s,c);
  await run("CatcherAudio.letter('a')");assert.equal(played.at(-1),'audio/short-a.mp3');assert.equal(spoken.length,0);
  for(const l of 'bcdfghjklmnpqrstvwxyz')await run(`CatcherAudio.letter('${l}','sounds',{shortVowels:false})`);
- assert.deepEqual(spoken,[],'consonants play their recorded sound, never the letter name');
- assert.deepEqual(played.slice(1),[...'bkdfghjklmnp','qu',...'rstvwxyz'].map(x=>'audio/'+x+'.mp3'));
- // Every built-in word: catching it letter by letter and blending it use sounds only.
- const map=JSON.parse(JSON.stringify(run('phonicsMap')));
- for(const [word,sounds]of Object.entries(map)){assert.equal(sounds.split(' ').length,word.length,'one entry per letter: '+word);if(sounds.includes('?')){assert(['one','once'].includes(word),word);continue;}
-  spoken=[];played=[];for(let i=1;i<=word.length;i++)await run(`CatcherAudio.progress('${word}',${i},'sounds',{group:'sight-nouns',shortVowels:false})`);
-  const wanted=sounds.split(' ').filter(x=>x!=='-'&&x!=='+').map(x=>'audio/'+x+'.mp3');assert.deepEqual(played,wanted,word);
-  played=[];await run(`CatcherAudio.blend('${word}','sounds',{group:'sight-nouns',shortVowels:false})`);assert.deepEqual(played,wanted,word);assert.deepEqual(spoken,[],word);}
- for(const [word,expected]of [['cat','k short-a t'],['cake','k long-a k'],['city','s short-i t long-e'],['know','n long-o'],['his','h short-i z']]){played=[];await run(`CatcherAudio.blend('${word}','sounds',{group:'${word==='cake'?'long-a-e':'sight-nouns'}',shortVowels:false})`);assert.deepEqual(played,expected.split(' ').map(x=>'audio/'+x+'.mp3'),word);}
- const clips=new Set(Object.values(map).flatMap(v=>v.split(' ')).filter(x=>!['+','-','?'].includes(x)));for(const l of 'bdfghjklmnprstvwxyz')clips.add(l);
- const missing=[...clips].filter(x=>!fs.existsSync('dist/audio/'+x+'.mp3')).sort();assert.deepEqual(missing,[],'every sound the game asks for is bundled');
- spoken=[];
+ assert.deepEqual(spoken,[...'bcdfghjklmnpqrstvwxyz']);assert(!spoken.some(t=>/^(buh|kuh|duh|tuh|yuh)$/.test(t)));
  const clip='data:audio/webm;codecs=opus;base64,AAAA';c.clip=clip;
  assert(run('CatcherAudio.validAudio(clip)'));assert(!run("CatcherAudio.validAudio('https://example.invalid/audio.mp3')"));assert(!run("CatcherAudio.validAudio('data:text/html;base64,AAAA')"));
  assert.equal(run("Object.keys(CatcherAudio.soundMap({'sh':{audio:clip,reviewed:false}})).length"),0);
@@ -25,7 +14,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
  const before=played.length;
  await run("CatcherAudio.progress('ship',1,'sounds',{recordings,shortVowels:false})");assert.equal(played.length,before,'do not play half of a recorded group');
  await run("CatcherAudio.progress('ship',2,'sounds',{recordings,shortVowels:false})");assert.equal(played.at(-1),clip,'group plays once both letters are selected');
- spoken=[];await run("CatcherAudio.progress('shop',2,'sounds',{recordings,shortVowels:false})");assert.deepEqual([played.at(-1),spoken.length],['audio/sh.mp3',0],'word-specific model must not apply to different word');
+ spoken=[];await run("CatcherAudio.progress('shop',2,'sounds',{recordings,shortVowels:false})");assert.deepEqual(spoken,['h'],'word-specific model must not apply to different word');
  const parts=JSON.parse(JSON.stringify(run("CatcherAudio.parts('cake','long-a-e')")));assert(parts.some(p=>p.key==='a_e'&&JSON.stringify(p.indices)==='[1,3]'));
  for(const [word,expected] of [['delete',[3,5]],['extreme',[4,6]],['cake',[1,3]]]){const group=word==='cake'?'long-a-e':'long-e-e';const units=JSON.parse(JSON.stringify(run(`CatcherAudio.parts('${word}','${group}')`)));const split=units.find(p=>p.key===(word==='cake'?'a_e':'e_e'));assert.deepEqual(split.indices,expected,'split vowel belongs to final syllable, not first written vowel: '+word);}
  assert(!run("CatcherAudio.parts('change','long-a-e').some(p=>p.key==='a_e')"),'custom spelling outside bounded final VCe rule needs explicit educator support, not guessed grouping');
@@ -37,7 +26,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
  voices=[];spoken=[];await run("CatcherAudio.letter('z','sounds',{shortVowels:false})");assert.equal(spoken.length,0,'no device voice does not invoke remote fallback or hang');
  const html=fs.readFileSync('dist/index.html','utf8');assert(html.indexOf('speech-safety.js')<html.indexOf('audio-player.js')&&html.includes('speech-safety.js'));
  const app=fs.readFileSync('dist/app.js','utf8');assert(app.includes('I listened and checked'));assert(app.includes("f.size>500*1024"));assert(app.includes('cfg.soundMedia={}'));assert(!app.includes('Consonant sounds are browser-voice approximations'));
- console.log('PASS: real recorded vowels, recorded consonant and pattern sounds for every built-in word, letter-name fallback only on failure, contextual digraph/split-vowel clips, invalid/unreviewed clip rejection, audio failure/no local voice recovery, teacher controls and early speech guard.');
+ console.log('PASS: real recorded vowels, no-schwa consonant letter fallback, contextual digraph/split-vowel clips, invalid/unreviewed clip rejection, audio failure/no local voice recovery, teacher controls and early speech guard.');
 })().catch(e=>{console.error(e);process.exitCode=1});
 
 // Exercise the actual teacher upload/review/save/delete handlers, not a mirrored implementation.
