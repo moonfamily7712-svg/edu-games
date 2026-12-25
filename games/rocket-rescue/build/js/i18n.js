@@ -7,6 +7,7 @@
   const DIGIT_ENDS = { 0: 'n', 1: 'l', 2: '', 3: 'n', 4: '', 5: '', 6: 'n', 7: 'l', 8: 'l', 9: '' };
   // '' = ends in a vowel, 'l' = ends in ㄹ, 'n' = ends in another consonant
   function ending(text) {
+    if (/\dcm$|\d cm$/.test(text)) return ''; // read as 센티미터
     const last = text.replace(/[^가-힣0-9]+$/, '').slice(-1);
     if (/\d/.test(last)) return DIGIT_ENDS[last];
     const code = last.charCodeAt(0) - 0xAC00;

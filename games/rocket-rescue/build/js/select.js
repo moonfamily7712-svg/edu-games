@@ -117,10 +117,11 @@
   };
 
   /* ---------- a flight that was interrupted ---------- */
-  // items: { q, order, visited, phase, tries, hint, firstTry }, and for the sling misses: the angles that went wrong. Everything else (stars, aliens, lamps) follows from them.
+  const written = q => !!q.castle && RR.castle.typed(q.castle); // the castle, when she writes the number herself
+  // items: { q, order, visited, phase, tries, hint, firstTry }, and for the sling and the number pad misses: the angles or numbers that went wrong. Everything else (stars, aliens, lamps) follows from them.
   // who: the families of the aliens freed so far, as she saw them
   RR.packFlight = (index, items, flight, who = []) => ({
-    i: index, items: items.map(st => [st.q.id, st.order.join(''), st.visited.join(''), st.phase, st.hint, ...(st.q.scene ? [st.misses.slice()] : [])]),
+    i: index, items: items.map(st => [st.q.id, st.order.join(''), st.visited.join(''), st.phase, st.hint, ...(st.q.scene || written(st.q) ? [st.misses.slice()] : [])]),
     missed: flight.missed.map(m => [m.skill, m.level]), plan: flight.plan ? flight.plan.map(p => [p.skill, p.level]) : null,
     review: flight.review.slice(), left: flight.reviewLeft, counted: flight.counted, ...(who.length ? { who: who.join('') } : {})
   });
@@ -135,8 +136,9 @@
         tries: missed + (phase === 'done' ? 1 : 0), firstTry: phase === 'done' && !missed
       };
     });
-    // the sling keeps angles, the moons keep places: never both, and never the right one
-    const kept = st => (st.q.scene ? !st.visited.length && !st.misses.includes(RR.sling.answer(st.q.scene)) : !st.misses.length);
+    // the sling keeps angles, the number pad numbers, the moons places: never two of them, and never the right one
+    const kept = st => (st.q.scene ? !st.visited.length && !st.misses.includes(RR.sling.answer(st.q.scene)) && st.misses.every(a => a <= 180)
+      : written(st.q) ? !st.visited.length && !st.misses.includes(RR.castle.answer(st.q.castle)) : !st.misses.length) && !(st.q.castle && st.phase === 'collect'); // at the castle the second miss ends the question
     const fine = items.every((st, k) => st.q && kept(st) && st.q.level === RR.FLIGHT_LEVELS[k] && (st.phase === 'done' || k === last)
       && !st.visited.some(v => st.order[v] === st.q.answer)) && new Set(items.map(st => st.q.id)).size === items.length;
     const between = now.i === items.length && (last < 0 || items[last].phase === 'done'); // on the way to the next question
@@ -154,7 +156,7 @@
     const misses = v => v[2].length + (v[5] ? v[5].length : 0);
     const item = v => Array.isArray(v) && typeof v[0] === 'string' && /^[\w-]{1,40}$/.test(v[0]) && typeof v[1] === 'string' && [...v[1]].sort().join('') === '0123'
       && typeof v[2] === 'string' && /^[0-3]{0,2}$/.test(v[2]) && new Set(v[2]).size === v[2].length
-      && (v[5] === undefined || (Array.isArray(v[5]) && v[5].length <= 2 && new Set(v[5]).size === v[5].length && v[5].every(a => Number.isInteger(a) && a >= 0 && a <= 180)))
+      && (v[5] === undefined || (Array.isArray(v[5]) && v[5].length <= 2 && new Set(v[5]).size === v[5].length && v[5].every(a => Number.isInteger(a) && a >= 0 && a <= 999999)))
       && (v[3] === 'done' || (v[3] === 'pick' && misses(v) < 2) || (v[3] === 'collect' && misses(v) === 2)) && [0, 1, 2].includes(v[4]);
     const fine = now && typeof now === 'object' && Number.isInteger(now.i) && now.i >= 0 && list(now.items, item) && list(now.missed, pair)
       && (now.plan === null || list(now.plan, pair)) && list(now.review, word) && [0, 1, 2].includes(now.left);

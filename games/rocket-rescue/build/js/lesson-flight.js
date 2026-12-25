@@ -70,9 +70,9 @@
         run.bossSeen = true;
         return moment('intro', showQuestion);
       }
-      const st = item(run.i), sling = !!st.q.scene; // the layout goes by moon-pick or sling-angle; Munchers and drawings are laid out like moons
+      const st = item(run.i), sling = !!(st.q.scene || st.q.castle); // the layout goes by moon-pick or sling-angle; Munchers and drawings are laid out like moons, the ice castle like the sling
       run.T = { type: sling ? 'sling-angle' : 'moon-pick' };
-      return game.show('play', host => (sling ? RR.slingQuestion(host, st, shared) : buildQuestion(host, st)));
+      return game.show('play', host => (st.q.castle ? RR.castleQuestion(host, st, shared) : sling ? RR.slingQuestion(host, st, shared) : buildQuestion(host, st)));
     }
     // The family of the alien at question i. The families come in turn over all her rescues, so the base holds exactly the aliens she saw.
     function alienOf(i) { return run.rescued[i] || RR.evolve.familyOf(saved().rescues - run.rescued.length + i); }
@@ -152,7 +152,7 @@
       keep();
       return showQuestion();
     }
-    const shared = { run, lesson, keep, alienOf, makeBar, firstLaunch, found, nextQuestion, showQuestion, exampleDialog, readingLanguage, wordsOf, say, bossFrom: BOSS_FROM };
+    const shared = { run, lesson, keep, alienOf, makeBar, firstLaunch, found, nextQuestion, showQuestion, exampleDialog, readingLanguage, wordsOf, say, bossFrom: BOSS_FROM, bossName, bossTrio };
 
     /* ---------- one question with four moons ---------- */
     function buildQuestion(host, st) {

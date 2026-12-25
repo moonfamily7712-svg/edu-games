@@ -3,6 +3,31 @@ Status: FIXED after the first review round, waiting for rechecks. Closing an iss
 Inputs: hashes are in `build/FINGERPRINT.json`. Fingerprint: see the same file.
 
 
+## 2026-12-26, Unit 3 Lessons 1 and 2, the ice castle
+Status: BUILT, waiting for review. Built from `design-castle.md`, `learning-unit3.md` and the design review (C1 to C14) in `reviews/accessibility.md`. Fingerprint: see `build/FINGERPRINT.json`. Tests: `castle.test.mjs`, `castle-play.mjs`. Lessons 3 to 6 say "coming soon".
+| Part | What was built |
+|---|---|
+| Written answers (155) | Number box and pad, keys of 48 px or more, commas set themselves, six digits at most. After a miss her number stays and the next digit starts a new one |
+| Four answers (45) | The owner's four choices, for estimating, equal products, comparing and "which one" |
+| The throw | Tens fly in baskets and melt first, then the ones; the board counts the melted ice. At most seven hits, 0.35 s apart, 3 s in all. Any key or tap ends the show and does nothing else. With less motion the last picture stands at once |
+| Misses | The fruit bounces off and the ice stays. Tips M1 to M29 as written in the learning spec, never "too big" or "too small". Where two mistakes fit her number, the general tip |
+| After the answer | Bars for tens and ones, the wrong and right way for "find the mistake", estimate beside exact value, steps for change, bags and undo |
+| Bosses | Lesson 1: Hugsby looks over the wall. Lesson 2: Captain Grumpy on a castle of three floors, one floor for each alien |
+| Marked answers | The importer works out all 200 from the words and stops at a wrong one |
+| Map | A third lesson planet. On wide screens the planets are a little smaller and the rocket flies above Planet Murmble; on phones Planet Bobbin lies below the three |
+
+Decisions: the second miss ends the question, shows the answer and melts the ice (C5); no star, and the skill goes on the review list. Only plain products are counted in tens and ones; elsewhere the castle melts in one throw, because its blocks would stand for nothing in the question. Story questions show only "?" on the board, and tip M5 is not used for them. The game's own numbers have commas in both languages; the owner's Korean text is unchanged. The caption under a picture is left out where the owner's explanation already has every number. The adult record lists picked and written answers apart.
+
+Found by the tests and mended before this build: a question with a miss could not be opened again after a reload or a language change; the bar made the page 2 px too wide on phones; with 200% text the unit did not fit beside the number; on wide screens the map cut off the last planet.
+
+Flicker: a fruit or alien passing makes single spots turn light and dark often. The area that turns at one time stayed under the 21,824 px of WCAG 2.3.1, counted over the whole scene (highest 15,579 at 1280x800 with the captain). The number varies between runs with the speed of the machine.
+
+New optional question field: `castle` (`way`, `kind`, numbers, `unit`, `story`). In an unfinished flight the missed numbers are saved in the place of missed angles; no other new saved data. The lesson files of Units 1 and 2 are the same, byte for byte. In `play.mjs` one expectation follows the new page description.
+
+Known: at 320x568 the Throw button is partly below the edge after a miss or with the "welcome back" line, and at 844x390 in Both a long question goes under the button bar; the page scrolls. In Lesson 2 "always the second smallest" would win about 2.2 of 10 stars, all in four-answer questions.
+
+Not tested: a real phone, Safari, a screen reader, sound by ear, a child. The new Korean text has not been read by a Korean speaker. Of the older browser suites only a sample was run.
+
 ## 2026-12-26, A11Y-B35 to B41 and S-12
 Status: FIXED, waiting for recheck. Input: `reviews/accessibility.md`, `reviews/safety-privacy.md`. Fingerprint: see `build/FINGERPRINT.json`.
 | ID | Change |

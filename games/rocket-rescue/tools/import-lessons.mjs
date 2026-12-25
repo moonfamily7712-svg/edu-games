@@ -8,10 +8,11 @@ import vm from 'node:vm';
 import { revealFor } from './lesson-reveals.mjs';
 import { sceneFor } from './sling-scenes.mjs';
 import { crystalFor } from './crystal-scenes.mjs';
+import { castleFor, isCastle } from './castle-scenes.mjs';
 import { anglesFor, doorFor, drawingFor, describeAngles, describeClock, strongerFans } from './angle-scenes.mjs';
 
 // Units that are being built lesson by lesson: the lesson numbers whose questions are in the game
-const READY = { '4-1-U2': [1, 2, 3, 4, 5, 6, 7, 8] };
+const READY = { '4-1-U2': [1, 2, 3, 4, 5, 6, 7, 8], '4-1-U3': [1, 2] };
 
 // Written for the adult panel, not taken from the lesson plan. ask: the question to ask after playing, where the words in the plan
 // only make sense in front of a picture. paper: something to do away from the screen. opening: the skill of the very first question.
@@ -53,14 +54,30 @@ const EXTRAS = {
       ko: '종이로 사각형을 두 개 오려 주세요. 하나는 네 꼭짓점을 잘라 한 점에 모으고, 다른 하나는 마주 보는 꼭짓점을 이어 삼각형 두 개로 잘라 봐 주세요.',
       en: 'Cut out two paper quadrilaterals. Tear the corners off one and join them around a point. Cut the other from corner to corner into two triangles.'
     }
-  }
+  },
+  '4-1-U3-L1': {
+    paper: {
+      ko: '종이에 324 × 30을 써 주세요. 먼저 324 × 3을 구하고, 왜 0을 하나 붙이면 되는지 말해 보게 해 주세요.',
+      en: 'Write 324 × 30 on paper. Let your child work out 324 × 3 first, then say why one 0 goes on the end.'
+    },
+    boss: 'hugsby'
+  },
+  '4-1-U3-L2': {
+    ask: { ko: '계산하기 전에 어림해 보면 무엇이 좋을까?', en: 'Why does it help to estimate before you multiply?' },
+    paper: {
+      ko: '종이에 214 × 32를 세로로 쓰게 해 주세요. 게임은 답만 받으니, 몇을 곱한 줄과 몇십을 곱한 줄을 함께 살펴봐 주세요.',
+      en: 'Let your child write 214 × 32 in columns on paper. The game only takes the answer, so look at the two rows together: the ones, then the tens.'
+    }
+  },
+  '4-1-U3-L3': { boss: 'hugsby' },
+  '4-1-U3-L5': { boss: 'hugsby' }
 };
 
 const at = path => new URL('../' + path, import.meta.url);
 
 function loadChecker() {
   const context = vm.createContext({ console });
-  for (const file of ['strings', 'core', 'validator', 'sling-rules', 'angle-rules', 'crystal-rules', 'lessons']) {
+  for (const file of ['strings', 'core', 'validator', 'sling-rules', 'angle-rules', 'crystal-rules', 'castle-rules', 'lessons']) {
     vm.runInContext(readFileSync(at(`build/js/${file}.js`), 'utf8'), context, { filename: file });
   }
   return vm.runInContext('RR', context);
@@ -130,6 +147,10 @@ export function importUnit(data, unitId, numbers = READY[unitId]) {
   const open = new Set(lessons.filter(l => !l.coming).map(l => l.id));
   const images = {}, unknown = new Set();
   const questions = data.questions.filter(q => open.has(q.lesson)).map(q => {
+    if (isCastle(q)) { // Unit 3: the numbers of the question are all the game needs. A wrong marked answer stops the import
+      const { castle, nudge } = castleFor(q);
+      return { id: q.id, lesson: q.lesson, level: q.level, skill: q.skill, question: q.question, choices: q.choices, answer: q.answer, explanation: q.explanation, image: null, nudge, castle };
+    }
     const { nudge, reveal, known } = revealFor(q);
     if (!known) unknown.add(q.skill.en);
     const out = {
@@ -195,6 +216,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (four) console.log(`four angles to compare: ${four}, measured and checked against the marked answer`);
   const crystals = file.questions.filter(q => q.crystal).length;
   if (crystals) console.log(`triangles and quadrilaterals: ${crystals}, measured and checked against the marked answer`);
+  const castles = file.questions.filter(q => q.castle);
+  if (castles.length) console.log(`ice castles: ${castles.length}, every answer worked out again: ${castles.filter(q => q.castle.way === 'N').length} with a number, ${castles.filter(q => q.castle.way === 'B').length} with four choices`);
   const doors = file.questions.filter(q => q.door).length;
   if (doors) console.log(`space doors: ${doors}, each opens to the marked answer`);
   if (unknown.length) console.log(`New skills with only a general nudge and no reveal: ${unknown.join('; ')}`);
