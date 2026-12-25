@@ -132,3 +132,9 @@ Done in this pass, in Chrome only: headless Chromium smoke with a fake mic on th
 
 ## Short-vowel audio replaced — 2026-12-21 (coordinator note)
 - Owner approved AI-generated vowel sounds ("Yes spend 12 credits"). CC BY-SA files replaced with AI-generated takes; provenance in `assets/LICENSES.md`, credits page rewritten. SP-C-10 resolved by replacement, pending a teacher's by-ear confirmation of each sound. Hub copy re-synced. Checks 119/119.
+
+## Letter names by default — 2026-12-25 (coordinator note, Game Director role)
+- Owner decision 2026-12-25 (quote: "No I meant use the letter names instead"). Every letter now says its name by default, short vowels included, while catching and in the finished-word review. The whole word is still spoken afterwards.
+- Older saved settings and setups move over once when loaded. Kept as they are: effects-only, any choice of sounds made after this change, and settings that hold teacher-recorded sounds.
+- The five approved short-vowel recordings stay in the build and can be turned on in Teacher settings → Catch audio.
+- Checks 132/132 (`implementation/2026-12-25-letter-names-checks.json`), including the new `check-letter-names.cjs`. Hub copy synced. Reviews against earlier fingerprints are stale. Not listened to on a real device. Not published.
