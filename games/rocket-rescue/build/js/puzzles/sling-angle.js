@@ -1,5 +1,6 @@
 /* Puzzle type sling-angle: a sling in the middle of a big protractor and a pirate tower on one side of the angle.
    This file draws the scene and plays the shot. Rules, scores, the number control and texts are in sling-flight.js.
+   In "where does the dot go" four dots stand on the rim and there is no tower until one is hit.
    Until she lets go, the arm stays on the first side of the angle and nothing in the scene depends on her number except the number itself. */
 (function (g) {
   'use strict';
@@ -21,15 +22,18 @@
     let live = null;      // her shot in the air: { value, reach, alpha }
     let ghosts = [];      // shots that missed: { value, reach, rock, tag }
     let won = null;       // the right angle, once it may be shown: { reach, tag }
-    let cover = scene.hidden ? 'full' : 'none'; // full: the tower is in the clouds, thin: seen, its numbers are not, none: clear
+    const dots = scene.kind === 'dot', more = scene.kind === 'more'; // more: an angle is drawn already, and the arm starts from it
+    let landed = opts.done; // the right dot is hit: now the tower may be seen
+    let joined = 1;         // how far the two angles of "side by side" and "inside" have moved to their places
+    let cover = scene.hidden ? 'full' : 'none'; // away: there is no tower yet, full: the tower is in the clouds, thin: seen, its numbers are not, none: clear
 
     /* ---------- parts, from back to front ---------- */
     const world = h('div.sa-world'), skyFar = h('div.sa-layer.sa-back'), clouds = h('div.sa-layer.sa-clouds'), rocks = h('div.sa-layer');
-    const face = svg('sa-face'), mine = h('canvas.sa-mine'), numbers = svg('sa-numbers'), tags = h('div.sa-layer.sa-tags');
+    const face = svg('sa-face'), mine = h('canvas.sa-mine'), numbers = svg('sa-numbers'), tags = h('div.sa-layer.sa-tags'), rim = h('div.sa-layer.sa-dots');
     const sand = h('div.sa-sand'), crew = h('div.sa-crew'), legend = h('div.sa-legend', null, h('span.out', null, t('rowOuter')), h('span.in', null, t('rowInner')));
     const slingArt = RR.art('sling'), plate = h('b.sa-plate'), grab = h('div.sa-grab'), sling = h('div.sa-sling', null, slingArt, plate);
     const shot = h('div.sa-shot', { hidden: true }, RR.art('shot-' + opts.shot)), star = h('div.sa-star', { hidden: true }, RR.art('impact-star')), laugh = h('div.sa-laugh', { hidden: true });
-    world.append(skyFar, clouds, face, mine, numbers, rocks, sand, crew, legend, tags, sling, shot, star, laugh);
+    world.append(skyFar, clouds, face, mine, numbers, rocks, sand, crew, legend, rim, tags, sling, shot, star, laugh);
     stage.append(world, grab);
     stage.setAttribute('aria-hidden', 'true');
     const fx = RR.makeFx(world, clock), pen = mine.getContext('2d');
@@ -70,7 +74,7 @@
     function drawFace() {
       const { cx, cy, R, font, W, H } = L, wide = R > 220;
       const ticks = Array.from({ length: 37 }, (_, i) => `M${at(i * 5, R)}L${at(i * 5, R - (i % 2 ? font * .5 : font * .95))}`).join('');
-      const ink = scene.kind === 'three' ? C.red : C.cream; // these questions speak of red lines
+      const ink = scene.kind === 'three' || dots ? C.red : C.cream; // these questions speak of red lines
       const sides = scene.rays.map(a => `M${cx} ${cy}L${at(a, a === scene.to && !scene.hidden ? towards(a) : R)}`).join('');
       face.setAttribute('viewBox', `0 0 ${W} ${H}`);
       face.innerHTML = `<path d="M${at(180, R)}A${R} ${R} 0 0 1 ${at(0, R)}V${n1(cy + font * .8)}H${n1(cx - R)}Z" fill="#17474C" stroke="#8FB8AF" stroke-width="3" stroke-linejoin="round"/>`
@@ -82,7 +86,7 @@
           const p = S.point(L, a, L[row]), turn = a % 180 ? 90 - a : 0;
           // no line between the two numbers at each 0, where it would read as a minus sign
           const gap = a % 180 || row === 'inner' ? '' : `<path d="M0 0H${a ? font * 1.9 : -font * 1.6}" stroke="#17474C" stroke-width="9"/>`;
-          text += `<g class="sa-n ${row}" data-at="${a}" transform="translate(${n1(p.x)} ${n1(p.y)}) rotate(${turn}) scale(${value > 99 ? L.narrow : 1} 1)">${gap}<text y="${n1(font * .36)}" text-anchor="middle" fill="${colour}" font-size="${n1(font)}" stroke-width="${n1(font * .42)}">${value}</text></g>`;
+          text += `<g class="sa-n ${row}" data-at="${a}" transform="translate(${n1(p.x)} ${n1(p.y)}) rotate(${turn}) scale(${value > 99 ? L.narrow : L.tight || 1} 1)">${gap}<text y="${n1(font * .36)}" text-anchor="middle" fill="${colour}" font-size="${n1(font)}" stroke-width="${n1(font * .42)}">${value}</text></g>`;
         });
       }
       numbers.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -106,11 +110,12 @@
       if (!L) return;
       const { cx, cy, W, H } = L, wide = L.R > 220, line = wide ? 5 : 3.5;
       pen.clearRect(0, 0, W, H);
-      const wedge = (value, colour, alpha) => {
-        const a = scene.from, b = S.angle(scene, value);
+      // out: how far the wedge stands away from the corner, in px
+      const slice = (a, b, colour, alpha, out = 0) => {
+        const p = out ? S.point(L, (a + b) / 2, out) : { x: cx, y: cy };
         pen.beginPath();
-        pen.moveTo(cx, cy);
-        pen.arc(cx, cy, L.wedge, -rad(a), -rad(b), b > a);
+        pen.moveTo(p.x, p.y);
+        pen.arc(p.x, p.y, L.wedge, -rad(a), -rad(b), b > a);
         pen.closePath();
         pen.globalAlpha = .5 * alpha;
         pen.fillStyle = colour;
@@ -120,8 +125,10 @@
         pen.strokeStyle = colour;
         pen.stroke();
       };
-      const ray = (value, reach, colour, dash, width = line) => {
-        const p = S.point(L, S.angle(scene, value), reach);
+      const wedge = (value, colour, alpha) => slice(scene.from, S.angle(scene, value), colour, alpha);
+      const ray = (value, reach, colour, dash, width) => rayAt(S.angle(scene, value), reach, colour, dash, width);
+      const rayAt = (angle, reach, colour, dash, width = line) => {
+        const p = S.point(L, angle, reach);
         pen.beginPath();
         pen.moveTo(cx, cy);
         pen.lineTo(p.x, p.y);
@@ -136,11 +143,19 @@
         pen.stroke();
         pen.setLineDash([]);
       };
+      if (more) slice(0, scene.from, C.cream, .55); // the angle that is drawn already
       const last = ghosts[ghosts.length - 1];
       if (last && !won && !live) wedge(last.value, C.mine, 1);
       ghosts.forEach(v => ray(v.value, v.reach, C.mine, [11, 7]));
       if (won) {
-        wedge(S.answer(scene), C.right, .9);
+        if (scene.kind === 'join') {
+          slice(0, scene.parts[0], C.inner, .9);
+          slice(scene.parts[0], scene.to, C.outer, .9, (1 - joined) * 34);
+        } else wedge(S.answer(scene), C.right, .9);
+        if (scene.kind === 'inside') { // the inner angle is lifted out, hers stays
+          slice(scene.to, scene.parts[0], C.inner, 1 - joined * .25, joined * 20);
+          rayAt(scene.parts[0], L.R, C.inner, [8, 6]);
+        }
         ray(S.answer(scene), won.reach, C.right, null, Math.max(5, line));
       }
       if (live) {
@@ -159,6 +174,7 @@
       tags.append(el);
       const avoid = [...tags.querySelectorAll('.sa-tag')].filter(e => e !== el && e.box).map(e => e.box);
       if (cover !== 'full') avoid.push(L.tower.box);
+      if (!landed) rim.childNodes.forEach(e => avoid.push(e.lastChild.box));
       rocks.childNodes.forEach(e => { if (e.box) avoid.push(e.box); });
       if (below) { // the names of the two rows and the sling stand down there
         const half = L.sw * .25;
@@ -170,19 +186,63 @@
       el.style.transform = `translate(${n1(spot.x - el.offsetWidth / 2)}px,${n1(spot.y - el.offsetHeight / 2)}px)`;
       return el;
     }
+    const circled = value => '①②③④'[(opts.dots.find(d => d.value === value) || { n: 1 }).n - 1];
+    const both = scene.parts || [];
     function drawTags() {
       tags.replaceChildren();
+      paintDots();
+      if (dots) { // which dot makes which angle is said only when the right one is known
+        if (!won) return;
+        tag(`${circled(S.answer(scene))} ${S.answer(scene)}°`, 'right', scene.to, 'check');
+        if (!landed) ghosts.forEach(v => tag(`${circled(v.value)} ${v.value}°`, 'mine', S.angle(scene, v.value)));
+        return;
+      }
+      if (more) {
+        tag(`${scene.from}°`, 'side.edge', scene.from);
+        if (won) { tag(`+${S.answer(scene)}°`, 'right', scene.to, 'check'); tag(`${scene.to}°`, 'side.edge', scene.to); }
+        ghosts.forEach(v => tag(`+${v.value}°`, 'mine', S.angle(scene, v.value)));
+        return;
+      }
       if (scene.kind === 'gap') tag(`${t('angleA')} ${scene.from}°`, 'side', scene.from);
       if (won) tag(`${S.answer(scene)}°`, 'right', scene.to, 'check');
       if (won && scene.kind === 'gap') tag(`${t('angleB')} ${scene.to}°`, 'side', scene.to); // where the row reads B; the difference is not read there
+      if (won && scene.kind === 'join') { tag(`${both[0]}°`, 'side a', both[0] / 2); tag(`${both[1]}°`, 'side b', both[0] + both[1] / 2); }
+      if (won && scene.kind === 'inside') tag(`${both[1]}°`, 'side a', scene.to + both[1] / 2);
       ghosts.forEach(v => tag(`${v.value}°`, 'mine', S.angle(scene, v.value)));
+    }
+
+    /* ---------- four dots on the rim ---------- */
+    // A tap on a dot presses its button below the picture. The dots themselves are out of the way of the keyboard and of screen readers
+    function drawDots() {
+      rim.replaceChildren();
+      if (!dots) return;
+      const size = L.badge || 24, away = size > 24 ? 17 : 14;
+      opts.dots.forEach(d => {
+        const p = S.point(L, d.at, L.R), q2 = S.point(L, d.at, L.R + away), mark = h('div.sa-rim', { style: `left:${n1(p.x)}px;top:${n1(p.y)}px` }, h('i'));
+        mark.dataset.value = d.value;
+        const number = h('b', { style: `width:${size}px;height:${size}px;left:${n1(q2.x - p.x)}px;top:${n1(q2.y - p.y)}px;font-size:${size * .62}px` }, String(d.n));
+        number.box = { l: q2.x - size / 2, r: q2.x + size / 2, t: q2.y - size / 2, b: q2.y + size / 2 };
+        mark.append(number);
+        mark.addEventListener('click', () => { if (!busy && !landed && !opts.locked()) opts.onDot(d.value); });
+        rim.append(mark);
+      });
+      paintDots();
+    }
+    function paintDots() {
+      rim.childNodes.forEach(e => {
+        const value = Number(e.dataset.value), right = !!won && value === S.answer(scene);
+        e.classList.toggle('chosen', value === shotValue && !landed);
+        e.classList.toggle('mine', ghosts.some(v => v.value === value));
+        e.classList.toggle('right', right);
+        e.classList.toggle('small', landed);
+      });
     }
 
     /* ---------- clouds ---------- */
     const BANK = [12, 51, 90, 129, 168];
     function drawClouds() {
       clouds.replaceChildren();
-      if (cover === 'none') return;
+      if (cover === 'none' || cover === 'away') return;
       const put = (x, y, w, cls) => {
         const e = h('div.sa-cloud', { style: `left:${n1(x - w / 2)}px;top:${n1(y - w * .46)}px;width:${n1(w)}px` }, RR.art('cloud', cls));
         clouds.append(e);
@@ -218,7 +278,8 @@
     }
     const shotAt = d => (197.6 - d - 120) / UNITS * L.sw; // from the middle of the protractor
     const setPlate = text => { plate.textContent = text; };
-    const showNumber = () => setPlate(shotValue === null ? '?' : `${shotValue}°`);
+    const plateText = value => (dots && !landed ? circled(value) : `${more ? '+' : ''}${value}°`);
+    const showNumber = () => setPlate(shotValue === null ? '?' : plateText(shotValue));
 
     /* ---------- laying out ---------- */
     function layout() {
@@ -227,7 +288,7 @@
       if (busy) { fitWorld(W, H); return; }
       world.style.cssText = `width:${W}px;height:${H}px`;
       world.classList.remove('turned');
-      L = S.layout({ W, H, scene, storeys: boss ? opts.captives.length : 1, captain: boss });
+      L = S.layout({ W, H, scene, storeys: boss ? opts.captives.length : 1, captain: boss, dots: dots && !landed, badge: document.documentElement.dataset.big === 'yes' ? 28 : W >= 560 ? 34 : 24 });
       const dpr = Math.min(2, g.devicePixelRatio || 1);
       mine.width = W * dpr;
       mine.height = H * dpr;
@@ -257,7 +318,8 @@
       star.style.width = star.style.height = n1(size) + 'px';
       rocks.replaceChildren();
       ghosts.forEach(v => { const goal = target(v.value); v.reach = goal.reach; if (goal.rock) addRock(goal); });
-      if (won) won.reach = towards(scene.to);
+      if (won) won.reach = cover === 'none' ? towards(scene.to) : L.R;
+      drawDots();
       drawTags();
       if (!laugh.hidden) placeLaugh(); // the labels have moved
       turnArm(scene.from);
@@ -279,6 +341,7 @@
     /* ---------- where a wrong shot ends ---------- */
     // On a floating rock when there is room for one beside the tower; otherwise it sails off, or lands in the sand
     function target(value) {
+      if (dots) return { angle: S.angle(scene, value), reach: L.R, end: 'dot' };
       const angle = S.angle(scene, value), size = Math.max(40, L.R * .27), below = angle < 0 || angle > 180;
       if (below) {
         const down = Math.abs(Math.sin(rad(angle))) * 1, ground = down > .02 ? L.sw * .36 / down : 9999;
@@ -313,7 +376,7 @@
         const now = value * RR.ease.inOut(k);
         live.value = now;
         turnArm(S.angle(scene, now));
-        setPlate(Math.round(now) + '°');
+        if (!dots) setPlate(plateText(Math.round(now)));
         pull(PULL + Math.sin(k * 60) * 1.6); // the band hums
         paint();
       });
@@ -365,17 +428,17 @@
         placeShot(angle, start, 0);
         twang();
         const rock = goal.rock ? addRock(goal, true) : null;
-        if (right && cover !== 'none') { // into the clouds: they burst open just in time
+        if (right && cover === 'full') { // into the clouds: they burst open just in time
           await flyFrom(angle, start, L.R * .9, speed);
           start = L.R * .9;
           clear('none');
           RR.sound.play('bubble');
           await flyFrom(angle, start, goal.reach + 10 * L.tower.s, speed * .42);
         } else {
-          let ducked = right || cover === 'full';
+          let ducked = right || cover === 'full' || cover === 'away';
           const cloudAt = cover === 'full' && !right ? L.R + 10 : Infinity;
           let burst = false;
-          await flyFrom(angle, start, right ? goal.reach + 26 * L.tower.s : goal.reach, speed, r => {
+          await flyFrom(angle, start, right && !dots ? goal.reach + 26 * L.tower.s : goal.reach, speed, r => {
             const gap = value - S.answer(scene);
             if (!ducked && r > L.R * .82 && Math.abs(gap) <= 22) { // close! the whole tower sways out of the way
               ducked = true;
@@ -391,6 +454,7 @@
           });
         }
         shot.hidden = true;
+        if (right && dots) goal.reach = await unveil(goal.angle);
         if (right) await crash(goal);
         else await bonk(value, goal, rock);
       }
@@ -399,11 +463,45 @@
       if (pendingLayout) { pendingLayout = false; layout(); }
     }
 
+    // The right dot is hit: the second side is drawn, and the picture makes room for the tower that was behind it
+    async function unveil(angle) {
+      const p = S.point(L, angle, L.R);
+      fx.add('star', p.x, p.y, 14, { spread: 170, g: 160, size: 11, life: 700 });
+      RR.sound.play('gate');
+      live = null;
+      won = { reach: L.R };
+      drawTags();
+      paintNumbers();
+      paint();
+      await clock.wait(420);
+      await clock.tween(160, k => { world.style.opacity = 1 - k * .85; });
+      show();
+      await clock.tween(180, k => { world.style.opacity = .15 + k * .85; });
+      world.style.opacity = '';
+      return won.reach;
+    }
+    function show() {
+      landed = true;
+      cover = 'none';
+      won = { reach: 0 };
+      tower.visible(true, true);
+      busy = false;
+      layout();
+      busy = true;
+    }
+    async function join() {
+      if (!scene.parts || RR.reduced()) { joined = 1; return; }
+      joined = 0;
+      await clock.wait(260);
+      await clock.tween(800, k => { joined = RR.ease.inOut(k); paint(); });
+    }
+
     async function crash(goal) {
       const p = S.point(L, goal.angle, goal.reach), way = Math.abs(Math.cos(rad(goal.angle))) < .12 ? (Math.random() < .5 ? 1 : -1) : Math.sign(Math.cos(rad(goal.angle)));
       RR.sound.play('hit');
       live = null;
       won = { reach: goal.reach };
+      join();
       paint();
       star.hidden = false;
       const w = star.offsetWidth;
@@ -433,9 +531,10 @@
         art.classList.add('is-hit');
         fx.add('puff', p.x, p.y, 12, { spread: 120, size: 11, life: 650 });
         clock.tween(700, k => { const d = Math.sin(k * 9) * 9 * (1 - k); rock.style.transform = `translate3d(${ux * d}px,${uy * d}px,0) rotate(${Math.sin(k * 14) * 10 * (1 - k)}deg)`; });
-      } else if (goal.end === 'sand') fx.add('puff', p.x, p.y, 14, { spread: 90, up: 50, size: 12, life: 700, c: '#F2D3A2' });
+      } else if (goal.end === 'dot') fx.add('puff', p.x, p.y, 10, { spread: 90, size: 9, life: 600 });
+      else if (goal.end === 'sand') fx.add('puff', p.x, p.y, 14, { spread: 90, up: 50, size: 12, life: 700, c: '#F2D3A2' });
       else fx.add('spark', p.x, p.y, 10, { spread: 90, size: 9, life: 600 });
-      const last = cover === 'full' && !ghosts.length;
+      const last = cover === 'full' && !more && !ghosts.length;
       ghosts.push({ value, reach: goal.reach });
       live = null;
       if (last) await clear('thin');
@@ -444,7 +543,7 @@
       await clock.wait(180);
       tower.face('is-giggle');
       RR.sound.play(boss ? 'giggleCaptain' : 'gigglePirate');
-      laughs();
+      if (cover === 'none' || cover === 'thin') laughs();
       reload(true);
       await Promise.all([armHome(), clock.wait(620)]);
     }
@@ -476,14 +575,16 @@
     async function still(value, right, goal) {
       RR.sound.play('twang');
       turnArm(goal.angle);
-      setPlate(value + '°');
+      setPlate(plateText(value));
       live = { value, reach: goal.reach, alpha: 0 };
       await clock.tween(220, k => { live.alpha = k; paint(); });
       await clock.wait(320);
       live = null;
       if (right) {
+        if (dots) show();
         cover = 'none';
-        won = { reach: goal.reach };
+        joined = 1;
+        won = { reach: towards(scene.to) };
         RR.sound.play('hit');
         skyFar.classList.add('fade');
         await clock.wait(220);
@@ -495,7 +596,7 @@
         RR.sound.play('miss');
         if (goal.rock) addRock(goal);
         ghosts.push({ value, reach: goal.reach });
-        if (cover === 'full') await clear('thin');
+        if (cover === 'full' && !more) await clear('thin');
         tower.face('is-giggle');
         turnArm(scene.from);
         await clock.wait(200);
@@ -563,10 +664,12 @@
     let pendingLayout = false;
     ghosts = opts.misses.map(value => ({ value, reach: 0 }));
     if (scene.hidden) cover = opts.done || ghosts.length > 1 ? 'none' : ghosts.length ? 'thin' : 'full';
+    if (scene.hidden && more && !opts.done) cover = 'full';
+    if (dots && !opts.done) cover = 'away';
     if (opts.done || ghosts.length > 1) won = { reach: 0 };
     if (ghosts.length) shotValue = ghosts[ghosts.length - 1].value;
     if (opts.done) { shotValue = S.answer(scene); if (boss) tower.face('is-pout'); else tower.settle(); }
-    tower.visible(cover !== 'full', true);
+    tower.visible(cover !== 'full' && cover !== 'away', true);
     layout();
     const watcher = new ResizeObserver(layout);
     watcher.observe(stage);
@@ -576,13 +679,14 @@
       get busy() { return busy; },
       get layoutNow() { return L; },
       // the number she has chosen, on the plate of the sling. Nothing else changes
-      setNumber(value) { shotValue = value; if (!busy) showNumber(); },
+      setNumber(value) { shotValue = value; if (!busy) { showNumber(); paintDots(); } },
       // after a second miss: the green line, the right row, and no more clouds
       async showRight() {
         busy = true;
         laugh.hidden = true;
-        if (cover !== 'none') await clear('none');
-        won = { reach: towards(scene.to) };
+        if (cover !== 'none' && !dots && !more) await clear('none');
+        won = { reach: cover === 'none' ? towards(scene.to) : L.R };
+        if (scene.parts) join();
         drawTags();
         paintNumbers();
         paint();

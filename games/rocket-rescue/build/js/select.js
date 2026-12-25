@@ -95,7 +95,7 @@
 
   // Shuffled positions of the four choices. ①②③④ are labels in a picture, so they always stand in counting order.
   RR.choiceOrder = (q, random = Math.random) => {
-    const order = [0, 1, 2, 3], label = i => '①②③④'.indexOf(q.choices.ko[i].trim()[0]);
+    const order = [0, 1, 2, 3], label = i => (q.choices.ko[i].trim().length === 1 ? '①②③④'.indexOf(q.choices.ko[i].trim()) : -1);
     return order.every(i => label(i) >= 0) ? order.sort((a, b) => label(a) - label(b)) : shuffled(order, random);
   };
 

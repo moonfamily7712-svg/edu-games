@@ -125,6 +125,7 @@
     land: c => [tone('sine', 160, 70, .18, .5)].concat([523, 659, 784].concat(c >= 2 ? [1047] : [], c >= 3 ? [1319] : []).map((f, i) => tone('triangle', f, f, .18, .3, .05 + i * .09))),
     giggle: () => [0, 1, 2, 3, 4].map(i => tone('sine', 480 * 1.04 ** i, 600 * 1.04 ** i, .07, .22, i * .1)),
     pop: () => [tone('sine', 300, 1200, .06, .4), noise('highpass', [2000], 1, .03, .15)],
+    munch: () => [0, .13, .26].flatMap(at => [noise('bandpass', [900, 420], 1.4, .08, .4, at), tone('sine', 190, 110, .08, .28, at)]),
     // the sling (art-spec.md)
     stretch: () => [filtered(tone('triangle', 140, 230, .25, .18), 700)],
     twang: () => [wobble(tone('triangle', 294, 196, .22, .35)), tone('sine', 588, 392, .1, .1)],

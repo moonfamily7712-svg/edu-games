@@ -433,7 +433,7 @@
   RR.game = {
     show, goMap, goBase, dialog, leave, settingsDialog, layoutMode, setBars, soundBtn, changeLanguage,
     get untested() { return C.triedWithStudents !== true; },
-    planet: id => planetOf(id), planetIndex: id => C.planets.findIndex(p => p.id === id),
+    planet: id => planetOf(id), planets: () => C.planets, planetIndex: id => C.planets.findIndex(p => p.id === id),
     setPlay(v) { play = v; }, setRun(v) { run = v; }
   };
   RR.start = start;

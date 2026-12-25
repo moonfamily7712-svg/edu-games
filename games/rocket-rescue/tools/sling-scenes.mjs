@@ -30,6 +30,23 @@ export function isProtractor(svg) {
   });
 }
 
+// Where the labelled dots stand on the rim, in degrees from the right-hand 0: { '①': 50, ... }. null unless all four are certain
+export function readDots(svg) {
+  const found = [...svg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="5"[^>]*\/><text[^>]*>([①②③④])<\/text>/g)].map(([, x, y, name]) => {
+    const dx = Number(x) - CENTRE[0], dy = CENTRE[1] - Number(y), angle = Math.atan2(dy, dx) * 180 / Math.PI, near = Math.round(angle / 5) * 5;
+    return Math.abs(angle - near) < 0.1 && Math.hypot(dx, dy) > 170 && near > 0 && near < 180 ? [name, near] : null;
+  });
+  const dots = found.includes(null) ? {} : Object.fromEntries(found);
+  return found.length === 4 && '①②③④'.split('').every(k => k in dots) && new Set(Object.values(dots)).size === 4 ? dots : null;
+}
+// The red side of a question about marking a dot lies on one of the two 0s: 0 or 180. null when it does not
+function redSide(svg) {
+  const red = [...svg.matchAll(/<path [^>]*>/g)].map(m => m[0]).filter(p => p.includes(`stroke="${RED}"`));
+  const line = red.length === 1 && red[0].match(/ d="M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)"/);
+  if (!line || Number(line[1]) !== CENTRE[0] || Number(line[2]) !== CENTRE[1] || Number(line[4]) !== CENTRE[1]) return null;
+  return Number(line[3]) > CENTRE[0] ? 0 : 180;
+}
+
 const degrees = text => [...text.matchAll(/(\d+)°/g)].map(m => Number(m[1]));
 const numbersIn = text => [...text.matchAll(/\d+/g)].map(m => Number(m[0]));
 
@@ -73,6 +90,31 @@ export function sceneFor(q, images) {
     const [a, b, ...rest] = degrees(ko);
     if (rest.length || !(b > a) || !/같은 줄/.test(ko)) return null;
     return done({ kind: 'gap', from: a, to: b, dir: 1, rays: [a], hidden: true }, b - a);
+  }
+  /* Lesson 3, drawing angles */
+  if (/^Marking the dot/.test(skill) && svg && isProtractor(svg)) {
+    const dots = readDots(svg), from = redSide(svg), wanted = degrees(ko), right = from === 0;
+    if (!dots || from === null || wanted.length !== 1 || !(right ? /안쪽 눈금/ : /바깥쪽 눈금/).test(why)) return null;
+    const readings = q.choices.ko.map(name => (name in dots ? (right ? dots[name] : 180 - dots[name]) : null));
+    if (readings.includes(null)) return null;
+    return done({ kind: 'dot', from, to: right ? wanted[0] : 180 - wanted[0], dir: right ? 1 : -1, rays: [from], hidden: true, readings }, wanted[0], readings);
+  }
+  if (svg) return null;
+  if (skill === 'Drawing with the wrong row') {
+    const [meant, ...rest] = numbersIn(ko);
+    if (rest.length !== 1 || rest[0] !== meant || !/반대쪽 줄/.test(ko)) return null;
+    return done({ kind: 'fix', from: 0, to: 180 - meant, dir: 1, rays: [0], hidden: true }, 180 - meant);
+  }
+  const [a, b, ...more] = degrees(ko);
+  if (more.length || !b) return null;
+  if (skill === 'How much more to open' && a > b && /°인 각을 그려야 하는데 .*더 벌려야/.test(ko)) {
+    return done({ kind: 'more', from: b, to: a, dir: 1, rays: [0, b], hidden: true }, a - b);
+  }
+  if (skill === 'Drawing one angle next to another' && a + b < 180 && /바깥쪽에 .*합한 전체 각/.test(ko)) {
+    return done({ kind: 'join', from: 0, to: a + b, dir: 1, rays: [0], hidden: true, parts: [a, b] }, a + b);
+  }
+  if (skill === 'Drawing one angle inside another' && a > b && /안쪽에 .*남은 부분/.test(ko)) {
+    return done({ kind: 'inside', from: 0, to: a - b, dir: 1, rays: [0], hidden: true, parts: [a, b] }, a - b);
   }
   return null; // four moons, with the picture if there is one
 }

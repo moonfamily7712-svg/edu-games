@@ -36,7 +36,7 @@ async function start(p, keys) {
   const go = async l => (keys ? l.focus().then(() => p.keyboard.press('Enter')) : l.click());
   await go(p.locator('.second button'));
   await p.waitForFunction(() => __rr.screen === 'unit');
-  await go(p.locator('.stop.now'));
+  await go(p.locator('.stop').nth(1)); // Lesson 2
   await p.waitForFunction(() => __rr.screen === 'play' && __rr.puzzle);
 }
 // opens one question at a place in a flight where it can come up; misses: angles she has already tried
@@ -343,7 +343,7 @@ await check('the single-file preview plays the sling in a sandboxed iframe with 
   const f = await (await p.waitForSelector('iframe')).contentFrame();
   await f.waitForFunction(() => window.__rr && __rr.screen === 'map');
   await f.evaluate(() => { __rr.speed = 25; });
-  for (const step of ['.second button', '.stop.now']) await f.locator(step).click();
+  for (const step of ['.second button', '.stop:nth-child(2), li:nth-child(2) .stop']) await f.locator(step).click();
   for (let i = 0; i < 3; i++) {
     await f.waitForFunction(n => __rr.screen === 'play' && __rr.state.index === n && __rr.puzzle.phase === 'pick', i);
     const z = await f.evaluate(() => __rr.puzzle);

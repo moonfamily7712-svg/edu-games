@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const at = p => new URL('../' + p, import.meta.url), read = p => readFileSync(at(p), 'utf8');
 const swap = (s, a, b) => { if (!s.includes(a)) throw new Error('Not found in index.html: ' + a); return s.split(a).join(b); }; // plain text, so "$&" in code is safe
 let html = read('build/index.html');
-for (const sheet of ['style', 'lessons', 'sling']) html = swap(html, `<link rel="stylesheet" href="css/${sheet}.css">`, `<style>\n${read(`build/css/${sheet}.css`)}</style>`);
+for (const sheet of ['style', 'lessons', 'sling', 'angles']) html = swap(html, `<link rel="stylesheet" href="css/${sheet}.css">`, `<style>\n${read(`build/css/${sheet}.css`)}</style>`);
 html = swap(html, '<div id="sprites" aria-hidden="true"></div>', `<div id="sprites" aria-hidden="true">${read('build/sprites.svg')}</div>`);
 const content = JSON.parse(read('build/content.json'));
 const inline = (id, path) => `<script type="application/json" id="${id}">${JSON.stringify(JSON.parse(read(path))).replace(/</g, '\\u003c')}</script>\n`;

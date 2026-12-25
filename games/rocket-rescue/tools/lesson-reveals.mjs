@@ -207,7 +207,26 @@ const SKILLS = {
   'Who read it correctly': ['nudgeWho', null],
   'Fixing a wrong reading': ['nudgeOther', null],
   'Three rays on a protractor': ['nudgeThree', null],
-  'Difference of two angles': ['nudgeApart', null]
+  'Difference of two angles': ['nudgeApart', null],
+  // Unit 2, Lessons 1 and 3. Their drawings are made in angle-scenes.mjs and sling-scenes.mjs
+  'Finding the biggest angle': ['nudgeOpen', null],
+  'Finding the smallest angle': ['nudgeOpen', null],
+  'The second biggest angle': ['nudgeSecond', null],
+  'Comparing with a right angle': ['nudgeSquare', null],
+  'Counting equal pieces': ['nudgeFans', null],
+  'What angle size means': ['nudgeMeaning', null],
+  'Angles made by clock hands': ['nudgeClock', null],
+  'Side length and angle': ['nudgeLength', null],
+  'Putting angles in order': ['nudgeOrder', null],
+  'Counting angles in a figure': ['nudgeGroups', null],
+  'Marking the dot (0 on the right)': ['nudgeDot', null],
+  'Marking the dot (0 on the left)': ['nudgeDot', null],
+  'Finding the angle drawn correctly': ['nudgeDraw', null],
+  'Steps for drawing': ['nudgeSteps', null],
+  'Drawing with the wrong row': ['nudgeOther', null],
+  'How much more to open': ['nudgeMore', null],
+  'Drawing one angle next to another': ['nudgeJoin', null],
+  'Drawing one angle inside another': ['nudgeInside', null]
 };
 
 function landsOn(result, answer) {

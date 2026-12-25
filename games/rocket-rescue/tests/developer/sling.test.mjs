@@ -9,14 +9,15 @@ import { root, content, loadGame } from './lib.mjs';
 import { importUnit } from '../../tools/import-lessons.mjs';
 
 const read = path => JSON.parse(readFileSync(join(root, path), 'utf8'));
-const RR = loadGame(), S = RR.sling, unit = read('lessons/4-1-U2.json'), copy = v => JSON.parse(JSON.stringify(v));
+const RR = loadGame(), S = RR.sling, whole = read('lessons/4-1-U2.json'), copy = v => JSON.parse(JSON.stringify(v));
+const unit = { ...whole, questions: whole.questions.filter(q => q.lesson === '4-1-U2-L2') }; // Lessons 1 and 3 are in angles.test.mjs
 const played = unit.questions.filter(q => q.scene), marked = q => q.choices.ko[q.answer];
 const en = content().ui, ko = read('content.ko.json').ui;
 
-test('the lesson file: eight lessons, only lesson 2 is open, 100 questions, 88 with the sling', () => {
-  assert.deepEqual(copy(RR.validateLessons(unit)), []);
+test('the lesson file: eight lessons, 1 to 3 are open; lesson 2 has 100 questions, 88 with the sling', () => {
+  assert.deepEqual(copy(RR.validateLessons(whole)), []);
   assert.equal(readFileSync(join(root, 'build/lessons/4-1-U2.json'), 'utf8'), readFileSync(join(root, 'lessons/4-1-U2.json'), 'utf8'));
-  assert.deepEqual(unit.lessons.map(l => !!l.coming), [true, false, true, true, true, true, true, true]);
+  assert.deepEqual(unit.lessons.map(l => !!l.coming), [false, false, false, true, true, true, true, true]);
   assert.equal(unit.questions.length, 100);
   assert.equal(played.length, 88);
 });
@@ -47,7 +48,7 @@ test('all 100 answers: the scene, the question, the choices and the explanation 
 test('the importer stops when a picture and the marked answer disagree', t => {
   if (!process.env.LESSON_SOURCE_2) return t.diagnostic('set LESSON_SOURCE_2=<original file> to read the pictures again');
   const source = JSON.parse(readFileSync(process.env.LESSON_SOURCE_2, 'utf8')), again = importUnit(source, '4-1-U2');
-  assert.deepEqual(copy(again.file || again), unit);
+  assert.deepEqual(copy(again.file || again), whole);
   let refused = 0;
   for (const q of played.filter(q => q.scene.kind !== 'gap' && q.scene.kind !== 'fix').slice(0, 20)) {
     const bad = copy(source), x = bad.questions.find(y => y.id === q.id);
@@ -112,7 +113,7 @@ test('LE-10, LE-14: the question to ask stands on its own, and the adult hears w
   assert.equal(l2.ask.ko, '재기 전에 직각보다 클지 작을지 먼저 말하면 무엇이 좋을까?');
   assert.match(l2.paper.ko, /종이에 각을 두 개/);
   assert.match(l2.paper.en, /two angles on paper/);
-  assert.ok(RR.validateLessons({ ...copy(unit), lessons: [{ ...copy(l1), paper: 'x' }, ...copy(unit.lessons.slice(1))] }).length);
+  assert.ok(RR.validateLessons({ ...copy(whole), lessons: [{ ...copy(l1), paper: 'x' }, ...copy(unit.lessons.slice(1))] }).length);
 });
 
 test('LE-12: only the very first flight begins with the right-hand 0', () => {
@@ -137,7 +138,7 @@ test('QA-17, QA-18: the laugh and the labels of shots into the sand stay clear o
   }
 });
 
-test('S-10: the register names the source of the Unit 2 scenes', () => assert.match(readFileSync(join(root, 'assets/LICENSES.md'), 'utf8'), /4-1-U2\.json`: 100 questions, 88 of them/));
+test('S-10: the register names the source of the Unit 2 scenes', () => assert.match(readFileSync(join(root, 'assets/LICENSES.md'), 'utf8'), /4-1-U2\.json`: 300 questions/));
 
 test('a tip never tells the answer, and every text exists in both languages with the same values', () => {
   const values = text => (String(text).match(/\{[^}]+\}/g) || []).filter(v => !/[가-힣]/.test(v)).sort().join();

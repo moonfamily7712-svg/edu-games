@@ -2,22 +2,27 @@
    A question with a scene is played with the sling. scene = {
      kind: zero (one side on a 0), who (the same, with four readings), between (neither side on 0), three (three lines),
            fix (a reading from the wrong row), gap (how much bigger is one angle than another),
+           dot (which of four dots on the rim finishes the angle; readings: the degrees of each from the red side),
+           more (an angle is drawn already: how much more must it open), join and inside (two angles side by side, or one in the other),
      from, to: the side the arm starts from and the side with the tower, in degrees from the right-hand 0, anticlockwise,
      dir: 1 when the angle opens to the left, -1 to the right,
-     rays: every line drawn, step: degrees for one press, hidden: the tower is in the clouds, readings: one for each choice (who) }
+     parts: the two angles of join and inside, rays: every line drawn, step: degrees for one press, hidden: the tower is in the clouds, readings: one for each choice (who) }
    On the protractor a line at d degrees shows d on the inner row and 180 - d on the outer row. */
 (function (g) {
   'use strict';
   const RR = g.RR = g.RR || {};
-  const KINDS = ['zero', 'who', 'between', 'three', 'fix', 'gap'];
+  const KINDS = ['zero', 'who', 'between', 'three', 'fix', 'gap', 'dot', 'more', 'join', 'inside'], CARDS = ['who', 'dot'];
   const degree = v => Number.isInteger(v) && v >= 0 && v <= 180;
   const rad = a => a * Math.PI / 180;
 
   const S = RR.sling = {
     MAX: 180, START: 90, // the first press starts from a right angle: is it bigger or smaller?
     answer: scene => (scene.to - scene.from) * scene.dir,
-    // where a shot with this number flies
-    angle: (scene, value) => scene.from + scene.dir * value,
+    // four cards to pick from, instead of a number to set
+    cards: scene => CARDS.includes(scene.kind),
+    // where a shot with this number flies. An arm that is open already stops at the end of the protractor (A11Y-D06)
+    angle: (scene, value) => (scene.kind === 'more' ? Math.min(180, scene.from + value) : scene.from + scene.dir * value),
+    past: (scene, value) => scene.kind === 'more' && scene.from + value > 180,
     // which row to read: the one that has its 0 on the side the angle opens from
     row: scene => (scene.dir > 0 ? 'inner' : 'outer'),
     reads: d => ({ inner: d, outer: 180 - d }),
@@ -29,6 +34,8 @@
     // off gets one too: the row was right. Everything else gets the tip of the skill
     tip(q, value) {
       const { kind } = q.scene, r = value === null ? null : S.evaluate(q.scene, value);
+      if (r && kind === 'dot') return 'dotTip';
+      if (r && S.past(q.scene, value)) return 'morePast';
       if (!r || !['zero', 'who', 'fix'].includes(kind)) return q.nudge;
       if (r.mirror) return 'slingMirror';
       return kind !== 'fix' && Math.abs(r.gap) <= 10 ? 'slingNear' : q.nudge;
@@ -45,19 +52,40 @@
       if (s.hidden ? s.rays.includes(s.to) : !s.rays.includes(s.to)) return 'shape';
       const answer = S.answer(s), said = q.choices.ko.map(c => (/^(\d{1,3})°$/.test(c) ? Number(c.slice(0, -1)) : null));
       if (answer <= 0 || answer % s.step) return 'answer';
-      const list = s.kind === 'who' ? s.readings : said;
+      if (s.kind === 'dot' && (![0, 180].includes(s.from) || !s.hidden || !q.choices.ko.every(c => /^[①②③④]$/.test(c)))) return 'shape';
+      if (s.kind === 'more' && !s.rays.includes(0)) return 'shape';
+      if (s.kind === 'join' || s.kind === 'inside') {
+        const p = s.parts;
+        if (!Array.isArray(p) || p.length !== 2 || !p.every(v => degree(v) && v > 0) || s.from !== 0 || s.to !== (s.kind === 'join' ? p[0] + p[1] : p[0] - p[1])) return 'shape';
+      } else if (s.parts !== undefined) return 'shape';
+      const list = S.cards(s) ? s.readings : said;
       if (!Array.isArray(list) || list.length !== 4 || !list.every(degree) || new Set(list).size !== 4) return 'readings';
       return list[q.answer] === answer ? null : 'answer';
     },
 
     // What a sighted child sees, in words. It names the marks, never the answer
-    describe(scene, open = false) {
+    describe(scene, open = false, choices) {
+      if (scene.kind === 'dot') return S.describeDots(scene, choices);
+      if (scene.kind === 'more' && !open) return RR.sayPair('sceneMore', { ko: { from: scene.from }, en: { from: scene.from } });
       const other = scene.rays.filter(r => r !== scene.from), a = S.reads(scene.from), b = S.reads(open ? scene.to : other.length ? scene.to : scene.from);
       const marks = { i1: a.inner, o1: a.outer, i2: b.inner, o2: b.outer };
       const key = scene.hidden && !open ? (scene.kind === 'gap' ? 'sceneCloudGap' : 'sceneCloud')
         : scene.kind === 'three' ? 'sceneThree' : scene.from === 0 ? 'sceneRight' : scene.from === 180 ? 'sceneLeft' : 'sceneBetween';
-      return RR.sayPair(key, { ko: marks, en: marks });
-    }
+      const words = RR.sayPair(key, { ko: marks, en: marks });
+      if (!open || !scene.parts) return words;
+      const values = { a: scene.parts[0], b: scene.parts[1], n: scene.to }, more = RR.sayPair(scene.kind === 'join' ? 'sceneJoined' : 'sceneInside', { ko: values, en: values });
+      return { ko: `${words.ko} ${more.ko}`, en: `${words.en} ${more.en}` };
+    },
+    // Dots 1 to 4 in counting order, always the inner number first, and never which row starts at 0
+    describeDots(scene, choices) {
+      const bits = [RR.sayPair(scene.from ? 'dotsLeft' : 'dotsRight', { ko: {}, en: {} })].concat(S.dots(scene, choices).map(d => {
+        const v = { n: d.n, inner: d.at, outer: 180 - d.at };
+        return RR.sayPair('dotAt', { ko: v, en: v });
+      }));
+      return { ko: bits.map(b => b.ko).join(' '), en: bits.map(b => b.en).join(' ') };
+    },
+    // { n: 1 to 4, at: degrees from the right-hand 0, value: degrees from the red side }
+    dots: (scene, choices) => scene.readings.map((value, i) => ({ n: '①②③④'.indexOf(choices[i]) + 1, at: scene.from + scene.dir * value, value })).sort((p, q) => p.n - q.n)
   };
 
   /* ---------- where everything goes ----------
@@ -82,27 +110,37 @@
   /* W, H: size of the scene in px. Returns the protractor (cx, cy, R, number size), the sling and the tower.
      The protractor is as large as the scene allows; a tower low at the side moves it a little to the other side.
      A hidden tower must not be given away by that, so then the place is the same for every answer. */
-  S.layout = ({ W, H, scene, storeys = 1, captain = false }) => {
-    const h = S.towerHeight(storeys, captain), { to } = scene, side = scene.hidden || to === 90 ? 0 : to < 90 ? 1 : -1;
-    const spread = scene.hidden ? [15, 90, 165] : [to];
+  // dots: no tower yet, only the protractor, as wide as the dots and their badges allow
+  S.layout = ({ W, H, scene, storeys = 1, captain = false, dots = false, badge = 24 }) => {
+    if (dots) {
+      const room = badge / 2 + (badge > 24 ? 17 : 14), sizeOf = R => ({ sw: R * .835, font: Math.max(12, R * .072) });
+      let R = Math.max(110, Math.min(330, W / 2 - room - 2));
+      while (R > 110 && R + room + 2 + sizeOf(R).sw * .5 + 2 > H) R -= 1;
+      const { sw, font } = sizeOf(R), cy = H - sw * .5 - 2;
+      return { R, sw, cy, font, cx: W / 2, W, H, badge, tower: { x: W / 2, y: -900, s: .3, h: 0, reach: R, box: { l: 0, r: 0, t: -999, b: -998 } }, narrow: R < 140 ? .64 : R / font < 13 ? .75 : .84, tight: R < 140 ? .84 : 1, outer: R - font * 1.8, inner: R - font * 3.4, wedge: R - font * 4.55 };
+    }
+    const h = S.towerHeight(storeys, captain), { to } = scene, hidden = scene.hidden && scene.kind !== 'dot', side = hidden || to === 90 ? 0 : to < 90 ? 1 : -1;
+    const spread = hidden ? [15, 90, 165] : [to];
     const top = Math.min(330, W / 2 - 9);
+    const edge = scene.kind === 'dot' ? 7 : 2; // some islands are a little wider than the tower on them
     const sizes = (R, least) => { const out = [], most = Math.min(captain ? .62 : .66, R * .00195); for (let s = most; s > least; s -= .015) out.push(s); return out.length ? out : [least]; };
     const frame = R => { const sw = R * .835; return { R, sw, cy: H - sw * .5 - 2, font: Math.max(12, R * .072) }; };
     const fits = (f, cx, s, angle) => {
       const p = stand(cx, f.cy, f.R, angle, s, h);
-      return p && p.box.l >= 2 && p.box.r <= W - 2 && p.box.t >= 3 ? p : null;
+      return p && p.box.l >= edge && p.box.r <= W - edge && p.box.t >= 3 ? p : null;
     };
     const tries = captain ? [[146, .2], [130, .15], [100, .1], [70, .08]] : [[146, .27], [130, .22], [100, .18], [70, .12]];
-    if (scene.hidden && !captain) tries.unshift([150, .18], [140, .17]);
+    if (hidden && !captain) tries.unshift([150, .18], [140, .17]);
     for (const [low, least] of tries) {
       for (let R = Math.max(top, low); R >= low; R -= 2) {
         if (R > top + .1 && R > 70) break;
         const f = frame(R), free = Math.max(0, W / 2 - R - 7);
         for (const k of side ? [0, .35, .7, 1] : [0]) {
           const cx = W / 2 - side * free * k;
-          for (const s of sizes(R, captain ? least : scene.hidden ? least : Math.max(least, R * .0016))) {
+          for (const s of sizes(R, captain ? least : hidden ? least : Math.max(least, R * .0016))) {
             if (!spread.every(a => fits(f, cx, s, a))) continue;
-            const tower = fits(f, cx, s, to);
+            let tower = fits(f, cx, s, to);
+            for (let z = s - .01; hidden && !tower && z > .08; z -= .01) tower = fits(f, cx, z, to); // very low at the side: a smaller tower, never another place
             if (tower) return { ...f, cx, W, H, tower, narrow: R / f.font < 13 ? .75 : .84, outer: R - f.font * 1.8, inner: R - f.font * 3.4, wedge: R - f.font * 4.55 };
           }
         }

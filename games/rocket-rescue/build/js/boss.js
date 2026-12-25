@@ -1,4 +1,4 @@
-/* The two bosses. Hugsby the octopus: strip during puzzles, intro and finale. Captain Grumpy: intro and finale; his fort is in sling-tower.js. */
+/* The two bosses. Hugsby the octopus: strip during puzzles, intro and finale; 'hungry' is Hugsby who wants star fruit. Captain Grumpy: intro and finale; his fort is in sling-tower.js. */
 (function (g) {
   'use strict';
   const RR = g.RR, h = RR.h, TRIO = [1, 2, 3];
@@ -38,7 +38,11 @@
     lamps(count) {
       return h('div.lamps', { role: 'img', 'aria-label': RR.t('bossLamps', { count }) }, TRIO.map(i => RR.art('chain-lamp', i <= count ? 'is-lit' : '')));
     },
-    strip(freed) {
+    strip(freed, who) {
+      if (who === 'captain') { // beside the moons he only looks on; his fort is for the sling
+        const o = RR.art('captain'), look = state => { o.classList.remove('is-giggle', 'is-surprised', 'is-pout'); void o.getBoundingClientRect(); o.classList.add(state); };
+        return { el: h('div.boss-strip.skipper-strip', { 'aria-hidden': 'true' }, h('div.bs-big', null, o)), react: kind => look(kind === 'miss' ? 'is-giggle' : 'is-surprised') };
+      }
       const small = RR.art('octopus-strip'), big = RR.art('octopus'); fillSlots(small, freed); fillSlots(big, freed);
       const el = h('div.boss-strip', { 'aria-hidden': 'true' }, h('div.bs-small', null, small), h('div.bs-big', null, big));
       return {
@@ -55,11 +59,11 @@
     // full-screen moment before the first boss puzzle and after the last
     moment(host, kind, done, who) {
       if (who === 'captain') return captain(host, kind, done);
-      const clock = RR.makeClock(), fin = kind === 'finale', o = RR.art('octopus', fin ? 'is-tickled' : ''); fillSlots(o, fin ? 3 : 0);
+      const hungry = who === 'hungry', clock = RR.makeClock(), fin = kind === 'finale', o = RR.art('octopus', fin ? 'is-tickled' : ''); fillSlots(o, fin ? 3 : 0);
       const btn = h('button.btn.next', { type: 'button', on: { click: done } }, h('span', null, RR.t(fin ? 'next' : 'bossGo')), RR.icon(fin ? 'next' : 'launch'));
-      const stage = h('div.moment-stage', { 'aria-hidden': 'true' }, h('div.octo', null, o)), title = h('h1.moment-title', { tabindex: '-1' }, RR.t(fin ? 'bossHit3' : 'bossIntro'));
-      const crew = h('div.moment-crew', { 'aria-hidden': 'true' }, TRIO.map(i => RR.art('alien-' + i, fin ? 'is-happy' : '')));
-      host.append(h('section.screen.moment.' + kind, null, stage, fin ? crew : null, h('div.moment-card', null, title, h('p', null, RR.t(fin ? 'bossInvite' : 'bossName')), btn)));
+      const stage = h('div.moment-stage', { 'aria-hidden': 'true' }, h('div.octo', null, o)), title = h('h1.moment-title', { tabindex: '-1' }, RR.t(hungry ? (fin ? 'hungryHit3' : 'hungryIntro') : fin ? 'bossHit3' : 'bossIntro'));
+      const crew = h('div.moment-crew', { 'aria-hidden': 'true' }, TRIO.map(i => (hungry && !fin ? RR.angleArt.fruit() : RR.art('alien-' + i, fin ? 'is-happy' : ''))));
+      host.append(h('section.screen.moment.' + kind, null, stage, fin || hungry ? crew : null, h('div.moment-card', null, title, h('p', null, RR.t(fin ? 'bossInvite' : 'bossName')), btn)));
       const fx = RR.makeFx(stage.parentNode, clock);
       if (fin) (async () => {
         const free = () => face(o, 'is-dizzy');
