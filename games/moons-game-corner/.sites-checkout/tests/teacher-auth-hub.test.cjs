@@ -29,7 +29,7 @@ assert(read('sentence-bridge/app.js').includes("KEY='moon-sentence-bridge-v1'"))
 assert(mr.includes("const KEY='moon.mystery-rescue.v1',DRAFT=KEY+'.draft'"));
 assert(read('piano/app.js').includes("STORE='moon-piano-parade-v1'"));
 const mqKeys=new Set();for(const f of fs.readdirSync(D+'mathquest').filter(f=>f.endsWith('.js')&&f!=='teacher-auth.js'))keysIn(read('mathquest/'+f)).forEach(k=>mqKeys.add(k));assert.deepEqual([...mqKeys],['mq-v1']);
-assert.deepEqual(R.GAMES.map(g=>[g.id,g.store,g.key||g.keys.join()]),[['mathquest','localStorage','mq-v1'],['mystery-rescue','localStorage','moon.mystery-rescue.v1'],['letter-catcher','sessionStorage','catcher-tutorial'],['sentence-bridge','localStorage','moon-sentence-bridge-v1'],['piano','localStorage','moon-piano-parade-v1']]);
+assert.deepEqual(R.GAMES.map(g=>[g.id,g.store,g.key||g.keys.join()]),[['mathquest','localStorage','mq-v1'],['mystery-rescue','localStorage','moon.mystery-rescue.v1'],['letter-catcher','sessionStorage','catcher-tutorial'],['sentence-bridge','localStorage','moon-sentence-bridge-v1'],['piano','localStorage','moon-piano-parade-v1'],['word-garden','localStorage','little-word-garden-session-v1,little-word-garden-session-v1-enabled'],['story-builder','localStorage','silly-story-drafts-v1']]);
 
 // 3. Homepage "all games" reset: exact keys touched, teacher data kept, honest results.
 function mem(){const m=new Map();return{getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),key:i=>[...m.keys()][i],get length(){return m.size},_m:m}}
@@ -41,10 +41,13 @@ function seeded(){const w={localStorage:mem(),sessionStorage:mem()},L=w.localSto
  w.sessionStorage.setItem('catcher-tutorial','1');
  L.setItem('moon-sentence-bridge-v1',JSON.stringify({schema:1,config:{min:3,max:10,auto:true,bank:true,review:true,voice:''},profiles:{'explorer-1':{level:'beginner',total:9,correct:7}},decks:{k:['a']},custom:null,bankRevision:2,lastProfile:'explorer-2',lastName:'Minji',privacyRevision:1}));
  L.setItem('moon-piano-parade-v1',JSON.stringify({speed:60,labels:false,sound:false,volume:20,best:{moon:{score:900,accuracy:98}}}));
+ L.setItem('little-word-garden-session-v1','{}');L.setItem('little-word-garden-session-v1-enabled','true');L.setItem('little-word-garden-categories-v1','{}');
+ L.setItem('silly-story-drafts-v1',JSON.stringify({version:1,lastKey:'school:beginner',drafts:{'school:beginner':{words:{a:'zebra'}}},generation:4,cleared:{}}));L.setItem('silly-config','{}');
  L.setItem('studio-teacher-auth-v1','{"v":1}');w.sessionStorage.setItem('studio-teacher-session-v1','{"until":1}');return w}
 let w=seeded();const before=new Set(w.localStorage._m.keys());const rows=R.resetAll(w);
-assert.deepEqual(rows.map(r=>[r.id,r.status]),[['mathquest','cleared'],['mystery-rescue','cleared'],['letter-catcher','cleared'],['sentence-bridge','cleared'],['piano','cleared']]);
-assert.deepEqual(new Set(w.localStorage._m.keys()),before,'no localStorage key is deleted; mixed keys are rewritten');
+assert.deepEqual(rows.map(r=>[r.id,r.status]),[['mathquest','cleared'],['mystery-rescue','cleared'],['letter-catcher','cleared'],['sentence-bridge','cleared'],['piano','cleared'],['word-garden','cleared'],['story-builder','cleared']]);
+before.delete('little-word-garden-session-v1');before.delete('little-word-garden-session-v1-enabled');before.add('studio-next-student-v1');
+assert.deepEqual(new Set(w.localStorage._m.keys()),before,'only the Garden saved game is deleted; mixed keys are rewritten; the counter for open tabs is added');
 assert.deepEqual([...w.sessionStorage._m.keys()],['studio-teacher-session-v1'],'only catcher-tutorial leaves sessionStorage; login session kept');
 const J=k=>JSON.parse(w.localStorage.getItem(k));
 let mq=J('mq-v1');for(const k of R.MQ_TOP)assert(!(k in mq),'mq '+k);for(const k of R.MQ_EXPANSION)assert(!(k in mq.expansion),'mq expansion.'+k);
@@ -55,11 +58,12 @@ let m=J('moon.mystery-rescue.v1');assert.equal(m.session,null);assert.deepEqual(
 assert.equal(w.localStorage.getItem('moon.mystery-rescue.v1.draft'),JSON.stringify({id:'L1',name:'draft'}));
 assert.equal(w.localStorage.getItem('catcher-settings'),JSON.stringify({group:'short-a',pin:'1234',media:{}}));assert(w.localStorage.getItem('catcher-presets').includes('Mon'));
 let sb=J('moon-sentence-bridge-v1');assert.deepEqual([sb.profiles,sb.decks,sb.lastProfile,'lastName' in sb],[{},{},'explorer-1',false]);assert.equal(sb.config.max,10);assert.equal(sb.bankRevision,2);
+let story=J('silly-story-drafts-v1');assert.deepEqual([story.drafts,story.lastKey,story.generation],[{},'',5]);
 let p=J('moon-piano-parade-v1');assert.deepEqual(p.best,{});assert.deepEqual([p.speed,p.labels,p.sound,p.volume],[60,false,false,20]);
 assert.equal(w.localStorage.getItem('studio-teacher-auth-v1'),'{"v":1}');
 // Second press: nothing left; empty device: nothing saved.
-assert.deepEqual(R.resetAll(w).map(r=>r.status),['nothing','nothing','nothing','nothing','nothing']);
-assert.deepEqual(R.resetAll({localStorage:mem(),sessionStorage:mem()}).map(r=>r.status),['nothing','nothing','nothing','nothing','nothing']);
+assert.deepEqual(R.resetAll(w).map(r=>r.status),Array(7).fill('nothing'));
+assert.deepEqual(R.resetAll({localStorage:mem(),sessionStorage:mem()}).map(r=>r.status),Array(7).fill('nothing'));
 // Honest failures: unreadable mixed save left unchanged; write refused; storage blocked.
 w=seeded();w.localStorage.setItem('mq-v1','{broken');const set=w.localStorage.setItem;w.localStorage.setItem=(k,v)=>{if(k==='moon-piano-parade-v1')throw new Error('QuotaExceededError');set(k,v)};
 let res=R.resetAll(w);assert.equal(res[0].status,'failed');assert.match(res[0].reason,/left unchanged/);assert.equal(w.localStorage.getItem('mq-v1'),'{broken');
@@ -101,7 +105,7 @@ const saved=JSON.parse(app.store['mq-v1']);assert.equal(saved.gold,100);assert.d
 // The saved, reset game reloads cleanly.
 const reloaded=mqApp({'mq-v1':app.store['mq-v1']});assert.deepEqual([reloaded.run('S.gold'),reloaded.run('S.lang'),reloaded.run('S.story.current'),reloaded.run('Object.keys(S.done).length')],[100,'ko',0,0]);reloaded.run('home();record();village()');
 // UI path: confirm -> status message; storage failure is reported, not hidden.
-run('settings();mqNextStudentRun()');assert(app.el('mqNextStatus').textContent.includes('다음 학생'));
+run('settings();mqNextStudentRun()');assert(app.el('toast').textContent.includes('다음 학생'));assert.equal(run('StudioTeacherAuth.isUnlocked()'),false,'Next student locks the teacher area');await run("StudioTeacherAuth._verify('teacher1','secret12')");
 run(`localStorage.setItem=()=>{throw new Error('QuotaExceededError')}`);const bad=run('mqNextStudentReset()');assert.equal(bad.ok,false);assert.match(bad.reason,/did not keep/);
 run('S.lang="en";settings();mqNextStudentRun()');assert(app.el('mqNextStatus').textContent.includes('NOT fully cleared'));
 // Lock -> the teacher area needs the login again.

@@ -1,0 +1,685 @@
+{
+ "axe-en": {
+  "menu": {
+   "violations": [],
+   "incomplete": []
+  },
+  "settings": {
+   "violations": [],
+   "incomplete": []
+  },
+  "adult": {
+   "violations": [],
+   "incomplete": []
+  },
+  "learn": {
+   "violations": [
+    "label-content-name-mismatch [serious] x12 button[data-m=\"71\"] Text inside the element is not included in the accessible name",
+    "page-has-heading-one [moderate] x1 html "
+   ],
+   "incomplete": [
+    "color-contrast [serious] x1 #feedback Element's background color could not be determined because element contains an image node",
+    "label-content-name-mismatch [serious] x2 #settings2 Unable to determine if the visible text is part of the accessible name"
+   ]
+  },
+  "paused": {
+   "violations": [],
+   "incomplete": [
+    "color-contrast [serious] x3 #feedback Element's background color could not be determined because it is overlapped by another element",
+    "label-content-name-mismatch [serious] x1 #settings2 Unable to determine if the visible text is part of the accessible name"
+   ]
+  },
+  "credits": {
+   "violations": [],
+   "incomplete": []
+  },
+  "langs": [
+   "en",
+   "en"
+  ]
+ },
+ "axe-ko": {
+  "menu": {
+   "violations": [],
+   "incomplete": []
+  },
+  "settings": {
+   "violations": [],
+   "incomplete": []
+  },
+  "adult": {
+   "violations": [],
+   "incomplete": []
+  },
+  "learn": {
+   "violations": [
+    "label-content-name-mismatch [serious] x13 button[data-m=\"69\"] Text inside the element is not included in the accessible name",
+    "page-has-heading-one [moderate] x1 html "
+   ],
+   "incomplete": [
+    "color-contrast [serious] x1 #feedback Element's background color could not be determined because element contains an image node",
+    "label-content-name-mismatch [serious] x1 #settings2 Unable to determine if the visible text is part of the accessible name"
+   ]
+  },
+  "paused": {
+   "violations": [],
+   "incomplete": [
+    "color-contrast [serious] x3 #feedback Element's background color could not be determined because it is overlapped by another element",
+    "label-content-name-mismatch [serious] x1 #settings2 Unable to determine if the visible text is part of the accessible name"
+   ]
+  },
+  "credits": {
+   "violations": [],
+   "incomplete": []
+  },
+  "langs": [
+   "ko",
+   "ko"
+  ]
+ },
+ "axe-home": {
+  "violations": [
+   "color-contrast [serious] x8 .garden > .cardbody > .chips > .chip:nth-child(1) Element has insufficient color contrast of 3.28 (foreground color: #6c9057, background color: #edf6e9, font size: 8.3pt (11px), font weight: bold). Expected con",
+   "(includes piano card) label-content-name-mismatch [serious] x7 .garden Text inside the element is not included in the accessible name"
+  ],
+  "incomplete": [
+   "(includes piano card) color-contrast [serious] x30 .logo Element's background color could not be determined due to a background gradient"
+  ],
+  "card": {
+   "tag": "A",
+   "name": "Play Piano Parade",
+   "h": 524
+  },
+  "outline": "4px solid rgb(136, 97, 216)"
+ },
+ "ratios": {
+  "demoVsWhite": "ffb3b3,1.7 f4a0c0,1.97 ffd79a,1.36 f3c08d,1.65 fff09a,1.15 bdeab0,1.35 8fdcc9,1.59 a3e4e6,1.42 a5c8ff,1.71 c7b8fb,1.8 dbb2f0,1.8 f6c0e4,1.55",
+  "focusOnStage": 2.88,
+  "focusOnOverlay": 3.4,
+  "focusOnBlackKey": 2.77,
+  "focusOnWhite": 5.12,
+  "borderOnPage": 3.15,
+  "muted": 7.04,
+  "homeFocus": 4.02
+ },
+ "unique-key-names": {
+  "en": {
+   "of": 258,
+   "count": 0,
+   "whereAPlayedNoteIsAmbiguous": 0,
+   "first": []
+  },
+  "ko": {
+   "of": 258,
+   "count": 0,
+   "whereAPlayedNoteIsAmbiguous": 0,
+   "first": []
+  }
+ },
+ "focus-colours": {
+  "home-1280": {
+   "vis": true,
+   "changedPixels3to1": 1194,
+   "max": 13.9,
+   "perimeterPx": 290,
+   "ok": true
+  },
+  "settings-1280": {
+   "vis": true,
+   "changedPixels3to1": 1394,
+   "max": 13.9,
+   "perimeterPx": 340,
+   "ok": true
+  },
+  "speed-1280": {
+   "vis": true,
+   "changedPixels3to1": 1754,
+   "max": 13.9,
+   "perimeterPx": 430,
+   "ok": true
+  },
+  "search-1280": {
+   "vis": true,
+   "changedPixels3to1": 2178,
+   "max": 13.9,
+   "perimeterPx": 536,
+   "ok": true
+  },
+  "listen-1280": {
+   "vis": true,
+   "changedPixels3to1": 2882,
+   "max": 15.43,
+   "perimeterPx": 713,
+   "ok": true
+  },
+  "level-1280": [
+   "rgb(255, 255, 255)",
+   "rgb(27, 35, 64) 0px 0px 0px 7px"
+  ],
+  "pause-1280": {
+   "vis": true,
+   "changedPixels3to1": 1146,
+   "max": 13.9,
+   "perimeterPx": 279,
+   "ok": true
+  },
+  "white-plain-1280": {
+   "vis": true,
+   "changedPixels3to1": 8154,
+   "max": 15.43,
+   "perimeterPx": 609,
+   "ok": true
+  },
+  "black-plain-1280": {
+   "vis": true,
+   "changedPixels3to1": 1323,
+   "max": 14.18,
+   "perimeterPx": 370,
+   "ok": true
+  },
+  "white-target-1280": {
+   "vis": true,
+   "changedPixels3to1": 6823,
+   "max": 15.43,
+   "perimeterPx": 609,
+   "ok": true
+  },
+  "black-target-1280": {
+   "vis": true,
+   "changedPixels3to1": 1344,
+   "max": 14.18,
+   "perimeterPx": 370,
+   "ok": true
+  },
+  "skip-1280": {
+   "vis": true,
+   "changedPixels3to1": 896,
+   "max": 13.59,
+   "perimeterPx": 262,
+   "ok": true
+  },
+  "resume-1280": {
+   "vis": true,
+   "changedPixels3to1": 1046,
+   "max": 17.4,
+   "perimeterPx": 356,
+   "ok": true
+  },
+  "home-360": {
+   "vis": true,
+   "changedPixels3to1": 1042,
+   "max": 13.9,
+   "perimeterPx": 251,
+   "ok": true
+  },
+  "settings-360": {
+   "vis": true,
+   "changedPixels3to1": 1210,
+   "max": 13.9,
+   "perimeterPx": 295,
+   "ok": true
+  },
+  "speed-360": {
+   "vis": true,
+   "changedPixels3to1": 1650,
+   "max": 13.9,
+   "perimeterPx": 404,
+   "ok": true
+  },
+  "search-360": {
+   "vis": true,
+   "changedPixels3to1": 2978,
+   "max": 13.9,
+   "perimeterPx": 736,
+   "ok": true
+  },
+  "listen-360": {
+   "vis": true,
+   "changedPixels3to1": 2714,
+   "max": 15.43,
+   "perimeterPx": 670,
+   "ok": true
+  },
+  "level-360": [
+   "rgb(255, 255, 255)",
+   "rgb(27, 35, 64) 0px 0px 0px 7px"
+  ],
+  "pause-360": {
+   "vis": true,
+   "changedPixels3to1": 1147,
+   "max": 13.9,
+   "perimeterPx": 279,
+   "ok": true
+  },
+  "white-plain-360": {
+   "vis": true,
+   "changedPixels3to1": 2364,
+   "max": 15.62,
+   "perimeterPx": 434,
+   "ok": true
+  },
+  "black-plain-360": {
+   "vis": true,
+   "changedPixels3to1": 807,
+   "max": 14.18,
+   "perimeterPx": 272,
+   "ok": true
+  },
+  "white-target-360": {
+   "vis": true,
+   "changedPixels3to1": 2973,
+   "max": 15.43,
+   "perimeterPx": 434,
+   "ok": true
+  },
+  "black-target-360": {
+   "vis": true,
+   "changedPixels3to1": 789,
+   "max": 14.18,
+   "perimeterPx": 272,
+   "ok": true
+  },
+  "skip-360": {
+   "vis": true,
+   "changedPixels3to1": 800,
+   "max": 13.59,
+   "perimeterPx": 262,
+   "ok": true
+  },
+  "resume-360": {
+   "vis": true,
+   "changedPixels3to1": 1047,
+   "max": 17.4,
+   "perimeterPx": 356,
+   "ok": true
+  }
+ },
+ "single-key": {
+  "before": [
+   "pause",
+   0
+  ],
+  "after": [
+   "pause",
+   1
+  ],
+  "off": {
+   "before": [
+    1,
+    0
+   ],
+   "letter": [
+    1,
+    0
+   ],
+   "tabEnter": [
+    1,
+    2
+   ],
+   "hint": "noletters",
+   "remembered": true
+  }
+ },
+ "dialogs": {
+  "open": "sound",
+  "adult": "sta_adult",
+  "wrong": [
+   "That answer is not right. Here is a new one.",
+   "sta_adult"
+  ],
+  "afterAuth": [
+   "changeLang",
+   true
+  ],
+  "afterSettings": "settingsButton",
+  "fromPlay": [
+   "resume",
+   "paused"
+  ],
+  "leave": [
+   "canon",
+   "play"
+  ],
+  "stops": 258
+ },
+ "reduced-motion": {
+  "firstVisit": true,
+  "noPreference": false,
+  "turnedOnAfterAnySettingSaved": true
+ },
+ "listen-key-cue": {
+  "bg": "rgb(143, 220, 201)",
+  "shadow": "rgb(91, 69, 160) 0px 0px 0px 5px inset",
+  "before": "\"♪\""
+ },
+ "focus-obscured-menu": {
+  "desktop": {
+   "steps": 60,
+   "fullyHidden": 0,
+   "partly": 60
+  },
+  "phone": {
+   "steps": 60,
+   "fullyHidden": 0,
+   "partly": 60
+  },
+  "reflow320": {
+   "steps": 60,
+   "fullyHidden": 0,
+   "partly": 60
+  }
+ },
+ "live-messages": {
+  "focusStart": "pause",
+  "changes": 2,
+  "seconds": 2.55,
+  "texts": [
+   "Play E low",
+   "Play C low"
+  ],
+  "emptyDisplay": "none",
+  "skipFocus": "pause",
+  "end": {
+   "state": "done",
+   "focus": "again",
+   "focusText": "↻ Start again",
+   "describedby": "overText overRows",
+   "labelledby": "overTitle",
+   "modal": null,
+   "overlayRole": "dialog",
+   "live": true,
+   "title": "Beautiful playing!",
+   "text": "You learned Hot Cross Buns. Try it with the band when you like.",
+   "rows": "⭐Right key first try: 16 of 16",
+   "toolbarStillReachable": true
+  },
+  "snapshot": "- dialog \"Beautiful playing!\":\n  - heading \"Beautiful playing!\" [level=2]\n  - paragraph: You learned Hot Cross Buns. Try it with the band when you like.\n  - list:\n    - listitem: \"Right key first try: 16 of 16\"\n  - button \"▲ Try Intermediate\"\n  - button \"↻ Start again\"\n  - button \"♫ Songs\""
+ },
+ "playing-live-rate": {
+  "in12s": 4,
+  "sample": [
+   "Getting the band ready…",
+   "Get ready…",
+   "",
+   "Keep going!"
+  ]
+ },
+ "skip-under-pause": [
+  "back",
+  "settings2",
+  "pause",
+  "resume",
+  "again",
+  "songsButton",
+  "playing typing",
+  "back",
+  "settings2"
+ ],
+ "target-size": {
+  "320": {
+   "narrowestWhite": {
+    "w": 27.3,
+    "h": 190,
+    "lowerH": 76,
+    "topStrip": 27.3,
+    "id": "snowflakes/3",
+    "n": 11
+   },
+   "under24": 0
+  },
+  "360": {
+   "narrowestWhite": {
+    "w": 30.9,
+    "h": 190,
+    "lowerH": 76,
+    "topStrip": 21.3,
+    "id": "canon/3",
+    "n": 11
+   },
+   "under24": 0
+  },
+  "390": {
+   "narrowestWhite": {
+    "w": 33.6,
+    "h": 190,
+    "lowerH": 76,
+    "topStrip": 23.2,
+    "id": "canon/3",
+    "n": 11
+   },
+   "under24": 0
+  }
+ },
+ "reflow": {
+  "en-320x640-text1": {
+   "menu": {
+    "scrollW": 0,
+    "scrollH": 35309,
+    "clipped": []
+   },
+   "play": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": []
+   },
+   "paused": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": []
+   },
+   "overlay": {
+    "client": 521,
+    "scroll": 521,
+    "firstTop": 155
+   }
+  },
+  "en-320x256-text1": {
+   "menu": {
+    "scrollW": 0,
+    "scrollH": 35693,
+    "clipped": []
+   },
+   "play": {
+    "scrollW": 0,
+    "scrollH": 81,
+    "clipped": []
+   },
+   "paused": {
+    "scrollW": 0,
+    "scrollH": 81,
+    "clipped": []
+   },
+   "overlay": {
+    "client": 230,
+    "scroll": 240,
+    "firstTop": 14
+   }
+  },
+  "en-640x400-text1": {
+   "menu": {
+    "scrollW": 0,
+    "scrollH": 17996,
+    "clipped": []
+   },
+   "play": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": []
+   },
+   "paused": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": []
+   },
+   "overlay": {
+    "client": 332,
+    "scroll": 332,
+    "firstTop": 96
+   }
+  },
+  "en-1280x800-text2": {
+   "menu": {
+    "scrollW": 0,
+    "scrollH": 23442,
+    "clipped": []
+   },
+   "play": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": []
+   },
+   "paused": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": []
+   },
+   "overlay": {
+    "client": 682,
+    "scroll": 682,
+    "firstTop": 219
+   }
+  },
+  "en-360x740-text2": {
+   "menu": {
+    "scrollW": 47,
+    "scrollH": 68099,
+    "clipped": [
+     "settingsButton:⚙ Settings"
+    ]
+   },
+   "play": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": []
+   },
+   "paused": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": []
+   },
+   "overlay": {
+    "client": 406,
+    "scroll": 451,
+    "firstTop": 14
+   }
+  },
+  "ko-320x640-text1": {
+   "menu": {
+    "scrollW": 0,
+    "scrollH": 33366,
+    "clipped": []
+   },
+   "play": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": []
+   },
+   "paused": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": []
+   },
+   "overlay": {
+    "client": 521,
+    "scroll": 521,
+    "firstTop": 139
+   }
+  },
+  "ko-320x256-text1": {
+   "menu": {
+    "scrollW": 0,
+    "scrollH": 33750,
+    "clipped": []
+   },
+   "play": {
+    "scrollW": 0,
+    "scrollH": 81,
+    "clipped": []
+   },
+   "paused": {
+    "scrollW": 0,
+    "scrollH": 81,
+    "clipped": []
+   },
+   "overlay": {
+    "client": 230,
+    "scroll": 270,
+    "firstTop": 14
+   }
+  },
+  "ko-640x400-text1": {
+   "menu": {
+    "scrollW": 0,
+    "scrollH": 17006,
+    "clipped": []
+   },
+   "play": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": []
+   },
+   "paused": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": []
+   },
+   "overlay": {
+    "client": 332,
+    "scroll": 332,
+    "firstTop": 96
+   }
+  },
+  "ko-1280x800-text2": {
+   "menu": {
+    "scrollW": 0,
+    "scrollH": 21376,
+    "clipped": []
+   },
+   "play": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": []
+   },
+   "paused": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": []
+   },
+   "overlay": {
+    "client": 682,
+    "scroll": 682,
+    "firstTop": 219
+   }
+  },
+  "ko-360x740-text2": {
+   "menu": {
+    "scrollW": 0,
+    "scrollH": 62022,
+    "clipped": []
+   },
+   "play": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": []
+   },
+   "paused": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": []
+   },
+   "overlay": {
+    "client": 406,
+    "scroll": 451,
+    "firstTop": 14
+   }
+  }
+ },
+ "noreader-and-card": {
+  "card": [],
+  "earlyPress": {
+   "words": "A little early",
+   "classes": "key black target down good",
+   "goodHasStyle": true
+  }
+ }
+}

@@ -216,3 +216,9 @@ Done in this pass, in Chrome only: headless Chrome at 360×740 and 1280×800 (ma
 - Owner said "Yes" to switching the homepage to the new piano game. The card now opens `/piano-band/index.html` and says 90 songs with three levels. `/piano/` is kept for old links.
 - Checks 132/132 (`implementation/2026-12-25-homepage-switch-checks.json`). Dist aggregate SHA-256: 2ad07e087b5a49382f5ad7d0089d5509cbd4fb975c0c41111c8ff7442dfe8f60
 - Reviews against earlier fingerprints are stale. Not published; publishing still needs the owner's explicit approval. Steps are in the main `CHATGPT_HANDOFF.md`.
+
+## Piano review fixes — 2026-12-25 (coordinator note, Game Director role)
+- Owner decision: "Move to Cloudflare Pages" (see `PUBLISHING.md`). Word Garden and Story Builder are now bundled at `/word-garden/` and `/story-builder/`; Home links are `/`.
+- The piano card says 86 songs. The homepage Next student clears seven games, and each game's Next student locks the teacher area.
+- Dist aggregate SHA-256: f0ba86fdfcb7d38932b503fc200e7f2bb6b05c20d5b5903703e62559495bc415. Piano and whole-site privacy reviews: `games/piano-parade/reviews/`.
+- Checks 148/148 (`implementation/2026-12-25-piano-review-fixes-checks.json`). Earlier review verdicts for this game are stale. Not published.

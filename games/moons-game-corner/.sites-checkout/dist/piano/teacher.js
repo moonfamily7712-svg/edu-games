@@ -11,7 +11,7 @@
  $('nextNo').onclick=()=>{box.hidden=true;$('nextStudent').focus()};
  lockBtn.onclick=()=>{if(A())A().lock();box.hidden=true;syncLock();status.textContent='Teacher area locked.';$('nextStudent').focus()};
  $('nextYes').onclick=()=>{if(!A()||!A().isUnlocked()){box.hidden=true;$('nextStudent').click();return}
-  const r=pianoNextStudent();box.hidden=true;
+  const r=pianoNextStudent();box.hidden=true;if(r.ok){A().lock();syncLock()}
   status.textContent=r.ok?'Ready for the next student. Best scores were cleared; play settings were kept.':'Best scores were NOT cleared from this device ('+r.reason+'). They are cleared for this tab only.';
   $('nextStudent').focus()};
 })();

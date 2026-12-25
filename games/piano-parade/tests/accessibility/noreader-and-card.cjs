@@ -1,0 +1,4 @@
+// Homepage card contrast (needs AXE=/path/axe.min.js) and what an early press shows apart from words.
+const L=require('./lib.cjs');(async()=>{const S=await L.start(),p=await S.open({url:'/'}),out={};await p.addScriptTag({path:process.env.AXE});
+out.card=await p.evaluate(async()=>(await axe.run('.pianogame',{runOnly:['color-contrast']})).violations.flatMap(v=>v.nodes.map(n=>n.target+' '+n.any[0].message)));
+const m=await S.open({band:{sound:false}});await L.go(m,'canon','play');out.earlyPress=await m.evaluate(async()=>{while((E.pending(game).t-t)*spu>.18)await new Promise(requestAnimationFrame);const n=E.pending(game);press('x',n.m);return {words:document.getElementById('feedback').textContent,classes:keys.get(n.m).el.className,goodHasStyle:[...document.styleSheets].some(s=>[...s.cssRules].some(r=>/\.good/.test(r.cssText)))}});console.log(JSON.stringify(out,null,1));await S.stop()})();

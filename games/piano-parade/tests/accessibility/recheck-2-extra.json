@@ -1,0 +1,489 @@
+{
+ "korean": {
+  "rewritesWhileWaiting": 0,
+  "afterRepeat": [
+   "낮은 도 누르기<nbsp>"
+  ],
+  "pausedFromSkip": [
+   "paused",
+   "resume",
+   true
+  ],
+  "focusAfterSkipHides": "pause",
+  "end": "- dialog \"정말 멋진 연주예요!\":\n  - heading \"정말 멋진 연주예요!\" [level=2]\n  - paragraph: \"배운 곡: 노를 저어라. 원할 때 밴드와 함께 연주해 보세요.\"\n  - list:\n    - listitem: \"한 번에 맞힌 건반: 28개 중 28개\"\n  - button \"▲ 보통 단계 해 보기\"\n  - button \"↻ 처음부터 다시\"\n  - button \"♫ 곡 목록\"",
+  "lettersLabel": "컴퓨터 자판의 글자 키로 연주하기",
+  "letterOff": [
+   0,
+   0
+  ],
+  "letterOffAfter": [
+   0,
+   0
+  ]
+ },
+ "focused-key": {
+  "320-en-none-1-target": {
+   "key": 27,
+   "name": 8,
+   "clearInside": 1,
+   "outline": "3px solid rgb(255, 255, 255)"
+  },
+  "320-en-none-1-white": {
+   "key": 27,
+   "name": 10,
+   "clearInside": 1,
+   "outline": "3px solid rgb(255, 255, 255)"
+  },
+  "320-en-none-1-black": {
+   "key": 24,
+   "name": 16,
+   "clearInside": 10,
+   "outline": "3px solid rgb(255, 255, 255)"
+  },
+  "320-ko-none-1-target": {
+   "key": 27,
+   "name": 13,
+   "clearInside": 1,
+   "outline": "3px solid rgb(255, 255, 255)"
+  },
+  "320-ko-none-1-white": {
+   "key": 27,
+   "name": 13,
+   "clearInside": 1,
+   "outline": "3px solid rgb(255, 255, 255)"
+  },
+  "320-ko-none-1-black": {
+   "key": 24,
+   "name": 20,
+   "clearInside": 10,
+   "outline": "3px solid rgb(255, 255, 255)"
+  },
+  "360-ko-none-2-target": {
+   "key": 31,
+   "name": 26,
+   "clearInside": 5,
+   "outline": "3px solid rgb(255, 255, 255)"
+  },
+  "360-ko-none-2-white": {
+   "key": 31,
+   "name": 26,
+   "clearInside": 5,
+   "outline": "3px solid rgb(255, 255, 255)"
+  },
+  "360-ko-none-2-black": {
+   "key": 24,
+   "name": 26,
+   "clearInside": 10,
+   "outline": "3px solid rgb(255, 255, 255)"
+  },
+  "1280-en-none-1-target": {
+   "key": 115,
+   "name": 12,
+   "clearInside": 89,
+   "outline": "3px solid rgb(255, 255, 255)"
+  },
+  "1280-en-none-1-white": {
+   "key": 115,
+   "name": 14,
+   "clearInside": 89,
+   "outline": "3px solid rgb(255, 255, 255)"
+  },
+  "1280-en-none-1-black": {
+   "key": 71,
+   "name": 24,
+   "clearInside": 57,
+   "outline": "3px solid rgb(255, 255, 255)"
+  },
+  "1280-en-active-1-target": {
+   "key": 115,
+   "name": 12,
+   "clearInside": 89,
+   "outline": "3px solid rgba(5, 0, 73, 0.8)"
+  },
+  "1280-en-active-1-white": {
+   "key": 115,
+   "name": 14,
+   "clearInside": 89,
+   "outline": "3px solid rgba(5, 0, 73, 0.8)"
+  },
+  "1280-en-active-1-black": {
+   "key": 71,
+   "name": 24,
+   "clearInside": 57,
+   "outline": "3px solid rgba(5, 0, 73, 0.8)"
+  },
+  "360-en-active-1-target": {
+   "key": 31,
+   "name": 8,
+   "clearInside": 5,
+   "outline": "3px solid rgba(5, 0, 73, 0.8)"
+  },
+  "360-en-active-1-white": {
+   "key": 31,
+   "name": 10,
+   "clearInside": 5,
+   "outline": "3px solid rgba(5, 0, 73, 0.8)"
+  },
+  "360-en-active-1-black": {
+   "key": 24,
+   "name": 16,
+   "clearInside": 10,
+   "outline": "3px solid rgba(5, 0, 73, 0.8)"
+  }
+ },
+ "sticky-200": {
+  "en-320-text1": {
+   "bar": 112,
+   "hid": 0,
+   "part": 0
+  },
+  "en-360-text1": {
+   "bar": 112,
+   "hid": 0,
+   "part": 0
+  },
+  "en-360-text2": {
+   "bar": 292,
+   "hid": 13,
+   "part": 14
+  },
+  "en-1280-text2": {
+   "bar": 182,
+   "hid": 0,
+   "part": 0
+  },
+  "ko-320-text1": {
+   "bar": 112,
+   "hid": 0,
+   "part": 0
+  },
+  "ko-360-text1": {
+   "bar": 112,
+   "hid": 0,
+   "part": 0
+  },
+  "ko-360-text2": {
+   "bar": 179,
+   "hid": 0,
+   "part": 13
+  },
+  "ko-1280-text2": {
+   "bar": 182,
+   "hid": 0,
+   "part": 0
+  }
+ },
+ "stage-space": {
+  "en-320x568": {
+   "toolbar": 95,
+   "roll": 314,
+   "keys": 135,
+   "pageScroll": 0,
+   "buttons": [
+    "back 97x48",
+    "settings2 43x48",
+    "pause 91x48"
+   ]
+  },
+  "en-360x640": {
+   "toolbar": 95,
+   "roll": 365,
+   "keys": 156,
+   "pageScroll": 0,
+   "buttons": [
+    "back 97x48",
+    "settings2 43x48",
+    "pause 91x48"
+   ]
+  },
+  "en-360x740": {
+   "toolbar": 95,
+   "roll": 435,
+   "keys": 186,
+   "pageScroll": 0,
+   "buttons": [
+    "back 97x48",
+    "settings2 43x48",
+    "pause 91x48"
+   ]
+  },
+  "en-640x360": {
+   "toolbar": 44,
+   "roll": 169,
+   "keys": 123,
+   "pageScroll": 0,
+   "buttons": [
+    "back 95x44",
+    "settings2 41x44",
+    "pause 89x44"
+   ]
+  },
+  "en-1280x800": {
+   "toolbar": 48,
+   "roll": 538,
+   "keys": 190,
+   "pageScroll": 0,
+   "buttons": [
+    "back 97x48",
+    "settings2 43x48",
+    "pause 91x48"
+   ]
+  },
+  "ko-320x568": {
+   "toolbar": 95,
+   "roll": 314,
+   "keys": 135,
+   "pageScroll": 0,
+   "buttons": [
+    "back 100x48",
+    "settings2 43x48",
+    "pause 121x48"
+   ]
+  },
+  "ko-360x640": {
+   "toolbar": 95,
+   "roll": 365,
+   "keys": 156,
+   "pageScroll": 0,
+   "buttons": [
+    "back 100x48",
+    "settings2 43x48",
+    "pause 121x48"
+   ]
+  },
+  "ko-360x740": {
+   "toolbar": 95,
+   "roll": 435,
+   "keys": 186,
+   "pageScroll": 0,
+   "buttons": [
+    "back 100x48",
+    "settings2 43x48",
+    "pause 121x48"
+   ]
+  },
+  "ko-640x360": {
+   "toolbar": 44,
+   "roll": 169,
+   "keys": 123,
+   "pageScroll": 0,
+   "buttons": [
+    "back 98x44",
+    "settings2 41x44",
+    "pause 119x44"
+   ]
+  },
+  "ko-1280x800": {
+   "toolbar": 48,
+   "roll": 538,
+   "keys": 190,
+   "pageScroll": 0,
+   "buttons": [
+    "back 100x48",
+    "settings2 43x48",
+    "pause 121x48"
+   ]
+  }
+ },
+ "dialog": {
+  "esc": [
+   "paused",
+   "resume"
+  ],
+  "escAgain": "paused",
+  "enter": [
+   "count",
+   "pause"
+  ],
+  "done": [
+   "again",
+   "That was Canon",
+   "🎹Right key first try: 0 of 22\n🥁On the beat: 0 of 22"
+  ],
+  "snap": "- dialog \"That was Canon\":\n  - heading \"That was Canon\" [level=2]\n  - paragraph: Try Learn or a slower speed to find the keys in your own time.\n  - list:\n    - listitem: \"Right key first try: 0 of 22\"\n    - listitem: \"On the beat: 0 of 22\"\n  - button \"▲ Try Intermediate\"\n  - button \"↻ Start again\"\n  - button \"♫ Songs\""
+ },
+ "skip-vs-message": {
+  "en-320x640-text1": {
+   "message": "Now hear it with the band",
+   "messageBottom": 217,
+   "skipTop": 167,
+   "overlapPx": 48,
+   "skipOnTop": true,
+   "skipOverKeysPx": 0
+  },
+  "en-360x740-text1": {
+   "message": "Now hear it with the band",
+   "messageBottom": 192,
+   "skipTop": 167,
+   "overlapPx": 25,
+   "skipOnTop": true,
+   "skipOverKeysPx": 0
+  },
+  "en-360x740-text2": {
+   "message": "Now hear it with the band",
+   "messageBottom": 524,
+   "skipTop": 339,
+   "overlapPx": 73,
+   "skipOnTop": true,
+   "skipOverKeysPx": 0
+  },
+  "en-640x360-text1": {
+   "message": "Now hear it with the band",
+   "messageBottom": 115,
+   "skipTop": 116,
+   "overlapPx": 0,
+   "skipOnTop": true,
+   "skipOverKeysPx": 0
+  },
+  "en-1280x800-text1": {
+   "message": "Now hear it with the band",
+   "messageBottom": 119,
+   "skipTop": 120,
+   "overlapPx": 0,
+   "skipOnTop": true,
+   "skipOverKeysPx": 0
+  },
+  "en-1280x800-text2": {
+   "message": "Now hear it with the band",
+   "messageBottom": 198,
+   "skipTop": 166,
+   "overlapPx": 32,
+   "skipOnTop": true,
+   "skipOverKeysPx": 0
+  },
+  "ko-320x640-text1": {
+   "message": "이제 밴드와 함께 들어 보세요",
+   "messageBottom": 217,
+   "skipTop": 167,
+   "overlapPx": 48,
+   "skipOnTop": true,
+   "skipOverKeysPx": 0
+  },
+  "ko-360x740-text1": {
+   "message": "이제 밴드와 함께 들어 보세요",
+   "messageBottom": 192,
+   "skipTop": 167,
+   "overlapPx": 25,
+   "skipOnTop": true,
+   "skipOverKeysPx": 0
+  },
+  "ko-360x740-text2": {
+   "message": "이제 밴드와 함께 들어 보세요",
+   "messageBottom": 575,
+   "skipTop": 339,
+   "overlapPx": 124,
+   "skipOnTop": true,
+   "skipOverKeysPx": 0
+  },
+  "ko-640x360-text1": {
+   "message": "이제 밴드와 함께 들어 보세요",
+   "messageBottom": 115,
+   "skipTop": 116,
+   "overlapPx": 0,
+   "skipOnTop": true,
+   "skipOverKeysPx": 0
+  },
+  "ko-1280x800-text1": {
+   "message": "이제 밴드와 함께 들어 보세요",
+   "messageBottom": 119,
+   "skipTop": 120,
+   "overlapPx": 0,
+   "skipOnTop": true,
+   "skipOverKeysPx": 0
+  },
+  "ko-1280x800-text2": {
+   "message": "이제 밴드와 함께 들어 보세요",
+   "messageBottom": 198,
+   "skipTop": 166,
+   "overlapPx": 32,
+   "skipOnTop": true,
+   "skipOverKeysPx": 0
+  }
+ },
+ "repeat-note": {
+  "notes": [
+   "64",
+   "60",
+   "64",
+   "60",
+   "60",
+   "62",
+   "64",
+   "60",
+   "64",
+   "60",
+   "64",
+   "60"
+  ],
+  "log": [
+   "\"Play C low\"",
+   "\"Play E low\"",
+   "\"Play C low\"",
+   "\"That phrase is yours!\"",
+   "\"Play C low\"",
+   "\"Play D low\"",
+   "\"Play E low\"",
+   "\"Play C low\"",
+   "\"That phrase is yours!\"",
+   "\"Play E low\"",
+   "\"Play C low\"",
+   "\"Play E low\"",
+   "\"Play C low\"",
+   "\"That phrase is yours!\"",
+   "\"Play C low\""
+  ]
+ },
+ "repeat-same-phrase": {
+  "id": "row",
+  "notes": [
+   "60",
+   "60",
+   "60",
+   "64",
+   "64"
+  ],
+  "log": [
+   "\"Play C low<nbsp>\"",
+   "\"Play C low\"",
+   "\"Play E low\"",
+   "\"Play E low<nbsp>\"",
+   "\"Play E low\""
+  ]
+ },
+ "mark-contrast": {
+  "tick": 3.95,
+  "noteMark": 5.81,
+  "demoBorder": 3.79,
+  "keyName": 7.81
+ },
+ "home-contrast": [
+  ".garden > .cardbody > .chips > .chip:nth-child(1) | 3.28 | Spelling",
+  ".garden > .cardbody > .chips > .chip:nth-child(2) | 3.28 | Syllables",
+  ".garden > .cardbody > .play | 2.91 | ▶ Play Little Word Garden",
+  ".story > .cardbody > .chips > .chip:nth-child(1) | 3.75 | Grammar",
+  ".story > .cardbody > .chips > .chip:nth-child(2) | 3.75 | Creativity",
+  ".story > .cardbody > .play | 4.39 | ▶ Play Silly Story Builder",
+  ".rescue > .cardbody > .chips > .chip:nth-child(1) | 4.33 | Word clues",
+  ".rescue > .cardbody > .chips > .chip:nth-child(2) | 4.33 | Zoom Reveal"
+ ],
+ "message-without-icon": {
+  "en320": 17,
+  "en360": 17,
+  "ko320": 43,
+  "ko360": 17
+ },
+ "wrong-key": [
+  "Try E low",
+  "Play E low"
+ ],
+ "css-icon-names": [
+  "StaticText: Try C",
+  "InlineTextBox: Try C",
+  "StaticText: ✓",
+  "InlineTextBox: ✓",
+  "StaticText: ✓",
+  "InlineTextBox: ✓",
+  "StaticText: ✓",
+  "InlineTextBox: ✓"
+ ]
+}

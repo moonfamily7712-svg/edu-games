@@ -134,5 +134,7 @@ const gardenResume=(()=>{
  // Teacher "Next student": delete the checkpoint and the Remember choice (the default is off). Reports honestly:
  // checkpointDeleted is false when removal could not be confirmed; rememberOffSaved is false when the opt-out may return next visit.
  function nextStudent(){const deleted=wipe(true);started=false;pauseKind=null;return {checkpointDeleted:deleted,rememberOffSaved:!prefWarning};}
+ // The homepage "Next student" bumps this counter. An open garden forgets its game too, and starts fresh unless a teacher is editing.
+ window.addEventListener('storage',e=>{if(e.key!=='studio-next-student-v1')return;nextStudent();if(!$('teacherDialog').open)location.reload();});
  refresh();return {capture,validate,save,restore,clear,refresh,signature,KEY,PREF,ask,nextStudent};
 })();

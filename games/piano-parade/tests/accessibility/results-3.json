@@ -1,0 +1,262 @@
+{
+ "reflow": {
+  "en-320x640-text1": {
+   "menu": {
+    "scrollW": 0,
+    "scrollH": 36864,
+    "clipped": []
+   },
+   "play": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": [
+     "detail:Learn · Hard · 100% speed"
+    ]
+   },
+   "paused": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": [
+     "detail:Learn · Hard · 100% speed"
+    ]
+   },
+   "overlay": {
+    "client": 509,
+    "scroll": 509,
+    "firstTop": 148
+   }
+  },
+  "en-320x256-text1": {
+   "menu": {
+    "scrollW": 0,
+    "scrollH": 37248,
+    "clipped": []
+   },
+   "play": {
+    "scrollW": 0,
+    "scrollH": 97,
+    "clipped": [
+     "detail:Learn · Hard · 100% speed"
+    ]
+   },
+   "paused": {
+    "scrollW": 0,
+    "scrollH": 97,
+    "clipped": [
+     "detail:Learn · Hard · 100% speed"
+    ]
+   },
+   "overlay": {
+    "client": 230,
+    "scroll": 240,
+    "firstTop": 14
+   }
+  },
+  "en-640x400-text1": {
+   "menu": {
+    "scrollW": 0,
+    "scrollH": 18718,
+    "clipped": []
+   },
+   "play": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": []
+   },
+   "paused": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": []
+   },
+   "overlay": {
+    "client": 332,
+    "scroll": 332,
+    "firstTop": 96
+   }
+  },
+  "en-1280x800-text2": {
+   "menu": {
+    "scrollW": 0,
+    "scrollH": 24132,
+    "clipped": []
+   },
+   "play": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": []
+   },
+   "paused": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": []
+   },
+   "overlay": {
+    "client": 682,
+    "scroll": 682,
+    "firstTop": 219
+   }
+  },
+  "en-360x740-text2": {
+   "menu": {
+    "scrollW": 91,
+    "scrollH": 70873,
+    "clipped": [
+     "settingsButton:⚙ Settings",
+     "LABEL:⭐⭐⭐Hard",
+     "SPAN:⭐⭐⭐Hard"
+    ]
+   },
+   "play": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": [
+     "detail:Learn · Hard · 100% speed"
+    ]
+   },
+   "paused": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": [
+     "detail:Learn · Hard · 100% speed"
+    ]
+   },
+   "overlay": {
+    "client": 458,
+    "scroll": 458,
+    "firstTop": 18
+   }
+  },
+  "ko-320x640-text1": {
+   "menu": {
+    "scrollW": 0,
+    "scrollH": 34843,
+    "clipped": []
+   },
+   "play": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": [
+     "detail:배우기 · 어려움 · 빠르기 100%"
+    ]
+   },
+   "paused": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": [
+     "detail:배우기 · 어려움 · 빠르기 100%"
+    ]
+   },
+   "overlay": {
+    "client": 509,
+    "scroll": 509,
+    "firstTop": 133
+   }
+  },
+  "ko-320x256-text1": {
+   "menu": {
+    "scrollW": 0,
+    "scrollH": 35227,
+    "clipped": []
+   },
+   "play": {
+    "scrollW": 0,
+    "scrollH": 97,
+    "clipped": [
+     "detail:배우기 · 어려움 · 빠르기 100%"
+    ]
+   },
+   "paused": {
+    "scrollW": 0,
+    "scrollH": 97,
+    "clipped": [
+     "detail:배우기 · 어려움 · 빠르기 100%"
+    ]
+   },
+   "overlay": {
+    "client": 230,
+    "scroll": 270,
+    "firstTop": 14
+   }
+  },
+  "ko-640x400-text1": {
+   "menu": {
+    "scrollW": 0,
+    "scrollH": 17628,
+    "clipped": []
+   },
+   "play": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": []
+   },
+   "paused": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": []
+   },
+   "overlay": {
+    "client": 332,
+    "scroll": 332,
+    "firstTop": 96
+   }
+  },
+  "ko-1280x800-text2": {
+   "menu": {
+    "scrollW": 0,
+    "scrollH": 22153,
+    "clipped": []
+   },
+   "play": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": []
+   },
+   "paused": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": []
+   },
+   "overlay": {
+    "client": 682,
+    "scroll": 682,
+    "firstTop": 219
+   }
+  },
+  "ko-360x740-text2": {
+   "menu": {
+    "scrollW": 0,
+    "scrollH": 64618,
+    "clipped": []
+   },
+   "play": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": [
+     "detail:배우기 · 어려움 · 빠르기 100%"
+    ]
+   },
+   "paused": {
+    "scrollW": 0,
+    "scrollH": 0,
+    "clipped": [
+     "detail:배우기 · 어려움 · 빠르기 100%"
+    ]
+   },
+   "overlay": {
+    "client": 501,
+    "scroll": 501,
+    "firstTop": 39
+   }
+  }
+ },
+ "ratios": {
+  "demoVsWhite": "ffb3b3,1.7 f4a0c0,1.97 ffd79a,1.36 f3c08d,1.65 fff09a,1.15 bdeab0,1.35 8fdcc9,1.59 a3e4e6,1.42 a5c8ff,1.71 c7b8fb,1.8 dbb2f0,1.8 f6c0e4,1.55",
+  "focusOnStage": 2.88,
+  "focusOnOverlay": 3.4,
+  "focusOnBlackKey": 2.77,
+  "focusOnWhite": 5.12,
+  "borderOnPage": 3.15,
+  "muted": 7.04,
+  "homeFocus": 4.02
+ }
+}
