@@ -3,6 +3,42 @@ Status: FIXED after the first review round, waiting for rechecks. Closing an iss
 Inputs: hashes are in `build/FINGERPRINT.json`. Fingerprint: see the same file.
 
 
+## 2026-12-26, QA-43 to QA-52, and Unit 3 Lessons 3 and 4 (dividing)
+Status: FIXED and BUILT, waiting for recheck and review. Inputs: `reviews/qa.md` (newest review), `design-castle.md` (ways A and A4), `learning-unit3.md` sections 3 to 7, C1 to C14 in `reviews/accessibility.md`. Fingerprint: see `build/FINGERPRINT.json`. Tests: `castle.test.mjs`, `castle-play.mjs`, new `divide-play.mjs`.
+
+| ID | Change |
+|---|---|
+| QA-43 | `engine.js`, `castle-flight.js`: Backspace and Enter work from the first question on, also when nothing has the focus |
+| QA-44 | One-digit questions say "Write only the digit that goes in the box" from the start. A right number written out whole (60 for 6, 229 for 9) gets the new tip M30 |
+| QA-45 | 320x568: the scene is lower while a tip or the welcome line shows, and the page moves the last 4 to 6 px by itself, so Throw is seen whole in all questions of `castle-size.mjs` |
+| QA-46 | 844x390: number, hint and Throw share one row. The question is no longer under the bar. With "welcome back" in Both the last 7 to 12 px of that line are still under it |
+| QA-47 | A held Enter or space never presses Next |
+| QA-48 | Backspace behind a comma and Delete before one take the digit beside it |
+| QA-49, QA-50 | `castle-rules.js`, `speak`: "A 곱하기 B는 C이고, D보다 작아요"; the ending after a box follows the word 빈칸 |
+| QA-51 | With large text the unit on the board gives way to the number |
+| QA-52 | Tip M8 (carrying) only if something is carried in that question |
+
+| Lessons 3 and 4 | What was built |
+|---|---|
+| Two dials (114 questions) | Tens and ones, both empty at first, + and - of 48 px or more, end stops, never carrying over. "Type it" opens one pad for the same number. Arrow and digit keys work on each dial |
+| The castle | Shows its number of blocks, and one throw shows its number. In "undoing" a cloud with "?" hides it, and after a miss no amount is said |
+| Too few, too many | One closed bar and the ice that is left beside one throw; or one bar that sticks out, with the whole amount. Never single throws |
+| What is left | A second step with the same dials, two tries of its own. The ice that is left has "?" and no number on screen, in the page or in speech. A closer look shows it beside one throw |
+| Written (54) and four answers (32) | Boxes, buses, greatest remainder, the number divided, estimates; checking, "cannot be a remainder", comparing quotients |
+| The throw | Up to six one by one, seven to nine by threes, tens in a basket |
+| Bosses | Lesson 3 Hugsby, Lesson 4 Captain Grumpy on three floors |
+| Marked answers | The importer works out all 400 and stops at a wrong one. The 200 questions of Lessons 1 and 2 are the same, byte for byte |
+
+Decisions: in Lessons 3 and 4 a hint costs the star, with the words "You used a hint"; the question goes on the review list as in other lessons. Where only the remainder is asked, one corrected quotient is help: no star, not on the list. 0 throws and an unfinished number are refused and cost no try. The closer look always shows in the second step, so its presence tells nothing. After too few throws the castle freezes whole again when she changes her number. Twelve of the owner's wrong choices have a remainder of three digits (117); it cannot be set on the dials.
+
+Found by the tests and mended: a reload or a language change in the second step stopped the game; reading aloud did nothing with the dials; the words after a second wrong remainder were missing; typing after a 0 on the tens dial was refused; with 200% text the ice that is left was cut off the picture.
+
+New saved fields, both counts or her own numbers only: in an unfinished flight a list of wrong remainders beside the wrong numbers of throws (it is there from the moment the quotient is settled); in a lesson `steps`: per question how often it was begun, and how often the quotient and the remainder were right at once. Older saves open as before.
+
+Known: at 320x568 the page still scrolls, and with 200% text the question, tip and dials do not fit one screen on any phone. Flicker: single spots turn light and dark often when something passes; the area that turns at one time was at most 8,379 px of the 21,824 allowed (1280x800, the captain). `castle-leak.mjs` reports four finds in Lesson 1; they are colour codes such as `#2B7F80`, not numbers she can see.
+
+Not tested: a real phone, Safari, Firefox, a screen reader, sound by ear, a child. The new Korean text has not been read by a Korean speaker. Of the older browser suites only a sample was run.
+
 ## 2026-12-26, Unit 3 Lessons 1 and 2, the ice castle
 Status: BUILT, waiting for review. Built from `design-castle.md`, `learning-unit3.md` and the design review (C1 to C14) in `reviews/accessibility.md`. Fingerprint: see `build/FINGERPRINT.json`. Tests: `castle.test.mjs`, `castle-play.mjs`. Lessons 3 to 6 say "coming soon".
 | Part | What was built |

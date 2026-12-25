@@ -51,9 +51,10 @@
     over.innerHTML = pane(plan.window) + (plan.windows || []).map(pane).join('');
     return {
       el, over, plan, base,
-      // part: how much of it has melted, to scale. Returns the height of the ice now
-      cut(part) {
-        const y = plan.top + (base - plan.top) * part;
+      // part: how much of it has melted, to scale. least: what is left stays at least this high. Returns the height of the ice now
+      cut(part, least = 0) {
+        const y = Math.min(plan.top + (base - plan.top) * part, base - (part < 1 ? least : 0));
+        el.classList.toggle('rest', !!least && y > base - 14);
         cutRect.setAttribute('y', f1(part ? y : -90));
         wet.setAttribute('d', part && part < 1 ? wave(y) : '');
         hats.forEach((e, i) => { const [, top] = plan.hats[i], down = Math.max(0, Math.min(base + 2, y) - top + (part ? 2 : 0)); e.setAttribute('transform', `translate(0 ${f1(down)})`); });
@@ -66,24 +67,28 @@
     };
   }
 
-  const basket = () => {
+  const basket = (text = '10') => {
     const el = h('div.cs-basket');
-    el.innerHTML = '<svg viewBox="0 0 60 56" aria-hidden="true" focusable="false"><g stroke="#8A4E1C" stroke-width="2.500" stroke-linejoin="round"><path d="M17 8l3 6 6.500.8-4.800 4.400 1.300 6.500-6-3.200-6 3.200 1.300-6.500L7.500 14.800l6.500-.8Z" fill="#FFC94A"/><path d="M42 7l3 6 6.500.8-4.800 4.400 1.300 6.500-6-3.200-6 3.200 1.300-6.500-4.800-4.400 6.500-.8Z" fill="#FFD977"/><path d="M30 3l3 6 6.500.8-4.800 4.400 1.300 6.500-6-3.200-6 3.200 1.300-6.500-4.800-4.400 6.500-.8Z" fill="#FFE98A"/><path d="M4 22H56L50 52Q30 57 10 52Z" fill="#D98A4B"/><path d="M4 22H56V28H4Z" fill="#B96A31"/></g><text x="30" y="46" text-anchor="middle">10</text></svg>';
+    el.innerHTML = '<svg viewBox="0 0 60 56" aria-hidden="true" focusable="false"><g stroke="#8A4E1C" stroke-width="2.500" stroke-linejoin="round"><path d="M17 8l3 6 6.500.8-4.800 4.400 1.300 6.500-6-3.200-6 3.200 1.300-6.500L7.500 14.800l6.500-.8Z" fill="#FFC94A"/><path d="M42 7l3 6 6.500.8-4.800 4.400 1.300 6.500-6-3.200-6 3.200 1.300-6.500-4.800-4.400 6.500-.8Z" fill="#FFD977"/><path d="M30 3l3 6 6.500.8-4.800 4.400 1.300 6.500-6-3.200-6 3.200 1.300-6.500-4.800-4.400 6.500-.8Z" fill="#FFE98A"/><path d="M4 22H56L50 52Q30 57 10 52Z" fill="#D98A4B"/><path d="M4 22H56V28H4Z" fill="#B96A31"/></g><text x="30" y="46" text-anchor="middle">' + text + '</text></svg>';
     return el;
   };
 
   /* ---------- the scene ----------
      o: { alien, boss: null, 'captain' or 'hugsby', left: floors that still stand, trio, freed, sign: words on the board before the answer, hits, melted: (hit) => words on the board, end: words at the end,
-          crew: aliens already free, done } */
+          crew: aliens already free, done,
+          for the throw dials: plates: { castle, throw } numbers beside the castle and the sling, cloud: the castle's number is hidden, held: 0 to 1 already melted, heldSign: words on the board then } */
   RR.castleArt = { basket };
   RR.castleArt.scene = (stage, o) => {
-    const clock = RR.makeClock(), ice = castle(o.boss === 'captain' ? big(o.left) : PLAIN), { hits } = o;
+    const clock = RR.makeClock(), ice = castle(o.boss === 'captain' ? big(o.left) : PLAIN);
+    let { hits } = o, show = null, held = o.held || 0; // show: what is being thrown now, { from, slide, fly, count }. held: melted and at rest
     const land = h('div.cs-land'), hold = h('div.cs-hold', null, ice.el);
     const alien = h('div.cs-alien', null, RR.art('alien-' + o.alien)), waiting = (ice.plan.windows || []).map((p, i) => h('div.cs-alien', null, RR.art('alien-' + o.trio[2 - i])));
     const sling = h('div.cs-sling', null, RR.art('sling')), loaded = h('div.cs-fruit.loaded', null, RR.angleArt.fruit()), air = h('div.cs-air');
     const board = h('div.cs-board', null), boss = o.boss ? h('div.cs-boss', null, RR.art(o.boss === 'captain' ? 'captain' : 'octopus')) : null;
     const crew = h('div.cs-crew', null, o.crew.slice(-3).map((a, i) => h('span', { style: `--dl:${-i * .5}s` }, RR.art('alien-' + a, 'is-happy'))));
-    const layer = h('div.cs-world', { 'aria-hidden': 'true' }, land, crew, boss, hold, ...waiting, alien, ice.over, sling, loaded, air, board);
+    const plate = o.plates ? { castle: h('div.cs-plate.castle' + (o.cloud ? '.cloudy' : ''), null, o.plates.castle), throw: h('div.cs-plate.throw', null, o.plates.throw) } : null;
+    const clouds = o.cloud && !o.done && !held ? h('div.cs-clouds', null, [0, 1, 2].map(() => RR.art('cloud'))) : null, card = h('div.cs-card-slot', { hidden: true });
+    const layer = h('div.cs-world', { 'aria-hidden': 'true' }, land, crew, boss, hold, ...waiting, alien, ice.over, clouds, sling, loaded, air, plate && plate.castle, plate && plate.throw, board, card);
     stage.append(layer);
     const fx = RR.makeFx(stage, clock);
     if (o.boss === 'hugsby') [1, 2, 3].forEach(i => { const svg = boss.firstChild; if (i > o.freed) RR.artInto(svg, '.oc-slot-' + i, 'alien-' + o.trio[i - 1]); else svg.querySelector('.oc-hold-' + i).classList.add('free'); });
@@ -110,24 +115,35 @@
       const from = Math.max(3, sx + s * .92), fit = Math.floor((box.x + (o.boss === 'captain' ? 20 : 14) * k - from) / (c * .82));
       [...crew.children].forEach((e, i) => { e.hidden = i >= fit; });
       crew.style.cssText = `left:${f1(from)}px;bottom:${f1(ground * .35)}px;--w:${f1(c)}px`;
+      if (plate) {
+        plate.castle.style.cssText = `left:${f1(box.x + 4 * k)}px;bottom:${f1(ground * .18)}px`;
+        plate.throw.style.cssText = `left:${f1(Math.max(3, sx - s * .04))}px;bottom:${f1(ground * .18)}px`;
+      }
+      if (clouds) { const cap = o.boss === 'captain', w = cap ? 236 : 312; clouds.style.cssText = `left:${f1(box.x + (150 - w / 2) * k)}px;top:${f1(box.y + (cap ? ice.plan.top - 22 : 34) * k)}px;width:${f1(w * k)}px;height:${f1(w * .385 * k)}px`; }
+      stage.classList.toggle('low', H < 190);
       fx.size();
       pose(now);
     }
 
     /* ---------- one moment of the show: ms since the throw began ---------- */
-    const last = hits.length - 1, landAt = i => FLY + i * GAP, END = landAt(last) + MELT + SLIDE;
+    let last, END;
+    const landAt = i => (show ? show.fly : FLY) + i * GAP;
+    const plan = list => { hits = list; last = hits.length - 1; END = landAt(last) + MELT + (show && !show.slide ? 120 : SLIDE); };
+    plan(hits);
     function pose(ms) {
       if (!box) return;
-      let part = 0, reached = -1;
+      const resting = held > 0 && !show && now !== Infinity;
+      if (resting) ms = 0;
+      let part = show ? show.from : held, reached = -1;
       hits.forEach((hit, i) => {
         const k = (ms - landAt(i)) / (hits.length === 1 ? MELT * 1.6 : MELT);
         if (k < 0) return;
-        const from = i ? hits[i - 1].part : 0;
+        const from = i ? hits[i - 1].part : show ? show.from : 0;
         part = from + (hit.part - from) * RR.ease.out(Math.min(1, k));
         reached = i;
       });
       if (look && now === Infinity) { part = 1; reached = last; }
-      const y = ice.cut(part), end = Math.max(0, Math.min(1, (ms - (END - SLIDE)) / SLIDE)), k = box.k;
+      const y = ice.cut(part, o.plates && part ? 4 / box.k : 0), end = show && !show.slide ? 0 : Math.max(0, Math.min(1, (ms - (END - SLIDE)) / SLIDE)), k = box.k;
       // the alien rides down on the ice and slides off onto the snow
       const size = 58 * k, wx = ice.plan.window[0], wy = Math.max(ice.plan.window[1] + 27, Math.min(y + 4, ice.base)), [ax, ay] = at(wx, wy);
       const goal = [at(o.boss === 'captain' ? 64 : 112)[0], H - size * 1.75 - 2], e = RR.ease.inOut(end), grown = 1 + .75 * e;
@@ -139,32 +155,43 @@
       if (o.boss === 'captain') { const w = 92 * k * 1.15, p = at(150, Math.min(y, ice.base) + 3); place(boss, p[0] - w / 2, p[1] - w * .93, w); }
       // Hugsby looks over the wall from behind and comes down with it
       if (o.boss === 'hugsby') { const w = 236 * k, p = at(150, Math.min(y + 92, 236)); place(boss, p[0] - w / 2, p[1] - w * .625, w); }
-      loaded.hidden = ms > 0;
+      loaded.hidden = ms > 0 || held > 0 && !!o.heldSign;
       const [lx, ly] = box.from;
       place(loaded, lx - box.fruit / 2, ly - box.fruit / 2, box.fruit);
       // what is in the air: tens in baskets, one basket for each ten; ones as single fruit
-      const flying = ms > 0 && ms < Infinity ? hits.findIndex((_, i) => ms >= landAt(i) - FLY && ms < landAt(i)) : -1;
+      const flying = ms > 0 && ms < Infinity ? hits.findIndex((hit, i) => hit.count && ms >= landAt(i) - FLY && ms < landAt(i)) : -1;
       if (flying !== air.at) {
         air.at = flying;
         const hit = hits[flying];
-        air.replaceChildren(...(!hit ? [] : hit.count >= 10 ? Array.from({ length: hit.count / 10 }, basket) : Array.from({ length: hit.count }, () => h('div.cs-fruit', null, RR.angleArt.fruit()))));
+        air.replaceChildren(...(!hit ? [] : show && show.bundle ? [basket('')] : hit.count >= 10 ? Array.from({ length: hit.count / 10 }, () => basket()) : Array.from({ length: hit.count }, () => h('div.cs-fruit', null, RR.angleArt.fruit()))));
       }
       if (flying >= 0) {
-        const q = (ms - landAt(flying) + FLY) / FLY, [tx, ty] = at(150, Math.max(y, ice.plan.top)), big = hits[flying].count >= 10, w = big ? box.fruit * 1.25 : box.fruit, n = air.children.length;
+        const q = (ms - landAt(flying) + FLY) / FLY, [tx, ty] = at(150, Math.max(y, ice.plan.top)), big = hits[flying].count >= 10 || !!(show && show.bundle), w = big ? box.fruit * 1.25 : box.fruit, n = air.children.length;
         [...air.children].forEach((e, i) => { const row = i % 5, up = Math.floor(i / 5), x = lx + (tx - lx) * q + (row - (Math.min(n, 5) - 1) / 2) * w * .72, yy = ly + (ty - ly) * q - Math.sin(q * Math.PI) * H * .2 - up * w * .7; place(e, x - w / 2, Math.max(-w * .3, yy - w / 2), w, big ? '' : ` rotate(${f1(q * 260)}deg)`); });
       }
       if (now === Infinity) say(o.end[0], o.end[1]);
-      else if (reached >= 0 && o.melted) say(...o.melted(hits[reached]));
+      else if (show && show.bundle) say();
+      else if (reached >= 0 && o.melted && show && show.count) say(...o.melted(hits[reached]));
+      else if (o.heldSign && held > 0) say(...o.heldSign);
       else say(o.sign[0], o.sign[1]);
-      stage.dataset.part = String(Math.round(part * 1000) / 1000);
+      // with the dials the exact part would tell what is left
+      stage.dataset.part = o.plates && part > 0 && part < 1 ? 'some' : String(Math.round(part * 1000) / 1000);
     }
 
     /* ---------- throwing ---------- */
     // stop() ends the show at once, in its last picture
     let stop = null;
-    async function free() {
-      if (RR.reduced()) return finish();
-      RR.sound.play('twang');
+    /* Everything is thrown and the alien is free. With the dials: melt() throws the right number and leaves the rest standing, free() after it melts that rest;
+       few() is one closed bundle that was not enough */
+    const free = () => (held > 0 && o.heldSign ? run({ from: held, slide: true, fly: 0 }, [{ count: 0, part: 1 }]) : run({ from: 0, slide: true, fly: FLY, count: true }, o.hits));
+    const melt = () => run({ from: 0, slide: false, fly: FLY, count: true }, o.hits);
+    const few = part => run({ from: 0, slide: false, fly: FLY, bundle: true }, [{ count: 1, part }]);
+    async function run(how, list) {
+      show = how;
+      held = 0;
+      plan(list);
+      if (RR.reduced()) return how.slide ? finish() : rest(list[list.length - 1].part);
+      if (how.fly) RR.sound.play('twang');
       let ms = 0, heard = -1, landed = false;
       await new Promise(done => {
         stop = done;
@@ -176,33 +203,56 @@
           const i = hits.filter((_, n) => ms >= landAt(n)).length - 1;
           if (i > heard) {
             heard = i;
-            const [x, y] = at(150, ice.plan.top + (ice.base - ice.plan.top) * (i ? hits[i - 1].part : 0));
+            const [x, y] = at(150, ice.plan.top + (ice.base - ice.plan.top) * (i ? hits[i - 1].part : how.from));
             RR.sound.play(i % 2 ? 'bubble' : 'pop');
             fx.add('spark', x, y, hits[i].count >= 10 ? 14 : 8, { spread: 170 * box.k + 50, up: 30, g: 160, size: 8, life: 650, c: '#BFE9FF' });
-            if (o.boss && o.onHit && i === last) o.onHit();
+            if (o.boss && o.onHit && i === last && how.slide) o.onHit();
           }
-          if (!landed && ms > END - SLIDE) { landed = true; RR.sound.play('hop'); }
+          if (!landed && how.slide && ms > END - SLIDE) { landed = true; RR.sound.play('hop'); }
           if (ms >= END) { done(); return false; }
           return undefined;
         });
       });
-      return finish(true);
+      return how.slide ? finish(true) : rest(list[list.length - 1].part);
+    }
+    // what is left stays where it is
+    function rest(part) {
+      stop = null;
+      show = null;
+      held = part;
+      now = 0;
+      air.replaceChildren();
+      air.at = -1;
+      pose(0);
+    }
+    // before the next throw the castle is whole again
+    async function refreeze() {
+      if (!held || show || o.heldSign) return;
+      const from = held;
+      if (!RR.reduced()) await clock.tween(260, q => { if (!show && held) { held = Math.max(.0001, from * (1 - q)); pose(0); } });
+      if (!show) { held = 0; pose(0); }
     }
     function finish(cheer) {
       stop = null;
+      show = null;
+      held = 0;
+      plan([{ count: 0, part: 1 }]);
       now = Infinity;
       look = 1;
       air.replaceChildren();
       air.at = -1;
       pose(Infinity);
       stage.dataset.open = 'yes';
+      if (clouds) clouds.remove();
+      if (plate) { plate.castle.remove(); plate.throw.remove(); }
+      setCard(null);
       if (cheer) { RR.sound.play('land', 2); const r = alien.getBoundingClientRect(), s = stage.getBoundingClientRect(); fx.add('star', r.left - s.left + r.width / 2, r.top - s.top + r.height / 2, 9, { spread: 130, up: 50, g: 220, size: 9, life: 700 }); }
     }
     // The fruit bounces off and lies in the snow. The castle stays exactly as it was
-    async function bounce() {
+    async function bounce(bundle) {
       if (RR.reduced()) return RR.sound.play('miss');
       RR.sound.play('twang');
-      const e = h('div.cs-fruit', null, RR.angleArt.fruit()), w = box.fruit, [lx, ly] = box.from, [tx, ty] = at(o.boss === 'captain' ? 150 - FLOORS[o.left - 1][2] / 2 : 60, ice.plan.top + 40), floor = H - w * .95;
+      const e = bundle ? basket('') : h('div.cs-fruit', null, RR.angleArt.fruit()), w = box.fruit * (bundle ? 1.25 : 1), [lx, ly] = box.from, [tx, ty] = at(o.boss === 'captain' ? 150 - FLOORS[o.left - 1][2] / 2 : 60, ice.plan.top + 40), floor = H - w * .95;
       loaded.hidden = true;
       layer.append(e);
       await clock.tween(320, q => place(e, lx + (tx - lx) * q - w / 2, ly + (ty - ly) * q - Math.sin(q * Math.PI) * H * .12 - w / 2, w, ` rotate(${f1(q * 200)}deg)`));
@@ -215,6 +265,10 @@
       loaded.hidden = false;
       return undefined;
     }
+    // the two bars after a miss, or the closer look at what is left
+    function setCard(el, where = 'top') { card.replaceChildren(...(el ? [el] : [])); card.className = 'cs-card-slot ' + where; card.hidden = !el; stage.classList.toggle('carded', !!el && where === 'top'); }
+    // the quotient is settled: the clouds go. number: the first number, once she may know it
+    function clear(number) { if (clouds) clouds.remove(); if (number && plate) { plate.castle.textContent = number; plate.castle.classList.remove('cloudy'); } }
     const mood = kind => {
       if (!boss) return;
       const svg = boss.firstChild;
@@ -227,6 +281,6 @@
     watcher.observe(stage);
     layout();
     if (o.done) finish();
-    return { free, bounce, mood, layout, skip() { if (stop) stop(); }, get showing() { return !!stop; }, get length() { return END; }, destroy() { stop = null; watcher.disconnect(); clock.destroy(); } };
+    return { free, melt, few, refreeze, bounce, mood, layout, card: setCard, clear, sign(words) { o.heldSign = words; pose(now); }, skip() { if (stop) stop(); }, get showing() { return !!stop; }, get length() { return END; }, destroy() { stop = null; watcher.disconnect(); clock.destroy(); } };
   };
 })(window);

@@ -43,7 +43,7 @@
       run.freed = Math.max(0, done.length - BOSS_FROM);
       run.stars = run.combo = done.filter(st => st.firstTry).length;
       run.bossSeen = run.items.length > BOSS_FROM;
-      run.items.filter(st => st.tries && !st.firstTry).forEach(st => run.missed.set(st.q.skill.en, st.q.skill));
+      run.items.filter(st => st.tries && !st.firstTry && RR.countsAsMiss(st)).forEach(st => run.missed.set(st.q.skill.en, st.q.skill));
       run.welcome = true;
     } else if (record().now) {
       delete record().now;
@@ -131,11 +131,16 @@
     const wordsOf = (el, lang) => [...el.querySelectorAll('.tx')].filter(e => e.lang === lang || !e.parentNode.querySelector(`.tx[lang=${lang}]`)).map(e => e.innerText.replace(/\n/g, '. '));
     const say = (bits, lang) => RR.speech.say(bits.join('. ').replace(/([.!?])\. /g, '$1 '), lang);
     // Only the first launch at a question counts for the record
-    function firstLaunch(st, right) {
-      st.firstTry = right;
+    // helped: got there after something that does not count as a miss (castle-rules.js, counts). No star, but nothing to practise either
+    function firstLaunch(st, right, helped = false) {
+      st.firstTry = right && !helped;
       if (!right) run.missed.set(st.q.skill.en, st.q.skill);
-      RR.recordFirstLaunch(record(), flight, st.q, right && !st.hint, right && st.hint > 0);
+      const alone = right && !helped && !st.hint;
+      RR.recordFirstLaunch(record(), flight, st.q, alone, right && !alone, !alone && !(right && helped && !st.hint));
     }
+    // no question with the throw dials was counted yet in this lesson, and none before this one in the flight: then she is told what throws and ice stand for
+    const newToDials = q => { const all = questions.filter(z => z.castle && RR.castle.dials(z.castle)).map(z => z.id); return !all.some(id => id !== q.id && (id in record().q || run.items.some(st => st.q.id === id))); };
+    const step = (st, n, right) => RR.recordStep(record(), st.q, n, right && !st.hint);
     function found(st) {
       st.phase = 'done';
       run.rescued.push(alienOf(run.i));
@@ -152,7 +157,7 @@
       keep();
       return showQuestion();
     }
-    const shared = { run, lesson, keep, alienOf, makeBar, firstLaunch, found, nextQuestion, showQuestion, exampleDialog, readingLanguage, wordsOf, say, bossFrom: BOSS_FROM, bossName, bossTrio };
+    const shared = { run, lesson, keep, alienOf, makeBar, firstLaunch, step, newToDials, found, nextQuestion, showQuestion, exampleDialog, readingLanguage, wordsOf, say, bossFrom: BOSS_FROM, bossName, bossTrio };
 
     /* ---------- one question with four moons ---------- */
     function buildQuestion(host, st) {

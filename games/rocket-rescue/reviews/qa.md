@@ -1,5 +1,63 @@
 FAIL
 
+# QA review 8: Unit 3 Lessons 1 and 2 (multiplying, ice castles); closing QA-40 to QA-42
+Reviewer: qa-tester. Date: 2026-12-25 (machine clock). Scope: frozen build, design-castle.md, learning-unit3.md sections 3 to 7, C1 to C14. Earlier reviews are kept below, unchanged.
+Build fingerprint: `bf9e51d24c86dc46a3f9eb2aa82a0983b89ff71666e6bb75f74a8175d3cfdb93` (MATCH before and after testing).
+Inputs (SHA-256): design-castle.md `63c0835c273e704244a4b84495cd89b08b0952a2ce9f35ed0d4a9774b8b66f9d`; learning-unit3.md `04b3f1928a30e63b3abe53453ae53b94bfb8a4338ff4fe0cd8e9ed11a2d28b6f`; build/lessons/4-1-U3.json `57c2b0a71a12300a4f62623aaa99131183da2aa639b79e7b257dc1cd551256f0`; build/content.json `317b1ce4e0461e82afbdf0e8fc1d5df1279a62e4fbc816b7de67f436fbca5653`; build/content.ko.json `b19e74f8ba0d75b0ac1da8c0dd890f0546fb74d4f1c91cd9dbe406f61e346fa8`; dist-preview/rocket-rescue.html `769d3d028f10cf417e07e466ab1745db27f206d9afc9f88a1269daaabf3bcff5`; Dan's file `99a1d03a602bff7ccf4f09c21b8032e120aff3486b6e46c70b379041348cd96e`.
+
+No Blocker or Major finding is open. The FAIL stands only for required coverage that could not be run here (see below). QA-40 to QA-42 are closed.
+
+## Checks
+Headless Chromium only; phones and touch are emulated. castle-play.mjs was not rerun. Expected values come from Dan's file. Most runs used a sped-up clock.
+
+| Check | Result |
+|---|---|
+| Dan's data | Text, choices, answers, explanations and levels of all 200 are equal to his file. All marked answers agree with his `typed_answer` |
+| `castle-data.mjs`: pictures after the answer, all 200, Korean and English | Every written sum true, bars and pieces to scale, limit line in the right place, answer shown |
+| `castle-leak.mjs`: all 200 at 390x844 (Lesson 1 Korean, Lesson 2 English): page text, attributes, live messages before the lever and after one miss; hint and read-aloud on every third or so | Answer and explanation never early (four hits were colour codes). For one-digit answers and answers printed in the question a number search proves nothing; those rest on the look at the code and screens. Marked answer accepted in all 200 |
+| `castle-type.mjs`: leading zeros, seven digits, delete, held digit, held Enter, letters, spaces, comma, Korean composition, text put in at once, digits with focus on Hint, Throw or body, open dialog, Enter on a key of the pad | Pass except QA-43, 44, 48. A dialog takes no digits; the same number again is refused without using a try |
+| Same: three quick taps on a key, on Throw, on Next | Three digits, one throw, one step on |
+| `castle-mid.mjs flight`: whole Lesson 2, Korean, 390x844, misses at 2, 4 and 9, second miss at 2 and 9 | Reload after a miss and on a finished question, the arrow back and in again: same question, number and tip kept. Floors 3, 2, 1. 7 stars, 10 rescues, three skills to practise, written and picked answers listed apart, 4 pairs offered for merging, a waiting skill comes first in the next flight |
+| `castle-size.mjs`: map, unit, nine questions (ask, miss, answer) at 320x568, 390x844 and 844x390 Both, 768x1024, 1280x800 with less motion, 360x640 and 320x568 with 200% text | Nothing cut, no sideways scroll, no script error. Positions: QA-45, 46. 360x640 was run with 200% text only |
+| `castle-mid.mjs preview` | Opened from disk: 11 questions played, no error, no network request; holds all scripts and styles of the build word for word |
+| `castle-mid.mjs old`: one question of each of the 144 lesson skills of Units 1 and 2, 390x844 Korean and 1280x800 English | All open and take Dan's answer |
+
+## Earlier findings
+| ID | State | Evidence |
+|---|---|---|
+| QA-40 | CLOSED | `crystals-signs.mjs`: signs outside 20 to 10 at 320 px, none at 1280x800; those left have a line to their corner (seen in L7-002, L8-069). L7-007 and L7-045 clear |
+| QA-41 | CLOSED | L6-032 with 130° at 1280x800: label whole, beside the foot |
+| QA-42 | CLOSED | 200% text at 320x568: L6-044 "㉠은" and L7-082 "무너졌어요!" stay together. The reworded caption was not looked at |
+
+## New findings
+Owner for all: game-developer. Wording of QA-44 also learning-designer.
+
+| ID | Severity | Steps | Expected | Actual | Fix |
+|---|---|---|---|---|---|
+| QA-43 | Minor | Computer, L1-001, click nothing. Type 4001, press Backspace, then Enter | Backspace deletes, Enter throws, as digits already work | Digits go in, Backspace and Enter do nothing. The same Backspace with focus on Throw or Hint | In the game's key handler send Backspace to `control.erase()`; when focus is on no control, Enter throws |
+| QA-44 | Minor | L1-088 (211 × □0 < 14,810), write 70. L2-094 (22□ × 49), write 229 | A tip for the likely slip: she found it but wrote the whole number | "Try your digit and the next one after it." / "Look at the ones digit of the product." A right idea costs the star and the tip does not say why | For `fit` with x = answer × 10 and `digit` with x = the whole number: "Write only the digit that goes in the box. / □ 안에 들어갈 숫자 하나만 써요." Best: say it in the task line, or do not count that throw |
+| QA-45 | Minor | 320x568 Korean: miss L1-098 (38 of the 50 px of Throw below the edge); miss L2-063, L2-086, L1-088 (19 px); with "welcome back" 4 to 25 px | Throw fully in view when she needs it | After L1-098 only a 12 px strip shows. A swipe reaches it | On this size let the scene shrink to about 80 px while a tip or the welcome line is shown, or scroll to the bottom after a miss |
+| QA-46 | Minor | 844x390, Both: open L1-098, L2-063, L2-086 or L1-088 | Whole question card in view | The question itself is readable; the line "write the answer, press Throw" is hidden under the bar (15 to 20 px), and the welcome card with "Start over" wholly. After a miss the page scrolls and the Korean question is above the edge | On short screens put the key pad in one row of ten, or hide the task line in Both once she has thrown |
+| QA-47 | Minor | L1-001, write 4000, hold Enter. Normal speed: answer after 1.0 s, next question after 1.3 s. Less motion: next question after 0.44 s | A held key never leaves the answer | The explanation is skipped unseen | On Next ignore keydown Enter and Space with `e.repeat`, as merge-room.js does |
+| QA-48 | Polish | Write 123456, put the cursor after the comma, press Backspace | The 3 goes | Nothing, however often: only the comma is removed and set again | When Backspace stands behind a comma, delete the digit before it |
+| QA-49 | Polish | Read-aloud, Korean, after L2-094 to L2-100 | "빈칸은 9예요" | "빈칸는 9예요" | Mend the particle after □ is turned into 빈칸 |
+| QA-50 | Polish | Read-aloud, Korean, after L1-088 to L1-093 | One verb in each sentence | "211 곱하기 70은 14,770은 14,810보다 작아요" | Speak it as "211 곱하기 70은 14,770이고, 14,810보다 작아요" |
+| QA-51 | Polish | 360x640, English, 200% text, answer L1-098 | Alien seen going free | The board "7,360 sheets of colored paper" covers the whole scene | Number only on the board |
+| QA-52 | Polish | L1-001 with 3,900 or 5,000; L2-086 with 182, the wrong result itself | Fitting tips | "Did you add every number you carried?", where nothing is carried; for 182 the general tip about tens and ones | M8 only where a carry happens, else M1; M25 also for x = wrong result |
+
+Judged and left: full-width digits (１２３) are dropped without a word, rare; at 320x568 and 844x390 the page scrolls after the answer, which is fine.
+
+## Untested coverage and limitations
+Release blockers unless tested or accepted by the owner in writing: **Safari/WebKit and Firefox**; **real phones and tablets, also with a real Korean keyboard**; **ten minutes at normal speed**.
+Also untested: a language change while the fruit is in the air (the developer's suite has a language test); a merge done with the new rescues (only offered); 360x640 with normal text; the real system clipboard; screen reader, sounds, slow or missing files, blocked storage, forced colours, turning the phone, a child, a Korean teacher's reading. Of the answer pictures about 15 kinds were looked at by eye; all 200 were measured.
+
+## Next
+Developer: QA-43 to QA-47, then the polish. Accessibility, safety and learning reviews on this fingerprint. Owner: the three blockers above.
+
+---
+
+FAIL
+
 # QA review 7: Unit 2 Lessons 6, 7 and 8 (sums, triangles, quadrilaterals); closing QA-33 to QA-39
 Reviewer: qa-tester. Date: 2026-12-25. Scope: frozen build, design-angles-6-8.md. Earlier reviews are kept below, unchanged.
 Build fingerprint: `cbf9f561b04bae2582968eb29afff739807b9be87d47ea313cac7cb44622dd2f` (MATCH before and after testing).

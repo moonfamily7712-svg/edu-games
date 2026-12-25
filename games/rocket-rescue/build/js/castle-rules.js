@@ -1,8 +1,7 @@
 /* Castle Smash (Unit 3, multiplying and dividing): what a question asks, the answer worked out from its numbers, tips, spoken form, and how
    the ice melts. Pure rules: no drawing, no storage.
    q.castle = { way, kind, ...numbers, unit }
-     way: N she writes the number, B she picks one of the four choices. (Lessons 3 to 6 add A, the throw dials, and A4, throws and then what is left:
-       give them a row in WAYS, their kinds in KINDS, and a control in castle-flight.js.)
+     way: N she writes the number, B she picks one of the four choices, A she sets the number of throws, A4 the throws and then what is left.
      unit: { ko, en } what is counted, shown beside her number
    Kinds, with their numbers:
      tens a, b: a × b with b a whole number of tens        ten a, b: the same when a × (b ÷ 10) is given in the question
@@ -11,7 +10,15 @@
      undo by, was ('+' or '-'), wrong: the first number was changed by `by` with the wrong sign and gave `wrong`
      hole a, to: a × □ = to                                fit a, under: the greatest digit in a × □0 < under
      digit left, by, to: "22□" × by = to                   split a, b, part: a × b = a × part + a × ?
-     estimate a, b                                         same a, b          compare goal ('max' or 'min'), list: [a, b] in the order of the choices */
+     estimate a, b                                         same a, b          compare goal ('max' or 'min'), list: [a, b] in the order of the choices
+   Dividing (a ÷ b = quotient q, remainder r):
+     quot a, b: exact, way A                               rest a, b, ask ('both' or 'rest'), way A4: 'rest' when only the remainder is asked
+     back by, was, wrong: as undo, but then divided, way A4. The first number is hidden until she has it
+       per: what one throw stands for in the story: people, piece, day or bag
+     full a, b: full boxes      bus a, b: buses for all    most b: the greatest remainder       cannot b: which cannot be a remainder (B)
+     number b, q, r, want ('least', 'most' or 'given'): the number that was divided              guess a, b, a2, b2: a2 ÷ b2 as an estimate of a ÷ b
+     check a, b: the equation that checks it (B)           order goal, list: quotients to compare (B)
+   For Lessons 5 and 6: two-digit quotients work already (tens in baskets); hidden castles use `hidden`; cards need a kind of their own. */
 (function (g) {
   'use strict';
   const RR = g.RR = g.RR || {};
@@ -20,31 +27,45 @@
   const commas = n => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
   const numbers = text => (String(text).replace(/(\d),(?=\d{3})/g, '$1').match(/\d+/g) || []).map(Number);
   const MOST = 999999; // the largest number she can write: six digits
-  const WAYS = { N: true, B: true };
+  const WAYS = { N: true, B: true, A: true, A4: true };
   const tens = b => Math.floor(b / 10) * 10, ones = b => b % 10, digitUp = b => Math.floor(b / 10);
   const zeros = n => /0*$/.exec(String(n))[0].length, bare = n => Number(String(n).replace(/0+$/, ''));
   const byZeros = (x, y) => x * 10 === y || x === y * 10;
   const slip = (x, y) => [10, 100, 1000].includes(Math.abs(x - y));
+  // Is any number carried in the written a × b: while multiplying, or when the rows are added?
+  const carries = (a, b) => {
+    const digits = n => String(n).split('').reverse().map(Number);
+    const once = d => { let up = 0; return digits(a).some((v, i, all) => { const n = v * d + up; up = Math.floor(n / 10); return up > 0 && i < all.length - 1; }); };
+    if (digits(b).some(once)) return true;
+    if (b % 10 === 0) return false;
+    const p = digits(a * ones(b)), r = digits(a * tens(b));
+    let up = 0;
+    return r.some((v, i) => { up = v + (p[i] || 0) + up > 9 ? 1 : 0; return up > 0 && i < r.length - 1; });
+  };
+  const carrySlip = (x, y, c) => slip(x, y) && carries(c.a, c.b);
   const factor = v => whole(v, 2, 9999);
+  const over = (a, b) => ({ a, b, q: Math.floor(a / b), r: a % b });
+  const division = c => factor(c.a) && whole(c.b, 2, 99) && c.a >= c.b && over(c.a, c.b).q <= 99;
+  const PER = [undefined, 'people', 'piece', 'day', 'bag'];
 
   /* For each kind: are its numbers sensible, the answer (a number, or the test a choice must pass), the rows of the tip table
      [does it fit her number x, tip], the tip when none fits or two different ones do, and the tip for a hint before any miss */
   const KINDS = {
     tens: {
       ok: c => factor(c.a) && whole(c.b, 10, 90) && c.b % 10 === 0, answer: c => c.a * c.b,
-      rows: [[(x, y) => byZeros(x, y) || x * 100 === y, 1], [(x, y, c) => [c.a, c.a * 10].includes(Math.abs(x - y)), 1], [slip, 8]], other: 1, hint: 1
+      rows: [[(x, y) => byZeros(x, y) || x * 100 === y, 1], [(x, y, c) => [c.a, c.a * 10].includes(Math.abs(x - y)), 1], [carrySlip, 8]], other: 1, hint: 1
     },
     ten: {
       ok: c => KINDS.tens.ok(c), answer: c => c.a * c.b,
-      rows: [[(x, y) => x * 10 === y, 2], [(x, y) => x === y / 10 + 10, 3], [(x, y) => x === y * 10, 4], [(x, y, c) => [c.a, c.a * 10].includes(Math.abs(x - y)), 1], [slip, 8]], other: 1, hint: 2
+      rows: [[(x, y) => x * 10 === y, 2], [(x, y) => x === y / 10 + 10, 3], [(x, y) => x === y * 10, 4], [(x, y, c) => [c.a, c.a * 10].includes(Math.abs(x - y)), 1], [carrySlip, 8]], other: 1, hint: 2
     },
     product: {
       ok: c => factor(c.a) && whole(c.b, 11, 99) && c.b % 10 > 0, answer: c => c.a * c.b,
-      rows: [[(x, y, c) => !c.story && x === c.a * digitUp(c.b) + c.a * ones(c.b), 5], [(x, y, c) => [c.a, c.a * 10].includes(Math.abs(x - y)), 7], [slip, 8]], other: 29, hint: 29
+      rows: [[(x, y, c) => !c.story && x === c.a * digitUp(c.b) + c.a * ones(c.b), 5], [(x, y, c) => [c.a, c.a * 10].includes(Math.abs(x - y)), 7], [carrySlip, 8]], other: 29, hint: 29
     },
     mistake: {
       ok: c => KINDS.product.ok(c), answer: c => c.a * c.b,
-      rows: [[(x, y, c) => x === c.a * digitUp(c.b) + c.a * ones(c.b), 5], [(x, y, c) => x === 10 * (c.a * digitUp(c.b) + c.a * ones(c.b)), 6], [(x, y, c) => [c.a, c.a * 10].includes(Math.abs(x - y)), 7], [slip, 8]], other: 29, hint: 5
+      rows: [[(x, y, c) => x === c.a * digitUp(c.b) + c.a * ones(c.b), 5], [(x, y, c) => x === 10 * (c.a * digitUp(c.b) + c.a * ones(c.b)), 6], [(x, y, c) => [c.a, c.a * 10].includes(Math.abs(x - y)), 7], [carrySlip, 8]], other: 29, hint: 5
     },
     change: {
       ok: c => factor(c.a) && whole(c.b, 2, 99) && whole(c.paid, c.a * c.b + 1, MOST), answer: c => c.paid - c.a * c.b,
@@ -56,16 +77,16 @@
     },
     undo: {
       ok: c => whole(c.by, 2, 99) && ['+', '-'].includes(c.was) && whole(c.wrong, 1, 9999) && C.first(c) > 0, answer: c => C.first(c) * c.by,
-      rows: [[(x, y, c) => x === c.wrong * c.by, 25], [(x, y, c) => x === (c.wrong + (c.was === '+' ? c.by : -c.by)) * c.by, 26], [(x, y, c) => [C.first(c), C.first(c) * 10].includes(Math.abs(x - y)), 7], [slip, 8]], other: 29, hint: 26
+      rows: [[(x, y, c) => x === c.wrong * c.by || x === c.wrong, 25], [(x, y, c) => x === (c.wrong + (c.was === '+' ? c.by : -c.by)) * c.by, 26], [(x, y, c) => [C.first(c), C.first(c) * 10].includes(Math.abs(x - y)), 7], [(x, y, c) => slip(x, y) && carries(C.first(c), c.by), 8]], other: 29, hint: 26
     },
     hole: { ok: c => factor(c.a) && whole(c.to, c.a, MOST) && c.to % c.a === 0, answer: c => c.to / c.a, rows: [[byZeros, 16]], other: 17, hint: 17 },
     fit: {
       ok: c => factor(c.a) && whole(c.under, c.a * 10 + 1, MOST) && KINDS.fit.answer(c) < 9, answer: c => Math.min(9, Math.ceil(c.under / (c.a * 10)) - 1),
-      rows: [], other: 19, hint: 19
+      rows: [[(x, y) => x === y * 10, 30]], other: 19, hint: 19
     },
     digit: {
       ok: c => typeof c.left === 'string' && /^(?=\d*□\d*$)[\d□]{3}$/.test(c.left) && whole(c.by, 2, 99) && whole(c.to, 1, MOST) && fitting(c).length === 1, answer: c => fitting(c)[0],
-      rows: [], other: c => (c.left.endsWith('□') ? 18 : 17), hint: c => (c.left.endsWith('□') ? 18 : 17)
+      rows: [[(x, y, c) => x === Number(c.left.replace('□', y)), 30]], other: c => (c.left.endsWith('□') ? 18 : 17), hint: c => (c.left.endsWith('□') ? 18 : 17)
     },
     split: {
       ok: c => factor(c.a) && whole(c.b, 11, 99) && [tens(c.b), ones(c.b)].includes(c.part), answer: c => c.b - c.part,
@@ -84,8 +105,57 @@
       ok: c => ['max', 'min'].includes(c.goal) && Array.isArray(c.list) && c.list.length === 4 && c.list.every(p => Array.isArray(p) && p.length === 2 && factor(p[0]) && whole(p[1], 2, 99)) && new Set(c.list.map(([a, b]) => a * b)).size === 4,
       answer: c => Math[c.goal](...c.list.map(([a, b]) => a * b)), right: (list, c) => list.length === 2 && list[0] * list[1] === KINDS.compare.answer(c),
       rows: [[([p], y, c) => p === Math[c.goal](...c.list.map(([a]) => a)), 27]], other: 28, hint: 28, seen: list => list
+    },
+    /* ---------- dividing ---------- */
+    quot: { way: 'A', div: true, ok: c => division(c) && c.a % c.b === 0 && PER.includes(c.per), answer: c => c.a / c.b },
+    rest: {
+      way: 'A4', div: true, ok: c => division(c) && c.a % c.b > 0 && ['both', 'rest'].includes(c.ask) && PER.includes(c.per), answer: c => c.a % c.b,
+      right: (list, c) => (c.ask === 'rest' ? list.length === 1 && list[0] === c.a % c.b : pairIs(list, over(c.a, c.b)))
+    },
+    back: {
+      way: 'A4', div: true, hidden: true, ok: c => whole(c.by, 2, 99) && ['+', '-'].includes(c.was) && whole(c.wrong, 1, 9999) && C.first(c) >= c.by && C.first(c) % c.by > 0 && over(C.first(c), c.by).q <= 99,
+      answer: c => C.first(c) % c.by, right: (list, c) => pairIs(list, over(C.first(c), c.by))
+    },
+    full: { div: true, ok: c => division(c) && c.a % c.b > 0, answer: c => over(c.a, c.b).q, rows: [[(x, y, c) => x === c.a % c.b, 'D13'], [(x, y) => x === y + 1, 'D14']], other: 'D17', hint: 'D17' },
+    bus: { div: true, ok: c => division(c) && c.a % c.b > 0, answer: c => over(c.a, c.b).q + 1, rows: [[(x, y) => x === y - 1, 'D15'], [(x, y, c) => x === c.a % c.b, 'D16']], other: 'D17', hint: 'D17' },
+    most: { div: true, ok: c => whole(c.b, 2, 99), answer: c => c.b - 1, rows: [], other: 'D12', hint: 'D12' },
+    cannot: { way: 'B', div: true, ok: c => whole(c.b, 2, 99), answer: c => c.b, right: (list, c) => list.length === 1 && list[0] >= c.b, rows: [], other: 'D12', hint: 'D12', seen: list => list[0] },
+    number: {
+      div: true, ok: c => whole(c.b, 2, 99) && whole(c.q, 1, 99) && ['least', 'most', 'given'].includes(c.want) && whole(c.r, 0, c.b - 1) && c.r === { least: 0, most: c.b - 1, given: c.r }[c.want], answer: c => c.b * c.q + c.r,
+      rows: [[(x, y, c) => c.want === 'most' && x === c.b * (c.q + 1), 'D19'], [(x, y, c) => c.want === 'given' && x === c.b * c.q, 'D21'], [(x, y, c) => c.want === 'given' && x === c.b * c.r + c.q, 'D10']],
+      other: c => ({ least: 'D18', most: 'D20', given: 'D23' })[c.want], hint: c => ({ least: 'D18', most: 'D20', given: 'D23' })[c.want]
+    },
+    guess: { div: true, ok: c => division(c) && factor(c.a2) && whole(c.b2, 2, 99) && c.a2 % c.b2 === 0 && c.a2 >= c.b2, answer: c => c.a2 / c.b2, rows: [[(x, y) => x === y * 10, 'D1']], other: 'D25', hint: 'D25' },
+    check: {
+      way: 'B', div: true, ok: c => division(c) && c.a % c.b > 0, answer: c => c.a, right: (list, c, text) => { const m = over(c.a, c.b); return /^\d+ × \d+ \+ \d+ = [\d,]+$/.test(text.trim()) && list[0] === c.b && list[1] === m.q && list[2] === m.r && list[3] === c.a; },
+      rows: [[(x, y, c, text) => /\d [-\u2212] \d/.test(text), 'D9'], [([, p, s], y, c) => p === c.a % c.b && s === over(c.a, c.b).q, 'D10'], [([, p], y, c) => p === over(c.a, c.b).q + 1, 'D11']], other: 'D10', hint: 'D10', seen: list => list
+    },
+    order: {
+      way: 'B', div: true, ok: c => ['max', 'min'].includes(c.goal) && Array.isArray(c.list) && c.list.length === 4 && c.list.every(p => Array.isArray(p) && p.length === 2 && division({ a: p[0], b: p[1] })) && new Set(c.list.map(([a, b]) => over(a, b).q)).size === 4,
+      answer: c => Math[c.goal](...c.list.map(([a, b]) => over(a, b).q)), right: (list, c) => list.length === 2 && over(...list).q === KINDS.order.answer(c),
+      rows: [[([p], y, c) => p === Math[c.goal](...c.list.map(([a]) => a)), 'D26']], other: 'D27', hint: 'D27', seen: list => list
     }
   };
+  const pairIs = (list, m) => list.length === 2 && list[0] === m.q && list[1] === m.r; // "몫 5, 나머지 37"
+  // n throws as hits: the tens in one basketful, then the ones, up to six one by one, seven to nine by threes
+  function volley(n) {
+    const out = [], left = ones(n), by = left > 6 ? 3 : 1, add = count => out.push({ throws: (out.length ? out[out.length - 1].throws : 0) + count, count });
+    if (n >= 10) add(tens(n));
+    for (let k = left; k > 0; k -= by) add(Math.min(by, k));
+    return out;
+  }
+  /* The dials, learning-unit3.md, section 5: the first rule that fits. null: the hint before any miss */
+  function throwTip(c, x) {
+    const { q, r, b } = C.math(c), none = x === null || x === undefined;
+    if (C.hidden(c)) return none || x === Math.floor((c.was === '+' ? c.wrong + c.by : c.wrong - c.by) / b) ? 26 : 'D24'; // r is the same either way
+    return none || x === q * 10 ? 'D1' : x * 10 === q ? 'D2' : x < q ? 'D3' : 'D4';
+  }
+  // what is left: when two mistakes give the same number, nobody knows which it was
+  function restTip({ q, r, b }, x) {
+    if (x === null || x === undefined) return 'D8';
+    if (x === q) return q < b && x !== b - r ? 'D5' : 'D8';
+    return x >= b ? 'D6' : x === b - r ? 'D7' : 'D8';
+  }
   // the digits that make "22□ × 49 = 11221" true
   const fitting = c => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(d => Number(c.left.replace('□', d)) * c.by === c.to);
   const known = c => !!c && typeof c === 'object' && !Array.isArray(c) && Object.prototype.hasOwnProperty.call(KINDS, c.kind) ? KINDS[c.kind] : null;
@@ -98,36 +168,47 @@
     near: c => [nearest(c.a, 100), nearest(c.b, 10)],
     answer: c => KINDS[c.kind].answer(c),
     typed: c => c.way === 'N',
+    picked: c => c.way === 'B',
+    dials: c => c.way === 'A' || c.way === 'A4',
+    divides: c => !!KINDS[c.kind].div,
+    hidden: c => !!KINDS[c.kind].hidden, // she has to find the castle's number first: it is "?" until then
+    /* The dials: a blocks, b go with each throw, q throws, r left. goals: what has to be set, step by step */
+    math: c => (c.kind === 'back' ? over(C.first(c), c.by) : over(c.a, c.b)),
+    goals: c => { const m = C.math(c); return c.way === 'A4' ? [m.q, m.r] : [m.q]; },
+    onlyRest: c => c.way === 'A4' && c.ask === 'rest',
+    /* Is this a miss for the record? misses: wrong numbers of throws, rests: wrong remainders. Where only the remainder is asked, one corrected quotient is help, not a miss */
+    counts: (c, misses, rests) => rests > 0 || misses > (C.onlyRest(c) ? 1 : 0),
     /* What is wrong with a question for the castle, or null. The answer is worked out from the numbers and must be the marked choice, and only that one */
     problem(q) {
       const c = q.castle, kind = known(c);
       if (!kind || !WAYS[c.way] || (c.unit !== undefined && !pair(c.unit))) return 'shape';
-      if ((c.way === 'B') !== !!kind.right && c.kind !== 'split') return 'way';
+      if (kind.div ? c.way !== (kind.way || 'N') : !['N', 'B'].includes(c.way) || ((c.way === 'B') !== !!kind.right && c.kind !== 'split')) return 'way';
       if (!kind.ok(c)) return 'numbers';
-      const right = text => (c.way === 'B' ? kind.right(numbers(text), c) : numbers(text).length === 1 && numbers(text)[0] === kind.answer(c));
+      const right = text => (kind.right && c.way !== 'N' ? kind.right(numbers(text), c, text) : numbers(text).length === 1 && numbers(text)[0] === kind.answer(c));
       for (const lang of ['ko', 'en']) if (q.choices[lang].some((text, i) => right(text) !== (i === q.answer))) return 'answer';
       return null;
     },
     /* The tip for her first miss (learning-unit3.md, section 5): given is her number, or the words of the choice she picked. Nothing given: the tip of the hint button.
        The first row that fits; when two rows with different tips fit, nobody knows which mistake it was, so the general tip of the skill is used */
-    tip(c, given) {
-      const kind = KINDS[c.kind];
-      if (given === null || given === undefined) return 'castleM' + pick(kind.hint, c);
+    tip(c, given, step = 1) {
+      const kind = KINDS[c.kind], name = id => 'castle' + (typeof id === 'number' ? 'M' + id : id), none = given === null || given === undefined;
+      if (C.dials(c)) return name(step === 2 ? restTip(C.math(c), given) : throwTip(c, given));
+      if (none) return name(pick(kind.hint, c));
       const x = typeof given === 'number' ? given : kind.seen(numbers(given)), y = kind.answer(c);
-      const fits = new Set(kind.rows.filter(([test]) => test(x, y, c)).map(row => row[1]));
-      return 'castleM' + (fits.size === 1 ? [...fits][0] : pick(kind.other, c));
+      const fits = new Set(kind.rows.filter(([test]) => test(x, y, c, given)).map(row => row[1]));
+      return name(fits.size === 1 ? [...fits][0] : pick(kind.other, c));
     },
 
     /* How the ice melts. Only a plain product is counted: the tens in one basketful, then the ones, up to six one by one, seven to nine by threes.
        Everywhere else the castle melts in one throw, because its blocks would stand for nothing in the question.
        Each hit: { throws, count: throws at once, sum: blocks melted so far, part: 0 to 1 of the castle }. At most seven hits, a third of a second or more apart */
     hits(c) {
+      if (C.dials(c)) {
+        const { a, b, q } = C.math(c);
+        return volley(q).map(hit => ({ ...hit, sum: c.kind === 'quot' ? hit.throws * b : null, part: hit.throws * b / a }));
+      }
       if (!['tens', 'ten', 'product', 'mistake'].includes(c.kind)) return [{ throws: 1, count: 1, sum: null, part: 1 }];
-      const out = [], add = count => { const throws = (out.length ? out[out.length - 1].throws : 0) + count; out.push({ throws, count, sum: throws * c.a, part: throws / c.b }); };
-      add(tens(c.b));
-      const left = ones(c.b), by = left > 6 ? 3 : 1;
-      for (let n = left; n > 0; n -= by) add(Math.min(by, n));
-      return out;
+      return volley(c.b).map(hit => ({ ...hit, sum: hit.throws * c.a, part: hit.throws / c.b }));
     },
 
     /* Signs as words, before the rest of the game's spoken form (C12). Works on the owner's text too */
@@ -135,6 +216,8 @@
       const ko = lang === 'ko', blank = ko ? '빈칸' : 'blank';
       let s = String(text).replace(/(\d) ?… ?(\d)/g, ko ? '$1, 나머지 $2' : '$1, remainder $2').replace(/ \/ /g, ', ').replace(/ [-\u2212] /g, ko ? ' 빼기 ' : ' minus ');
       s = s.replace(/^(.*\S) ([<>]) (\S+)$/gm, (all, a, sign, b) => (ko ? RR.josa(`${a}[은/는] ${b}보다 ${sign === '<' ? '작다' : '크다'}`) : `${a} is ${sign === '<' ? 'less' : 'greater'} than ${b}`));
+      // "211 × 70 = 14,770은 14,810보다 작아요" has two verbs; the ending after a box follows the word 빈칸
+      if (ko) s = s.replace(/(\d+ × \d+) = ([\d,]*\d)[은는] (?=[\d,]*\d보다)/g, (all, sum, y) => RR.josa(`${sum}[은/는] ${y}[이고/고], `)).replace(/□(는|가|를|와|로|예요)(?=[\s.,?]|$)/g, (all, end) => '□' + { 는: '은', 가: '이', 를: '을', 와: '과', 로: '으로', 예요: '이에요' }[end]);
       return s.replace(/(\d)□/g, `$1, ${blank}`).replace(/□0(?!\d)/g, ko ? '빈칸, 영' : 'blank, then zero').replace(/□(?=\d)/g, `${blank}, `).replace(/□(?=\S)/g, blank).replace(/□/g, blank);
     }
   };
@@ -159,6 +242,19 @@
       case 'split': return each('castleSaySplit', { a: c.a, b: c.b, ten: tens(c.b), one: ones(c.b) });
       case 'estimate': { const [p, r] = C.near(c); return each(c.b === r ? 'castleSayNearOne' : 'castleSayNear', { a: c.a, b: c.b, p, r, y: n(y), exact: n(c.a * c.b) }); }
       case 'same': { const [a, b] = numbers(q.choices.ko[q.answer]), z = zeros(c.a) + zeros(c.b); return each('castleSaySame', { a: c.a, b: c.b, a2: a, b2: b, s: `${bare(c.a)} × ${bare(c.b)} = ${bare(c.a) * bare(c.b)}`, s2: `${bare(a)} × ${bare(b)} = ${bare(a) * bare(b)}`, z, y: n(y) }); }
+      case 'quot': { const { a, b, q } = C.math(c); return each('castleSayExact', { a: n(a), b, q }); }
+      case 'rest': { const { a, b, q, r } = C.math(c); return each('castleSayRest', { a: n(a), b, q, p: n(b * q), r }); }
+      case 'back': { const { a, b, q, r } = C.math(c); return both(each(c.was === '+' ? 'castleSayBackAdd' : 'castleSayBackTake', { wrong: c.wrong, by: c.by, first: a }), each('castleSayRest', { a: n(a), b, q, p: n(b * q), r })); }
+      case 'full': case 'bus': { const { a, b, q, r } = C.math(c); return each(c.kind === 'full' ? 'castleSayFull' : 'castleSayBus', { a: n(a), b, q, p: n(b * q), r, y }); }
+      case 'most': return each('castleSayMostRest', { b: c.b, y });
+      case 'cannot': return each('castleSayCannot', { b: c.b, x: numbers(q.choices.ko[q.answer])[0] });
+      case 'number': return each({ least: 'castleSayLeastNumber', most: 'castleSayMostNumber', given: 'castleSayNumber' }[c.want], { b: c.b, q: c.q, r: c.r, p: n(c.b * c.q), y: n(y) });
+      case 'guess': { const m = over(c.a, c.b); return each(m.r ? 'castleSayGuessRest' : 'castleSayGuess', { a: c.a, b: c.b, a2: c.a2, b2: c.b2, y, q: m.q, r: m.r }); }
+      case 'check': { const m = C.math(c); return each('castleSayCheck', { a: n(c.a), b: c.b, q: m.q, p: n(c.b * m.q), r: m.r }); }
+      case 'order': {
+        const all = c.list.map(([a, b]) => over(a, b)).sort((i, k) => (c.goal === 'max' ? k.q - i.q : i.q - k.q)), text = all.map(m => `${m.a} ÷ ${m.b} = ${m.q}${m.r ? ` … ${m.r}` : ''}`).join(', ');
+        return each(c.goal === 'max' ? 'castleSayMost' : 'castleSayLeast', { list: text });
+      }
       default: { const list = c.list.map(([a, b]) => `${a} × ${b} = ${n(a * b)}`), size = i => c.list[i][0] * c.list[i][1]; return each(c.goal === 'max' ? 'castleSayMost' : 'castleSayLeast', { list: [0, 1, 2, 3].sort((i, k) => (c.goal === 'max' ? size(k) - size(i) : size(i) - size(k))).map(i => list[i]).join(', ') }); }
     }
   };

@@ -81,6 +81,102 @@ svg.cs-castle { pointer-events: none; }
 .cs-key[aria-disabled=true] { opacity: .75; }
 .cs-throw .ic { width: 1.9rem; height: 1.9rem; }
 
+/* ---------- the throw dials ---------- */
+.cs-control.throws { display: contents; }
+.cs-control.throws[hidden], .cs-dials[hidden], .cs-pad[hidden] { display: none; }
+.t-castle.throws .foot { display: grid; grid-template: "tip tip tip" auto "dials strip strip" minmax(0, 1fr) "dials hint lever" auto / auto auto minmax(0, 1fr); gap: 6px 8px; align-items: stretch; }
+.t-castle.throws .foot:has(.cs-pad:not([hidden])) { grid-template: "tip tip tip" auto "strip strip strip" auto "pad pad pad" auto "hint lever lever" auto / auto auto minmax(0, 1fr); }
+.t-castle.throws[data-phase=done] .foot { display: flex; align-items: flex-end; }
+.t-castle.throws .foot .lever-tip { grid-area: tip; }
+.t-castle.throws .foot .hint-btn { grid-area: hint; }
+.t-castle.throws .foot .lever { grid-area: lever; min-width: 0; width: 100%; padding-inline: .4rem; }
+.t-castle.throws .cs-pad { grid-area: pad; }
+.cs-dials { grid-area: dials; display: flex; gap: 8px; padding: 0; }
+.cs-dial-col { display: grid; grid-template-rows: 48px minmax(54px, 1fr) 48px; gap: 4px; width: 70px; }
+.cs-turn { display: grid; place-items: center; min-height: 48px; padding: 0; border: 2.5px solid var(--ink); border-radius: 14px; background: var(--plate); color: var(--ink); box-shadow: 0 3px 0 var(--ink); touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.cs-turn .ic { width: 1.6rem; height: 1.6rem; max-width: 34px; max-height: 34px; pointer-events: none; }
+.cs-turn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.cs-turn[aria-disabled=true] { opacity: .55; box-shadow: none; }
+.cs-dial { display: grid; align-content: center; justify-items: center; border: 3px solid var(--ink); border-radius: 14px; background: #fff; color: var(--ink); line-height: 1; cursor: ns-resize; }
+.cs-dial small { line-height: 1.1; font-size: min(.76rem, 19px); font-weight: 700; color: var(--muted); white-space: nowrap; letter-spacing: -.02em; }
+.cs-dial b { min-height: 1em; font-size: min(1.7rem, 40px); font-weight: 900; font-variant-numeric: tabular-nums; }
+.cs-dial.set { background: #FFF3D0; }
+.cs-dial:focus-visible { outline: 3px solid var(--mustard); outline-offset: 0; box-shadow: 0 0 0 6px var(--ink); position: relative; z-index: 1; }
+.cs-strip { grid-area: strip; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: space-between; gap: 2px 6px; min-width: 0; color: var(--paper); }
+.cs-tries { flex: 1 0 100%; font-size: .92rem; font-weight: 700; line-height: 1.15; word-break: keep-all; }
+.cs-total { font-size: 1.7rem; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cs-total.none { opacity: .75; }
+.cs-type { min-width: 48px; min-height: 48px; padding: .1rem .55rem; border: 2.5px solid var(--ink); border-radius: 14px; background: #F4DDB4; color: var(--ink); font-size: .95rem; font-weight: 800; line-height: 1.1; }
+[data-motion=full] :is(.cs-dials, .cs-strip).shake { animation: sa-shake .4s; }
+.cs-dial, .cs-turn, .cs-type { scroll-margin: 120px 0 200px; }
+@media (max-width: 359px) { [data-layout=narrow] .t-castle.throws .lever .ic { display: none; } .cs-dial-col { width: 62px; } .cs-dials { gap: 8px; } }
+.cs-stage.low:has(.cs-card-slot:not([hidden])) .cs-plate { display: none; }
+[data-layout=narrow] .t-castle.dividing[data-phase=done] { grid-template-rows: auto minmax(170px, 210px) 1fr auto; }
+[data-big=yes] .cs-stage:has(.cs-card-slot:not([hidden])) .cs-board { display: none; }
+[data-big=yes] .cs-world > .cs-card-slot.look { width: 64%; }
+.cs-fig.most .cs-track u, .cs-fig.cannot .cs-track u { top: 0; }
+/* which of the two steps, and what one throw stands for */
+.cs-do { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 10px; }
+.cs-do[hidden], .cs-per[hidden] { display: none; }
+[data-layout*=wide] .cs-do { justify-content: flex-start; }
+.cs-marks { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.cs-marks li { display: inline-flex; align-items: center; gap: .22rem; padding: .08rem .5rem .08rem .16rem; border: 2px dashed var(--edge); border-radius: 99px; color: var(--muted); font-size: .92rem; font-weight: 700; white-space: nowrap; }
+.cs-marks i { display: grid; place-items: center; width: 1.35em; height: 1.35em; border-radius: 50%; background: var(--deep); color: var(--paper); font-style: normal; font-size: .85em; font-weight: 900; }
+.cs-marks li.now { border: 2px solid var(--ink); background: #FFE9B0; color: var(--ink); font-weight: 900; }
+.cs-marks li.ready { border: 2px solid var(--hit-ink); background: #EAF6D2; color: var(--ink); font-weight: 900; }
+.cs-marks li .ic { width: 1.05em; height: 1.05em; color: var(--hit-ink); }
+.cs-per { justify-self: center; font-weight: 800; font-size: 1rem; line-height: 1.25; color: var(--ink); word-break: keep-all; }
+.cs-intro { display: flex; align-items: center; gap: .4rem; font-weight: 700; line-height: 1.25; word-break: keep-all; }
+.cs-intro .ic { flex: none; width: 1.3rem; height: 1.3rem; }
+.half .lr-lead .ic { width: 1.3rem; height: 1.3rem; color: var(--hit-ink); }
+/* numbers in the scene */
+.cs-world > .cs-plate { z-index: 3; padding: .12rem .5rem; border: 2.5px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); font-size: 1rem; font-weight: 900; line-height: 1.15; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cs-plate.castle::before { content: ""; display: inline-block; width: .72em; height: .72em; margin-right: .32em; border: 2px solid #1F5478; border-radius: 4px; background: #BFE6F8; vertical-align: -.04em; }
+.cs-plate.cloudy::before { display: none; }
+@media (max-width: 599px) and (min-height: 700px) { .cs-world > .cs-plate { font-size: 1.12rem; } }
+.cs-world > .cs-plate.throw { background: #FFE9B0; }
+.cs-plate.cloudy { min-width: 2.2rem; border-radius: 99px; text-align: center; }
+.cs-world > .cs-clouds { z-index: 2; }
+.cs-clouds .art { position: absolute; width: 52%; }
+.cs-clouds .art:nth-child(1) { left: -3%; top: 12%; }
+.cs-clouds .art:nth-child(2) { left: 50%; top: 14%; }
+.cs-clouds .art:nth-child(3) { left: 22%; top: 42%; width: 58%; }
+.cs-castle.rest { filter: none; }
+.cs-world > .cs-card-slot { z-index: 7; top: 6px; right: 6px; left: 6px; max-width: 560px; margin-left: auto; }
+.cs-world > .cs-card-slot.look { left: auto; width: min(52%, 330px); }
+.cs-world > .cs-card-slot[hidden] { display: none; }
+.cs-compare, .cs-card-slot .cs-closer { padding: .35rem .6rem .4rem; border: 3px solid var(--ink); border-radius: 14px; background: #fff; color: var(--ink); line-height: 1.15; font-variant-numeric: tabular-nums; text-align: left; }
+.cs-compare { display: grid; gap: 3px; }
+.cs-compare .cs-row-text b, .cs-card-slot .cs-row-text b { margin-left: 0; }
+.cs-compare .cs-row-text, .cs-under { font-size: .95rem; gap: 0 .35rem; }
+.cs-compare .cs-track, .cs-card-slot .cs-closer .cs-track { height: 16px; }
+.cs-track.bare { background: none; }
+.cs-track.bare i:first-child:last-of-type { border-radius: 5px; }
+.cs-under { display: flex; flex-wrap: wrap; justify-content: space-between; font-weight: 700; }
+.cs-under.end { justify-content: flex-end; }
+.cs-under b { font-weight: 900; }
+.cs-world i.ten, .cs-pic i.ten { background: repeating-linear-gradient(90deg, #6CBBE2 0 9px, #A9DBF3 9px 12px); }
+.cs-world i.one { background: radial-gradient(circle, #B5611C 1.6px, transparent 2px) 0 0 / 9px 9px #FFD37A; }
+.cs-world i.ice { background: #BFE6F8; }
+.cs-world i.gone { background: #fff; border-style: dashed; }
+.cs-world i.bad { background: repeating-linear-gradient(45deg, #F3C2B4 0 6px, #fff 6px 11px); border-style: dashed; border-color: #8C2F20; }
+.cs-track i.rest { min-width: 4px; background: repeating-linear-gradient(0deg, #1F6E9C 0 3px, #D9F1FC 3px 7px); border-style: dashed; }
+.cs-closer { display: grid; gap: .25rem; }
+.cs-closer > small { font-weight: 800; color: var(--muted); }
+.cs-pic .cs-closer { padding: .4rem .5rem; border: 2px dashed var(--edge); border-radius: 10px; }
+.cs-card-slot .cs-closer .cs-bars { gap: .2rem; }
+.cs-card-slot .cs-closer .cs-row-text { font-size: .9rem; }
+.cs-track.cuts i { min-width: 0; }
+.cs-track.cuts i.rest { min-width: 4px; }
+.cs-track i.gap { background: none; border-style: dashed; border-color: #8C2F20; }
+.cs-part i.rest { background: repeating-linear-gradient(0deg, #1F6E9C 0 3px, #D9F1FC 3px 7px); border-style: dashed; }
+[data-motion=full] .cs-pic .cuts i.one { animation: aa-in .25s backwards; animation-delay: calc(.1s + var(--i, 0) * .09s); }
+.cs-guess { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .6rem; padding: .3rem .6rem; border: 2px dashed var(--edge); border-radius: 10px; font-weight: 700; }
+.cs-guess span { margin-left: auto; font-size: 1.15rem; font-weight: 900; }
+.cs-guess.main { border: 2.5px solid var(--hit-ink); background: #EAF6D2; }
+.cs-guess small { color: var(--muted); font-size: .95rem; }
+[data-big=yes] .cs-board-unit { display: none; }
+
 /* ---------- four answers ---------- */
 .cs-cards { container: cs-cards / inline-size; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .cs-card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 10px; border: 3px solid #2F6A8E; border-radius: 16px; background: linear-gradient(#fff, #DDF2FC); color: var(--ink); font-size: 1.3rem; font-weight: 800; line-height: 1.15; text-align: center; }
@@ -131,9 +227,24 @@ svg.cs-castle { pointer-events: none; }
   [data-layout=narrow] .cs-card { min-height: 72px; font-size: 1.6rem; }
   [data-layout=narrow] .cs-board b { font-size: 2rem; }
   [data-layout=narrow] .t-castle[data-phase=done] { grid-template-rows: auto minmax(240px, 34vh) auto auto; }
+  [data-layout=narrow] .t-castle.dividing[data-phase=done] { grid-template-rows: auto minmax(240px, 34vh) 1fr auto; }
 }
 
-@media (max-width: 599px) and (max-height: 600px) { [data-layout=narrow] .t-castle:not([data-phase=done]) { grid-template-rows: auto auto minmax(118px, 1fr) auto; } }
+@media (max-width: 599px) and (max-height: 600px) {
+  [data-layout=narrow] .t-castle:not([data-phase=done]) { grid-template-rows: auto auto minmax(118px, 1fr) auto; }
+  [data-layout=narrow] .t-castle[data-tight=yes]:not(.throws) { grid-template-rows: auto auto minmax(80px, 1fr) auto; }
+}
+@media (max-width: 599px) and (max-height: 700px) {
+  .cs-marks li, .cs-per { font-size: .88rem; }
+  .cs-compare .cs-row-text, .cs-under, .cs-card-slot .cs-closer .cs-row-text { font-size: .86rem; }
+  .cs-compare .cs-track, .cs-card-slot .cs-closer .cs-track { height: 13px; }
+  .cs-world > .cs-plate { font-size: .92rem; }
+}
+@media (min-width: 600px) {
+  [data-layout=narrow] .cs-dial-col { width: 110px; grid-template-rows: 60px minmax(60px, 1fr) 60px; }
+  [data-layout=narrow] .cs-total { font-size: 2.4rem; }
+  [data-layout=narrow] .cs-world > .cs-plate { font-size: 1.3rem; }
+}
 
 /* ---------- side by side: question and buttons on the left, the castle on the right ---------- */
 [data-layout*=wide] .t-castle { max-width: 1320px; grid-template: "q stage" auto "report stage" minmax(0, 1fr) "foot stage" var(--foot, 130px) / minmax(320px, .7fr) minmax(0, 1.3fr); align-content: stretch; }
@@ -161,7 +272,50 @@ svg.cs-castle { pointer-events: none; }
 [data-short=yes] .t-castle :is(.lever, .hint-btn, .next) { min-height: 48px; }
 [data-short=yes] .cs-card { min-height: 48px; padding: 3px 8px; font-size: 1.15rem; }
 
+[data-layout*=wide][data-short=no] .t-castle.throws .lever { font-size: 1.25rem; gap: .35rem; }
+[data-layout*=wide][data-short=no] .cs-dial-col { width: 84px; grid-template-rows: 58px minmax(66px, 1fr) 58px; gap: 5px; }
+[data-layout*=wide][data-short=no] .cs-dial small { line-height: 1.1; font-size: .95rem; }
+[data-layout*=wide][data-short=no] .cs-dial b { font-size: 2.3rem; }
+[data-layout*=wide][data-short=no] .cs-total { font-size: 2.3rem; }
+[data-layout*=wide][data-short=no] .cs-tries { font-size: 1.05rem; }
+[data-layout*=wide][data-short=no] .cs-type { font-size: 1.05rem; }
+[data-layout*=wide][data-short=no] .cs-world > .cs-plate { font-size: 1.6rem; border-width: 3px; }
+[data-layout*=wide][data-short=no] :is(.cs-compare, .cs-card-slot .cs-closer) { padding: .6rem .9rem .8rem; gap: 5px; }
+[data-layout*=wide][data-short=no] :is(.cs-compare .cs-row-text, .cs-under, .cs-card-slot .cs-closer .cs-row-text) { font-size: 1.15rem; }
+[data-layout*=wide][data-short=no] :is(.cs-compare .cs-track, .cs-card-slot .cs-closer .cs-track) { height: 26px; }
+[data-layout*=wide][data-short=no] .cs-world > .cs-card-slot { top: 16px; right: 16px; left: 16px; }
+[data-layout*=wide][data-short=no] .cs-world > .cs-card-slot.look { left: auto; }
+/* held sideways: the answer box, the hint and the throw share one row, so that the whole question stays in view (QA-46) */
+[data-short=yes][data-layout*=wide][data-big=no] .t-castle.write .foot { display: grid; grid-template: "tip tip tip" auto "box hint lever" auto "pad pad pad" auto / minmax(0, 1fr) auto auto; }
+[data-short=yes][data-layout*=wide][data-big=no] .t-castle.write[data-phase=done] .foot { display: flex; }
+[data-short=yes][data-layout*=wide][data-big=no] .t-castle.write .cs-control:not([hidden]) { display: contents; }
+[data-short=yes][data-layout*=wide][data-big=no] .t-castle.write .lever-tip { grid-area: tip; }
+[data-short=yes][data-layout*=wide][data-big=no] .t-castle.write .cs-answer { grid-area: box; margin: 0; grid-template-columns: 0 minmax(0, auto) minmax(0, 1fr); padding-left: .3rem; }
+[data-short=yes][data-layout*=wide][data-big=no] .t-castle.write .cs-input { width: 100%; max-width: 5.1em; font-size: 1.5rem; }
+[data-short=yes][data-layout*=wide][data-big=no] .t-castle.write .cs-pad { grid-area: pad; }
+[data-short=yes][data-layout*=wide][data-big=no] .t-castle.write .hint-btn { grid-area: hint; }
+[data-short=yes][data-layout*=wide][data-big=no] .t-castle.write .lever { grid-area: lever; min-width: 0; padding-inline: .6rem; }
+[data-short=yes][data-layout*=wide][data-lang=both] .t-castle[data-tight=yes] .cs-task { display: none; }
+[data-short=yes][data-layout*=wide][data-big=no] .t-castle .report { padding: .25rem .6rem; gap: .2rem; }
+[data-short=yes][data-layout*=wide][data-big=no] .t-castle:not([data-phase=done]) :is(.lr-tip, .lr-lead, .lr-resume, .cs-intro) { font-size: .92rem; line-height: 1.2; padding-block: .15rem; }
+[data-short=yes][data-layout*=wide][data-big=no][data-lang=both] .t-castle .lq .tx.en .ln { font-size: .84rem; line-height: 1.15; }
+[data-short=yes][data-layout*=wide] .cs-tries { font-size: .85rem; }
+[data-short=yes][data-layout*=wide] .cs-do { gap: 0 8px; }
+
 /* ---------- large text: the scene gives way first ---------- */
+[data-big=yes] .t-castle.throws .foot { grid-template: "tip tip" auto "dials dials" auto "strip strip" auto "hint lever" auto / auto minmax(0, 1fr); }
+[data-big=yes] .t-castle.throws .foot:has(.cs-pad:not([hidden])) { grid-template: "tip tip" auto "strip strip" auto "pad pad" auto "hint lever" auto / auto minmax(0, 1fr); }
+[data-big=yes] .cs-dials { justify-content: center; }
+[data-big=yes] .cs-dial-col { flex: 0 1 130px; width: auto; }
+[data-big=yes] .cs-dial small { white-space: normal; text-align: center; }
+[data-big=yes] .cs-world > .cs-plate, [data-big=yes] :is(.cs-compare .cs-row-text, .cs-under, .cs-card-slot .cs-closer .cs-row-text) { font-size: 17px !important; }
+[data-big=yes] .cs-card-slot .cs-closer > small { font-size: 15px; }
+:is([data-layout=narrow], [data-short=yes])[data-big=yes] .cs-card-slot .cs-closer > small { display: none; }
+:is([data-layout=narrow], [data-short=yes])[data-big=yes] .cs-card-slot > * { padding: 3px 9px 5px; gap: 1px; line-height: 1; }
+:is([data-layout=narrow], [data-short=yes])[data-big=yes] .cs-card-slot .cs-row-text b { font-size: 1.15em; }
+:is([data-layout=narrow], [data-short=yes])[data-big=yes] .cs-card-slot .cs-track { height: 12px; }
+[data-big=yes] .cs-marks { flex-wrap: wrap; justify-content: center; }
+[data-big=yes] .cs-total { font-size: 1.4rem !important; }
 [data-big=yes] .cs-input { width: 4.4em; font-size: 1.35rem !important; }
 [data-big=yes] .cs-unit { font-size: .9rem; }
 [data-big=yes] .cs-board b { font-size: 1.1rem !important; }

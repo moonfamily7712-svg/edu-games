@@ -12,7 +12,7 @@ import { castleFor, isCastle } from './castle-scenes.mjs';
 import { anglesFor, doorFor, drawingFor, describeAngles, describeClock, strongerFans } from './angle-scenes.mjs';
 
 // Units that are being built lesson by lesson: the lesson numbers whose questions are in the game
-const READY = { '4-1-U2': [1, 2, 3, 4, 5, 6, 7, 8], '4-1-U3': [1, 2] };
+const READY = { '4-1-U2': [1, 2, 3, 4, 5, 6, 7, 8], '4-1-U3': [1, 2, 3, 4] };
 
 // Written for the adult panel, not taken from the lesson plan. ask: the question to ask after playing, where the words in the plan
 // only make sense in front of a picture. paper: something to do away from the screen. opening: the skill of the very first question.
@@ -69,7 +69,19 @@ const EXTRAS = {
       en: 'Let your child write 214 × 32 in columns on paper. The game only takes the answer, so look at the two rows together: the ones, then the tens.'
     }
   },
-  '4-1-U3-L3': { boss: 'hugsby' },
+  '4-1-U3-L3': {
+    paper: {
+      ko: '종이에 265 ÷ 40을 세로로 쓰게 해 주세요. 게임은 몫과 나머지만 받으니, 곱한 수를 어디에 쓰고 어떻게 빼는지 함께 살펴봐 주세요.',
+      en: 'Let your child write 265 ÷ 40 as a long division on paper. The game only takes the quotient and the remainder, so look together at where the product goes and how it is taken away.'
+    },
+    boss: 'hugsby'
+  },
+  '4-1-U3-L4': {
+    paper: {
+      ko: '종이에 258 ÷ 43을 세로로 쓰게 해 주세요. 처음 어림한 몫을 연필로 쓰고, 맞지 않으면 지우고 고치는 과정을 함께 봐 주세요.',
+      en: 'Let your child write 258 ÷ 43 as a long division on paper. Look at how the first guess for the quotient is written in pencil, tested, and changed if it does not fit.'
+    }
+  },
   '4-1-U3-L5': { boss: 'hugsby' }
 };
 
@@ -217,7 +229,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const crystals = file.questions.filter(q => q.crystal).length;
   if (crystals) console.log(`triangles and quadrilaterals: ${crystals}, measured and checked against the marked answer`);
   const castles = file.questions.filter(q => q.castle);
-  if (castles.length) console.log(`ice castles: ${castles.length}, every answer worked out again: ${castles.filter(q => q.castle.way === 'N').length} with a number, ${castles.filter(q => q.castle.way === 'B').length} with four choices`);
+  if (castles.length) console.log(`ice castles: ${castles.length}, every answer worked out again: ${castles.filter(q => q.castle.way === 'N').length} with a number, ${castles.filter(q => q.castle.way === 'A').length} with throws, ${castles.filter(q => q.castle.way === 'A4').length} with throws and what is left, ${castles.filter(q => q.castle.way === 'B').length} with four choices`);
   const doors = file.questions.filter(q => q.door).length;
   if (doors) console.log(`space doors: ${doors}, each opens to the marked answer`);
   if (unknown.length) console.log(`New skills with only a general nudge and no reveal: ${unknown.join('; ')}`);
