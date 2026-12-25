@@ -1,0 +1,32 @@
+{
+  "game": "rocket-rescue",
+  "method": "SHA-256 of lines \"<file sha256>  <path>\\n\" sorted by path; this manifest is excluded",
+  "fingerprint": "98281025cf7b4af4782d4c1bc5387e59d4f74dfb7a971a099393bc73bbf5da9b",
+  "files": {
+    "content.json": "cb303fcee0a21e624dc7ac2d29a6dfeaf3e67f298bbebaaa135ebed5d0602e0b",
+    "css/style.css": "05ca65d3bffb6070a4a88de093cfb433eb71ead207b390bde17c4bf390d633ff",
+    "index.html": "77ddbe1297247d6eab638772cdd090cdc327e12eafa4bbc291f2880f378a4259",
+    "js/anim.js": "e86526956ecc2f4d9309c4f1eaa957da2e6055afe3fa1a15233fa921f5e1b367",
+    "js/base.js": "022bc55a825e026a4135ca29e503cc14c5c5a69f97fc5d7287f722dda4b0eb16",
+    "js/boss.js": "bdd33fd57b9da3da7cca2b983a49b8dc91fcce2cf1a03d6da9c7fc78be90ef1a",
+    "js/core.js": "87a830667fe649cc67f4622370b9c4f495dcea2cfc129612141d5506d535627b",
+    "js/engine.js": "ebb594fce2b22c28539d14c1172418d5c0f5fc42c78fd7c329f40c1a52088293",
+    "js/puzzles/fuel-sum.js": "eb9d6d965b96ab4ef2dc212afe063fe5b31e242eb6571f6e41b77ec6c5b70d9f",
+    "js/puzzles/line-path.js": "8a2de7b51e41bf3eee27ec5f9a0ab02f95103db4cf38557844db38390a1e2723",
+    "js/strings.js": "464ab73d87f7b0ec298d6cd7a8b5428b672a75a4b7e975268ad57015803a2c75",
+    "js/validator.js": "73f7d37baf5db0cee7b8d2eb1411dac9aa29ec4b202f0df2c23fff6d18595c72",
+    "sprites.svg": "fa82e49294626db9ad2c90859c262ff7f623b6cb9aa7b85d4ec7b80e0c492652"
+  },
+  "inputs": {
+    "design.md": "2be9984e83e115e408e7dc094de262b7cc4d4d26be313435fb03d939f7200e14",
+    "learning-spec.md": "287c5a30cf1be5eae0071f9839686db27f6fb2fd4e655d00ddf8fecc2620883d",
+    "art-spec.md": "42c1a21225708cf30ac2f678fe66cc0e8d8498c22a2701909127e7d41a16aeed",
+    "copy.md": "178aa259e2bb4070ffb70a23937f6c41b1335a5eca9aaeabfdfc7cb9e662d245",
+    "content.json": "cb303fcee0a21e624dc7ac2d29a6dfeaf3e67f298bbebaaa135ebed5d0602e0b",
+    "assets/sprites.svg": "fa82e49294626db9ad2c90859c262ff7f623b6cb9aa7b85d4ec7b80e0c492652",
+    "reviews/accessibility-design.md": "1e0f3a0102e41156b30926f2a97a4c7739ca7618e168d9efd45f8cec838c5d81"
+  },
+  "preview": {
+    "dist-preview/rocket-rescue.html": "a90ad3d0c0bd22c0c14af38875196668e7ddf70912468a16a1a5b07248652e32"
+  }
+}

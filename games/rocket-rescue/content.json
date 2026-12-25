@@ -1,0 +1,678 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": "sample-1",
+  "isSample": true,
+  "locale": "en",
+  "ui": {
+    "gapPathAbove": "Your path is {gap} above the {target}.",
+    "gapPathBelow": "Your path is {gap} below the {target}.",
+    "targetMoon": "moon",
+    "targetGate": "star gate",
+    "stepNow": "{name} {value}",
+    "stepMax": "{name} is {value}, the most",
+    "stepMin": "{name} is {value}, the least",
+    "startFixed": "Start b: {b}, fixed",
+    "cellIn": "Cell {cell} in tank",
+    "cellOut": "Cell {cell} in bin",
+    "flightLog": "Your flights",
+    "bossGo": "Let's go!",
+    "baseNext": "{count} more to the next building",
+    "baseFull": "Every building is up!",
+    "adultRepeat": "{goal}. These puzzles were repeats, so they are not counted.",
+    "title": "Rocket Rescue",
+    "tagline": "Set it. Launch it. Save the aliens!",
+    "sampleLabel": "Sample questions",
+    "play": "Play",
+    "playPlanet": "Play {planet}",
+    "comingLater": "Coming later",
+    "comingLaterPlanet": "{planet}, coming later",
+    "map": "Star map",
+    "base": "Moon base",
+    "settings": "Settings",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "soundOn": "Sound on",
+    "soundOff": "Sound off",
+    "readAloud": "Read aloud",
+    "stopReading": "Stop reading",
+    "pause": "Pause",
+    "launch": "Launch",
+    "launching": "Off we go!",
+    "leverNeedsChange": "Change something, then launch.",
+    "hint": "Hint",
+    "hintOffer": "Hint?",
+    "hintNext": "Next step",
+    "hintClose": "Back to my puzzle",
+    "hintExampleTitle": "Here is a different one",
+    "tryAnother": "Try another",
+    "tryAnotherNote": "A new puzzle to save this alien",
+    "showMe": "Show me how",
+    "replayDemo": "Show me again",
+    "skipDemo": "Skip",
+    "rescueCount": "Aliens rescued: {count}",
+    "progress": "Puzzle {number} of {total}",
+    "combo": "Star links: {count}",
+    "combo1": "Sparks!",
+    "combo2": "Star trail!",
+    "combo3": "Rainbow trail!",
+    "promptFuel": "Fuel the rocket to reach {distance}.",
+    "binLabel": "Fuel cells",
+    "tankLabel": "Fuel tank",
+    "tankEmpty": "empty",
+    "loadCell": "Load {cell}",
+    "removeCell": "Take out {cell}",
+    "cellFirst": "{value}, first",
+    "cellSecond": "{value}, second",
+    "cellThird": "{value}, third",
+    "gapShort": "{gap} short",
+    "gapOver": "{gap} too far",
+    "sumLine": "{sum} = {total}",
+    "hitFuel": "You did it! {sum} = {distance}",
+    "missFuel": "{sum} = {total}. Change it and relaunch.",
+    "countOn": "Start at {first}. Count on.",
+    "demoFuel1": "Tap cells to fill the tank.",
+    "demoFuel2": "Pull the lever.",
+    "demoFuel3": "Two and one make three!",
+    "bossIntro": "Hugsby wants company. Free three aliens!",
+    "bossHit1": "One alien free!",
+    "bossHit2": "Two aliens free!",
+    "bossHit3": "All free! Hugsby lets go!",
+    "bossMiss": "Hee hee! That tickled. Try again!",
+    "bossInvite": "Hugsby, come live with us!",
+    "bossLamps": "Lamps lit: {count} of 3",
+    "bossName": "Hugsby the octopus",
+    "summaryTitle": "Everyone is safe!",
+    "summaryStars": "First-launch stars: {count}",
+    "summarySums": "Look what you worked out",
+    "summaryTip": "Next time",
+    "replay": "Play again",
+    "goBase": "Visit the base",
+    "goMap": "Back to the stars",
+    "baseEmpty": "Rescue an alien to start building.",
+    "baseCount": "Living here: {count}",
+    "baseNew": "New building!",
+    "baseHugsby": "Hugsby lives here too!",
+    "stepUpRise": "Rise plus 1",
+    "stepDownRise": "Rise minus 1",
+    "stepUpRun": "Run plus 1",
+    "stepDownRun": "Run minus 1",
+    "stepUpB": "b plus 1",
+    "stepDownB": "b minus 1",
+    "rise": "Rise",
+    "run": "Run",
+    "b": "Start, b",
+    "slope": "Slope, m",
+    "fixed": "fixed",
+    "start": "Start",
+    "moon": "Moon",
+    "gate": "Star gate",
+    "promptG2": "Your start is fixed at (0, {b}). Set the slope to reach the moon at ({moonX}, {moonY}).",
+    "promptG3": "Fly through the star gate at ({gateX}, {gateY}), then reach the moon at ({moonX}, {moonY}).",
+    "gapAbove": "{gap} above",
+    "gapBelow": "{gap} below",
+    "gapAt": "{target}: {label}",
+    "gateLit": "Gate reached",
+    "gateMissed": "Gate missed",
+    "moonHit": "Moon reached",
+    "needUp": "The path needs to go up.",
+    "needDown": "The path needs to go down.",
+    "ghost": "Launch {number}: {equation}",
+    "hitLine": "You did it! {equation}",
+    "missLine": "You flew {equation}. Adjust it and launch again.",
+    "explainG2": "From the start to the moon: rise {rise}, run {run}. That makes m = {m}.",
+    "explainG3": "From the gate to the moon: rise {rise}, run {run}. So m = {m}, and the path starts at b = {b}.",
+    "tutorialLine1": "Here is the moon. An alien needs a ride!",
+    "tutorialLine2": "Rise moves the path up or down. Run moves it across.",
+    "tutorialLine3": "Happy with it? Pull the lever.",
+    "summaryLines": "Paths you worked out",
+    "adultTitle": "For adults",
+    "adultChecks": "{goal}. First-launch checks: {hits} of {checks}.",
+    "adultNote": "One session is practice, not proof. Only first launches with no hints or extra help are counted.",
+    "adultSample": "These are sample questions. They have not been tried with students yet.",
+    "pauseTitle": "Paused",
+    "resume": "Resume",
+    "restart": "Restart planet",
+    "restartNote": "Your rescued aliens stay safe.",
+    "setSound": "Sound",
+    "setMotion": "Less motion",
+    "setShortcuts": "Letter and number shortcuts",
+    "setSave": "Save my progress on this device",
+    "setSaveNote": "Turning this off clears what was saved. No names are ever saved.",
+    "on": "On",
+    "off": "Off",
+    "reset": "Reset progress",
+    "resetAsk": "Clear all rescued aliens and start fresh?",
+    "resetYes": "Yes, clear it",
+    "resetNo": "Keep my aliens",
+    "resetDone": "All clear. Ready for a new rescue!",
+    "saveFailed": "Saving is not working here. You can still play.",
+    "describeFuel": "Moon at distance {distance}. Cells {cells}. In tank: {tank}.",
+    "describeFuelResult": "The rocket flew {total}. The moon is at {distance}. {label}",
+    "describeG2": "Start at (0, {b}), fixed. Moon at ({moonX}, {moonY}). Rise {rise}, run {run}.",
+    "describeG3": "Star gate at ({gateX}, {gateY}). Moon at ({moonX}, {moonY}). Rise {rise}, run {run}, b {b}.",
+    "describeLineResult": "The rocket flew {equation}. {label}",
+    "loadError": "The puzzles did not load. Check your connection and try again.",
+    "tryAgain": "Try again",
+    "errTitle": "The puzzle file needs a fix",
+    "errIntro": "Nothing is broken. Fix the lines below in content.json, then try again.",
+    "errMore": "There are {count} more problems after these.",
+    "errJson": "The file could not be read. Look for a missing comma, quote or bracket near line {line}.",
+    "errSchema": "This game needs schemaVersion 2. The file says {value}.",
+    "errDuplicate": "The id {id} is used more than once. Give each one its own id.",
+    "errBand": "Planet {planet}: the band {value} is not in the bands list.",
+    "errType": "Planet {planet}: the puzzle type {value} is not one this game knows.",
+    "errText": "The text for {key} is missing. Add some words there.",
+    "errSetCount": "Set {set} on planet {planet}, step {step}: found {found} puzzles, but it needs {need}.",
+    "errSetsMin": "Planet {planet} needs at least two full sets of puzzles.",
+    "errPlanetStep": "Puzzle {id}: planet {planet} has no step {step}.",
+    "errRange": "Puzzle {id}: {field} is {value}. It must be from {min} to {max}.",
+    "errNoGroup": "Puzzle {id}: no group of cells makes {distance}. Change the distance or the cells.",
+    "errNoSpare": "Puzzle {id}: all the cells together must make more than {distance}. Add or raise a cell.",
+    "errSingle": "Puzzle {id}: one cell is already {distance}. Change that cell so the player has to add.",
+    "errTrack": "Puzzle {id}: the cells add up to {total}, but the track ends at {trackMax}. Use smaller cells.",
+    "errGroups": "Puzzle {id}: this step needs at least {need} ways to make {distance}. It has {found}.",
+    "errGroupSize": "Puzzle {id}: the quickest way to make {distance} uses {found} cells. This step needs {min} to {max}.",
+    "errTens": "Puzzle {id}: this step needs exactly one cell of 10.",
+    "errGrid": "Puzzle {id}: the {target} at ({x}, {y}) is off the grid.",
+    "errSlope": "Puzzle {id}: the slope works out as {value}. This step does not use that slope.",
+    "errB": "Puzzle {id}: the start works out as b = {value}. This step needs a whole number from {min} to {max}.",
+    "errBZero": "Puzzle {id}: b cannot be 0 in this step. Move the points.",
+    "errSame": "Puzzle {id}: m and b are both {value}. Make them different.",
+    "errGate": "Puzzle {id}: the star gate must be at least {need} to the left of the moon.",
+    "errMix": "Set {set} on planet {planet}, step {step}: include at least one {kind} slope.",
+    "kindNegative": "negative",
+    "kindFraction": "fraction",
+    "kindInteger": "whole number"
+  },
+  "bands": [
+    {
+      "id": "elementary",
+      "name": "Elementary"
+    },
+    {
+      "id": "middle",
+      "name": "Middle"
+    },
+    {
+      "id": "high",
+      "name": "High"
+    }
+  ],
+  "planets": [
+    {
+      "id": "p1",
+      "band": "elementary",
+      "name": "Planet Bobbin",
+      "puzzleType": "fuel-sum",
+      "status": "playable",
+      "goals": [
+        {
+          "id": "G1",
+          "name": "Making numbers to 20",
+          "hint1": "Count the dots on each cell.",
+          "nextTip": "Try making a ten first.",
+          "example": {
+            "params": {
+              "distance": 13,
+              "cells": [8, 5]
+            },
+            "lines": [
+              "Reach 13 with 8 and 5.",
+              "Split the 5 into 2 and 3.",
+              "8 and 2 make 10.",
+              "10 and 3 make 13."
+            ]
+          }
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "goal": "G1",
+          "count": 1,
+          "isCheck": false,
+          "isBoss": false,
+          "support": [
+            "dots",
+            "track"
+          ],
+          "rules": {
+            "distance": [3, 5],
+            "cellCount": [3, 3],
+            "cellValue": [1, 4],
+            "trackMax": 20,
+            "tenCells": 0,
+            "singleCellAllowed": true,
+            "minCorrectGroups": 1,
+            "smallestGroup": [1, 3]
+          }
+        },
+        {
+          "step": 2,
+          "goal": "G1",
+          "count": 1,
+          "isCheck": false,
+          "isBoss": false,
+          "support": [
+            "dots",
+            "track"
+          ],
+          "rules": {
+            "distance": [6, 9],
+            "cellCount": [4, 4],
+            "cellValue": [1, 8],
+            "trackMax": 20,
+            "tenCells": 0,
+            "singleCellAllowed": false,
+            "minCorrectGroups": 1,
+            "smallestGroup": [2, 4]
+          }
+        },
+        {
+          "step": 3,
+          "goal": "G1",
+          "count": 1,
+          "isCheck": false,
+          "isBoss": false,
+          "support": [
+            "tenFrame"
+          ],
+          "rules": {
+            "distance": [10, 10],
+            "cellCount": [5, 5],
+            "cellValue": [1, 9],
+            "trackMax": 30,
+            "tenCells": 0,
+            "singleCellAllowed": false,
+            "minCorrectGroups": 2,
+            "smallestGroup": [2, 5]
+          }
+        },
+        {
+          "step": 4,
+          "goal": "G1",
+          "count": 2,
+          "isCheck": false,
+          "isBoss": false,
+          "support": [],
+          "rules": {
+            "distance": [11, 19],
+            "cellCount": [4, 4],
+            "cellValue": [1, 9],
+            "trackMax": 30,
+            "tenCells": 1,
+            "singleCellAllowed": false,
+            "minCorrectGroups": 1,
+            "smallestGroup": [2, 4]
+          }
+        },
+        {
+          "step": 5,
+          "goal": "G1",
+          "count": 2,
+          "isCheck": true,
+          "isBoss": false,
+          "support": [],
+          "rules": {
+            "distance": [11, 20],
+            "cellCount": [5, 5],
+            "cellValue": [2, 9],
+            "trackMax": 30,
+            "tenCells": 0,
+            "singleCellAllowed": false,
+            "minCorrectGroups": 1,
+            "smallestGroup": [2, 3]
+          }
+        },
+        {
+          "step": 6,
+          "goal": "G1",
+          "count": 3,
+          "isCheck": true,
+          "isBoss": true,
+          "support": [],
+          "rules": {
+            "distance": [11, 20],
+            "cellCount": [5, 5],
+            "cellValue": [2, 9],
+            "trackMax": 30,
+            "tenCells": 0,
+            "singleCellAllowed": false,
+            "minCorrectGroups": 1,
+            "smallestGroup": [2, 3]
+          }
+        }
+      ],
+      "feedback": {
+        "biggest_only": "One big cell needs some help.",
+        "all_cells": "That was every cell! Leave some out.",
+        "off_by_one": "So close! Just one space away.",
+        "other": ""
+      }
+    },
+    {
+      "id": "p2",
+      "band": "high",
+      "name": "Planet Slantara",
+      "puzzleType": "line-path",
+      "status": "playable",
+      "goals": [
+        {
+          "id": "G2",
+          "name": "Finding the slope",
+          "hint1": "Follow the triangle from your start to the moon. How far up or down? How far across?",
+          "nextTip": "Count up or down from the start first, then count across.",
+          "example": {
+            "params": {
+              "b": 2,
+              "moon": [4, 10]
+            },
+            "lines": [
+              "Start at (0, 2). The moon is at (4, 10).",
+              "From 2 up to 10 is a rise of 8.",
+              "From 0 across to 4 is a run of 4.",
+              "8 divided by 4 is 2, so m = 2."
+            ]
+          }
+        },
+        {
+          "id": "G3",
+          "name": "Finding the slope and the start",
+          "hint1": "Find the tilt between the two points first.",
+          "nextTip": "Find the slope between the two points, then work back to x = 0.",
+          "example": {
+            "params": {
+              "gate": [1, 5],
+              "moon": [3, 9]
+            },
+            "lines": [
+              "The gate is at (1, 5). The moon is at (3, 9).",
+              "From the gate to the moon: up 4, across 2. So m = 2.",
+              "Put the gate into y = 2x + b. That gives 5 = 2 + b.",
+              "So b = 3. The path is y = 2x + 3."
+            ]
+          }
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "goal": "G2",
+          "count": 1,
+          "isCheck": false,
+          "isBoss": false,
+          "support": [
+            "preview"
+          ],
+          "rules": {
+            "b": [0, 0],
+            "bZeroAllowed": true,
+            "mEqualsBAllowed": true,
+            "slopes": [
+              [2, 1],
+              [3, 1]
+            ],
+            "moonX": [1, 3],
+            "moonY": [-10, 10],
+            "gateX": null,
+            "minGateToMoon": null,
+            "slopeMix": {
+              "negative": 0,
+              "fraction": 0,
+              "integer": 0
+            }
+          }
+        },
+        {
+          "step": 2,
+          "goal": "G2",
+          "count": 1,
+          "isCheck": false,
+          "isBoss": false,
+          "support": [],
+          "rules": {
+            "b": [1, 4],
+            "bZeroAllowed": false,
+            "mEqualsBAllowed": false,
+            "slopes": [
+              [2, 1],
+              [3, 1]
+            ],
+            "moonX": [2, 3],
+            "moonY": [-10, 10],
+            "gateX": null,
+            "minGateToMoon": null,
+            "slopeMix": {
+              "negative": 0,
+              "fraction": 0,
+              "integer": 0
+            }
+          }
+        },
+        {
+          "step": 3,
+          "goal": "G2",
+          "count": 3,
+          "isCheck": true,
+          "isBoss": false,
+          "support": [],
+          "rules": {
+            "b": [-6, 6],
+            "bZeroAllowed": false,
+            "mEqualsBAllowed": false,
+            "slopes": [
+              [2, 1],
+              [-2, 1],
+              [3, 1],
+              [-3, 1],
+              [1, 2],
+              [-1, 2],
+              [1, 3],
+              [-1, 3],
+              [2, 3],
+              [-2, 3]
+            ],
+            "moonX": [2, 9],
+            "moonY": [-10, 10],
+            "gateX": null,
+            "minGateToMoon": null,
+            "slopeMix": {
+              "negative": 1,
+              "fraction": 1,
+              "integer": 0
+            }
+          }
+        },
+        {
+          "step": 4,
+          "goal": "G3",
+          "count": 1,
+          "isCheck": false,
+          "isBoss": false,
+          "support": [],
+          "rules": {
+            "b": [-9, 9],
+            "bZeroAllowed": false,
+            "mEqualsBAllowed": false,
+            "slopes": [
+              [2, 1],
+              [-2, 1],
+              [3, 1],
+              [-3, 1]
+            ],
+            "moonX": [2, 5],
+            "moonY": [-10, 10],
+            "gateX": [0, 0],
+            "minGateToMoon": 2,
+            "slopeMix": {
+              "negative": 0,
+              "fraction": 0,
+              "integer": 0
+            }
+          }
+        },
+        {
+          "step": 5,
+          "goal": "G3",
+          "count": 1,
+          "isCheck": false,
+          "isBoss": false,
+          "support": [],
+          "rules": {
+            "b": [-8, 8],
+            "bZeroAllowed": false,
+            "mEqualsBAllowed": false,
+            "slopes": [
+              [2, 1],
+              [-2, 1],
+              [3, 1],
+              [-3, 1]
+            ],
+            "moonX": [4, 6],
+            "moonY": [-10, 10],
+            "gateX": [1, 3],
+            "minGateToMoon": 1,
+            "slopeMix": {
+              "negative": 0,
+              "fraction": 0,
+              "integer": 0
+            }
+          }
+        },
+        {
+          "step": 6,
+          "goal": "G3",
+          "count": 3,
+          "isCheck": true,
+          "isBoss": true,
+          "support": [],
+          "rules": {
+            "b": [-8, 8],
+            "bZeroAllowed": false,
+            "mEqualsBAllowed": false,
+            "slopes": [
+              [2, 1],
+              [-2, 1],
+              [3, 1],
+              [-3, 1],
+              [1, 2],
+              [-1, 2],
+              [1, 3],
+              [-1, 3],
+              [2, 3],
+              [-2, 3]
+            ],
+            "moonX": [3, 10],
+            "moonY": [-10, 10],
+            "gateX": [1, 4],
+            "minGateToMoon": 2,
+            "slopeMix": {
+              "negative": 1,
+              "fraction": 1,
+              "integer": 1
+            }
+          }
+        }
+      ],
+      "feedback": {
+        "sign_error": "Good steepness, but it tilts the other way. Check the sign of m.",
+        "rise_run_swap": "Rise and run may have traded places. Rise goes up or down. Run goes across.",
+        "ignored_b": "That slope would work from (0, 0). Your rocket starts at (0, {b}).",
+        "m_b_swap": "m and b may have traded places. b is the start. m is the tilt.",
+        "one_point_only": "You reached one point. Now find a path that goes through both.",
+        "other": ""
+      }
+    },
+    {
+      "id": "p3",
+      "band": "elementary",
+      "name": "Planet Quillow",
+      "status": "coming"
+    },
+    {
+      "id": "p4",
+      "band": "middle",
+      "name": "Planet Murmble",
+      "status": "coming"
+    },
+    {
+      "id": "p5",
+      "band": "high",
+      "name": "Planet Zanfer",
+      "status": "coming"
+    }
+  ],
+  "puzzles": [
+    {"id": "p1-a-01", "planet": "p1", "set": "a", "step": 1, "params": {"distance": 5, "cells": [2, 3, 3]}},
+    {"id": "p1-a-02", "planet": "p1", "set": "a", "step": 2, "params": {"distance": 8, "cells": [6, 4, 5, 3]}},
+    {"id": "p1-a-03", "planet": "p1", "set": "a", "step": 3, "params": {"distance": 10, "cells": [1, 5, 4, 2, 6]}},
+    {"id": "p1-a-04", "planet": "p1", "set": "a", "step": 4, "params": {"distance": 13, "cells": [10, 3, 2, 5]}},
+    {"id": "p1-a-05", "planet": "p1", "set": "a", "step": 4, "params": {"distance": 16, "cells": [7, 4, 5, 10]}},
+    {"id": "p1-a-06", "planet": "p1", "set": "a", "step": 5, "params": {"distance": 14, "cells": [8, 4, 3, 9, 5]}},
+    {"id": "p1-a-07", "planet": "p1", "set": "a", "step": 5, "params": {"distance": 18, "cells": [5, 4, 2, 8, 9]}},
+    {"id": "p1-a-08", "planet": "p1", "set": "a", "step": 6, "params": {"distance": 12, "cells": [6, 5, 3, 2, 7]}},
+    {"id": "p1-a-09", "planet": "p1", "set": "a", "step": 6, "params": {"distance": 15, "cells": [7, 3, 2, 8, 5]}},
+    {"id": "p1-a-10", "planet": "p1", "set": "a", "step": 6, "params": {"distance": 19, "cells": [3, 9, 7, 6, 5]}},
+    {"id": "p1-b-01", "planet": "p1", "set": "b", "step": 1, "params": {"distance": 4, "cells": [3, 1, 3]}},
+    {"id": "p1-b-02", "planet": "p1", "set": "b", "step": 2, "params": {"distance": 7, "cells": [1, 3, 4, 2]}},
+    {"id": "p1-b-03", "planet": "p1", "set": "b", "step": 3, "params": {"distance": 10, "cells": [3, 5, 8, 2, 7]}},
+    {"id": "p1-b-04", "planet": "p1", "set": "b", "step": 4, "params": {"distance": 14, "cells": [4, 10, 8, 5]}},
+    {"id": "p1-b-05", "planet": "p1", "set": "b", "step": 4, "params": {"distance": 18, "cells": [3, 6, 2, 10]}},
+    {"id": "p1-b-06", "planet": "p1", "set": "b", "step": 5, "params": {"distance": 11, "cells": [3, 2, 9, 5, 4]}},
+    {"id": "p1-b-07", "planet": "p1", "set": "b", "step": 5, "params": {"distance": 17, "cells": [2, 6, 3, 8, 5]}},
+    {"id": "p1-b-08", "planet": "p1", "set": "b", "step": 6, "params": {"distance": 15, "cells": [4, 2, 6, 8, 7]}},
+    {"id": "p1-b-09", "planet": "p1", "set": "b", "step": 6, "params": {"distance": 13, "cells": [4, 3, 8, 2, 9]}},
+    {"id": "p1-b-10", "planet": "p1", "set": "b", "step": 6, "params": {"distance": 20, "cells": [6, 4, 8, 9, 3]}},
+    {"id": "p1-c-01", "planet": "p1", "set": "c", "step": 1, "params": {"distance": 5, "cells": [1, 4, 3]}},
+    {"id": "p1-c-02", "planet": "p1", "set": "c", "step": 2, "params": {"distance": 9, "cells": [7, 2, 1, 3]}},
+    {"id": "p1-c-03", "planet": "p1", "set": "c", "step": 3, "params": {"distance": 10, "cells": [5, 2, 7, 6, 3]}},
+    {"id": "p1-c-04", "planet": "p1", "set": "c", "step": 4, "params": {"distance": 12, "cells": [4, 3, 2, 10]}},
+    {"id": "p1-c-05", "planet": "p1", "set": "c", "step": 4, "params": {"distance": 17, "cells": [10, 3, 8, 6]}},
+    {"id": "p1-c-06", "planet": "p1", "set": "c", "step": 5, "params": {"distance": 13, "cells": [5, 4, 3, 6, 7]}},
+    {"id": "p1-c-07", "planet": "p1", "set": "c", "step": 5, "params": {"distance": 19, "cells": [4, 6, 7, 2, 8]}},
+    {"id": "p1-c-08", "planet": "p1", "set": "c", "step": 6, "params": {"distance": 16, "cells": [2, 9, 4, 7, 8]}},
+    {"id": "p1-c-09", "planet": "p1", "set": "c", "step": 6, "params": {"distance": 14, "cells": [7, 6, 5, 8, 3]}},
+    {"id": "p1-c-10", "planet": "p1", "set": "c", "step": 6, "params": {"distance": 18, "cells": [5, 7, 6, 3, 4]}},
+    {"id": "p2-a-01", "planet": "p2", "set": "a", "step": 1, "params": {"b": 0, "moon": [3, 6]}},
+    {"id": "p2-a-02", "planet": "p2", "set": "a", "step": 2, "params": {"b": 1, "moon": [2, 5]}},
+    {"id": "p2-a-03", "planet": "p2", "set": "a", "step": 3, "params": {"b": 4, "moon": [3, -2]}},
+    {"id": "p2-a-04", "planet": "p2", "set": "a", "step": 3, "params": {"b": -6, "moon": [2, -5]}},
+    {"id": "p2-a-05", "planet": "p2", "set": "a", "step": 3, "params": {"b": -5, "moon": [9, -8]}},
+    {"id": "p2-a-06", "planet": "p2", "set": "a", "step": 4, "params": {"gate": [0, -8], "moon": [4, 4]}},
+    {"id": "p2-a-07", "planet": "p2", "set": "a", "step": 5, "params": {"gate": [2, 1], "moon": [5, 7]}},
+    {"id": "p2-a-08", "planet": "p2", "set": "a", "step": 6, "params": {"gate": [4, 1], "moon": [6, 5]}},
+    {"id": "p2-a-09", "planet": "p2", "set": "a", "step": 6, "params": {"gate": [2, -6], "moon": [8, -9]}},
+    {"id": "p2-a-10", "planet": "p2", "set": "a", "step": 6, "params": {"gate": [3, -1], "moon": [9, 1]}},
+    {"id": "p2-b-01", "planet": "p2", "set": "b", "step": 1, "params": {"b": 0, "moon": [2, 6]}},
+    {"id": "p2-b-02", "planet": "p2", "set": "b", "step": 2, "params": {"b": 1, "moon": [2, 7]}},
+    {"id": "p2-b-03", "planet": "p2", "set": "b", "step": 3, "params": {"b": -6, "moon": [5, 9]}},
+    {"id": "p2-b-04", "planet": "p2", "set": "b", "step": 3, "params": {"b": -2, "moon": [4, -4]}},
+    {"id": "p2-b-05", "planet": "p2", "set": "b", "step": 3, "params": {"b": -5, "moon": [6, -1]}},
+    {"id": "p2-b-06", "planet": "p2", "set": "b", "step": 4, "params": {"gate": [0, 9], "moon": [3, 3]}},
+    {"id": "p2-b-07", "planet": "p2", "set": "b", "step": 5, "params": {"gate": [3, -1], "moon": [6, -10]}},
+    {"id": "p2-b-08", "planet": "p2", "set": "b", "step": 6, "params": {"gate": [2, -2], "moon": [4, -8]}},
+    {"id": "p2-b-09", "planet": "p2", "set": "b", "step": 6, "params": {"gate": [3, 7], "moon": [6, 9]}},
+    {"id": "p2-b-10", "planet": "p2", "set": "b", "step": 6, "params": {"gate": [3, 0], "moon": [9, -2]}},
+    {"id": "p2-c-01", "planet": "p2", "set": "c", "step": 1, "params": {"b": 0, "moon": [2, 4]}},
+    {"id": "p2-c-02", "planet": "p2", "set": "c", "step": 2, "params": {"b": 4, "moon": [2, 8]}},
+    {"id": "p2-c-03", "planet": "p2", "set": "c", "step": 3, "params": {"b": -4, "moon": [2, -10]}},
+    {"id": "p2-c-04", "planet": "p2", "set": "c", "step": 3, "params": {"b": -3, "moon": [6, -1]}},
+    {"id": "p2-c-05", "planet": "p2", "set": "c", "step": 3, "params": {"b": 6, "moon": [3, 4]}},
+    {"id": "p2-c-06", "planet": "p2", "set": "c", "step": 4, "params": {"gate": [0, -9], "moon": [2, -5]}},
+    {"id": "p2-c-07", "planet": "p2", "set": "c", "step": 5, "params": {"gate": [3, 1], "moon": [6, -5]}},
+    {"id": "p2-c-08", "planet": "p2", "set": "c", "step": 6, "params": {"gate": [2, 1], "moon": [4, 7]}},
+    {"id": "p2-c-09", "planet": "p2", "set": "c", "step": 6, "params": {"gate": [2, 6], "moon": [10, 10]}},
+    {"id": "p2-c-10", "planet": "p2", "set": "c", "step": 6, "params": {"gate": [3, -5], "moon": [6, -7]}},
+    {"id": "p2-d-01", "planet": "p2", "set": "d", "step": 1, "params": {"b": 0, "moon": [3, 9]}},
+    {"id": "p2-d-02", "planet": "p2", "set": "d", "step": 2, "params": {"b": 4, "moon": [2, 10]}},
+    {"id": "p2-d-03", "planet": "p2", "set": "d", "step": 3, "params": {"b": -4, "moon": [5, 6]}},
+    {"id": "p2-d-04", "planet": "p2", "set": "d", "step": 3, "params": {"b": -4, "moon": [6, -6]}},
+    {"id": "p2-d-05", "planet": "p2", "set": "d", "step": 3, "params": {"b": 1, "moon": [8, 5]}},
+    {"id": "p2-d-06", "planet": "p2", "set": "d", "step": 4, "params": {"gate": [0, 2], "moon": [2, -4]}},
+    {"id": "p2-d-07", "planet": "p2", "set": "d", "step": 5, "params": {"gate": [2, -1], "moon": [4, 5]}},
+    {"id": "p2-d-08", "planet": "p2", "set": "d", "step": 6, "params": {"gate": [3, 2], "moon": [5, -2]}},
+    {"id": "p2-d-09", "planet": "p2", "set": "d", "step": 6, "params": {"gate": [4, 4], "moon": [10, 1]}},
+    {"id": "p2-d-10", "planet": "p2", "set": "d", "step": 6, "params": {"gate": [3, -5], "moon": [6, -3]}}
+  ]
+}
