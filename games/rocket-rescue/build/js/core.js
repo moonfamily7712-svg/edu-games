@@ -24,7 +24,7 @@
   /* ---------- spoken form for screen readers and read-aloud (A11Y-D03) ---------- */
   const ORD = { 2: 'half', 3: 'third', 4: 'quarter', 5: 'fifth', 6: 'sixth', 7: 'seventh', 8: 'eighth', 9: 'ninth' };
   const part = (n, d) => n + ' ' + (ORD[d] ? (n === '1' ? ORD[d] : d === '2' ? 'halves' : ORD[d] + 's') : 'over ' + d);
-  RR.spoken = s => String(s)
+  RR.spoken = s => RR.korean() ? RR.spokenKorean(s) : String(s)
     .replace(/\((\u2212?\d+), (\u2212?\d+)\)/g, 'point $1, $2')
     .replace(/(\d+) (\d+)\/(\d+)/g, (m, w, n, d) => w + ' and ' + part(n, d))
     .replace(/(\d+)\/(\d+)/g, (m, n, d) => part(n, d))
@@ -36,7 +36,13 @@
   RR.ui = {};
   RR.fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => v && Object.prototype.hasOwnProperty.call(v, k) ? v[k] : m);
   const words = s => typeof s === 'string' && s.trim();
-  RR.t = (key, v) => RR.fill(words(RR.ui[key]) ? RR.ui[key] : (RR.FALLBACK && RR.FALLBACK[key]) || key, v);
+  RR.uiKo = {};
+  RR.lang = 'en'; // 'ko', 'en' or 'both'. In 'both' the interface is Korean
+  RR.korean = () => RR.lang !== 'en';
+  RR.t = (key, v) => {
+    if (RR.korean() && words(RR.uiKo[key])) return RR.josa(RR.fill(RR.uiKo[key], v));
+    return RR.fill(words(RR.ui[key]) ? RR.ui[key] : (RR.FALLBACK && RR.FALLBACK[key]) || key, v);
+  };
 
   /* ---------- DOM ---------- */
   RR.h = (sel, attrs, ...kids) => {
@@ -110,12 +116,14 @@
 
   /* ---------- saving: optional, resettable, may fail ---------- */
   const KEY = 'rocketRescue.v1';
-  const fresh = () => ({ v: 1, settings: { sound: true, motion: null, shortcuts: true, save: true }, rescues: 0, hugsby: 0, setsPlayed: {}, launched: [], checks: [], session: 0, seen: {}, built: 0 });
+  const fresh = () => ({ v: 1, settings: { sound: true, motion: null, shortcuts: true, save: true, lang: null }, lessons: {}, rescues: 0, hugsby: 0, setsPlayed: {}, launched: [], checks: [], session: 0, seen: {}, built: 0 });
   // saved data may have been altered: keep only values of the right kind
   const whole = (v, max) => Number.isInteger(v) && v >= 0 ? Math.min(v, max || 999999) : 0, group = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, list = v => Array.isArray(v) ? v : [];
   const clean = d => {
     const f = fresh(), s = group(d.settings), sp = group(d.setsPlayed), seen = group(d.seen);
     ['sound', 'shortcuts', 'save', 'motion'].forEach(k => { if (typeof s[k] === 'boolean') f.settings[k] = s[k]; });
+    if (['ko', 'en', 'both'].includes(s.lang)) f.settings.lang = s.lang;
+    if (RR.cleanLessons) f.lessons = RR.cleanLessons(d.lessons);
     ['rescues', 'hugsby', 'session'].forEach(k => { f[k] = whole(d[k]); }); f.built = whole(d.built, 7);
     Object.keys(sp).forEach(k => { if (whole(sp[k])) f.setsPlayed[k] = whole(sp[k]); }); Object.keys(seen).forEach(k => { if (seen[k] === 1) f.seen[k] = 1; });
     f.launched = list(d.launched).filter(v => typeof v === 'string'); f.checks = list(d.checks).filter(q => q && typeof q.goal === 'string' && typeof q.ok === 'boolean').slice(-60);
@@ -132,6 +140,10 @@
         this.data.session++;
       } catch (e) { this.failed = true; }
       this.save();
+    },
+    // the language is needed before anything else is read, even for an error message
+    savedLanguage() {
+      try { return clean(JSON.parse(g.localStorage.getItem(KEY)) || {}).settings.lang; } catch (e) { return null; }
     },
     save() {
       try {

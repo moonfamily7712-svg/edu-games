@@ -60,3 +60,26 @@ Not changed: S-03, the name. That is the owner's decision.
 New `ui` strings: `loading`, `adultUntested`, `errOdd`, `errNeed`, `errWant*`, `errValue*`, `errId`, `errWhole`, `errPoint`, `errExtra`, `errAlike`, `errExample`, `errBoss`. Changed: `adultSample`, `setSaveNote`. No puzzle changed.
 
 Stricter than before, for anyone writing puzzles: at most three equal cells in a puzzle (each button needs its own name), and no `gate` on a slope-only puzzle.
+
+## Lessons and languages (built from `design-lessons.md`)
+| Part | What was built | Test |
+|---|---|---|
+| Lesson file | `tools/import-lessons.mjs` writes `lessons/4-1-U1.json`. Question, choices, answer and explanation are copied unchanged. In the 40 number-line pictures only the label size changed (16 to 24 units), because labels were about 10 px on a phone | lessons.test: import again, compare every word, 9 kinds of damage, unsafe pictures |
+| Explanations | 650 of 700 questions have a moving explanation: 428 place charts, 126 hops, 86 orders of size, 10 digit rows. All of Lesson 7 has one. The other 50 show the written explanation only | lessons.test works each one out again from the English text with separate code |
+| Moon pick | Aim, launch, dust puff on an empty moon, tip, second try, collecting flight, boss for the last three | lessons-play: Lesson 7 in three languages, one flight of each other lesson |
+| Question choice | All 100 before any repeat; missed skill comes next at its level; review list | lessons.test: 20 random runs of 10 flights for each lesson, with and without misses |
+| Languages | Korean, English, Both, everywhere, also for the sample planets | lessons.test: no missing Korean text; lessons-play: no wrong-language text on any screen of three full flights |
+| Layout | Six sizes; tiles when text is short, moon and wide card when long | lessons-play: 14 question types at 6 sizes, and all 700 at 360 px |
+
+Decisions taken where the design left room:
+- "New before repeated" is stronger than "spread the skills". Near the tenth flight a skill can come twice because only that one is left.
+- A review skill is used at the level it belongs to, so it is not always the first question.
+- "More like this" repeats the line-up of skills with new questions.
+- A hint keeps the star. The adult record counts only first launches without a hint as right.
+- On phones there is no room for a place chart beside the moons after a miss, so the moon labels themselves line up as the chart.
+- In Both, the reveal shows the Korean digits large and the English commas small. The interface, tips and buttons are Korean only, as designed.
+- Planet Quillow (coming later, no content) gave its place to Large numbers. The "Sample questions" label moved from the top of the map to the two sample planets.
+- Changing language in Settings on a finished sample puzzle takes effect at the next puzzle; everywhere else at once.
+- S-05: the page description now also names large numbers. Language buttons are 44 px like all other targets.
+
+Not tested: a real phone or tablet, a screen reader, the Korean device voice, a child. The Korean interface text has not been read by a second Korean speaker.

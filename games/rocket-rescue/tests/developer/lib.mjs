@@ -9,7 +9,7 @@ export const root = fileURLToPath(new URL('../../', import.meta.url));
 export const content = () => JSON.parse(readFileSync(join(root, 'build/content.json'), 'utf8'));
 export function loadGame() {
   const symbol = { getAttribute: () => '0 0 200 200', innerHTML: '' }, ctx = vm.createContext({ console, document: { getElementById: () => symbol } }); // enough for the string-building art functions
-  for (const f of ['strings', 'core', 'validator', 'puzzles/fuel-sum', 'puzzles/line-path']) vm.runInContext(readFileSync(join(root, 'build/js', f + '.js'), 'utf8'), ctx, { filename: f });
+  for (const f of ['strings', 'core', 'i18n', 'validator', 'lessons', 'select', 'puzzles/fuel-sum', 'puzzles/line-path']) vm.runInContext(readFileSync(join(root, 'build/js', f + '.js'), 'utf8'), ctx, { filename: f });
   const RR = vm.runInContext('RR', ctx); RR.ui = content().ui; return RR;
 }
 export function serve(change) {

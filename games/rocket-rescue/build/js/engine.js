@@ -2,7 +2,7 @@
 (function (g) {
   'use strict';
   const RR = g.RR, h = RR.h, t = RR.t, $ = id => document.getElementById(id);
-  let C, app, cur = null, run = null, play = null, name = 'load', titleText = '';
+  let source, korean = null, C, app, cur = null, run = null, play = null, name = 'load', titleText = '';
   const S = () => RR.store.data, root = document.documentElement;
 
   /* ---------- settings ---------- */
@@ -21,7 +21,31 @@
     g.scrollTo(0, 0); titleText = cur.docTitle || (f ? f.textContent : ''); document.title = titleText && titleText !== t('title') ? titleText + ' \u2013 ' + t('title') : t('title');
   }
 
+  /* ---------- language ---------- */
+  function useLanguage(lang) {
+    RR.setLanguage(lang); S().settings.lang = lang; RR.store.save(); C = RR.localize(source, korean);
+  }
+  // Draws the current screen again in the new language, keeping what the player has done
+  function redraw() {
+    if (cur && cur.relabel) return cur.relabel();
+    if (name === 'map') return goMap();
+    if (name === 'base') return goBase();
+    if (!run || !run.P) return undefined;
+    run.P = planetOf(run.P.id);
+    if (name === 'summary') return summary();
+    if (name === 'play' && play && play.item && !play.done) {
+      play.item.keep = { attempt: play.attempt, misses: play.misses, hint: play.hint }; showPuzzle();
+    }
+    return undefined; // a solved puzzle or Hugsby's moment changes at the next step
+  }
+  function changeLanguage(lang) {
+    useLanguage(lang); redraw();
+    const pressed = document.querySelector('.lang-switch [aria-pressed=true]'); if (pressed) pressed.focus({ preventScroll: true });
+    RR.announceQuiet(pressed ? pressed.textContent : '');
+  }
+
   /* ---------- star map ---------- */
+  const rank = p => ['lessons', 'playable', 'coming'].indexOf(p.status);
   const LOOK = { p1: 1, p2: 2, p3: 3, p4: 4, p5: 5 };
   function goMap() {
     run = null;
@@ -31,8 +55,15 @@
       const h1 = h('h1.logo', null, h('span.sr', null, t('title')), h('span.logo-in.logo-back', { 'aria-hidden': 'true' }, words.map(letters)), h('span.logo-in', { 'aria-hidden': 'true' }, words.map(letters)));
       let look = 5; const planet = p => {
         const k = LOOK[p.id] || (look = look % 6 + 1);
+        if (p.status === 'lessons') {
+          const lead = h('button.pl-btn', { type: 'button', 'aria-label': `${t('playPlanet', { planet: p.name })}. ${p.label}` },
+            h('span.orb', null, RR.art('planet-numbers')),
+            h('span.tagx', null, h('b', null, p.name), h('span.pl-sub', null, p.label), h('span.go', null, RR.icon('play'), t('play'))));
+          lead.addEventListener('click', () => take(lead, p));
+          return h('li.pl.on.lead', null, lead);
+        }
         if (p.status !== 'playable') return h('li.pl.soon', null, h('span.orb', { 'aria-hidden': 'true' }, RR.art('planet-' + Math.max(3, k))), h('span.tagx', null, h('b', null, p.name), h('span', null, t('comingLater'))));
-        const b = h('button.pl-btn', { type: 'button', 'aria-label': t('playPlanet', { planet: p.name }) }, h('span.orb', null, RR.art('planet-' + k)), h('span.tagx', null, h('b', null, p.name), h('span.go', null, RR.icon('play'), t('play'))));
+        const b = h('button.pl-btn', { type: 'button', 'aria-label': t('playPlanet', { planet: p.name }) }, h('span.orb', null, RR.art('planet-' + k)), h('span.tagx', null, h('b', null, p.name), C.isSample ? h('span.pl-sample', null, t('sampleTag')) : null, h('span.go', null, RR.icon('play'), t('play'))));
         b.addEventListener('click', () => take(b, p)); return h('li.pl.on.look-' + k, null, b);
       };
       let going = false; async function take(b, p) {
@@ -41,16 +72,16 @@
           const r = ship.getBoundingClientRect(), o = b.querySelector('.orb').getBoundingClientRect(), dx = o.left + o.width / 2 - r.left - r.width / 2, dy = o.top + o.height / 2 - r.top - r.height / 2; ship.classList.add('go'); RR.sound.play('flight', .9);
           const a0 = 32, a1 = Math.atan2(dx, -dy) * 57.3; await clock.tween(820, k => { const e = RR.ease.inOut(k), j = k < .25 ? (Math.random() - .5) * 5 : 0; ship.style.transform = `translate(${dx * e + j}px,${dy * e - Math.sin(k * Math.PI) * 30}px) rotate(${a0 + (a1 - a0) * Math.min(1, k * 2.4)}deg) scale(${1 - .72 * e})`; const q = ship.getBoundingClientRect(); fx.trail(q.left + q.width / 2, q.top + q.height * .75, 2, Math.PI / 2); });
         }
-        startPlanet(p.id);
+        if (p.status === 'lessons') RR.lessonPlanet.open(p); else startPlanet(p.id);
       }
       const art = RR.art('rocket', 'is-flying'), ship = h('div.map-ship', null, art); art.querySelectorAll('.rk-slot').forEach((s, i) => i < 3 && s.classList.add('on'));
       const oc = RR.art('octopus'); [1, 3].forEach((k, i) => RR.artInto(oc, '.oc-slot-' + k, 'alien-' + (i ? 3 : 1))); oc.querySelector('.oc-hold-2').classList.add('free');
       const scene = h('div.map-land', { 'aria-hidden': 'true' }, RR.art('base-ground', 'ground'), h('div.map-crew', null, [2, 4, 1, 3].map((i, k) => RR.art('alien-' + i, k % 2 ? 'is-waving' : 'is-happy'))), h('div.map-home', null, RR.art('base-1')), h('div.map-octo', null, oc));
       const el = h('section.screen.map', null, scene, ship,
-        h('div.topbar', null, C.isSample ? h('span.sample', null, t('sampleLabel')) : null, h('span.grow'),
+        h('div.topbar', null, h('span.grow'),
           h('button.pill-btn', { type: 'button', 'aria-label': `${t('base')}. ${t('rescueCount', { count: S().rescues })}`, on: { click: goBase } }, RR.icon('base'), h('span.wide-only', null, t('base')), h('b', null, String(S().rescues))), soundBtn(), RR.iconButton('settings', t('settings'), () => settingsDialog(false))),
-        h('div.logo-wrap', null, h1, h('p.tagline', null, t('tagline'))),
-        h('div.galaxy', null, C.bands.map(b => h('section.band.b-' + b.id, { 'aria-labelledby': 'band-' + b.id }, h('h2', { id: 'band-' + b.id }, b.name), h('ul', { role: 'list' }, C.planets.filter(p => p.band === b.id).sort((x, y) => (x.status === 'playable' ? 0 : 1) - (y.status === 'playable' ? 0 : 1)).map(planet))))));
+        h('div.logo-wrap', null, h1, h('p.tagline', null, t('tagline')), RR.languageSwitch(changeLanguage)),
+        h('div.galaxy', null, C.bands.map(b => h('section.band.b-' + b.id, { 'aria-labelledby': 'band-' + b.id }, h('h2', { id: 'band-' + b.id }, b.name), h('ul', { role: 'list' }, C.planets.filter(p => p.band === b.id).sort((x, y) => rank(x) - rank(y)).map(planet))))));
       host.append(el); const fx = RR.makeFx(el, clock); fx.stripe = 3;
       return { focus: h1, docTitle: t('title'), destroy: () => clock.destroy() };
     });
@@ -82,7 +113,7 @@
 
   function buildPlay(host, item) {
     const { P, T } = run, z = item.z, params = z.params, goal = P.goals.find(q => q.id === item.s.goal), boss = item.isBoss, first = run.i === 0 && !item.swap;
-    const st = play = { item, attempt: 0, misses: 0, hint: 0, startKey: '', lastKey: null, flying: false, done: false, support: item.s.support.length > 0 };
+    const st = play = { item, attempt: 0, misses: 0, hint: 0, ...item.keep, startKey: '', lastKey: null, flying: false, done: false, support: item.s.support.length > 0 };
     RR.event('puzzle_started', { puzzleId: z.id, goal: item.s.goal, step: item.s.step, isCheck: item.isCheck });
     const progress = t('progress', { number: run.i + 1, total: run.items.length });
     const h1 = h('h1.p-title', { 'aria-describedby': 'facts' }, h('span.p-planet', null, P.name + '. '), h('span.p-prog', null, progress));
@@ -219,7 +250,7 @@
     const stick = root.dataset.stick === 'yes'; root.style.scrollPaddingTop = (stick ? head.offsetHeight : 0) + 12 + 'px'; root.style.scrollPaddingBottom = (stick && root.dataset.layout === 'narrow' ? foot.offsetHeight : 0) + 12 + 'px';
   }
   function layoutMode() {
-    const w = g.innerWidth, H = g.innerHeight, rem = parseFloat(getComputedStyle(root).fontSize), line = run && run.T.type === 'line-path';
+    const w = g.innerWidth, H = g.innerHeight, rem = parseFloat(getComputedStyle(root).fontSize), line = run && run.T && run.T.type === 'line-path';
     const wide = (w / rem >= 37.5) && ((line && w >= 600) || w >= 800 || (w > H && w >= 600));
     root.dataset.layout = wide ? (line && w / rem >= 61 ? 'xwide' : 'wide') : 'narrow'; root.dataset.big = rem >= 22 ? 'yes' : 'no'; root.dataset.short = H < 560 ? 'yes' : 'no';
     root.dataset.stick = H >= 480 && rem < 22 && w >= 340 && w / rem >= 19 ? 'yes' : 'no';
@@ -268,23 +299,62 @@
   const leave = (d, fn) => { d.dataset.gone = 1; d.close(); fn(); };
   let pausing = null;
   function settingsDialog(inPlay) {
-    if (document.querySelector('dialog[open]')) return; const s = S().settings, body = h('div.dlg-body'); RR.paused = true; root.classList.add('paused'); RR.sound.hold(true); RR.speech.stop();
-    const sw = (label, get, set, note) => {
-      const b = h('button.switch', { type: 'button', role: 'switch', on: { click: () => { set(!get()); paint(); } } }, h('span', null, label), h('i', { 'aria-hidden': 'true' }), h('b', { 'aria-hidden': 'true' })), paint = () => { b.setAttribute('aria-checked', String(!!get())); b.lastChild.textContent = t(get() ? 'on' : 'off'); };
-      paint(); return [b, note ? h('p.note', null, note) : null];
+    if (document.querySelector('dialog[open]')) return;
+    const body = h('div.dlg-body'), opened = RR.lang;
+    let d;
+    RR.paused = true; root.classList.add('paused'); RR.sound.hold(true); RR.speech.stop();
+
+    const button = (icon, label, fn, cls = '') => h('button.btn' + cls, { type: 'button', on: { click: fn } }, RR.icon(icon), h('span', null, label));
+    const toggle = (label, get, set, note) => {
+      const b = h('button.switch', { type: 'button', role: 'switch', on: { click: () => { set(!get()); paint(); } } }, h('span', null, label), h('i', { 'aria-hidden': 'true' }), h('b', { 'aria-hidden': 'true' }));
+      const paint = () => { b.setAttribute('aria-checked', String(!!get())); b.lastChild.textContent = t(get() ? 'on' : 'off'); };
+      paint();
+      return [b, note ? h('p.note', null, note) : null];
     };
-    let d; const resume = inPlay ? h('button.btn.next.wide', { type: 'button', autofocus: true, on: { click: () => d.close() } }, RR.icon('play'), h('span', null, t('resume'))) : null;
-    const fail = h('p.note.warn', { hidden: !RR.store.failed }, t('saveFailed'));
-    if (inPlay) body.append(resume, h('div.btn-row', null, h('button.btn', { type: 'button', on: { click: () => { const id = run.P.id; leave(d, () => startPlanet(id)); } } }, RR.icon('restart'), h('span', null, t('restart'))), h('button.btn', { type: 'button', on: { click: () => leave(d, goMap) } }, RR.icon('map'), h('span', null, t('map')))), h('p.note', null, t('restartNote')));
-    body.append(...[sw(t('setSound'), () => s.sound, v => { s.sound = v; if (!v) RR.sound.stopAll(); RR.store.save(); document.querySelectorAll('.sound-btn').forEach(paintSound); }),
-      sw(t('setMotion'), RR.reduced, v => { s.motion = v; applyMotion(); RR.store.save(); }), sw(t('setShortcuts'), () => s.shortcuts, v => { s.shortcuts = v; RR.store.save(); }),
-      sw(t('setSave'), () => s.save, v => { s.save = v; RR.store.save(); fail.hidden = !RR.store.failed; }, t('setSaveNote'))].flat().filter(Boolean), fail);
-    const zone = h('div.reset'), ask = h('button.btn', { type: 'button' }, RR.icon('close'), h('span', null, t('reset'))); zone.append(ask); body.append(zone);
-    ask.addEventListener('click', () => {
-      const no = h('button.btn.next', { type: 'button', on: { click: () => { zone.replaceChildren(ask); ask.focus(); } } }, h('span', null, t('resetNo'))), yes = h('button.btn', { type: 'button', on: { click: () => { RR.store.reset(); if (run) { run.checks = {}; run.repeat = {}; run.counted = false; } const done = h('p', { tabindex: '-1' }, t('resetDone')); zone.replaceChildren(done); done.focus(); RR.announce(t('resetDone')); if (!inPlay) d.addEventListener('close', () => goMap()); } } }, h('span', null, t('resetYes')));
-      zone.replaceChildren(h('p', null, t('resetAsk')), h('div.btn-row', null, no, yes)); no.focus(); RR.announce(t('resetAsk'));
+
+    function fill() {
+      const s = S().settings, parts = [], fail = h('p.note.warn', { hidden: !RR.store.failed }, t('saveFailed'));
+      if (inPlay) {
+        const again = () => { const pid = run.P && run.P.id, restart = run.restart; leave(d, () => (restart ? restart() : startPlanet(pid))); };
+        const resume = button('play', t('resume'), () => d.close(), '.next.wide'); resume.setAttribute('autofocus', '');
+        parts.push(resume, h('div.btn-row', null, button('restart', t('restart'), again),
+          run && run.leaveTo ? button('back', t('goUnit'), () => leave(d, run.leaveTo)) : null, button('map', t('map'), () => leave(d, goMap))), h('p.note', null, t('restartNote')));
+      }
+      parts.push(h('div.lang-row', null, h('span', null, t('language')), RR.languageSwitch(lang => {
+        useLanguage(lang); fill(); body.querySelector('.lang-switch [aria-pressed=true]').focus();
+      })));
+      parts.push(
+        ...toggle(t('setSound'), () => s.sound, v => { s.sound = v; if (!v) RR.sound.stopAll(); RR.store.save(); document.querySelectorAll('.sound-btn').forEach(paintSound); }),
+        ...toggle(t('setMotion'), RR.reduced, v => { s.motion = v; applyMotion(); RR.store.save(); }),
+        ...toggle(t('setShortcuts'), () => s.shortcuts, v => { s.shortcuts = v; RR.store.save(); }),
+        ...toggle(t('setSave'), () => s.save, v => { s.save = v; RR.store.save(); fail.hidden = !RR.store.failed; }, t('setSaveNote')),
+        fail, resetZone());
+      body.replaceChildren(...parts.filter(Boolean));
+      if (d) { d.querySelector('.dlg-head h2').textContent = t(inPlay ? 'pauseTitle' : 'settings'); const x = d.querySelector('.dlg-head .icon-btn'); x.title = t('close'); x.setAttribute('aria-label', t('close')); }
+    }
+
+    function resetZone() {
+      const zone = h('div.reset'), ask = button('close', t('reset'), askFirst);
+      function askFirst() {
+        const no = h('button.btn.next', { type: 'button', on: { click: () => { zone.replaceChildren(ask); ask.focus(); } } }, h('span', null, t('resetNo')));
+        const yes = h('button.btn', { type: 'button', on: { click: clear } }, h('span', null, t('resetYes')));
+        zone.replaceChildren(h('p', null, t('resetAsk')), h('div.btn-row', null, no, yes)); no.focus(); RR.announce(t('resetAsk'));
+      }
+      function clear() {
+        RR.store.reset(); if (run) { run.checks = {}; run.repeat = {}; run.counted = false; if (run.forget) run.forget(); }
+        const done = h('p', { tabindex: '-1' }, t('resetDone')); zone.replaceChildren(done); done.focus(); RR.announce(t('resetDone'));
+        if (!inPlay) d.addEventListener('close', () => goMap());
+      }
+      zone.append(ask);
+      return zone;
+    }
+
+    fill();
+    d = dialog(t(inPlay ? 'pauseTitle' : 'settings'), body, () => {
+      RR.paused = false; root.classList.remove('paused'); pausing = null; RR.sound.hold(!S().settings.sound);
+      if (RR.lang !== opened && !d.dataset.gone) redraw();
     });
-    d = dialog(t(inPlay ? 'pauseTitle' : 'settings'), body, () => { RR.paused = false; root.classList.remove('paused'); pausing = null; RR.sound.hold(!S().settings.sound); }); pausing = d; if (resume) resume.focus();
+    pausing = d; if (inPlay) body.querySelector('.next').focus();
   }
 
   function demoDialog(T, onClose) {
@@ -314,7 +384,7 @@
     if (!S() || !S().settings.shortcuts || !C) return; const k = e.key.toLowerCase();
     if (k === 'm') return setSound(!S().settings.sound); if (name !== 'play' || !play) return;
     if (k === 'p') return settingsDialog(true); if (play.flying) return;
-    if (k === 'l') play.launch(); else if (k === 'h') play.askHint(); else if (k === 'r') play.read(); else if (/^[1-5]$/.test(k) && play.handle.number && !play.done) play.handle.number(+k);
+    if (k === 'l') play.launch(); else if (k === 'h') play.askHint(); else if (k === 'r') play.read(); else if (/^[1-5]$/.test(k) && play.handle && play.handle.number && !play.done) play.handle.number(+k);
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (name === 'play' && !document.querySelector('dialog[open]')) settingsDialog(true); else { RR.sound.hold(true); RR.speech.stop(); } } else if (!pausing) RR.sound.hold(!S().settings.sound); });
   document.addEventListener('pointerdown', () => RR.sound.unlock(), { passive: true });
@@ -327,24 +397,39 @@
     root.dataset.screen = 'error'; const h1 = h('h1', { tabindex: '-1' }, title), more = lines.length - 10;
     app.replaceChildren(h('section.screen.error', null, h('div.sum-card', null, h1, lines.length ? h('p', null, t('errIntro')) : null, lines.length ? h('ul', null, lines.slice(0, 10).map(l => h('li', null, l))) : null, more > 0 ? h('p', null, t('errMore', { count: more })) : null, h('button.btn.next', { type: 'button', on: { click: start } }, RR.icon('restart'), h('span', null, t('tryAgain')))))); h1.focus();
   }
+  async function optionalFile(id, path) {
+    const inline = $(id); if (inline) return inline.textContent;
+    try { const r = await fetch(path, { cache: 'no-cache' }); return r.ok ? await r.text() : ''; } catch (e) { return ''; }
+  }
   async function start() {
     app = $('app'); let text;
+    if (!RR.started) { RR.setLanguage(RR.store.savedLanguage()); RR.uiKo = RR.FALLBACK_KO; }
     if (!app.querySelector('.loading')) { const p = h('p.loading', { tabindex: '-1' }, t('loading')); app.replaceChildren(p); p.focus(); }
     try {
       if (!document.getElementById('rocket')) { const r = await fetch('./sprites.svg'); if (!r.ok) throw 0; $('sprites').innerHTML = await r.text(); }
       const inline = $('rr-content'); if (inline) text = inline.textContent; else { const r = await fetch('./content.json', { cache: 'no-cache' }); if (!r.ok) throw 0; text = await r.text(); }
     } catch (e) { return problem(t('loadError'), []); }
+    try { korean = JSON.parse(await optionalFile('rr-korean', './content.ko.json')); } catch (e) { korean = null; } // without it the game is in English
+    if (RR.isGroup(korean) && RR.isGroup(korean.ui)) RR.uiKo = korean.ui;
     let errs; const p = RR.parseContent(text); RR.ui = Object.assign({}, RR.FALLBACK, RR.isGroup(p.content) && RR.isGroup(p.content.ui) ? p.content.ui : null);
     try { errs = p.errors.length ? p.errors : RR.validateContent(p.content); } catch (e) { errs = [t('errOdd')]; } // a bad file is never blamed on the connection
-    if (errs.length) return problem(t('errTitle'), errs); C = p.content;
+    if (errs.length) return problem(t('errTitle'), errs); source = p.content; C = RR.localize(source, korean);
+    // a lesson file that is missing or wrong closes its own planet only
+    for (const q of source.planets) if (q.status === 'lessons') RR.addUnit(q.unit, await optionalFile('rr-lessons-' + q.unit, `./lessons/${q.unit}.json`));
     if (!RR.started) { RR.started = true; RR.store.load(); applyMotion(); const sky = $('sky'); ['bg-sky', 'bg-stars-far', 'bg-stars-near'].forEach(k => sky.append(RR.art(k))); [1, 2].forEach(i => sky.append(h('div.meteor.m' + i, null, RR.art('meteor')))); }
     layoutMode(); goMap();
   }
   // Test hook: read-only view of the game plus a clock speed for automated runs. It changes no answers or scores.
   g.__rr = {
-    get screen() { return name; }, get puzzle() { return play ? { id: play.item.z.id, type: run.T.type, step: play.item.s.step, isCheck: play.item.isCheck, isBoss: play.item.isBoss, params: play.item.z.params } : null; },
-    get state() { return { combo: run && run.combo, index: run && run.i, total: run && run.items.length, freed: run && run.freed, set: run && run.set, flying: !!(play && play.flying), done: !!(play && play.done), attempt: play && play.attempt, setting: play && play.handle.getSetting(), rescues: S().rescues, events: RR.events.slice() }; },
-    getAnswer: () => play ? run.T.getAnswer(play.item.z.params) : null, set speed(v) { RR.speed = v; }, get speed() { return RR.speed; }
+    get screen() { return name; }, get puzzle() { return play && play.test ? play.test() : play ? { id: play.item.z.id, type: run.T.type, step: play.item.s.step, isCheck: play.item.isCheck, isBoss: play.item.isBoss, params: play.item.z.params } : null; },
+    get state() { return { combo: run && run.combo, index: run && run.i, total: run && run.items.length, freed: run && run.freed, set: run && run.set, flying: !!(play && play.flying), done: !!(play && play.done), attempt: play && play.attempt, setting: play && play.handle && play.handle.getSetting(), rescues: S().rescues, events: RR.events.slice() }; },
+    getAnswer: () => play && play.test ? play.test().answer : play ? run.T.getAnswer(play.item.z.params) : null, set speed(v) { RR.speed = v; }, get speed() { return RR.speed; }
+  };
+  // What the lesson planet (lesson-planet.js, lesson-flight.js) shares with the other planets
+  RR.game = {
+    show, goMap, goBase, dialog, leave, settingsDialog, layoutMode, setBars, soundBtn, changeLanguage,
+    planet: id => planetOf(id), planetIndex: id => C.planets.findIndex(p => p.id === id),
+    setPlay(v) { play = v; }, setRun(v) { run = v; }
   };
   RR.start = start;
 })(window);

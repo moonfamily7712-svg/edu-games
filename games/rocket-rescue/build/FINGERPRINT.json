@@ -1,32 +1,46 @@
 {
   "game": "rocket-rescue",
   "method": "SHA-256 of lines \"<file sha256>  <path>\\n\" sorted by path; this manifest is excluded",
-  "fingerprint": "bc05936ecd340252e4a901d331e678d1d8c883f58e0036c7e6343a1e9bc37fce",
+  "fingerprint": "4a751db5bdb6d04ff4200dc38a08bba8dda933d6b601df286c33a9eb0b07a215",
   "files": {
-    "content.json": "7862df5b6b92715b8aeb60cbce48a919a05d54943d9bb86d63eaca8f7d98b0eb",
+    "content.json": "74dc767ebeeafa152de8816157b0de5da90a2d5b82b5fa24d098a6104676b966",
+    "content.ko.json": "1d0bb46c1e6c5f570442406a6b2851a8d7e715ca7e81edff0fcaa39bef6035e0",
+    "css/lessons.css": "a45c3ae5639fad6dcea3ce05d0e0267156af90c2eb6a547bfd27bb9274336b80",
     "css/style.css": "3010682a9829ca994e8a15b7572210079525df0a2a958bd0e09a7c07d29c9066",
-    "index.html": "bd94ff63bae28c8f7616c4bca2c6ec0426bee49840f5520c5f6710da51c91357",
-    "js/anim.js": "e86526956ecc2f4d9309c4f1eaa957da2e6055afe3fa1a15233fa921f5e1b367",
+    "index.html": "f7360e0340a820144440f98094451e9bffb28e13534ddbdd38c7c326c6232bde",
+    "js/anim.js": "6148d6d52e4db0b92fa8f33ff206a81464138de875cb295bc336ee03fb589e7a",
     "js/base.js": "f3f24827563c9c4f6e4b424b38595b14338b85cf25fbc356da8e716163c3f218",
     "js/boss.js": "bdd33fd57b9da3da7cca2b983a49b8dc91fcce2cf1a03d6da9c7fc78be90ef1a",
-    "js/core.js": "ed4634b0cc2336ce00eafcb7f702346124bd50a1fe4895fc4bb18fa844756b09",
-    "js/engine.js": "10f2f0ef3df9ffd3806b5875dd13762c514933f6cf9c24959779fc7cef1fe46c",
+    "js/core.js": "5ef7b67532c3409efe6e3275dbeea42b9da91b84a8aca9c8167309a0cb2fde8e",
+    "js/engine.js": "f585a166b13545ce96dd9c5e00ead5a54ef66d61ed07302664ec207856cc6768",
+    "js/i18n.js": "a27ce19a1541e17a8e52a22faeccf9d86331a3ad33d145af03f86302543ef49a",
+    "js/lesson-flight.js": "91c3e6c73d45e9416ae03c0dc148a3793688816caf4789b695169e13c4afc45d",
+    "js/lesson-planet.js": "3f6c7f275e23128f6f7736c6be9bf3386455c3640c5288d4b9103e70e164b11d",
+    "js/lessons.js": "70b6755876f6e260a29185ba4d1566e6b0c55fa0647f0e6636a5f7c8166375c1",
     "js/puzzles/fuel-sum.js": "ba9f63e5bf814f6bc1fb9dbbd9b1aa3c8d640717a9a80329eea0dafc39c04ca5",
     "js/puzzles/line-path.js": "8e43898ab45c2f887d6dad238b8ba8b0c2427f7a78619c05eeab1b3b7ad541bd",
-    "js/strings.js": "00e9a4c11c8dd1d8a395ce5f23fe06ac367ea053325f3c46548715ee5f073269",
-    "js/validator.js": "a61b20a6f4ad85a843bacdb83612ddc046e448757f185387d4e04c6c18d831ff",
-    "sprites.svg": "fa82e49294626db9ad2c90859c262ff7f623b6cb9aa7b85d4ec7b80e0c492652"
+    "js/puzzles/moon-pick.js": "a0af3fae82e3b6c2a41d1b84dbf08379cd91d7c78970455116b380a6bb690d48",
+    "js/reveals.js": "c1ed0f36ac582848323a6e8404d1488dab50bf05b44e43b7ae57b37aa88ac27d",
+    "js/select.js": "295f73f890f8655a9d42a30d5a5ea56b4756928d1c301f314a7659bd6cbf7ca4",
+    "js/strings.js": "eb41c10a84dd9fba1074ae75b4f38bf249bb5ecb788d76131a19240356637fb0",
+    "js/validator.js": "7f1c5cd2fed6a031319932819d244b6bcce2915fa16f7beaab1da221b8421306",
+    "lessons/4-1-U1.json": "95992aeee247298403572d750ecd45ca053273229765c2ddf3694bccaecf4152",
+    "sprites.svg": "f752133b36d2ea0600f94955f89b2c6a1c43b1523a2d6c8f7b6a75f5f3c22730"
   },
   "inputs": {
     "design.md": "2be9984e83e115e408e7dc094de262b7cc4d4d26be313435fb03d939f7200e14",
     "learning-spec.md": "287c5a30cf1be5eae0071f9839686db27f6fb2fd4e655d00ddf8fecc2620883d",
     "art-spec.md": "42c1a21225708cf30ac2f678fe66cc0e8d8498c22a2701909127e7d41a16aeed",
     "copy.md": "16d8ffac040a845f623f06590650ceaf973a232f8929f5ae90decbf317a3075b",
-    "content.json": "7862df5b6b92715b8aeb60cbce48a919a05d54943d9bb86d63eaca8f7d98b0eb",
+    "content.json": "74dc767ebeeafa152de8816157b0de5da90a2d5b82b5fa24d098a6104676b966",
+    "content.ko.json": "1d0bb46c1e6c5f570442406a6b2851a8d7e715ca7e81edff0fcaa39bef6035e0",
+    "design-lessons.md": "29981ed07faa3d797e3b320edfd39b7862fa49aadf6c2de2c7c3869ecb353bbf",
+    "lessons/4-1-U1.json": "95992aeee247298403572d750ecd45ca053273229765c2ddf3694bccaecf4152",
     "assets/sprites.svg": "fa82e49294626db9ad2c90859c262ff7f623b6cb9aa7b85d4ec7b80e0c492652",
+    "assets/lesson-sprites.svg": "8a9d828c5d6499bf9d7a8587a7885974b6b7c1a45421432aba7bcad976ca1fba",
     "reviews/accessibility-design.md": "1e0f3a0102e41156b30926f2a97a4c7739ca7618e168d9efd45f8cec838c5d81"
   },
   "preview": {
-    "dist-preview/rocket-rescue.html": "fe0ad783fb33487058efb6632dba9906543eaf5de0fd59d5e3d446010242bc5d"
+    "dist-preview/rocket-rescue.html": "a042fd3538e30869b9c493bcf32c2d79abd9e88495b6bd396ee5367b5fa8e0e5"
   }
 }

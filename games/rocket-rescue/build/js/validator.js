@@ -72,8 +72,14 @@
     function planet(p, at) {
       if (!K.group(p, at)) return; const named = K.id(p.id, at + '.id'); if (named) { once(planetIds, p.id); at = p.id; }
       K.text(p.name, at + '.name'); if (!bands.has(p.band)) say('errBand', { planet: at, value: RR.show(p.band) });
-      if (!K.oneOf(p.status, at + '.status', ['playable', 'coming']) || p.status !== 'playable') return;
-      const T = Object.prototype.hasOwnProperty.call(RR.types, String(p.puzzleType)) ? RR.types[p.puzzleType] : null; if (!T) return say('errType', { planet: at, value: RR.show(p.puzzleType) });
+      if (!K.oneOf(p.status, at + '.status', ['playable', 'lessons', 'coming'])) return;
+      if (p.status === 'lessons') { // the questions live in their own file, checked by lessons.js
+        K.id(p.unit, at + '.unit'); K.text(p.label, at + '.label');
+        if (!Number.isInteger(p.currentLesson) || p.currentLesson < 1) say('errLessonNow', { planet: at });
+        return;
+      }
+      if (p.status !== 'playable') return;
+      const T = Object.prototype.hasOwnProperty.call(RR.types, String(p.puzzleType)) && RR.types[p.puzzleType].validate ? RR.types[p.puzzleType] : null; if (!T) return say('errType', { planet: at, value: RR.show(p.puzzleType) });
       const goals = new Set(), steps = new Map(), examples = []; let boss = 0;
       if (K.list(p.goals, at + '.goals')) p.goals.forEach((q, n) => {
         let here = `${at}.goals[${n}]`; if (!K.group(q, here)) return; if (K.id(q.id, here + '.id')) { once(goals, q.id); here = `${at}.${q.id}`; }

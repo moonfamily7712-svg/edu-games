@@ -1,0 +1,102 @@
+// Makes lessons/<unit>.json from a lesson file.
+// Usage: node tools/import-lessons.mjs <lesson file> --unit 4-1-U1
+// Question text, choices, answers and ids are copied unchanged. Only a nudge, a reveal and a picture description are added.
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+import { revealFor } from './lesson-reveals.mjs';
+
+const at = path => new URL('../' + path, import.meta.url);
+
+function loadChecker() {
+  const context = vm.createContext({ console });
+  for (const file of ['strings', 'core', 'validator', 'lessons']) {
+    vm.runInContext(readFileSync(at(`build/js/${file}.js`), 'utf8'), context, { filename: file });
+  }
+  return vm.runInContext('RR', context);
+}
+
+// Describes a number line by its ticks and labels, so the picture is not needed. It never says the answer.
+export function describePicture(svg, skill) {
+  const line = svg.match(/<path d="([^"]*)" stroke="#1b1b22"/), mark = svg.match(/<path d="M([\d.]+) [\d.]+l/);
+  const labels = [...svg.matchAll(/<text x="([\d.]+)"[^>]*>([^<]*)<\/text>/g)].map(m => ({ x: Number(m[1]), text: m[2] }));
+  if (line && mark) {
+    const ticks = [...line[1].matchAll(/M([\d.]+) [\d.]+L([\d.]+) /g)].filter(m => m[1] === m[2]).map(m => Number(m[1])).sort((a, b) => a - b);
+    const index = ticks.indexOf(Number(mark[1])), name = labels.find(l => l.x === Number(mark[1]))?.text;
+    const first = labels.find(l => l.x === ticks[0])?.text, last = labels.find(l => l.x === ticks.at(-1))?.text;
+    if (index > 0 && first && last && name) {
+      return {
+        ko: `수직선 그림. 왼쪽 끝은 ${first}, 오른쪽 끝은 ${last}이고, 같은 간격이 ${ticks.length - 1}칸 있어요. ${name}은 왼쪽 끝에서 ${index}칸 간 곳에 있어요.`,
+        en: `Number line. The left end is ${first}, the right end is ${last}, with ${ticks.length - 1} equal spaces. ${name} is ${index} spaces from the left end.`
+      };
+    }
+  }
+  return { ko: `문제에 나온 그림: ${skill.ko}`, en: `Picture for the question: ${skill.en}` };
+}
+
+// Number-line labels are 16 units in a 500 unit drawing: about 10 px on a phone. Draw them half as big again,
+// and start long ones at the edge of the drawing so that they are not cut off.
+const biggerLabels = svg => svg
+  .replaceAll('font-size="16"', 'font-size="24"')
+  .replaceAll('font-size="17"', 'font-size="26"')
+  .replace(/<text x="50" y="92">(?=[^<]{8,}<)/g, '<text x="4" y="92" text-anchor="start">')
+  .replace(/<text x="450" y="92">(?=[^<]{8,}<)/g, '<text x="496" y="92" text-anchor="end">');
+
+export function importUnit(data, unitId) {
+  const unit = data.units.find(u => u.id === unitId);
+  if (!unit) throw new Error(`Unit ${unitId} is not in the file. It has: ${data.units.map(u => u.id).join(', ')}`);
+  const lessons = unit.lessons.map(id => {
+    const { number, title, plan } = data.lessons.find(l => l.id === id);
+    const shown = plan.worked_examples[0];
+    return { id, number, title, goal: plan.goal, example: { problem: shown.problem, solution: shown.solution } };
+  });
+  const images = {}, unknown = new Set();
+  const questions = data.questions.filter(q => unit.lessons.includes(q.lesson)).map(q => {
+    const { nudge, reveal, known } = revealFor(q);
+    if (!known) unknown.add(q.skill.en);
+    const out = {
+      id: q.id, lesson: q.lesson, level: q.level, skill: q.skill, question: q.question,
+      choices: q.choices, answer: q.answer, explanation: q.explanation, image: q.image, nudge
+    };
+    if (reveal) out.reveal = reveal;
+    if (q.image) {
+      for (const name of Object.values(q.image)) images[name] = biggerLabels(data.images[name]);
+      out.alt = { ko: describePicture(data.images[q.image.ko], q.skill).ko, en: describePicture(data.images[q.image.en], q.skill).en };
+    }
+    return out;
+  });
+  const file = {
+    format: 'rocket-rescue-lessons', formatVersion: 1, sourceVersion: data.readme.version,
+    unit: { id: unit.id, name: unit.name }, lessons, questions, images
+  };
+  return { file, unknown: [...unknown] };
+}
+
+// One question per line keeps the file easy to look through and compare.
+export function toText(file) {
+  const line = (key, value) => `"${key}": ${JSON.stringify(value)}`;
+  const list = rows => '[\n' + rows.map(r => JSON.stringify(r)).join(',\n') + '\n]';
+  const images = '{\n' + Object.entries(file.images).map(([k, v]) => line(k, v)).join(',\n') + '\n}';
+  return `{\n${line('format', file.format)},\n${line('formatVersion', file.formatVersion)},\n${line('sourceVersion', file.sourceVersion)},\n${line('unit', file.unit)},\n"lessons": ${list(file.lessons)},\n"questions": ${list(file.questions)},\n"images": ${images}\n}\n`;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const [source, flag, unitId] = process.argv.slice(2);
+  if (!source || flag !== '--unit' || !unitId) {
+    console.error('Usage: node tools/import-lessons.mjs <lesson file> --unit 4-1-U1');
+    process.exit(2);
+  }
+  const { file, unknown } = importUnit(JSON.parse(readFileSync(source, 'utf8')), unitId);
+  const problems = loadChecker().validateLessons(file);
+  if (problems.length) {
+    console.error(`Nothing was written. ${problems.length} problem(s):\n` + problems.slice(0, 20).join('\n'));
+    process.exit(1);
+  }
+  mkdirSync(at('lessons/'), { recursive: true });
+  const text = toText(file);
+  writeFileSync(at(`lessons/${unitId}.json`), text);
+  const count = type => file.questions.filter(q => (q.reveal?.type || 'none') === type).length;
+  console.log(`lessons/${unitId}.json: ${file.lessons.length} lessons, ${file.questions.length} questions, ${Object.keys(file.images).length} pictures, ${Buffer.byteLength(text)} bytes`);
+  console.log(`reveals: ${['altitude', 'chart', 'digits', 'jumps', 'none'].map(t => `${t} ${count(t)}`).join(', ')}`);
+  if (unknown.length) console.log(`New skills with only a general nudge and no reveal: ${unknown.join('; ')}`);
+}
