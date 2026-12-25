@@ -1,0 +1,223 @@
+{
+ "date": "2026-12-25T01:17:55.816Z",
+ "checks": [
+  {
+   "id": "fresh visit stores nothing before an action",
+   "result": "PASS",
+   "detail": {
+    "local": {},
+    "session": {}
+   }
+  },
+  {
+   "id": "search text is not stored or put in the address",
+   "result": "PASS",
+   "detail": "/piano-band/index.html"
+  },
+  {
+   "id": "play stores one key: scores and settings only",
+   "result": "PASS",
+   "detail": {
+    "moon-piano-parade-v1": "{\"best\":{\"band-canon-1\":{\"score\":150,\"accuracy\":5},\"band-rhapsody-1\":{\"score\":150,\"accuracy\":9}},\"band\":{\"lang\":\"en\",\"level\":1,\"speed\":70,\"names\":true,\"letters\":true,\"sound\":true,\"guide\":true,\"replay\":true,\"volume\":80,\"ahead\":3,\"delay\":0}}"
+   }
+  },
+  {
+   "id": "teacher password is not stored in readable form",
+   "result": "PASS",
+   "detail": {
+    "fields": [
+     "v",
+     "id",
+     "alg",
+     "iter",
+     "salt",
+     "hash",
+     "fails",
+     "lockUntil"
+    ],
+    "id": "review-teacher",
+    "alg": "pbkdf2",
+    "iter": 120000
+   }
+  },
+  {
+   "id": "Next student clears scores, keeps settings",
+   "result": "PASS",
+   "detail": {
+    "best": {},
+    "band": {
+     "lang": "en",
+     "level": 1,
+     "speed": 70,
+     "names": true,
+     "letters": true,
+     "sound": true,
+     "guide": true,
+     "replay": true,
+     "volume": 80,
+     "ahead": 3,
+     "delay": 0
+    }
+   }
+  },
+  {
+   "id": "after Next student, the teacher login is needed again",
+   "result": "PASS",
+   "detail": {
+    "languageSwitchOpenWithoutLogin": false
+   }
+  },
+  {
+   "id": "opening Settings alone does not extend the teacher session",
+   "result": "PASS",
+   "detail": {
+    "extendedByMs": 0
+   }
+  },
+  {
+   "id": "homepage teacher panel asks for login after Next student in the game",
+   "result": "PASS",
+   "detail": {
+    "panelOpenWithoutLogin": false
+   }
+  },
+  {
+   "id": "no request left the site, none carried a body, no sockets",
+   "result": "PASS",
+   "detail": {
+    "requests": 51,
+    "paths": 45
+   }
+  },
+  {
+   "id": "no cookies or service workers",
+   "result": "PASS",
+   "detail": {}
+  },
+  {
+   "id": "another open tab does not bring cleared scores back",
+   "result": "PASS",
+   "detail": {
+    "afterClear": {},
+    "afterOtherTabSaves": {}
+   }
+  },
+  {
+   "id": "no ungated outside link from the piano game pages",
+   "result": "PASS",
+   "detail": {
+    "/": [
+     {
+      "href": "https://little-word-garden-moon-k7p.leveljasmine3.chatgpt.site/",
+      "target": "",
+      "text": "A 🌻 B 🌱 🦋 SPELLING SYLLABLES Little W"
+     },
+     {
+      "href": "https://silly-story-builder-moon.leveljasmine3.chatgpt.site/",
+      "target": "",
+      "text": "✨ 📖 ✏️ 💬 💡 GRAMMAR CREATIVITY Silly S"
+     }
+    ],
+    "/piano-band/index.html": [],
+    "/piano-band/credits.html": []
+   }
+  }
+ ],
+ "observed": {
+  "homepageRequests": [
+   "/",
+   "/teacher-auth.js",
+   "/student-reset.js",
+   "/hub-teacher.js",
+   "/mystery-rescue/assets/forest.webp",
+   "/mathquest/assets/painted/home-thumbnail.webp"
+  ],
+  "homepageStorageBefore": {
+   "local": {},
+   "session": {}
+  },
+  "afterPlay": {
+   "local": {
+    "moon-piano-parade-v1": "{\"best\":{\"band-canon-1\":{\"score\":150,\"accuracy\":5},\"band-rhapsody-1\":{\"score\":150,\"accuracy\":9}},\"band\":{\"lang\":\"en\",\"level\":1,\"speed\":70,\"names\":true,\"letters\":true,\"sound\":true,\"guide\":true,\"replay\":true,\"volume\":80,\"ahead\":3,\"delay\":0}}"
+   },
+   "session": {}
+  },
+  "teacherRecord": {
+   "fields": [
+    "v",
+    "id",
+    "alg",
+    "iter",
+    "salt",
+    "hash",
+    "fails",
+    "lockUntil"
+   ],
+   "id": "review-teacher",
+   "alg": "pbkdf2",
+   "iter": 120000
+  },
+  "cookies": [],
+  "serviceWorkers": 0,
+  "outsideLinks": {
+   "/": [
+    {
+     "href": "https://little-word-garden-moon-k7p.leveljasmine3.chatgpt.site/",
+     "target": "",
+     "text": "A 🌻 B 🌱 🦋 SPELLING SYLLABLES Little W"
+    },
+    {
+     "href": "https://silly-story-builder-moon.leveljasmine3.chatgpt.site/",
+     "target": "",
+     "text": "✨ 📖 ✏️ 💬 💡 GRAMMAR CREATIVITY Silly S"
+    }
+   ],
+   "/piano-band/index.html": [],
+   "/piano-band/credits.html": []
+  }
+ },
+ "pianoBandFiles": {
+  "piano-band/app.js": "a3caee02e09baabaa076e742064b54b8e58b7e8e2baebb41c2469b68415a6344",
+  "piano-band/audio.js": "376d9f06b8cdda4a6ac2acd6d60501b2851f40fd0424cc9ff5a2fba9aa2c6600",
+  "piano-band/credits.html": "7e782e8cacb8d7c470b5845bd8b6c3a815d402646b8a7f2cea6cf0ec49cdab14",
+  "piano-band/credits.js": "2acf4a0ef896b696a0d6e56ad618542eda014dc3aba152428734ac2e66021b54",
+  "piano-band/engine.js": "fdc1d5aa7aa988563bc76b6f4b2bf938d8c362f6a098efce64bafa4d7f63a0e7",
+  "piano-band/index.html": "03083b868727d933d38c499f8f23ee0089daf6a376c8c478787e0d8aed8af30b",
+  "piano-band/keys.js": "3760703045625ddeec6b87482f923bcc50a91adf6dd3544dc5191a56a59e8925",
+  "piano-band/samples/cello-38.mp3": "283adc77495b55e462274a4be6dabd34938e8daa55d49dbc4e252f0bac5a5fed",
+  "piano-band/samples/cello-43.mp3": "e6b6561472e74e2327832764618d1852ff783847171590467971045b654300ae",
+  "piano-band/samples/cello-47.mp3": "6ee5e0959d53ef4f3ece8520cfc399c794caadc7641ecdefdb0cf2e9c4f38758",
+  "piano-band/samples/cello-50.mp3": "9a7586ade1190ca2268aee92823f4849237e8535ea02d77fdd05f29b907cb510",
+  "piano-band/samples/harp-50.mp3": "a66cc43d856c0b7be3f4f5deaf177004fe73bbb07e6b6ffd04ccf7cb67e8c71c",
+  "piano-band/samples/harp-57.mp3": "d5eb3b0e6c815c04cc4d6a03a34c5504e249f8564fbec7ceb4943b61b98740d2",
+  "piano-band/samples/harp-62.mp3": "a98d0a0740d04dc186d7df5419e1e478cdb3021f552a8a8a3e29c8921b081f20",
+  "piano-band/samples/harp-69.mp3": "0f34811f9777ea4cbf276f80794693ce52536de50754ca648296a761ee7e3dc7",
+  "piano-band/samples/piano-39.mp3": "8f08bcf5ae89ba7710429e2792e00474be5663547a47a953f0d0d45044b0d035",
+  "piano-band/samples/piano-45.mp3": "2ec492f22a828d8a874ba7c3fd7a9f82b31a31555a534201c32140fd280f945d",
+  "piano-band/samples/piano-51.mp3": "7b159bb0d2dafda0e33b215a7f8b25fa9f01403e43911bf8410c0dad0e7619df",
+  "piano-band/samples/piano-57.mp3": "63912deefd24d19081e50645fa22d9fc89dc356f041cb2435778d0d8179b802e",
+  "piano-band/samples/piano-60.mp3": "cd3ba5ec8a19250ce5e9ca5628cba30fc20d127b54532f3f24347fd4d8bf79e8",
+  "piano-band/samples/piano-63.mp3": "dfe358de5c55601117e12d37d10209cdb8a571760b21a3578bbd09b760bebd90",
+  "piano-band/samples/piano-66.mp3": "19c68814ebace657827cc48a59719ccd37a9131794f2ff06e1c0646acdbc7336",
+  "piano-band/samples/piano-69.mp3": "ff687a016654a29bbc2a7905776784bb6d1f3a531a50d5805c7999c5f4f83606",
+  "piano-band/samples/piano-72.mp3": "165cb2a4e4d9df11ff1ec2b5b25eca1b2a9e38f8df0ce918fb3dea244ad82433",
+  "piano-band/samples/piano-75.mp3": "ee93823f9d496f8b478f9baf009cf2722837d6b1641dbe02cc0b490de48796b5",
+  "piano-band/samples/piano-78.mp3": "15ee5309c4ff70327fce7950d2772ebbaf15f3533b3080dd26a6b8d6c57b3e0b",
+  "piano-band/samples/piano-81.mp3": "99bf9eee8286dabbb427ffa774d61e8c8f05419c21a88226ca9d538ae9778f60",
+  "piano-band/samples/piano-84.mp3": "2e93f21ea7db41e77213b59391efdd9ce71ed25681e9af4236b64df148c6eb61",
+  "piano-band/samples/piano-87.mp3": "2ce795be2ca98c818e4188fb5bcd73b20c2a747eabe129aebf6cc749b7e3ff73",
+  "piano-band/samples/violin-62.mp3": "a47a83f27dfe5d4bb23cafffe12650b0cf8d267ab8a3337f19c8ff78020968cf",
+  "piano-band/samples/violin-66.mp3": "b30d583c5b5ecd4f7ecddbc63951a981977afa5251df26a76ed3f685a33f9ba4",
+  "piano-band/samples/violin-69.mp3": "b1e1c7f1bff6459400e28310610e46a01ad147c67294b7f51c7fdf95548e100a",
+  "piano-band/samples/violin-73.mp3": "d9abfa82a6ab19e9cef14e1e31949ed5f1aad16e5d6ee167dbba056be99ba8ce",
+  "piano-band/samples/violin-76.mp3": "bcdb74cdb947ee57d48d9c544cd32907a68380475ecc9138581d41ab06954b37",
+  "piano-band/songs.js": "b731a415c128df6dd05d206d952bce0897eb629b98466491c7cba9f0b58ded2d",
+  "piano-band/student-reset.js": "48e39f906be461c73962e90a7aedd176cbf5b38bbf71f188e57f969623f1339c",
+  "piano-band/style.css": "7782bafaa9ba8eb12c57a2aef3a898e707cf0dfbf36c76d16dd15ff31b9dd564",
+  "piano-band/teacher-auth.js": "e5c2d42ba695c9d85cfd267ccbf7a2f86eb42ca80da19462c52338677e7a84d9",
+  "piano-band/teacher.js": "a19121881fa8f2180957c9f226168dbdb28c55755cb47e0c9875320825447890",
+  "piano-band/text.js": "c2382198256ed66cbbe300d4d3d7162e78f039d6f4a73748e1cc62b166647598",
+  "piano-band/tunes.js": "2ac6161eafffd76af50f2c8eeead2b20fc27aa82637a946d8204d6465e7b9980"
+ },
+ "homepageSha": "e1dc0b9fe2ed6cc6a12576e082cafd0995f81f0c79a20ff158c6294caa740581"
+}

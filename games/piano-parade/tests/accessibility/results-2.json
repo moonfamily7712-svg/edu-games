@@ -1,0 +1,134 @@
+{
+ "live-messages": {
+  "focusStart": "pause",
+  "changes": 115,
+  "seconds": 2.764,
+  "texts": [
+   "Play E low",
+   "Play C low"
+  ],
+  "emptyDisplay": "none",
+  "skipFocus": "BODY",
+  "end": {
+   "state": "done",
+   "focus": "again",
+   "focusText": "↻ Start again",
+   "describedby": null,
+   "overlayRole": null,
+   "live": false,
+   "title": "Beautiful playing!",
+   "text": "You learned Hot Cross Buns. Try it with the band when you like.",
+   "rows": "⭐Right key first try: 16 of 16",
+   "toolbarStillReachable": true
+  },
+  "snapshot": "- heading \"Beautiful playing!\" [level=2]\n- paragraph: You learned Hot Cross Buns. Try it with the band when you like.\n- list:\n  - listitem: \"Right key first try: 16 of 16\"\n- button \"▲ Try Intermediate\"\n- button \"↻ Start again\"\n- button \"♫ Songs\""
+ },
+ "playing-live-rate": {
+  "in12s": 4,
+  "sample": [
+   "Getting the band ready…",
+   "Get ready…",
+   "",
+   "Keep going!"
+  ]
+ },
+ "skip-under-pause": [
+  "back",
+  "settings2",
+  "pause",
+  "skip HIDDEN",
+  "resume",
+  "again",
+  "songsButton",
+  "playing typing",
+  "back"
+ ],
+ "single-key": {
+  "before": [
+   "pause",
+   0
+  ],
+  "after": [
+   "pause",
+   1
+  ],
+  "settings": false
+ },
+ "target-size": {
+  "320": {
+   "narrowestWhite": {
+    "w": 27.3,
+    "h": 190,
+    "lowerH": 76,
+    "topStrip": 27.3,
+    "id": "snowflakes/3",
+    "n": 11
+   },
+   "under24": 0
+  },
+  "360": {
+   "narrowestWhite": {
+    "w": 30.9,
+    "h": 190,
+    "lowerH": 76,
+    "topStrip": 21.3,
+    "id": "canon/3",
+    "n": 11
+   },
+   "under24": 0
+  },
+  "390": {
+   "narrowestWhite": {
+    "w": 33.6,
+    "h": 190,
+    "lowerH": 76,
+    "topStrip": 23.2,
+    "id": "canon/3",
+    "n": 11
+   },
+   "under24": 0
+  }
+ },
+ "dialogs": {
+  "open": "sound",
+  "adult": "sta_adult",
+  "wrong": [
+   "That answer is not right. Here is a new one.",
+   "sta_adult"
+  ],
+  "afterAuth": [
+   "changeLang",
+   true
+  ],
+  "afterSettings": "settingsButton",
+  "fromPlay": [
+   "resume",
+   "paused"
+  ],
+  "leave": [
+   "canon",
+   "play"
+  ],
+  "stops": 270
+ },
+ "reduced-motion": {
+  "firstVisit": true,
+  "noPreference": false,
+  "turnedOnAfterAnySettingSaved": false
+ },
+ "listen-key-cue": {
+  "bg": "rgb(143, 220, 201)",
+  "shadow": "none",
+  "before": "none"
+ },
+ "ratios": {
+  "demoVsWhite": "ffb3b3,1.7 f4a0c0,1.97 ffd79a,1.36 f3c08d,1.65 fff09a,1.15 bdeab0,1.35 8fdcc9,1.59 a3e4e6,1.42 a5c8ff,1.71 c7b8fb,1.8 dbb2f0,1.8 f6c0e4,1.55",
+  "focusOnStage": 2.88,
+  "focusOnOverlay": 3.4,
+  "focusOnBlackKey": 2.77,
+  "focusOnWhite": 5.12,
+  "borderOnPage": 3.15,
+  "muted": 7.04,
+  "homeFocus": 4.02
+ }
+}

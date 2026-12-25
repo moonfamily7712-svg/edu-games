@@ -85,6 +85,9 @@ const BAND_SONGS=((TUNES)=>{
   const chordAt=at=>{const i=Math.floor(at/bar+1e-6)%bars,parts=chords[i].split('/'),into=at-Math.floor(at/bar+1e-6)*bar;return parts[parts.length>1&&into>=(bar===3?2:bar/2)-1e-6?1:0]};
   for(const step of [bar,easy,1]){for(const n of [...melody]){const at=n.t-lead;if(melody.length>=count(2)*1.3)break;if(at<0||n.extra||n.d*sec<.3||Math.abs(at/step-Math.round(at/step))>1e-6||melody.some(o=>o!==n&&o.t===n.t))continue;
     const under=tones(chordAt(at)).map(q=>near((q+move+120)%12,n.m-9)).filter(m=>m<=n.m-3).sort((a,b)=>b-a)[0];if(under)melody.push({t:n.t,d:n.d,m:under,lv:3,extra:true})}}
+  /* No child is asked to hit one key again in under a fifth of a second. The game plays those repeats. */
+  for(const level of [2,3]){const last={},drop=n=>n.lv=level===2?3:0;for(const n of melody.filter(n=>n.lv&&n.lv<=level).sort((a,b)=>a.t-b.t)){const o=last[n.m];if(o&&(n.t-o.t)*sec<.2){if(o.lv<=n.lv){drop(n);continue}drop(o)}last[n.m]=n}}
+  if(count(3)<count(2)*1.25)for(const n of melody.filter(n=>n.lv===2).filter((n,i)=>i%2)){if(count(3)>=count(2)*1.25)break;n.lv=3}
   for(let r=0;r<times;r++)chords.forEach((c,i)=>{const t=lead+(r*bars+i)*bar,last=r===times-1&&i===bars-1,halves=c.split('/'),size=bar===3?[2,1]:[bar/2,bar/2];
    let at=t;halves.forEach((name,h)=>{const d=halves.length>1?size[h]:bar,pcs=tones(name).map(q=>(q+move+120)%12),low=near(pcs[0],40),top=pcs.map(q=>near(q,57)).sort((a,b)=>a-b);
     band.push({t:at,d,m:low,i:'cello',g:.34},{t:at,d:Math.min(d,2),m:low,i:'piano',g:.34});

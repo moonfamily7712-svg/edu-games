@@ -1,0 +1,222 @@
+{
+ "axe-en": {
+  "menu": {
+   "violations": [],
+   "incomplete": []
+  },
+  "settings": {
+   "violations": [],
+   "incomplete": []
+  },
+  "adult": {
+   "violations": [],
+   "incomplete": []
+  },
+  "learn": {
+   "violations": [
+    "label-content-name-mismatch [serious] x12 button[data-m=\"71\"] Text inside the element is not included in the accessible name",
+    "page-has-heading-one [moderate] x1 html "
+   ],
+   "incomplete": [
+    "color-contrast [serious] x1 #feedback Element's background color could not be determined because element contains an image node",
+    "label-content-name-mismatch [serious] x2 #settings2 Unable to determine if the visible text is part of the accessible name"
+   ]
+  },
+  "paused": {
+   "violations": [],
+   "incomplete": [
+    "color-contrast [serious] x3 #feedback Element's background color could not be determined because it is overlapped by another element",
+    "label-content-name-mismatch [serious] x1 #settings2 Unable to determine if the visible text is part of the accessible name"
+   ]
+  },
+  "credits": {
+   "violations": [],
+   "incomplete": []
+  },
+  "langs": [
+   "en",
+   "en"
+  ]
+ },
+ "axe-ko": {
+  "menu": {
+   "violations": [],
+   "incomplete": []
+  },
+  "settings": {
+   "violations": [],
+   "incomplete": []
+  },
+  "adult": {
+   "violations": [],
+   "incomplete": []
+  },
+  "learn": {
+   "violations": [
+    "label-content-name-mismatch [serious] x13 button[data-m=\"69\"] Text inside the element is not included in the accessible name",
+    "page-has-heading-one [moderate] x1 html "
+   ],
+   "incomplete": [
+    "color-contrast [serious] x1 #feedback Element's background color could not be determined because element contains an image node",
+    "label-content-name-mismatch [serious] x1 #settings2 Unable to determine if the visible text is part of the accessible name"
+   ]
+  },
+  "paused": {
+   "violations": [],
+   "incomplete": [
+    "color-contrast [serious] x3 #feedback Element's background color could not be determined because it is overlapped by another element",
+    "label-content-name-mismatch [serious] x1 #settings2 Unable to determine if the visible text is part of the accessible name"
+   ]
+  },
+  "credits": {
+   "violations": [],
+   "incomplete": []
+  },
+  "langs": [
+   "ko",
+   "ko"
+  ]
+ },
+ "axe-home": {
+  "violations": [
+   "(includes piano card) color-contrast [serious] x16 #full Element has insufficient color contrast of 4.43 (foreground color: #827193, background color: #ffffff, font size: 9.8pt (13px), font weight: bold). Expected con",
+   "(includes piano card) label-content-name-mismatch [serious] x7 .garden Text inside the element is not included in the accessible name"
+  ],
+  "incomplete": [
+   "(includes piano card) color-contrast [serious] x30 .logo Element's background color could not be determined due to a background gradient"
+  ],
+  "card": {
+   "tag": "A",
+   "name": "Play Piano Parade",
+   "h": 524
+  },
+  "outline": "4px solid rgb(136, 97, 216)"
+ },
+ "unique-key-names": {
+  "of": 270,
+  "count": 103,
+  "whereAPlayedNoteIsAmbiguous": 63,
+  "first": [
+   "hot-cross/1: G low",
+   "hot-cross/2: G low",
+   "hot-cross/3: G low",
+   "mary/1: A low",
+   "mary/2: A low",
+   "mary/3: G low",
+   "twinkle/1: B low",
+   "twinkle/2: B low",
+   "twinkle/3: G low,A low,G sharp low",
+   "frere/1: A low",
+   "frere/2: G low",
+   "frere/3: G low,A low,G sharp low"
+  ]
+ },
+ "focus-colours": {
+  "white-target": {
+   "vis": true,
+   "unfocused": [
+    180,
+    80,
+    28
+   ],
+   "focused": [
+    180,
+    80,
+    28
+   ],
+   "inner": [
+    200,
+    202,
+    211
+   ],
+   "change": 1,
+   "vsInner": 3.13
+  },
+  "white-plain": {
+   "vis": true,
+   "unfocused": [
+    255,
+    255,
+    255
+   ],
+   "focused": [
+    180,
+    80,
+    28
+   ],
+   "inner": [
+    255,
+    255,
+    255
+   ],
+   "change": 5.12,
+   "vsInner": 5.12
+  },
+  "black-plain": {
+   "vis": true,
+   "unfocused": [
+    35,
+    42,
+    66
+   ],
+   "focused": [
+    180,
+    80,
+    28
+   ],
+   "inner": [
+    35,
+    42,
+    66
+   ],
+   "change": 2.77,
+   "vsInner": 2.77
+  },
+  "hasBlackNote": false
+ },
+ "focus-obscured-menu": {
+  "desktop": {
+   "steps": 60,
+   "fullyHidden": 1,
+   "partly": 59,
+   "first": {
+    "k": "mountain/listen",
+    "over": false,
+    "seen": 0,
+    "all": 2090,
+    "top": -0.265625,
+    "bot": 54.734375,
+    "sb": 113.1875
+   }
+  },
+  "phone": {
+   "steps": 60,
+   "fullyHidden": 12,
+   "partly": 48,
+   "first": {
+    "k": "ode-mozart/play",
+    "over": false,
+    "seen": 0,
+    "all": 1925,
+    "top": -0.140625,
+    "bot": 54.859375,
+    "sb": 111.6875
+   }
+  },
+  "reflow320": {
+   "steps": 60,
+   "fullyHidden": 0,
+   "partly": 60
+  }
+ },
+ "ratios": {
+  "demoVsWhite": "ffb3b3,1.7 f4a0c0,1.97 ffd79a,1.36 f3c08d,1.65 fff09a,1.15 bdeab0,1.35 8fdcc9,1.59 a3e4e6,1.42 a5c8ff,1.71 c7b8fb,1.8 dbb2f0,1.8 f6c0e4,1.55",
+  "focusOnStage": 2.88,
+  "focusOnOverlay": 3.4,
+  "focusOnBlackKey": 2.77,
+  "focusOnWhite": 5.12,
+  "borderOnPage": 3.15,
+  "muted": 7.04,
+  "homeFocus": 4.02
+ }
+}

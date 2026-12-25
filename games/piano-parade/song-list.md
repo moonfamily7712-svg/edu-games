@@ -1,6 +1,110 @@
-# Proposed 50 songs
+# Songs in the game: 86
 
-Status: PROPOSED 2026-12-23, for the owner to edit. All tunes are old enough that I expect them to be public domain; confirm the source score for each before it is arranged. We make our own arrangements and use no existing recordings. 32 of these are already in the current catalogue and need rearranging; 18 marked (new) are not.
+Updated 2026-12-25. This table lists what is in the build. Composer death years are general knowledge except where "Rights" below says they were looked up. Every composer died before 1956, so life plus 70 years has passed in the EU, the UK and South Korea.
+
+| Song | Credited to | Composer died |
+|---|---|---|
+| Canon | Pachelbel | 1706 |
+| Für Elise | Beethoven | 1827 |
+| Flight of the Bumblebee | Rimsky-Korsakov | 1908 |
+| Hot Cross Buns | Traditional | Unknown |
+| Mary Had a Little Lamb | Traditional | Unknown |
+| Twinkle, Twinkle | Traditional | Unknown |
+| Frère Jacques | Traditional | Unknown |
+| Row, Row, Row Your Boat | Traditional | Unknown |
+| London Bridge | Traditional | Unknown |
+| Old MacDonald | Traditional | Unknown |
+| Bingo | Traditional | Unknown |
+| Happy Birthday | Patty and Mildred Hill (attributed) | 1946 and 1916 |
+| Jingle Bells | James Lord Pierpont | 1893 |
+| Silent Night | Franz Gruber | 1863 |
+| Deck the Halls | Traditional | Unknown |
+| The First Noel | Traditional | Unknown |
+| Away in a Manger | James Murray | 1905 |
+| Amazing Grace | Traditional | Unknown |
+| Au Clair de la Lune | Traditional | Unknown |
+| Oh! Susanna | Stephen Foster | 1864 |
+| Camptown Races | Stephen Foster | 1864 |
+| Yankee Doodle | Traditional | Unknown |
+| Skip to My Lou | Traditional | Unknown |
+| This Old Man | Traditional | Unknown |
+| Pop Goes the Weasel | Traditional | Unknown |
+| Here We Go Round the Mulberry Bush | Traditional | Unknown |
+| Oranges and Lemons | Traditional | Unknown |
+| New World Largo | Dvořák | 1904 |
+| Ode to Joy | Beethoven | 1827 |
+| Spring | Vivaldi | 1741 |
+| Minuet in G | Petzold | 1733 |
+| Brahms’ Lullaby | Brahms | 1897 |
+| Surprise Symphony | Haydn | 1809 |
+| Triumphal March | Verdi | 1901 |
+| Morning Mood | Grieg | 1907 |
+| In the Hall of the Mountain King | Grieg | 1907 |
+| Blue Danube | Johann Strauss II | 1899 |
+| William Tell Overture | Rossini | 1868 |
+| Eine kleine Nachtmusik | Mozart | 1791 |
+| Habanera | Bizet | 1875 |
+| When the Saints Go Marching In | Traditional | Unknown |
+| Drunken Sailor | Traditional | Unknown |
+| La Cucaracha | Traditional | Unknown |
+| Rhapsody in Blue | George Gershwin | 1937 |
+| Maple Leaf Rag | Scott Joplin | 1917 |
+| El Choclo | Ángel Villoldo | 1919 |
+| Moonlight Sonata | Beethoven | 1827 |
+| Symphony No. 5 | Beethoven | 1827 |
+| Turkish March | Mozart | 1791 |
+| Swan Lake | Tchaikovsky | 1893 |
+| Dance of the Sugar Plum Fairy | Tchaikovsky | 1893 |
+| Clair de Lune | Debussy | 1918 |
+| Nocturne in E-flat | Chopin | 1849 |
+| Can-Can | Offenbach | 1880 |
+| Winter | Vivaldi | 1741 |
+| Toccata and Fugue in D minor | Bach | 1750 |
+| Hungarian Dance No. 5 | Brahms | 1897 |
+| Gymnopédie No. 1 | Satie | 1925 |
+| Ride of the Valkyries | Wagner | 1883 |
+| La Campanella | Liszt | 1886 |
+| Toreador Song | Bizet | 1875 |
+| The Swan | Saint-Saëns | 1921 |
+| Liebestraum | Liszt | 1886 |
+| Jesu, Joy of Man’s Desiring | Bach | 1750 |
+| Hallelujah Chorus | Handel | 1759 |
+| Pomp and Circumstance | Elgar | 1934 |
+| Wedding March | Mendelssohn | 1847 |
+| Little Steps | Practice tune | Written for this site |
+| Raindrop Waltz | Practice tune | Written for this site |
+| Moonlight Steps | Practice tune | Written for this site |
+| Joyful Harmony | Beethoven, with chords | 1827 |
+| Canon · Harmony | Pachelbel, with chords | 1706 |
+| Buttercup Walk | Practice tune | Written for this site |
+| Paper Boat | Practice tune | Written for this site |
+| Sunrise Song | Practice tune | Written for this site |
+| Bunny Hop | Practice tune | Written for this site |
+| Seashell Echo | Practice tune | Written for this site |
+| Star Ladder | Practice tune | Written for this site |
+| Firefly Chase | Practice tune | Written for this site |
+| Little Carousel | Practice tune | Written for this site |
+| Snowflake Dance | Practice tune | Written for this site |
+| Midnight Cat | Practice tune | Written for this site |
+| Garden Duet | Practice tune | Written for this site |
+| Cloud Castles | Practice tune | Written for this site |
+| Comet Trail | Practice tune | Written for this site |
+| Parade Finale | Practice tune | Written for this site |
+
+## Taken out 2026-12-25
+The safety review could not clear these, and the owner chose "Take out all four". The notes are still in the repository's history.
+| Song | Reason | What would bring it back |
+|---|---|---|
+| We Wish You a Merry Christmas | The first known printing is a 1935 arrangement that is probably still protected in the US | A printed source from before 1931 that matches our melody |
+| Lavender's Blue | The famous version is from 1949, and our notes were not matched to an older one | The same. Walter Crane's *The Baby's Opera* (1877) is the place to look |
+| Take Me Out to the Ball Game | Free in the US and Korea; Germany may protect it to the end of 2026 or 2029 | Legal advice, or that date |
+| St. Louis Blues | Free in the US and Korea; Germany may protect it to the end of 2028 | Legal advice, or that date |
+
+The first two were also taken out of the first piano game at `/piano/`.
+
+# History: the 50 songs proposed on 2026-12-23
+
+Replaced by the table above. Greensleeves, Arirang, The Entertainer and Russian Dance were proposed but never built. All tunes are old enough that I expect them to be public domain; confirm the source score for each before it is arranged. We make our own arrangements and use no existing recordings. 32 of these are already in the current catalogue and need rearranging; 18 marked (new) are not.
 
 ## First three
 1. Canon (Pachelbel)
@@ -58,7 +162,7 @@ Status: PROPOSED 2026-12-23, for the owner to edit. All tunes are old enough tha
 49. Clair de Lune (Debussy) (new)
 50. The Entertainer (Joplin) (new)
 
-# Added 2026-12-24: 29 songs, 90 in total
+# Added 2026-12-24: 29 songs (two were taken out on 2026-12-25)
 
 The owner asked for 13 famous folk, jazz and tango songs, then 22 classical ones. 29 are in and 6 are out.
 
