@@ -1,8 +1,8 @@
 {
- "date": "2026-12-25T01:41:08.583Z",
+ "date": "2026-12-25T01:54:41.603Z",
  "fingerprintBefore": {
   "files": 427,
-  "aggregate": "120d69db14a06197571ac183d847c9a43eb355fe195114d60fb8d7dac978ad47"
+  "aggregate": "f0ba86fdfcb7d38932b503fc200e7f2bb6b05c20d5b5903703e62559495bc415"
  },
  "checks": [
   {
@@ -194,6 +194,42 @@
    }
   },
   {
+   "id": "homepage Next student clears the saved Word Garden game and the remember choice",
+   "result": "PASS",
+   "detail": {
+    "before": {
+     "saved": true,
+     "remember": "true"
+    },
+    "after": {
+     "saved": false,
+     "remember": null
+    },
+    "resumeOffered": false,
+    "homepageLocked": true,
+    "said": "Ready for the next student. Student progress was cleared for all 7 games on this page."
+   }
+  },
+  {
+   "id": "an open Word Garden tab does not save the last game again",
+   "result": "PASS",
+   "detail": {
+    "afterOpenTabUsed": {
+     "saved": false,
+     "remember": null
+    },
+    "resumeOffered": false
+   }
+  },
+  {
+   "id": "an open Story Builder tab does not save the last child's words again",
+   "result": "PASS",
+   "detail": {
+    "savedAgain": false,
+    "stillOnScreenBeforeTyping": false
+   }
+  },
+  {
    "id": "Next student in word-garden/ closes the shared teacher login",
    "result": "PASS",
    "detail": {
@@ -262,13 +298,13 @@
    "result": "PASS",
    "detail": {
     "files": 427,
-    "aggregate": "120d69db14a06197571ac183d847c9a43eb355fe195114d60fb8d7dac978ad47"
+    "aggregate": "f0ba86fdfcb7d38932b503fc200e7f2bb6b05c20d5b5903703e62559495bc415"
    }
   }
  ],
  "observed": {},
  "fingerprintAfter": {
   "files": 427,
-  "aggregate": "120d69db14a06197571ac183d847c9a43eb355fe195114d60fb8d7dac978ad47"
+  "aggregate": "f0ba86fdfcb7d38932b503fc200e7f2bb6b05c20d5b5903703e62559495bc415"
  }
 }

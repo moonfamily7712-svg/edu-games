@@ -3,7 +3,7 @@ Stage: REVIEWED AND FIXED 2026-12-25; awaiting owner decisions. Not release-read
 Game slug: piano-parade
 Owner request (2026-12-23): "I wanted it to be similar to guitar hero. Where the keys play with drop down notes but there should be background music accompanying the song so that the music sounds like the original song. Currently, when I play i have no clue as to what song I'm playing" and "The piano game is by far the weakest. It doesn't do what I wanted."
 Current assignment: owner merges the fixes, then has the untested coverage done or accepts it
-Build: games/moons-game-corner/.sites-checkout/dist/piano-band/. Homepage dist aggregate SHA-256: b1b93793626c23f95ebc11abbc7606103de34f6954383d1c20dc915dd05d7cb4
+Build: games/moons-game-corner/.sites-checkout/dist/piano-band/. Homepage dist aggregate SHA-256: f0ba86fdfcb7d38932b503fc200e7f2bb6b05c20d5b5903703e62559495bc415
 
 ## Inputs and dependency hashes
 Listed in brief.md. brief.md SHA-256: bb6225b96eba4d25846f480fa419206cd2941117b9d8c3c6b8624662cb243632
@@ -49,8 +49,8 @@ Listed in brief.md. brief.md SHA-256: bb6225b96eba4d25846f480fa419206cd2941117b9
 | QA | No Blocker or Major defect left; FAIL for untested coverage | 78844fd | reviews/qa.md. The Minor findings were fixed afterwards and pass its recheck script |
 | Accessibility design | NOT RUN before building | — | Covered late by the build review |
 | Accessibility build | No Blocker or Major defect left; FAIL for untested coverage | 78844fd | reviews/accessibility.md. The Minor findings were fixed afterwards |
-| Safety/privacy | See the latest recheck | see report | reviews/safety-privacy.md. Three Major findings on 78844fd were fixed afterwards |
-| Learning effectiveness | See the latest recheck | see report | reviews/learning-effectiveness.md. One Major finding on 78844fd was fixed afterwards |
+| Safety/privacy | NEEDS LEGAL REVIEW (or the owner's acceptance) of Cloudflare's under-18 sentence, PB-SP-01. No Blocker or Major defect open | ab2c953 | reviews/safety-privacy.md. Minor PB-SP-13 (Word Garden tab) and 14 (release steps) fixed afterwards; its bundle.cjs passes 21/21. The reviewer has not rechecked them |
+| Learning effectiveness | PASS for learning design; nothing measured with children | ab2c953 | reviews/learning-effectiveness.md. Polish PB-LA-07 (wording in design.md) fixed afterwards |
 
 ## Open issues and accepted exceptions
 | ID | Severity | Owner | State | Evidence or exact owner acceptance/reason/scope |
@@ -62,6 +62,7 @@ Listed in brief.md. brief.md SHA-256: bb6225b96eba4d25846f480fa419206cd2941117b9
 | PP-5 | Minor | Owner | OPEN | Korean wording needs a Korean reader |
 | PP-6 | Major | Owner | OPEN | Rights reviewed independently; four songs removed. The owner still has to choose on Drunken Sailor (title) and Oh! Susanna and Camptown Races (minstrel origins), PB-SP-09 |
 | PP-7 | Major | Owner | OPEN | Untested: real phones and tablets, Safari, Firefox, screen readers, children, live host. Have it done or accept it in words |
+| PP-9 | Major | Owner | OPEN | PB-SP-01: Cloudflare's privacy policy says its services are not intended for under-18s. Get its written answer, legal advice, or accept in words |
 | PP-8 | Major | Owner | OPEN | Privacy notice for parents and teachers, before launch |
 
 ## Owner playtest and release approval

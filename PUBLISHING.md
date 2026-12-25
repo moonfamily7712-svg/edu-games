@@ -34,9 +34,9 @@ Word Garden and Story Builder used to be separate sites. They are now copied int
 Cloudflare's menus change. If a name differs, the values in step 5 and the two settings in step 7 are what matter.
 
 ## Releasing a later version
-1. The owner approves that exact version.
+1. A release publishes **everything** on `main`, not only the newest pull request. List every pull request merged since the last live version. The owner approves that whole list and the exact version.
 2. In Branch control, turn automatic production deployments **on**.
-3. Merge the approved pull request into `main`. Wait until **Deployments** shows it as live.
+3. Merge the last approved pull request into `main`, and nothing else. Wait until **Deployments** shows it as live.
 4. Turn automatic production deployments **off** again.
 
 To undo a bad release, open **Deployments**, choose an earlier production one and roll back.

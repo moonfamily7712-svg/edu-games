@@ -1,8 +1,8 @@
 # Playtest plan: Piano Parade with the band
 
-Status: written 2026-12-25. NOT RUN. Needs the owner's go-ahead and a build that has passed the studio reviews.
+Status: written 2026-12-25, updated the same day for commit ab2c953. NOT RUN. Needs the owner's go-ahead and a build that has passed the studio reviews.
 
-Inputs: learning-spec.md `f48fbe5d6212a22e48ea09adaec20674cb7f67fb60697faea8826253b37d51bb`; build aggregate `8ac4175fcd4c5a67dcd9ff9822215cc3691215e67021d72d0c2b3aa15017c84c`. Update the build line if the game changes.
+Inputs: learning-spec.md `3ae58e4515eb9c48c7742df3fa2cde647040129b98163af708f31473bf500815`; build aggregate `b1b93793626c23f95ebc11abbc7606103de34f6954383d1c20dc915dd05d7cb4`. Update the build line if the game changes.
 
 ## Supervision and consent
 - A parent or teacher who already looks after the child runs the session and stays throughout.
@@ -21,7 +21,7 @@ Inputs: learning-spec.md `f48fbe5d6212a22e48ea09adaec20674cb7f67fb60697faea88262
 | 1. Before, 2 min | Play Hot Cross Buns once with the band. No help | Copy the end-screen numbers |
 | 2. Choose, 1 min | "Pick a song you like" | Can the child choose without reading? |
 | 3. Learn, 4 min | Learn the chosen song | Looks at the falling notes, the marked key, or tries keys at random? Does the phrase playback hold attention? |
-| 4. Play, 4 min | Play the chosen song with the band, twice if wanted | Early, late, double touches, giving up, smiling, singing |
+| 4. Play, 4 min | Press "Play slowly with the band". Play twice if wanted | Early, late, double touches, giving up, smiling, singing |
 | 5. After, 2 min | Play Hot Cross Buns once more, same settings. No help | Copy the end-screen numbers |
 | 6. Away from the marker, 1 min | Pause a song. Say a note name and ask the child to point to that key. Three notes | How many of 3. Names are printed on the keys, so this checks matching a spoken name, not memory |
 
@@ -47,12 +47,12 @@ Share combined results only. With so few children, leave out the age band if it 
 
 ## What would change the game
 - Steady children often miss the beat star: look again at the 0.12 s window.
-- Many double touches: give PB-LA-02 more weight.
-- Children press after the marker has gone: give PB-LA-03 more weight.
+- Many double touches still cost the key star: look again at the 0.4 s repeat rule.
+- Children press after the key outline has gone: look again at the 0.45 s late window.
 - Children cannot say what to do after step 3: look again at Learn.
 
 ## What this can and cannot show
 It can show confusion, mistakes, and whether children want to go on. A better second score may come from practising the same song. A few children cannot prove learning, and nothing here shows lasting learning or skill on a real piano.
 
 ## Handoff
-Next: Game Director routes PB-LA-01, then the owner decides whether and when to run this.
+Next: the owner decides whether and when to run this.

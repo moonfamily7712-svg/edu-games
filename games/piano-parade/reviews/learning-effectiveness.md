@@ -1,94 +1,101 @@
-REVISE
+PASS
 
 # Learning effectiveness: Piano Parade with the band
-Reviewer: learning-analyst. Date: 2026-12-25. Scope: frozen build, commit 78844fd, before release.
+Reviewer: learning-analyst. Recheck: 2026-12-25. Build: commit ab2c953, before release.
 
-Build: homepage dist aggregate SHA-256 `8ac4175fcd4c5a67dcd9ff9822215cc3691215e67021d72d0c2b3aa15017c84c` (427 files), recomputed and matching after testing.
+Homepage dist aggregate SHA-256 `b1b93793626c23f95ebc11abbc7606103de34f6954383d1c20dc915dd05d7cb4` (427 files), recomputed and matching after testing.
+
+Scope: PB-LA-01 to PB-LA-06, the skill-free methods, and whether the documents match the build. Nothing else was reviewed again.
 
 | Input | SHA-256 |
 |---|---|
 | studio/POLICY.md | a1584bef8740cd22efda9fd52c19d41a4fe3b73cfb8da98489f0696e7e1e8b47 |
 | brief.md | bb6225b96eba4d25846f480fa419206cd2941117b9d8c3c6b8624662cb243632 |
-| learning-spec.md | f48fbe5d6212a22e48ea09adaec20674cb7f67fb60697faea8826253b37d51bb |
-| design.md | 3c56fb809dcd17c68d0e328e1d4631ee1e1fb364ae7b53f4d9f3e35f1533a396 |
-| status.md | 7a6ce9fe014a680557ccee03329b0b3cdf9f440e31762b5c5e0af5acfd581507 |
-| song-list.md | fd92d807f283ec1d24b20279f1252fdc16d7b2b97c323c9ea699ae8410caf57a |
-| piano-band/engine.js | fdc1d5aa7aa988563bc76b6f4b2bf938d8c362f6a098efce64bafa4d7f63a0e7 |
-| piano-band/songs.js | b731a415c128df6dd05d206d952bce0897eb629b98466491c7cba9f0b58ded2d |
+| learning-spec.md | 3ae58e4515eb9c48c7742df3fa2cde647040129b98163af708f31473bf500815 |
+| design.md | 2867a4bbce25392baebea064512ba72c50a53ab35ee3b39d45f8984ccaea47b3 |
+| status.md | 722cc3b322dce7fbf1f4693132a02729262f85c49deeb7801440f29a36876afc |
+| piano-band/engine.js | 2ed28b258e18166426a0b5de4431e171ae1839897756d582a9c57df8636f6a6c |
+| piano-band/songs.js | d1bbd4aa5013b3413f45c685496cf34cbd0d593855f1d7e9f1f7d9058340398d |
 | piano-band/tunes.js | 2ac6161eafffd76af50f2c8eeead2b20fc27aa82637a946d8204d6465e7b9980 |
-| piano-band/app.js | a3caee02e09baabaa076e742064b54b8e58b7e8e2baebb41c2469b68415a6344 |
-
-The first-round qa.md was read in part and the other two reviews were searched for scoring and Learn issues. Their recheck was still running. There is no content.json; tunes.js and songs.js were used.
+| piano-band/app.js | 815270c59b97601416269b4c921fc72ecc6ae3ce00ed16cb2c0cd096392f5f5c |
+| piano-band/text.js | 90eb9d2e1ba38bddda15db0d2ece99fbd56fdf50e13c923722d4d63865c28af1 |
 
 ## Verdict
-REVISE for one Major, PB-LA-01. No Blocker: no skill-free method tried earned a star. Whether children learn from or enjoy the game is unknown, because no child has played it.
+PASS for learning design. All six findings are closed, no skill-free method tried earned a star, and there are no new Blocker, Major or Minor findings. This is not evidence that children learn from or enjoy the game: no child has played it.
 
-## Checks and evidence
+## Status of each finding
+Severities are unchanged. Browser checks used Chromium with sound off and showed no page errors.
 
-### Skill-free wins (Node, engine.js)
-The engine was stepped at 60 frames a second, as app.js does. Each method ran on all 86 songs, 3 levels, at 50% and 100% speed: 516 runs.
+| ID | Severity | Status | Evidence on this build |
+|---|---|---|---|
+| PB-LA-01 | Major | CLOSED | Learn, Twinkle, Easy, sweeping keys: 2 of 24. The screen says "You played all of Twinkle, Twinkle. Next, try it slowly with the band." No harder level is offered. The slow button opened Play at 70%, and stayed at 50% when the speed was already 50%. The Korean version works the same way. Play with 0 of 16 offers no harder level; Play with the key star does |
+| PB-LA-02 | Minor | CLOSED | Touching one note in four again after 0.2 s kept the key star in all 516 runs, including all 86 Easy songs at full speed. In the browser: 16 of 16, 4 extra presses, both stars |
+| PB-LA-03 | Minor | CLOSED | The key outline on Mary stayed on until 0.46 s after the note, matching the 0.45 s window. The falling note itself still goes earlier |
+| PB-LA-04 | Minor | CLOSED | Cards show a picture and a word. Easy William Tell is "Fast notes", Gymnopédie "Slow notes". At 50% speed William Tell becomes "Steady notes" |
+| PB-LA-05 | Minor | CLOSED | learning-spec.md and design.md both say not to compare mouse and touch scores |
+| PB-LA-06 | Minor | CLOSED | design.md now gives the late window, repeated touches and the extra-press limit, and they match engine.js |
+
+## Skill-free methods, rerun
+The engine was stepped at 60 frames a second on all 86 songs, 3 levels, at 50% and 100% speed: 516 runs per method.
 
 | Method in Play | Key stars | Beat stars | Best first-try share |
 |---|---|---|---|
-| All keys on each note, each pulse, or every 0.1 to 1 s (11 variants) | 0 | 0 | 65% |
-| Sweeping or random mashing, 0.03 to 0.4 s apart (10 variants) | 0 | 0 | 39% |
-| Random key on each note | 0 | 0 | 31% |
-| Most common key, on each note, pulse, or every 0.1 to 0.5 s (6 variants) | 0 | 0 | 69% |
+| All keys, or all white keys, on each note, each pulse, or every 0.1 to 1 s (12 variants) | 0 | 0 | 48% |
+| All keys 0.2 or 0.4 s late, aimed at the late window | 0 | 0 | 40% |
+| Sweeping or random mashing, 0.03 to 0.4 s apart, or one fast sweep per note (13 variants) | 0 | 0 | 42% |
+| Random key on each note | 0 | 0 | 36% |
+| Most common key, on each note, pulse, or every 0.1 to 0.5 s (8 variants) | 0 | 0 | 69% |
+| Two most common keys in turn (2 variants) | 0 | 0 | 46% |
+| Last right key and a random key in turn, aimed at the repeat rule (3 variants) | 0 | 0 | 29% |
 
-Learn, 258 song levels: sweeping up, down, or commonest key first earned 0 key stars (best 70%). It always finishes, because Learn waits for every note. See PB-LA-01.
+Learn, 258 song levels: sweeping up, down, or commonest key first earned 0 key stars (best 71%).
 
-### Presses that do need the right key
+### Presses that do need the right keys
 
 | Method in Play | Key stars of 516 | Beat stars of 516 |
 |---|---|---|
-| Mouse or focused key, one press per chord | 516 | 516 |
-| Right keys, always 0.13 or 0.2 s late | 516 | 0 |
-| Right keys, always 0.3 s late | 453 | 0 |
-| Right keys, always 0.44 s late | 423 | 0 |
-| Right key plus the key beside it | 0 | 515 |
-| Right key pressed twice, 0.2 s apart | 0 | 508 |
+| One mouse press per chord | 516 | 516 |
+| Right keys, always 0.13, 0.2, 0.3 or 0.44 s late | 516 each | 0 |
+| Right key plus the white key above it | 0 | 516 |
+| Right key pressed twice, 0.2 s apart | 512 | 507 |
+| Right key pressed twice, 0.35 s apart | 503 | 512 |
+| Playing one note behind the song throughout | 19 | 2 |
 
-A mouse press must still land on a right key, so whole chords are not a skill-free win.
+- Children who are steadily late now get full credit for finding keys, with no beat star. Before, some lost it.
+- All 19 key stars for playing one note behind came where the typical gap is 0.43 s or less, so the press still falls in the late window. The player must still know the right keys in order. This is a limit of fast songs, not a skill-free win.
 
-### Browser (Chromium, sound off)
-- Learn, Twinkle, Easy, sweeping the home row: 2 of 24 right first try. The end screen said "The band loved that!" and "You learned Twinkle, Twinkle." Buttons: Try Intermediate, Start again, Songs.
-- Play, Hot Cross Buns, Easy, three presses during the song: 0 of 16. Buttons: the same three, with Try Intermediate first.
-- Play, Mary, Easy: the key marker was on 0.21 s after the note and off, with "Keep going!", by 0.31 s. A press at 0.39 s still counted.
-- No page errors.
-
-## Do the claims match what is measured?
-- **Goal 1, find the key:** it shows that a child can match a marked, falling, usually named note to a key in time. It does not show knowledge of note names, reading music, or playing from memory. learning-spec.md says this, and the on-screen "Right key first try" is fair. "You learned" is not (PB-LA-01).
-- **Goal 2, keep the beat:** it shows presses near the beat on the right key. Steady timing on wrong keys earns nothing. The marker lights 0.22 s before the note, so a quick reaction could also land on time. It is not proof of an inner beat.
-- **0.45 s late window:** sensible. It lets a slow but correct child show goal 1 without earning goal 2. The limit is fast songs, where a very late press can meet the next note of the same key.
-- **0.12 s beat window:** plausible but untested for ages 5 to 8. It is the same in seconds at every speed.
-
-## Levels
-
-| At full speed | Easy | Intermediate | Hard |
-|---|---|---|---|
-| Notes per song, median | 26 | 44 | 59 |
-| Typical gap between notes, median song | 1.20 s | 0.56 s | 0.42 s |
-| Songs with a typical gap under 0.5 s | 3 | 32 | 51 |
-| Shortest gap in any song | 0.42 s | 0.10 s | 0.09 s |
-| White keys shown | 8 | 8 to 9 | 8 to 11 |
-
-Within a song the steps are sensible. Easy suits the age range on paper. Many Hard parts at full speed look out of reach for most 5 to 8 year olds; that is a judgement, not a measurement. Across songs "Easy" varies widely: William Tell has 0.42 s gaps and Gymnopédie 2.37 s.
+## Do the documents match?
+- **design.md and learning-spec.md:** yes, on windows, repeats, stars, level spacing, key counts, pace labels and the step after Learn.
+- **Polish, PB-LA-07 (open, does not block). Owner: Game Designer.** design.md says a wrong key marks "the next waiting note". The engine also marks notes that have just gone by and could still be played. learning-spec.md has this right. Use its wording.
+- **playtest-plan.md:** was out of date on the build, spec and closed findings. Corrected in this recheck.
 
 ## Simulated learners, not child evidence
-Five runs per song and level. The error rates and timing spreads are my guesses, so these show how scoring reacts, not how children will do.
+Rebuilt from the first review's guessed error rates, five runs per song. Key / beat stars.
 
-| Profile (wrong keys, skipped notes, average lateness, spread) | Easy 100%: key / beat stars | Easy 50% | Hard 100% |
+| Profile | Easy 100% | Easy 50% | Hard 100% |
 |---|---|---|---|
-| Struggling (20%, 15%, 0.12 s, 0.20 s) | 3% / 0% | 3% / 0% | 0% / 0% |
-| Typical (8%, 5%, 0.05 s, 0.11 s) | 72% / 16% | 74% / 15% | 23% / 3% |
-| Advanced (3%, 1%, 0.01 s, 0.06 s) | 99% / 100% | 99% / 99% | 97% / 81% |
+| Struggling | 3% / 0% | 3% / 0% | 0% / 0% |
+| Typical | 73% / 14% | 74% / 14% | 78% / 4% |
+| Advanced | 99% / 99% | 99% / 100% | 100% / 100% |
 
-- **Struggling:** finishes, sees few stars, and is offered a harder level (PB-LA-01).
-- **Typical:** often earns the key star on Easy and rarely the beat star. Slowing down did not help the beat star, because the window stays 0.12 s and the simulated spread stays the same.
-- **Advanced:** has room to grow through Hard.
+The typical learner's Hard key star rose from 23% to 78%. The likely cause is fairer credit for late presses and repeats, but the simulation was rewritten, so do not read it as an exact comparison. Struggling learners are now sent to Learn or a slower speed instead of a harder level. The beat star stays rare for typical learners. Only a playtest can show whether 0.12 s is right.
 
-## Findings
-Severity follows evidence and impact, highest first. Paths are inside `dist/piano-band/`. All are open. Owner: game developer unless stated.
+## Learning and fun, kept separate
+- **Learning:** the repeated action is the skill, and Learn now leads into slow Play. The key star shows that a child can follow a marked key. It does not show knowledge of note names, reading music or playing from memory. Real learning gains are unknown.
+- **Fun:** familiar songs, no failing out and a band that never stops are promising. Enjoyment is unknown.
+
+## Ideas for later, not needed for release
+- After the key star, offer a round with note names or markers off.
+- Local events, in memory only: song and level, note index, first-try result, early or late in 0.1 s steps, mode, speed, input type and coarse play time. No identifiers and nothing sent.
+
+## Untested coverage and limitations
+- No child, teacher or real device was involved, and no playtest data was supplied. Item difficulty and common mistakes cannot be reported.
+- Browser checks used Chromium only. Runs used exact computer timing, so device sound delay could affect the beat star.
+- Tune accuracy, sound quality and Korean wording were not reviewed.
+- Test scripts were temporary and are not saved in the repo.
+
+## History
+- **First review, commit 78844fd**, aggregate `8ac4175fcd4c5a67dcd9ff9822215cc3691215e67021d72d0c2b3aa15017c84c`: REVISE for PB-LA-01. No skill-free method earned a star. Its original findings:
 
 | ID | Severity | Steps | Expected | Actual | Smallest fix |
 |---|---|---|---|---|---|
@@ -99,20 +106,6 @@ Severity follows evidence and impact, highest first. Paths are inside `dist/pian
 | PB-LA-05 | Minor | Play a Hard chord song by mouse | The score reads as what the child did | One press is reported as two or more right keys, while touch needs each key | Note the difference in learning-spec.md; do not compare mouse and touch scores. Owner: Learning Designer |
 | PB-LA-06 | Minor | Read design.md, Scoring | It matches the build | It omits the 0.45 s window, repeated touches and the limit on extra presses | Update design.md. Owner: Game Designer |
 
-## Ideas for later, not needed for release
-- After the key star, offer a round with note names or markers off, to test knowing over following.
-- Adjust the 0.12 s window only if the playtest shows steady children missing the star.
-- Local events, in memory only: song and level, note index, first-try result, early or late in 0.1 s steps, mode, speed, input type, and coarse play time. No identifiers and nothing sent.
+- **This recheck, commit ab2c953:** PASS.
 
-## Learning and fun, kept separate
-- **Learning:** the repeated action is the skill, and Listen, Learn and Play are well ordered in the spec. Learn has no clock, so it can prepare key finding but gives no timing practice beyond hearing each phrase. Transfer to Play is unmeasured.
-- **Fun:** familiar songs, no failing out and a band that never stops are promising. Enjoyment is unknown.
-
-## Untested coverage and limitations
-- No child, teacher or real device was involved, and no playtest data was supplied. Item difficulty and common mistakes cannot be reported.
-- Runs used exact computer timing. Device sound delay could affect the beat star.
-- Tune accuracy, sound quality and Korean wording were not reviewed.
-- Test scripts were temporary and are not saved in the repo; the tables give their settings.
-
-## Recheck history and conclusion
-First review. Recheck PB-LA-01 on the new build, and rerun the skill-free table if engine.js changes. Next: Game Director routes fixes, then the owner decides on a playtest using playtest-plan.md.
+Next: Game Director records this. The owner decides on a playtest using playtest-plan.md. Any change to scoring, songs or the end screen makes this verdict out of date.

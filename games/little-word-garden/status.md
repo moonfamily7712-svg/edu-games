@@ -176,3 +176,4 @@ Done in this pass, in Chrome only: headless Chrome smoke at 360×640 touch and 1
 ## Piano review fixes — 2026-12-25 (coordinator note, Game Director role)
 - Now also bundled in the homepage site at `/word-garden/`. Home link is `/`. The homepage Next student clears this game's student work.
 - Checks 148/148 (`implementation/2026-12-25-piano-review-fixes-checks.json`). Earlier review verdicts for this game are stale. Not published.
+- An open garden tab now forgets its game when the homepage Next student is used (PB-SP-13).

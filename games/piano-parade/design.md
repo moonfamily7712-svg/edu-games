@@ -12,7 +12,7 @@ One assistant did this in sequence (game design, music arranging, build, testing
 
 ## Scoring
 - In Play, a right key counts from 0.22 s early to 0.45 s late. It is "on the beat" within 0.12 s. The key stays outlined while a press still counts. These are starting guesses.
-- A wrong key marks the next waiting note as not found first try. Pressing every key in turn cannot reach the key goal on any song or level (tested).
+- A wrong key marks the notes still open (just missed, or next) as not found first try. Pressing every key in turn cannot reach the key goal on any song or level (tested).
 - Touching the same key again: within 0.12 s it is ignored; within 0.4 s it is an extra press that does not spoil the next note.
 - The beat goal also needs no more extra presses than notes.
 - A mouse press plays the whole chord, so do not compare mouse and touch scores.

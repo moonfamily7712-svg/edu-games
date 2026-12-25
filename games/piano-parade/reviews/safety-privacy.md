@@ -1,17 +1,66 @@
 # Safety, privacy, content and licence review: Piano Parade (band version)
 
-**Verdict: FAIL for publishing the site** (recheck, 2026-12-25). The piano game itself has no open defects. Three problems remain around it: the homepage reset leaves a child's story words behind, five other games leave the shared teacher login open, and the publishing steps skip two safeguards.
+**Verdict: NEEDS LEGAL REVIEW before publishing** (second recheck, 2026-12-25). PB-SP-10, 11 and 12 are fixed. No Blocker or Major defect is open in the games or the publishing steps. Publishing still waits for the owner's decision on one unclear Cloudflare sentence (PB-SP-01). The live site is untested, so this is not a finding that the hosting is safe.
 
 Reviewer: Safety Privacy Reviewer. Not a lawyer; not legal advice.
 
-| Part | Result |
-|---|---|
-| Piano game code | No open defects. All 12 runtime checks pass in Chromium |
-| Defects blocking publication | PB-SP-10, PB-SP-11, PB-SP-12 |
-| Untested coverage, also blocking | The live Cloudflare site (nothing is published), Safari and Firefox, real devices |
-| Only the owner can settle | PB-SP-09, the privacy notice, the Cloudflare age wording in PB-SP-01, and the old ChatGPT sites |
+## Second recheck, 2026-12-25
+- Commit `ab2c9530c9034a8addb5ffddccd2b97ab50e71a2`. Homepage dist aggregate SHA-256 `b1b93793626c23f95ebc11abbc7606103de34f6954383d1c20dc915dd05d7cb4`, 427 files, recomputed before and after testing.
+- PUBLISHING.md SHA-256 `5c8058bd651536f2bd3ebcfb581bc52253bbc39d5ad7d91834252b070a787837`; status.md `722cc3b322dce7fbf1f4693132a02729262f85c49deeb7801440f29a36876afc`. POLICY.md, song-list.md and samples/README.md are unchanged from the table below.
+- Scope: PB-SP-10, 11 and 12, plus the changes to game files since `78844fd`. Other findings and the law were not reviewed again.
+- Tests, in Chromium on a local server: `runtime.cjs` 12 of 12 passed. `bundle.cjs` 20 of 21 passed; the failure is PB-SP-13. Three checks were added to `bundle.cjs`: Word Garden's saved game, and an open tab of each of the two newly covered games.
 
-## Recheck, 2026-12-25
+| ID | Severity | Status | Evidence |
+|---|---|---|---|
+| 10 | Major | **Verified** | The homepage reset clears Story Builder words, and Word Garden's saved game and remember choice. The message covers all 7 games, and the login locks. An open Story Builder tab does not bring the words back |
+| 11 | Major | **Verified** | All eight Next student checks pass, including the older `/piano/` page |
+| 12 | Major | **Verified** | Automatic releases and previews are turned off in step 7, with the gap before it covered. The current terms are linked and the under-18 wording is quoted accurately. The Metrics tab, Bot Fight Mode and the privacy notice are all covered. Checked against Cloudflare's pages, read as stored copies dated 2026-12-23 and 2026-12-24 |
+| 13 | Minor | **New, open** | See below |
+| 14 | Minor | **New, open** | See below |
+| 01 | Blocker | **Partly** | No decision is recorded in status.md. Needs Cloudflare's written answer, advice, or the owner's acceptance of this exact uncertainty |
+| 08 | Minor | **Partly** | Not rechecked |
+| 09 | Minor | **Open**, owner's choice | status.md still lists it as open |
+
+### PB-SP-13, Minor: an open Word Garden tab saves the last child's game again
+- Type: defect, reproduced.
+- Steps: in Word Garden, turn on remembering and start practice. In a second tab, run the homepage Next student. Go back to the first tab and press a key, then reload.
+- Expected: no saved game. Actual: "Resume saved game" is offered again. It holds answers and progress, but no name or typed free text.
+- Minor because the homepage tells the teacher to close other game tabs first.
+- Fix: have Word Garden watch for the `studio-next-student-v1` marker and run its own `nextStudent()`.
+- Accept when: "an open Word Garden tab does not save the last game again" passes in `bundle.cjs`.
+
+### PB-SP-14, Minor: a release publishes everything on `main`
+- Type: gap in PUBLISHING.md, found by reading.
+- With automatic releases off, other merges can collect on `main`. The next release publishes them too, even if the owner approved only one pull request.
+- Fix: before step 2 of "Releasing a later version", list everything merged since the last live version and have the owner approve all of it.
+- Accept when: the steps say this.
+
+### New privacy problems in the game changes
+None beyond PB-SP-13. The changes add no outside address, request type, cookie or tracker. One new saved item, `studio-next-student-v1`, is a plain counter of resets with no name, ID or time.
+
+### Still untested
+- The live Cloudflare site: requests, cookies, added scripts, logs and dashboard settings. This can only be checked after the owner approves publishing. Do not share the address until it is done.
+- Safari, Firefox, and real phones and tablets.
+- Full play-throughs of the six other games.
+
+### Owner decisions
+PB-SP-01, PB-SP-09, the privacy notice, and making the old ChatGPT sites private.
+
+Next owner: Game Director, to record this in status.md and assign PB-SP-13 and 14. Any change to the build needs a recheck.
+
+## History
+| Date | Build | Verdict |
+|---|---|---|
+| 2026-12-25, first review | `240aea1`, aggregate `2ad07e08...` | FAIL: findings 01 to 09 |
+| 2026-12-25, first recheck | `78844fd`, aggregate `8ac4175f...` | FAIL: 10, 11 and 12 new. Closed: 02 to 07 |
+| 2026-12-25, second recheck | `ab2c953`, aggregate `b1b93793...` | NEEDS LEGAL REVIEW: 13 and 14 new, Minor. Closed: 10, 11, 12 |
+
+---
+
+# First recheck, 2026-12-25 (kept as written)
+
+The section above replaces its verdict and the status of findings 10 to 12. Its details on PB-SP-01 still apply.
+
 - Commit `78844fd`. Homepage dist aggregate SHA-256 `8ac4175fcd4c5a67dcd9ff9822215cc3691215e67021d72d0c2b3aa15017c84c`, 427 files, recomputed with the method in `studio/check_games.py`. It matches the fingerprint supplied, and the build was unchanged by testing.
 - Owner decisions, 2026-12-25, as relayed by the coordinating assistant: "Move to Cloudflare Pages" and "Take out all four".
 
@@ -105,12 +154,6 @@ The developer's change to `runtime.cjs` is honest. Each result is recorded befor
 - The old ChatGPT sites: PUBLISHING.md keeps them until the new site works. If they are public now, the OpenAI rule in PB-SP-01 already applies to them. Consider making them private first. Their live state was not checked.
 
 Next owner: Game Director, to record this in status.md and assign PB-SP-10, 11 and 12. Any change to the build needs a recheck.
-
-## History
-| Date | Build | Verdict |
-|---|---|---|
-| 2026-12-25, first review | `240aea1`, aggregate `2ad07e08...` | FAIL: findings 01 to 09 |
-| 2026-12-25, recheck | `78844fd`, aggregate `8ac4175f...` | FAIL for publishing: 10, 11 and 12 are new. Closed: 02, 03, 04, 05, 06, 07 |
 
 ---
 
