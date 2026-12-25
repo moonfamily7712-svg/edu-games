@@ -42,3 +42,12 @@ Boss: Captain Grumpy, as in Lesson 2.
 
 ## Import
 The importer reads the angles, side lengths, dots and starting sides from the pictures and refuses any question whose measured answer differs from the marked one. If a picture cannot be read with certainty, fall back to four moons with the original picture.
+
+## Changes accepted from the design review
+The accessibility design review (top of reviews/accessibility.md, A11Y-D01 to A11Y-D09) is accepted in full, and where it differs from the text above, the review wins. In short:
+- Text form of the Munchers, pictures and angles says where each side points on a clock face and whether it is long or short. No opening words.
+- A tap selects; the lever sends.
+- Dots: no tower drawn before the hit, a red side in `#FF8274`, four full-size buttons as the real controls, rim radius at least 132 px at 320 wide and 150 px at 360.
+- Munchers: one scale, still before the answer, two columns of cards at least 140 px wide, sides at least 3 px, never shrunk by text size.
+- "How much more" control is named "Degrees more"; totals past 180 degrees are explained.
+- Fans stack under 480 px. Overlapped sides are numbered at their ends. States are said in words.

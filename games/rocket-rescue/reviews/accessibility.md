@@ -1,3 +1,93 @@
+# Design review: Unit 2 Lessons 1 and 3
+
+**2026-12-25. Stage: DESIGN, not the build. Verdict: FAIL until D01 to D05 are written into the design; then coding can start.** The idea is sound and nothing needs a new concept. This says nothing about the build reviewed below.
+
+Player: one Grade 3 child, Android phone or computer, private use.
+
+| Input | SHA-256 |
+|---|---|
+| design-angles-1-3.md | 6b2b4c7ff79eeb572c0b40f01ce02f30c57621a5ca7ae87f33f17cb402983457 |
+| design-slingshot.md | 5774fb5b4925653eb019a8a893473e46c017fec012019a4a52f14f6a229d2ab9 |
+| art-spec.md | b70c9694d43bca52f5d1a902e35b009351ba73950718bd4ae022aba429d92b94 |
+| studio/POLICY.md | a1584bef8740cd22efda9fd52c19d41a4fe3b73cfb8da98489f0696e7e1e8b47 |
+| rocket-rescue-grade-4-1.json (lesson source) | 99a1d03a602bff7ccf4f09c21b8032e120aff3486b6e46c70b379041348cd96e |
+
+## Can the angles be described without giving the answer?
+Yes, but not as the design says. An everyday word for the opening ("wide", "narrow") either names the answer or is the same for two pictures. Say where each side points on a clock face instead. She still has to work out how far apart the sides are, so the answer is not given.
+
+- Rule: `mark = (15 - Math.floor(a / 6 + 0.5) + 60) % 60`, where `a` is the side's direction in the file (0 = right, 90 = up). The file has only 5° steps apart from rounding, so round `a` to a whole degree first.
+- Checked on all 70 four-picture questions (L1 001 to 024, 041 to 060, 081 to 090; L3 025 to 040): the right answer, and the full order where there is one, can be worked out from these marks every time. Steps of half an hour are too coarse: L1-086 fails.
+- Limit to state in the reviews: this is harder than looking, and has not been tried with a child who cannot see the pictures.
+
+## Must change before coding
+Owner for all: main conversation for the design text, then game-developer. State: OPEN.
+
+| ID | Severity | Problem | Required change | Rule |
+|---|---|---|---|---|
+| A11Y-D01 | Major | The text form contradicts itself (see above), and the fallback leaves a child who needs it unable to answer | Use the clock marks. Intro: "Think of a clock face with the corner in the middle. A square corner is 15 minute marks wide." / "꼭짓점이 시계 한가운데 있다고 생각해요. 직각은 작은 눈금 15칸이에요." Each: "Muncher 1: one side points to minute 15 and is long. The other points to minute 53 and is long." / "1번 냠냠이: 한 변은 15분 자리를 가리키고 길어요. 다른 변은 53분 자리를 가리키고 길어요." Lengths in the file 55, 75, 95 = short, medium, long / 짧아요, 중간이에요, 길어요. Never say wide, narrow, the number of marks between, or degrees. Same for the drawings in L3 025 to 040, with "Picture 1" / "1번 그림" | 1.1.1 |
+| A11Y-D02 | Major | "She taps the Muncher" and "picks a dot by tapping" read as if one touch, or one arrow key, sends the answer. A slip would cost a try | Tapping only selects. The lever sends it: "Feed" / "먹이 주기", "Launch" for dots. One radio group: Tab enters, arrows move the selection, L or the lever sends, tried ones are skipped. Same as the "Who read it correctly" cards | 2.1.1, 2.5.2 intent; guidance |
+| A11Y-D03 | Major | The design does not say what else is drawn in L3 001 to 024. A tower at the right place gives the answer to a child who can see it; clouds hide it from the text only if the text says so. Dots that are buttons as well as the row below give eight stops for four choices | No tower before the hit, and say so in the text form. The four buttons below are the real controls. The dots are a pointer shortcut to them: `aria-hidden`, not in the Tab order. Text: "The red side is on the right 0. Dot 1: inner 50, outer 130. Dot 2: ..." / "빨간 변은 오른쪽 0에 맞았어요. 점 1: 안쪽 50, 바깥쪽 130." Always inner first, for every dot; never say which row starts at 0. Draw the side in `#FF8274`, since the question says "red line" | 1.1.1, 4.1.2; A11Y-B18 |
+| A11Y-D04 | Major | Nothing protects the lengths and openings on a small screen or while a Muncher moves. Lengths are the trap in this lesson: if cards are fitted one by one, or an idle mouth moves, the picture is wrong | One scale for all four. Before the answer the Munchers are completely still, with the same face, in every motion setting. Two columns down to 320 px, at any text size: each card at least 140 px wide with a drawing area of 200 by 150 file units, so the shortest side (55) is about 38 px. Sides at least 3 px, on top of the body, at least 3:1 against body and card. Body radius at most 38 file units, less than the shortest side. Keep the small arc, the same radius in all four. After a head shake the angle is back exactly as it was | 1.4.10, 1.4.11; guidance |
+| A11Y-D05 | Major | "Mouths close and angles overlap by fading" leaves out most of the new movement | Use the table below | Guidance (2.3.3 is AAA); 2.2.2 |
+| A11Y-D06 | Minor | In L3 066 to 080 the number means "how many more", but the control is called the angle. The likely slip, setting the whole angle, runs off the protractor (135 + 170) | Name it "Degrees more" / "더 벌릴 각도". Text: "The arm is already open to 135°. The tower is hidden in clouds." If the total passes 180, stop the arm at 180, count it as a normal miss and say "That goes past 180°. Set only how much more it must open." / "180°를 넘었어요. 더 벌려야 하는 만큼만 정해요." Do not block the number silently | 4.1.2, 3.3.1 |
+| A11Y-D07 | Minor | Fans at 320 px side by side: 520 units shrink to 288 px, so the thin lines become 0.7 px and the letters 11 px. Ten pieces cannot be counted | Under 480 px, put fan A above fan B, each at full width. Every fan line at least 1.5 px. Text gives what can be counted: "Fan A has 3 pieces. Fan B has 4 pieces." | 1.1.1, 1.4.10 |
+| A11Y-D08 | Minor | After the answer, four sides fan out from one corner, as little as 15° apart. Colour alone would not tell them apart | Put a badge ① to ④ (at least 20 px) at the end of each moving side. If two badges would be closer than 24 px, move the outer one further along its own line. Draw the overlap at full stage width. Add its order to the text report. The square corner must turn with the first side, which is tilted 8° or 15° in some pictures | 1.4.1, 1.1.1 |
+| A11Y-D09 | Minor | State and names of the choices | Name: "Muncher 2" / "2번 냠냠이", then ", tried" / ", 해 봤어요". Read ① to ④ aloud as numbers. Selected = thick ring and tick, tried = dashed ring and word; never colour alone. In 081 to 090 the Munchers are one picture, not buttons, and must not look pressable | 4.1.2, 1.4.1 |
+
+### Dots on the rim (part of D03)
+Measured in all 24 questions: dots are never closer than 20° and lie between 15° and 165°. So the design's worry about size is smaller than it thinks.
+
+| | 320 px wide | 360 px wide |
+|---|---|---|
+| Protractor radius, scene edge to edge | 132 (not under 131) | 150 (not under 146) |
+| Closest two dots, centre to centre | 45.8 px | 52.1 px |
+| Tap circle on each dot | 44 px, no overlap | 44 px, no overlap |
+| Dot | 12 px, centred on the rim | same |
+| Number badge | 24 px, its centre 14 px outside the rim | same |
+| Space above the rim | 28 px | 28 px |
+
+- Protractor numbers stay at least 12 px. Dot, badge, ring and sling never cover them. Badges go outside the rim only.
+- The nearest dot wins a tap. Pulling the sling must not select a dot.
+- Buttons ① to ④: one row of four, at least 44 px high and 60 px wide, always in counting order.
+- After a first miss: her line dashed in `#FF9A82`, not dimmed, with only her dot's number on it. Text and announcement: "Your line went to dot 3. Which row starts at 0 on the red side?" / "3번 점으로 선을 그었어요. 빨간 변의 0에서 시작하는 줄은 어느 쪽일까요?"
+
+### 200% text
+- Pictures and protractor keep the sizes above; they never shrink to make room for text (A11Y-B17 was this fault). The page scrolls down, never sideways.
+- Badges on the rim grow to 28 px, centre 17 px outside, no more; at 320 px that still fits. The buttons below carry the full 200% size, two by two if needed.
+- ① to ④ on a Muncher sits in its own strip above the drawing area, not over a side.
+- "Inner row" and "outer row" stay visible. Orders such as "④, ①, ③, ②" may wrap after a comma, never be cut.
+- At 360 x 640 with normal text, all four Munchers must be visible at once above the lever bar. At 200% she may scroll, but the bar may not cover the focused card.
+
+### Less motion (D05)
+| Moment | Full motion | Less motion |
+|---|---|---|
+| Right Muncher | Fruit flies in, mouth closes, wobble | Closed, happy Muncher with fruit fades in, 200 ms. No flight, no wobble |
+| Wrong Muncher | Head shake, up to 400 ms | No movement; "tried" mark appears |
+| Four angles overlap | Slide together | Fade from the four pictures to the finished overlap |
+| Line up and eat (081 to 090) | Walk and eat in turn | Finished line, numbered 1 to 4 |
+| Fans, counting, four drawing steps | One by one, at least 400 ms each, never blinking off | Finished picture at once, every part numbered, with the total |
+| Wedges join, inner wedge lifts out | Moves | Fade to the end state, both labelled |
+| Dot shot, arm opening from its start | Flies, swings | As in Lesson 2: arm at its place, line fades in |
+
+In full motion no reveal lasts over 5 seconds, and Next works from its start. The end state stays on screen.
+
+## Fine as designed
+- Munchers as the choices: no colour, reading, speed or dragging needed. Order ①②③④ kept.
+- Sizes are not shown after the first miss, and the other row is not named: neither gives the answer away.
+- Four moons for words, clocks, fans and counting. Clock faces appear only afterwards.
+- Hidden tower with a text form that says so. The number control and optional pull from Lesson 2.
+- No timer, no lost progress, tips, second-miss help, sound-off play, friendly tone.
+- The importer refusing uncertain pictures, with the original picture as fallback. That fallback needs the D01 text too.
+
+## How this was checked, and limits
+Angles, side lengths and dots were measured from the pictures by script; 11 pictures were looked at. The sizes above are calculated, not drawn. The current `sling-rules.js` was read only to see how the radius is chosen. Criteria were checked in W3C's own WCAG source on GitHub (w3c/wcag, 2026-12-25), because www.w3.org was blocked. No build, phone, screen reader or child was tested. The Korean needs a Korean speaker's eye.
+
+Next: put D01 to D05 into design-angles-1-3.md, with D06 to D09 in the same pass, then build. The build needs its own accessibility review.
+
+---
+
+# Build review of the slingshot (kept as written)
+
 FAIL
 
 **Stage: BUILD, `857160b25e804232e8bcec27467de8a3c435f93031979fe06210f17cfb962e3d`, 2026-12-25.** No Blocker: whole slingshot flights, captain included, were finished by keyboard alone in English, Korean and Both. A11Y-B08 to B16 are closed. Two Major and nine smaller slingshot or map findings are open. Not a WCAG conformance claim; no real screen reader was used. Earlier reviews are kept below, unchanged.
