@@ -211,3 +211,8 @@ Done in this pass, in Chrome only: headless Chrome at 360×740 and 1280×800 (ma
 - Owner decision recorded (quote: "3. that's fine."): described-route MathQuest answers stay out of "Secure".
 - Open: CC-BY-SA vowel audio (owner asked about AI-generated replacement; awaiting choice of AI tool with paid credits vs teacher self-recording). Separate student/teacher accounts: plan only (`STUDENT-ACCOUNTS-PLAN.md`), needs owner approval and privacy review.
 - Stage: not release-ready. QA, accessibility and safety re-reviews needed against current fingerprints; real-device, Firefox/Safari and screen-reader testing still untested. No approvals recorded.
+
+## Homepage piano card — 2026-12-25 (coordinator note, Game Director role)
+- Owner said "Yes" to switching the homepage to the new piano game. The card now opens `/piano-band/index.html` and says 90 songs with three levels. `/piano/` is kept for old links.
+- Checks 132/132 (`implementation/2026-12-25-homepage-switch-checks.json`). Dist aggregate SHA-256: 2ad07e087b5a49382f5ad7d0089d5509cbd4fb975c0c41111c8ff7442dfe8f60
+- Reviews against earlier fingerprints are stale. Not published; publishing still needs the owner's explicit approval. Steps are in the main `CHATGPT_HANDOFF.md`.
