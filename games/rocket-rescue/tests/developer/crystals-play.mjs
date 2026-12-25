@@ -377,6 +377,29 @@ if (SHOTS) for (const size of [[360, 640], [1280, 800]]) for (const [name, id] o
   await p.context().close();
 });
 
+for (const size of [[320, 568], [360, 640], [390, 844], [844, 390], [1280, 800]]) await check(`QA-40 signs and sizes inside a figure stand nearest to their own corner, and a line joins a sign outside to its corner, ${size.join('x')}`, async () => {
+  const p = await open({ size });
+  const bad = await p.evaluate(() => ['L7', 'L8'].flatMap(l => RR.questionsOf('4-1-U2', '4-1-U2-' + l)).filter(q => q.crystal && !q.crystal.out).flatMap(q => {
+    const el = RR.crystalArt.picture(q);
+    document.body.append(el);
+    const svg = el.querySelector('svg'), shape = [...svg.querySelectorAll('path')].find(x => /^M[-\d. ]+(L[-\d. ]+){2,3}Z$/.test(x.getAttribute('d')));
+    const signs = [...svg.querySelectorAll('text')].filter(e => /[㉠㉡°]/.test(e.textContent)), points = shape.getAttribute('d').match(/-?[\d.]+ -?[\d.]+/g).map(v => v.split(' ').map(Number));
+    let out = 0;
+    const wrong = signs.filter(e => {
+      const x = +e.getAttribute('x'), y = +e.getAttribute('y') - parseFloat(e.getAttribute('font-size')) * .36, pt = svg.createSVGPoint();
+      Object.assign(pt, { x, y });
+      if (!shape.isPointInFill(pt)) { if (!/°/.test(e.textContent)) out++; return false; }
+      const far = points.map(([a, b]) => Math.hypot(a - x, b - y)), nearest = q.crystal.marks[far.indexOf(Math.min(...far))];
+      return nearest !== e.textContent;
+    }).map(e => `${q.id} ${e.textContent} is nearer to another corner`);
+    if (svg.querySelectorAll('circle').length !== out) wrong.push(`${q.id}: ${out} outside, ${svg.querySelectorAll('circle').length} lines`);
+    el.remove();
+    return wrong;
+  }));
+  assert.deepEqual(bad, []);
+  await p.context().close();
+});
+
 console.log(`\n${passed}/${ran} passed`);
 await browser.close();
 server.close();

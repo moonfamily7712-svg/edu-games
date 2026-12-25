@@ -3,6 +3,14 @@ Status: FIXED after the first review round, waiting for rechecks. Closing an iss
 Inputs: hashes are in `build/FINGERPRINT.json`. Fingerprint: see the same file.
 
 
+## 2026-12-26, QA-40 to QA-42
+Status: FIXED, waiting for recheck. Input: `reviews/qa.md`, review 7. Fingerprint: see `build/FINGERPRINT.json`.
+| ID | Change |
+|---|---|
+| QA-40 | `crystal-art.js`: the signs are placed first and stay inside, a little smaller if need be. In the few thin corners without room (at most ten questions at 320 px, none at 1280 px) a line joins the sign to its corner. Signs and sizes inside a figure always stand nearest to their own corner. `crystals-play.mjs` checks all figures at five screen sizes |
+| QA-41 | `sling-angle.js`: labels keep clear of the whole foot of the sling |
+| QA-42 | A sign keeps its ending in tips; with very large text on a narrow phone the tick stands above the words, so no word breaks; caption reworded as proposed |
+
 ## 2026-12-25, Unit 2 Lessons 7 and 8
 Status: BUILT, waiting for review. Built from `design-angles-6-8.md`. Fingerprint: see `build/FINGERPRINT.json`. Tests: `crystals.test.mjs`, `crystals-play.mjs`. Unit 2 is complete: nothing in it says "coming soon".
 | Part | What was built |

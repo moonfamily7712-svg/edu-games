@@ -262,7 +262,7 @@
       if (!landed) rim.childNodes.forEach(e => avoid.push(e.lastChild.box));
       rocks.childNodes.forEach(e => { if (e.box) avoid.push(e.box); });
       if (below) { // the names of the two rows and the sling stand down there
-        const half = L.sw * .29;
+        const half = L.sw * .35; // half of the foot of the sling (QA-41)
         avoid.push({ l: L.cx - half, r: L.cx + half, t: L.cy, b: L.H });
         legend.childNodes.forEach(e => { const l = legend.offsetLeft + e.offsetLeft, at = legend.offsetTop + e.offsetTop; avoid.push({ l, r: l + e.offsetWidth, t: at, b: at + e.offsetHeight }); });
       }

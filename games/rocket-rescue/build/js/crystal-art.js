@@ -39,12 +39,13 @@
   const label = (x, y, text, px, more) => word(x, y, text, px, { stroke: '#fff', 'stroke-width': px * .28, 'stroke-linejoin': 'round', 'paint-order': 'stroke', ...more });
 
   /* ---------- the figure of the question ---------- */
-  // Each size stands inside its corner where it fits between the sides, otherwise just outside it
+  // Each size stands inside its corner where it fits between the sides, otherwise just outside it.
+  // The sign of an unknown corner comes first and stays inside, a little smaller if need be: outside it would mean the angle outside
   function figure(q, { w, h: ht, px }) {
     const c = q.crystal, ends = c.out ? [c.out.slice(1)] : [], { to } = fit(c.points.concat(ends), w, ht), points = c.points.map(to), n = points.length;
     const next = i => points[(i + 1) % n], before = i => points[(i + n - 1) % n], start = points.map((p, i) => K.heading(p, next(i))), size = K.measure(points);
     const longest = K.sides(points), R = i => Math.min(px * 1.25, longest[i] * .42, longest[(i + n - 1) % n] * .42);
-    const taken = [], texts = [], clear = b => corners(b).every(p => points.every((v, i) => inside(v, start[i], p) >= 3.5));
+    const taken = [], texts = [], leads = [], clear = b => corners(b).every(p => points.every((v, i) => inside(v, start[i], p) >= 3.5));
     const free = b => !taken.some(o => meet(o, b)), sign = m => m === '㉠' || m === '㉡';
     const colour = i => (c.out && c.out[0] === i ? null : sign(c.marks[i]) ? LIME : TINTS[i]);
     const wedges = points.map((p, i) => {
@@ -53,20 +54,30 @@
       return g0(...p, square ? s('path', { d: `M0 0L${u.join(' ')}L${n1(u[0] + v[0])} ${n1(u[1] + v[1])}L${v.join(' ')}Z`, fill: colour(i), stroke: INK, 'stroke-width': 1.8 }) : slice(start[i], start[i] + size[i], R(i), { fill: colour(i), stroke: INK, 'stroke-width': 1.8 }));
     });
     points.forEach((p, i) => { taken.push(box(...at(start[i] + size[i] / 2, R(i) * .5).map((v, k) => v + p[k]), R(i) * .7, R(i) * .7)); });
-    const put = (text, p, mid, good, from) => {
-      const f = sign(text) ? px * 1.35 : px, bw = wide(text, f) + 3, bh = f * 1.02;
+    const put = (text, p, mid, good, from, f = sign(text) ? px * 1.35 : px) => {
+      const bw = wide(text, f) + 3, bh = f * 1.02;
       for (let d = from + bh * .5; d < w; d += 1.5) {
         const [x, y] = at(mid, d).map((v, k) => v + p[k]), b = box(x, y, bw, bh);
         if (good(b) && free(b)) return { text, f, x, y, b, d };
       }
       return null;
     };
-    points.map((p, i) => i).filter(i => c.marks[i]).sort((a, b) => size[b] - size[a]).forEach(i => {
+    points.map((p, i) => i).filter(i => c.marks[i]).sort((a, b) => sign(c.marks[b]) - sign(c.marks[a]) || size[b] - size[a]).forEach(i => {
       const mid = start[i] + size[i] / 2, far = Math.hypot(...middle(points).map((v, k) => v - points[i][k]));
-      let spot = put(c.marks[i], points[i], mid, clear, R(i));
-      if (!spot || spot.d > Math.max(far * .95, px * 3)) spot = put(c.marks[i], points[i], mid + 180, b => corners(b).concat([[(b.l + b.r) / 2, b.t], [(b.l + b.r) / 2, b.b]]).every(v => points.some((o, k) => inside(o, start[k], v) < -3)), 0) || spot;
+      const near = (v, more = 1.25) => v && points.every((p, k) => k === i || Math.hypot(v.x - p[0], v.y - p[1]) > v.d * more);
+      let spot = null;
+      if (sign(c.marks[i])) for (const f of [1.35, 1.2, 1.05, .95]) for (const aside of [0, -4, 4, -8, 8]) {
+        const v = near(spot) ? null : put(c.marks[i], points[i], mid + aside, b => corners(b).every(o => points.every((e, k) => inside(e, start[k], o) >= 2)), R(i), px * f);
+        if (near(v)) spot = v;
+      }
+      else spot = put(c.marks[i], points[i], mid, clear, R(i));
+      if (!spot || (!sign(c.marks[i]) && !near(spot, 1.3)) || (!sign(c.marks[i]) && spot.d > Math.max(far * .95, px * 3))) spot = put(c.marks[i], points[i], mid + 180, b => corners(b).concat([[(b.l + b.r) / 2, b.t], [(b.l + b.r) / 2, b.b]]).every(v => points.some((o, k) => inside(o, start[k], v) < -3)), sign(c.marks[i]) ? px * .55 : 0) || spot;
       taken.push(spot.b);
       texts.push(spot);
+      if (sign(c.marks[i]) && !corners(spot.b).every(o => points.every((e, k) => inside(e, start[k], o) >= 0))) { // no room inside: a line from the sign into its corner
+        const tip = at(mid, R(i) * .62).map((v, k) => v + points[i][k]), m = Math.hypot(spot.x - tip[0], spot.y - tip[1]), cut = spot.f * .56 / m;
+        leads.push(line(`M${n1(tip[0])} ${n1(tip[1])}L${n1(tip[0] + (spot.x - tip[0]) * (1 - cut))} ${n1(tip[1] + (spot.y - tip[1]) * (1 - cut))}`, INK, 1.8, { 'stroke-linecap': 'round' }), s('circle', { cx: n1(tip[0]), cy: n1(tip[1]), r: 2.6, fill: INK }));
+      }
     });
     let outer = null;
     if (c.out) {
@@ -79,7 +90,7 @@
     const all = joined([span(points), ...texts.map(v => v.b), ...(c.out ? [box(...to(c.out.slice(1)), 4, 4)] : [])]), pad = 4;
     // two small stars where nothing else is
     const stars = [[all.r - 6, all.t + 7, 6], [all.l + 6, all.t + 8, 5], [all.r - 8, all.b - 9, 5], [all.l + 7, all.b - 8, 6]].filter(([x, y, r]) => { const b = box(x, y, r * 2, r * 2); return free(b) && texts.every(v => !meet(v.b, b)) && corners(b).every(v => points.some((o, k) => inside(o, start[k], v) < -4)); }).slice(0, 2).map(v => spark(...v, '#5FB3C6'));
-    const el = canvas(all.r - all.l + pad * 2, all.b - all.t + pad * 2, 'cr-figure', g0(pad - all.l, pad - all.t, body(points), wedges, outer, line(poly(points), INK, 3.4), stars, texts.map(v => label(v.x, v.y, v.text, n1(v.f)))));
+    const el = canvas(all.r - all.l + pad * 2, all.b - all.t + pad * 2, 'cr-figure', g0(pad - all.l, pad - all.t, body(points), wedges, outer, line(poly(points), INK, 3.4), stars, leads, texts.map(v => label(v.x, v.y, v.text, n1(v.f)))));
     el.style.width = n1(all.r - all.l + pad * 2) + 'px';
     return el;
   }

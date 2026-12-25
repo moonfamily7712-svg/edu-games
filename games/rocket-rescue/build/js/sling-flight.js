@@ -287,7 +287,7 @@
         const missed = st.misses.length > 0;
         kind = missed ? 'miss' : 'idle';
         if (missed) parts.push(h('p.lr-lead', null, RR.icon('close'), dot ? passed(lastShot) : t(guess ? 'guessMiss' : 'slingMiss')));
-        parts.push(h('div.lr-tip', null, RR.icon('hint'), h('p', null, h('b.sr', null, t('tipTitle') + ': '), t(S.tip(q, missed ? st.misses[0] : null)))));
+        parts.push(h('div.lr-tip', null, RR.icon('hint'), h('p', null, h('b.sr', null, t('tipTitle') + ': '), RR.signTied(t(S.tip(q, missed ? st.misses[0] : null))))));
       } else if (!run.welcome || st.coach) {
         parts.push(h('p.lr-coach', null, t(coachKey)));
       }

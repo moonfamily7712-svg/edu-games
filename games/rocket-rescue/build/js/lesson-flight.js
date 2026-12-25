@@ -217,7 +217,7 @@
         leverText.textContent = t(shown === 'collect' ? says.goLate : says.go);
       }
       /* ---------- report ---------- */
-      const tipBox = () => h('div.lr-tip', null, RR.icon('hint'), h('p', null, h('b.sr', null, t('tipTitle') + ': '), RR.marked(t(q.nudge))));
+      const tipBox = () => h('div.lr-tip', null, RR.icon('hint'), h('p', null, h('b.sr', null, t('tipTitle') + ': '), RR.signTied(t(q.nudge))));
       const why = () => {
         const drawn = RR.reveals.after(q), decision = RR.reveals.decisionText(q.reveal);
         return [decision && h('p.lr-decide', null, RR.inLanguages(decision, 'lines')), h('div.lr-why', null, h('b.sr', null, t('whyTitle')), h('p', null, RR.inLanguages(q.explanation, 'lines'))), drawn];

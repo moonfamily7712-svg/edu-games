@@ -1,5 +1,58 @@
 FAIL
 
+# QA review 7: Unit 2 Lessons 6, 7 and 8 (sums, triangles, quadrilaterals); closing QA-33 to QA-39
+Reviewer: qa-tester. Date: 2026-12-25. Scope: frozen build, design-angles-6-8.md. Earlier reviews are kept below, unchanged.
+Build fingerprint: `cbf9f561b04bae2582968eb29afff739807b9be87d47ea313cac7cb44622dd2f` (MATCH before and after testing).
+Inputs (SHA-256): design-angles-6-8.md `1d5558557f4d8564c5550317c3de562ac4935a78676e0c82e9e6f22563da3303`; build/lessons/4-1-U2.json `45b6a76888ddc8878412177f03ac7f9b3011c59870159fe7273a3dfe94e1c28f`; build/content.json `2e940809d2d9d11a6b5ad99400a07b97cffce383ad918cdc7808ec04705098c4`; build/content.ko.json `8cf6ab63927de9e98a9fd20756f5ea8094315493168fcbcb0b18309f37eb1c3a`; dist-preview/rocket-rescue.html `48d003004c311f08d1b6415593ecf0b6d7b8d75a5d4fc7db4e8b985f0fbf9ad1`; Dan's file /tmp/data/rocket-rescue-grade-4-1.json.
+
+No Blocker or Major finding is open. The FAIL stands only for required coverage that could not be run here (see below). QA-33 to QA-39 are closed.
+
+## Checks
+Headless Chromium only; phones and touch are emulated. The developer suites were not rerun. Expected values come from Dan's file.
+
+| Check | Result |
+|---|---|
+| `crystals-dan.mjs`: text, choices, answers, explanations, level of all 300 questions | Equal to Dan's file. His pictures were laid out on sheets and read by eye beside the marked answers |
+| `crystals-all.mjs`: miss, second miss, marked answer. All 300 in Korean at 390x844; samples in Korean at 360x640 (115), English at 320x568 (39), both languages at 844x390 (33) and at 1280x800 with less motion (33), Korean at 320x568 with 200% text (25) | All marked answers accepted, no script error, no sideways scroll, no words cut or overlapping in the answer drawings |
+| Same: answer on screen or in spoken text before the lever or after one miss | Not given. Tower, numbers and ticks away; clouds stand in the same place for every answer of a level. L6-054 says "75°" because Dan's picture prints 75° for another angle. The closing side in L6-029 to 060 is the known design point |
+| Same: pictures after the answer | Every shard drawn at its own size and laid side by side to 180° or 360°; crystal outlines have the angles named; every written sum true; gaps and overlaps right in all 20 "can or cannot be" questions |
+| Read by eye, sample of about 130 pictures | Wedges, overlaps, book, lid, scissors, ladder, set squares, outside angles, "2 or 3 times as big" and the list of what set squares can make are right |
+| `crystals-tips.mjs`: the tip for every wrong choice of the sling questions | Read by kind of tip, with up to six cases of each: true and fitting the mistake |
+| `crystals-play.mjs`: Back, reload, 5 language changes (23 questions); the same 150 and 1200 ms after the lever (4); three quick taps on the lever, two on Next (3 whole flights); keys only, focus, held Enter (23); phone turned in mid-shot, with and without less motion (7) | Pass |
+| `crystals-more.mjs hint`, `preview` | Hints use another problem. The preview opened from disk plays 11 questions with no error and no network request; it holds the same scripts, styles and questions as the build |
+| Korean wording, read by the tester | Natural and polite for this age, one remark in QA-42 |
+
+## Earlier findings
+| ID | State | Evidence |
+|---|---|---|
+| QA-33 | CLOSED | `crystals-closed.mjs`, 32 of the 116 hidden questions of Lessons 2 to 5: after one miss the clouds stay, no tower, no word about the side of the miss |
+| QA-34 | CLOSED | Same 32, with L2-097, L3-085, L5-082: all numbers back after the hit |
+| QA-35 | CLOSED | L5-034, 035, 039, 040 at 360x640: labels inside the card and apart |
+| QA-36 | CLOSED | L4-079: "예각은 모두 직각보다 작고, 둔각은 모두 직각보다 커요." |
+| QA-37 | CLOSED | L4-073 and L4-074: "90" and "Acute" are free |
+| QA-38 | CLOSED | L5-082: dashed lines end below the numbers |
+| QA-39 | CLOSED | 200% text at 320x568: door labels grown, "130°예요" stays together |
+
+## New findings
+Owner for all: game-developer.
+
+| ID | Severity | Steps | Expected | Actual | Fix |
+|---|---|---|---|---|---|
+| QA-40 | Minor | Open L7-002 or L8-009 at 320x568, L7-014 or L7-074 at 360x640 (`crystals-signs.mjs`) | ㉠ inside its corner, as Dan draws it | ㉠ or ㉡ stands outside the figure: 20 signs at 320 px, 17 at 360 and 390 px, 11 at 844x390, none at 1280x800. Only the green corner shows that the inside is meant, while in L7-081 to 090 a ㉠ outside is really the outside angle. In L7-007 at 320 px ㉠ is inside but stands nearer to the 95° corner | Keep ㉠ and ㉡ inside (smaller sign, larger figure), or join sign and corner with a short line |
+| QA-41 | Polish | 1280x800, L6-032: set 130° or type it as a wrong answer | Whole label of the missed shot | The sling's foot covers the "°" of "130°" | Count the foot among the things a label avoids |
+| QA-42 | Polish | 200% text at 320x568: miss L6-044 with 32°; answer L7-082. Any size: L8-071 to 080 after the answer | No break inside a word | "㉠ / 은" and "무너졌어요 / !" break. The caption "두 나머지 각을 더해요" would read better as "나머지 두 각을 더해요" | Keep sign and ending together; reword |
+
+## Untested coverage and limitations
+Release blockers unless tested or accepted by the owner in writing: **Safari/WebKit and Firefox**; **real phones and tablets**; **ten minutes at normal speed**.
+Also untested: a real screen reader, sounds, slow or missing files, blocked storage in these lessons, forced colours, a child, a Korean teacher's reading. Not every answer picture was looked at by eye. Shards, crystals and gaps were measured in all; in the Lesson 6 drawings (wedges, things, overlaps, set squares) only the written numbers and sums were checked by script, the shapes by eye on a sample. Most runs used a sped-up clock.
+
+## Next
+Developer: QA-40, then QA-41 and QA-42 when convenient. Accessibility and learning reviews on this fingerprint. Owner: the three blockers above.
+
+---
+
+FAIL
+
 # QA review 6: Unit 2 Lessons 4 and 5 (space doors, estimating)
 Reviewer: qa-tester. Date: 2026-12-25. Scope: frozen build, design-angles-4-5.md. Earlier reviews are kept below, unchanged.
 Build fingerprint: `8f108f690ae4903536018771895eeb001bca3b20421a4a693333c18b2b41b534` (MATCH before and after testing).

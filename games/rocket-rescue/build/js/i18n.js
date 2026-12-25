@@ -88,6 +88,8 @@
     text.split(/([가-힣]+)/).forEach((part, i) => { if (part) out.append(i % 2 && lang === 'en' ? h('span', { lang: 'ko' }, part) : part); });
     return out;
   };
+  // The sign of an unknown angle stays with its ending, such as "㉠은"
+  RR.signTied = text => { const out = document.createDocumentFragment(); String(text).split(/([㉠-㉭][가-힣]+)/).forEach((part, i) => { if (part) out.append(i % 2 ? h('span.tie', null, part) : RR.marked(part)); }); return out; };
   // Long numbers may only break between groups: after a comma, or every four digits from the right
   const softNumber = (text, lang) => {
     const out = document.createDocumentFragment();

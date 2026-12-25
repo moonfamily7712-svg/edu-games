@@ -1,11 +1,11 @@
 {
   "game": "rocket-rescue",
   "method": "SHA-256 of lines \"<file sha256>  <path>\\n\" sorted by path; this manifest is excluded",
-  "fingerprint": "cbf9f561b04bae2582968eb29afff739807b9be87d47ea313cac7cb44622dd2f",
+  "fingerprint": "6fc0a39d1cd68e7059a0d089d1a3147cb9f8c11204c680784d5e56e28d1019a2",
   "files": {
     "content.json": "2e940809d2d9d11a6b5ad99400a07b97cffce383ad918cdc7808ec04705098c4",
-    "content.ko.json": "8cf6ab63927de9e98a9fd20756f5ea8094315493168fcbcb0b18309f37eb1c3a",
-    "css/angles.css": "4941a41edff34ce5ae50e80ddb69c875970d3acfcdffe8ffc848f710c404f8ac",
+    "content.ko.json": "84324aa09b9e6c2b4499415b5598e1d3479c1ea7b7351ed4e60bfefa3362efbd",
+    "css/angles.css": "13c130067e06ac0cf54b38efcf42e00c81c47a00cd78185a222db9abf5b73d53",
     "css/crystals.css": "7e2a724b760cb7f06dbc9e24ac4513249d686d41c429cbc651036efd98047238",
     "css/doors.css": "f53c011c7ca54a75b4b4a8a7b1cb54836a4639d77b21d2270a38d34863e9d03e",
     "css/evolve.css": "f77112f1c8932c43b0404efada7fd33828397075875eb48b0a8df1ddfc19a9c1",
@@ -20,12 +20,12 @@
     "js/base.js": "0c83a5ef39736ea8bc8f895521b131fa983c1ca268a442c17779dbe141b1b11e",
     "js/boss.js": "7749dda99d80f517a5fbeae6377db2ea312906d80be0dd4a71e6925bf5fbc3c0",
     "js/core.js": "364755756cd8ab6fcff2e7d50efcb1a19195895b287d5ad799d5bc7cb27b2a28",
-    "js/crystal-art.js": "8b5ca0d0929a54ef9d1d63d70840de9dc331026ccb51b70ee87454972c58c95c",
+    "js/crystal-art.js": "f5d668a05f3f39f5dde1a8b5b908e38f89c8475f2656ca9095c3bdbfe1372422",
     "js/crystal-rules.js": "d172136d8558abc230e08f3beb945700c34046e5259f4ac76b77ef41de7f46b6",
     "js/engine.js": "2627226c90c2f5df129d361a8005d5b6b383da1ed338abb55737b25d6b131c15",
     "js/evolve.js": "62a34d930186c49c854c6e257cae8aaeb671e4179e2f384cf10426061112cc30",
-    "js/i18n.js": "d98d89fdb63053addd48b66ea911565f207581ecf14cb760d3411eeb3a95ca1e",
-    "js/lesson-flight.js": "31b2d4c6c43d281236af9aa8eb8738e7097ce2c5d2426d8d76e2414371b18d67",
+    "js/i18n.js": "2709b3d2cb9308b6bc203a89749db0be781c0335b63229f31996e77200c12057",
+    "js/lesson-flight.js": "f6fd45b854b2e196b1cd942c0e3bdc4cf4191fa02646b1abd4401dbd949d18ca",
     "js/lesson-planet.js": "0b8d78c52b0ac4684f0d3fee2140a6edcbe7310124f04aceda014d9e6d1bd7e8",
     "js/lessons.js": "5fb3caf038b3de630483f875c2b3c397b7754dce9e50d8dff642768d07ac0631",
     "js/merge-room.js": "67407f3d4a62ba2d9d54e88aa531a9d9c327999d529dfd3bd7391376be24509d",
@@ -34,10 +34,10 @@
     "js/puzzles/fuel-sum.js": "ba9f63e5bf814f6bc1fb9dbbd9b1aa3c8d640717a9a80329eea0dafc39c04ca5",
     "js/puzzles/line-path.js": "8e43898ab45c2f887d6dad238b8ba8b0c2427f7a78619c05eeab1b3b7ad541bd",
     "js/puzzles/moon-pick.js": "20d5b3324e0d219336154deddcfe73ccd58dbc9f060d226f356de33893bab27a",
-    "js/puzzles/sling-angle.js": "47c26887b5fe5c20a62b49923b9b184384e64a7844240df8b37b2e90da7bae62",
+    "js/puzzles/sling-angle.js": "0c386d885a90eeb8e10a0958f37d3d167105490f2f7f81748c0b051dd9bd9e79",
     "js/reveals.js": "4a3a8399576f23cc28a0e7f3517d3d025d33be3e22ec755c70de35db31a4724d",
     "js/select.js": "3a80cdb4d25d5ddb1e856fda3c3982d4be86ff97fbeb9e20440792a4bcbdc91a",
-    "js/sling-flight.js": "17ff2031e742f85e4a364ac11f4b81bb354b6c13acb42fd152a8acba1b84b7e7",
+    "js/sling-flight.js": "2c0047f1e6d748c6517fbc0bbbd7a86c0fe7dbbb6704169ac6649f4c081e85a0",
     "js/sling-rules.js": "33b8bdfb06c0cae2a991c2d58e1874739804dc910dae01d31e8cfd2d4e01d727",
     "js/sling-tower.js": "fcf2be4719216eec9a052cb8676173a4c1986ee2412f4285f8842d34c94ed4cd",
     "js/strings.js": "e2456a85e05be7fd2eac89bdc0e55475226254bd690dfc9fb52a45a9e5dbf569",
@@ -53,7 +53,7 @@
     "art-spec.md": "1a66fd715642192ced6362b610eb2c2847a75fed6afa5ab00b72df3cbcd48b5c",
     "copy.md": "16d8ffac040a845f623f06590650ceaf973a232f8929f5ae90decbf317a3075b",
     "content.json": "10e12224c514e87bc8b5efb566983b97a5f02a1ad13c58850aafac490b3000f9",
-    "content.ko.json": "8cf6ab63927de9e98a9fd20756f5ea8094315493168fcbcb0b18309f37eb1c3a",
+    "content.ko.json": "84324aa09b9e6c2b4499415b5598e1d3479c1ea7b7351ed4e60bfefa3362efbd",
     "design-lessons.md": "29981ed07faa3d797e3b320edfd39b7862fa49aadf6c2de2c7c3869ecb353bbf",
     "design-slingshot.md": "5774fb5b4925653eb019a8a893473e46c017fec012019a4a52f14f6a229d2ab9",
     "design-angles-1-3.md": "1b9a551013d5f4c98aea8ba709ebbae12ca53531f51d55994f74e00878a6b1bd",
@@ -70,6 +70,6 @@
     "reviews/accessibility-design.md": "1e0f3a0102e41156b30926f2a97a4c7739ca7618e168d9efd45f8cec838c5d81"
   },
   "preview": {
-    "dist-preview/rocket-rescue.html": "48d003004c311f08d1b6415593ecf0b6d7b8d75a5d4fc7db4e8b985f0fbf9ad1"
+    "dist-preview/rocket-rescue.html": "9e75819b919bd23899bb9e0375161946b807b528fac4eb962f0b7a9d173d0866"
   }
 }

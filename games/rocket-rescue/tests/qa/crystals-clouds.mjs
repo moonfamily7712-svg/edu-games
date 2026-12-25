@@ -1,0 +1,4 @@
+// node crystals-clouds.mjs ids.. : everything of the hidden scene that depends on the question before the lever (clouds, protractor, sling), to see whether it follows the answer
+import * as s from './angles-lib.mjs'; const v = await s.serve(), b = await s.chromium.launch(), p = await s.start(b, v.url, 'ko', '390x844');
+for (const id of process.argv.slice(2)) { const z = await s.show(p, id), L = await p.evaluate(() => { const w = document.querySelector('.sa-stage'), l = __rr.puzzle.layout; return { box: [w.getBoundingClientRect().width, w.getBoundingClientRect().height], cx: l.cx, cy: l.cy, R: l.R, s: l.tower.s, clouds: [...w.querySelectorAll('.sa-cloud')].map(e => e.getAttribute('style').match(/[\d.]+/g).map(Math.round).join('/')).join(' ') }; }); console.log(id, z.choices.ko[z.answer], z.level, JSON.stringify(L)); }
+await b.close(); v.close(); process.exit();
