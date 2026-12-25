@@ -153,6 +153,114 @@ WebAudio only, created after the first tap. Chain: voice gain → master gain 0.
 
 A miss sound is never a buzzer and never louder than a hit.
 
+## Addendum: angle slingshot (2026-12-25)
+Status: COMPLETE for accessibility design review. Not owner-approved. Input: design-slingshot.md, SHA-256 `5774fb5b4925653eb019a8a893473e46c017fec012019a4a52f14f6a229d2ab9`. The budget and symbol count above cover sprites.svg only.
+
+File: `assets/sling-sprites.svg`, 27 symbols, 83,136 bytes (12 KB gzipped, limit 90 KB). SHA-256 `e07d3eeee564648984726c83db630d301b49e337a9c2819dff94cac3569d54c1`. Source: `assets/src/build-sling-sprites.mjs`. Sheets, shallow-angle check and mock: `assets/src/contact-sheet-sling.cjs`. Mock: `assets/preview/sling-scene.png`. To ship it, `tools/build.mjs` must append this file to build/sprites.svg. Ids do not clash with the other two files. Clone symbols with `RR.art` and `RR.artInto`, as before.
+
+### Symbols
+| Symbol | viewBox | States and hooks | Smallest size used |
+|---|---|---|---|
+| `sling` | 240 × 240 | `is-pulled`; `--sl-angle`; slots `.sl-shot`, `.sl-shot-pulled` | 120 px |
+| `shot-1` to `shot-3` (centre 30,32; radius 24) | 60 × 60 | none | 18 px |
+| `pirate-1` dumpling with bandana, `pirate-2` tall loaf with fins and cocked hat, `pirate-3` onion with paper boat hat | 160 × 180, feet y 170 | idle, `is-giggle`, `is-surprised`, `is-floating` (bubble and white flag) | 38 px |
+| `captain` | 320 × 300, feet y 286 | idle, `is-giggle`, `is-surprised`, `is-pout`, `is-broom` (happy, holding the broom) | 84 px |
+| `block-plank-*` | 160 × 20 | `*` is `biscuit` (ship's biscuit) or `tin` (biscuit tin) | See scale below |
+| `block-post-*`, `block-cube-*` | 20 × 80, 40 × 40 | | |
+| `block-roof-*`, `block-barrel-*` | 80 × 40, 40 × 50 | | |
+| `cage` | 120 × 120 | `is-open`; alien goes in `.cg-slot` | 34 px |
+| `rubble` | 160 × 70 | `.rb-puff`, `.rb-bits` | 56 px |
+| `tower-rock` (floating floor, top at y 10), `tower-flag` | 200 × 60, 50 × 60 | | 56, 14 px |
+| `cloud` | 240 × 220 | `is-thin`, `is-gone` | 90 px |
+| `rock` | 120 × 110 | `is-hit` | 46 px |
+| `impact-star` | 120 × 120 | none | 40 px |
+| `planet-angles` | 200 × 200 | same body circle as `planet-numbers` | 72 px |
+| `icon-sling` | 24 × 24 | `currentColor`, works with `<use>` | 24 px |
+
+Use only one state class at a time on a character. No art contains text. Pirates have no weapons, skulls or snouts and are never green.
+
+### Sling
+- **Pivot: 120,110.** Put it exactly on the protractor centre. The arm is drawn pointing right, at 0°.
+- Set `--sl-angle` on the cloned `<svg>` in degrees, anticlockwise from the right (120 points up and left). Step it from script during the swing. The shot's face stays upright.
+- If the base side is on the left 0, the resting angle is 180 and the target is `180 − number`.
+- **Leave `--sl-angle` on the base side until she fires.** Only the number changes.
+- Put the number in page text over the cream plate: x 58–182, y 176–214 of the symbol, at least 16 px.
+- Fork tips (band ends): 206,62 and 206,158. Shot centre: 197.6,110 at rest and 79.6,110 when pulled.
+- Live pull by `d` units, 0 to 118: set `x2 = 175 - d` on every `line` inside `.sl-rest` (four of them) and `translate(-d 0)` on `.sl-rest .sl-pouch`. Or just switch on `is-pulled`.
+- Fire from the shot centre along the arm. Hide the shot in the slot once it leaves.
+
+### Tower
+One grid step is 20 units, and block edges are flush with the viewBox, so blocks stack without gaps. Use one scale for the whole tower: about 0.29 px per unit on phones, 0.62 on a wide screen. Pirate width is 125–140 tower units.
+
+Standard tower, in units from the bottom centre: rock 0–60 (floor at 50), tin plank 50–70, cage 70–190, a tin cube with a biscuit post on it at each side (70–110, 110–190), biscuit plank 190–210, pirate standing on top. It is about 98 px tall and 58 px wide at 0.29. `tower()` in contact-sheet-sling.cjs builds it. For the boss, repeat cage and plank three times and put the captain on top.
+
+### Protractor layout
+| | Phone, 360 px, angle 47–133° | Phone, other angles | Wide |
+|---|---|---|---|
+| Radius | 167, centred | 146, moved 26 px away from the tower's side | 300 |
+| Number size | 12.5 px | 12 px | 21 px |
+| Three-digit numbers narrowed to | 84% | 75% | 84% |
+| Outer / inner number radius | R − 1.8 × size / outer − 1.6 × size | same | same |
+| Sling width | 140 px | 120 px | 250 px |
+
+- Numbers turn to follow the arc. Shallow angles are the tightest case: the inner row nearly touches near 90–100. Do not go below R 146 with both rows.
+- **Draw numbers last, each with a `#17474C` outline 0.42 × its size (`paint-order: stroke`).** Lines then break around every number the same way, which hides nothing and hints at nothing.
+- Wedge radius: inner number radius − 1.15 × size, so it never reaches the numbers.
+- The tower stands wholly outside the rim. Rock and number tags do too. The board stays plain, with no stars.
+- The baseline side and the far side are 3.5 px on phones, 5 px on wide screens.
+
+### Colours and measured contrast
+Board `--deep` #0F3236. Protractor face #17474C, rim #8FB8AF.
+
+| Item | Hex | On face | On board |
+|---|---|---|---|
+| Outer row, 바깥쪽 | #8EDBE0 | 6.54 | n/a |
+| Inner row, 안쪽 | #FFC94A | 6.71 | n/a |
+| Two sides of the angle, ticks | #FFF4DE | 9.43 | 12.58 |
+| Her own shot: wedge edge, line, ghost | #FF9A82 | 4.99 | 6.67 |
+| Right-angle glow (after the second miss, or a hit) | #B9E86B | 7.26 | 9.69 |
+| Rim | #8FB8AF | 4.72 | 6.30 |
+
+- **Wedge:** #FF9A82 at 50% over the face, which gives #8B7067. The fill is only 2.26 on the face, so the 2 px solid #FF9A82 edge is required. A cream line over the fill is 4.17.
+- **The two rows have almost the same brightness (1.03 apart).** Position and the words 안쪽 and 바깥쪽 must carry the difference, not colour alone.
+- **Ghost line:** #FF9A82, dashes `11 7`, over a solid #0F3236 line 3 px wider, plus a tag with her number: #16363A on #FF9A82, 6.28. Keep the ghost at full opacity; the dashes show it is old. Against the cream sides it is only 1.89, so never make it solid.
+- **Right angle:** solid 5 px #B9E86B line, a tick icon and the number tag (#16363A on it, 9.13). Its row's numbers also grow bolder or get a pill.
+- Number on the sling plate: 12.32.
+
+### Motion
+| Moment | Full motion | Reduced motion |
+|---|---|---|
+| Pull and release | Band follows the finger, then springs back in 0.12 s | `is-pulled`, then rest |
+| Swing | 0.5–1.2 s; wedge grows and the number counts | Arm and wedge appear at her angle |
+| Shot | 0.6 s straight flight | Line fades in over 0.2 s |
+| Hit | `impact-star` for 0.4 s, one fade; blocks fall one by one; `rubble` | Tower fades to `rubble` |
+| Pirate | `is-surprised`, then `is-floating`, drifts up over 3 s | `is-floating`, still |
+| Cage | `is-open`, alien hops out | Alien stands free, happy |
+| Miss | `rock` `is-hit`, `puff`; pirate `is-giggle` | Same faces, still |
+| Cloud | `is-thin` or `is-gone`, 0.6 s fade | Changes at once |
+
+Keep falling blocks and the bubble off the numbers. The idle loops need `data-motion="full"`, like all others. Nothing flashes.
+
+### Sounds
+Same chain, envelope and limits as above.
+
+| Sound | Recipe | Seen instead |
+|---|---|---|
+| Stretch | triangle 140→230 through low-pass 700, 0.25 s, 0.18; once per pull, same pitch at any length | Band stretches |
+| Twang | triangle 294→196, 0.22 s, 0.35, with 14 Hz vibrato fading out; sine 588→392, 0.10 s, 0.1 | Band springs back |
+| Swing | white noise through band-pass 350→600, Q 1, swing length, 0.10, 0.1 s fade in; no clicks per degree, no pitch tied to the angle | Wedge and counting number |
+| Topple | 4 knocks 0.11 s apart: sine 220→120, 190→105, 165→95, 145→85, 0.09 s, 0.35; each with noise low-pass 900, 0.04 s, 0.12; last, triangle 1175, 0.12 s, 0.06 (a tin tinkle) | Blocks fall, rubble |
+| Bubble pop | The existing boss bubble pop at half peak | Bubble gone |
+| Pirate giggle | 4 triangles 620→760, 0.06 s, 0.09 s apart, each 3% lower, through low-pass 1800, 0.18 | Giggle face |
+| Captain giggle | Same, 260→330, 0.09 s, 0.13 s apart, 0.22 | Giggle face |
+
+The existing landing notes play when the alien is freed. A miss is a soft puff, then the giggle, and is never louder than a hit.
+
+### Checks and limits
+Looked at in Chromium: every symbol and state, characters at 42 and 84 px, sling at 0, 45, 90 and 120°, and phone scenes at 20, 120, 135 and 170°. The XML parses, ids are unique across all three sprite files, and every gradient reference resolves. Not checked: motion, other browsers, real phones, sounds by ear, colour-blind simulation, or with children. The boss fort was not mocked up.
+
+Next owner: accessibility-reviewer for this addendum, then game-developer.
+
 ## Provenance and credits
 All art is hand-written SVG made for this game. No outside images, icons, fonts, sounds or image generators. No credit line is needed. Register: assets/LICENSES.md.
 
