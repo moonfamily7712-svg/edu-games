@@ -1,12 +1,12 @@
 # Games project: handoff back to ChatGPT (from Claude, updated 2026-12-25)
 
-Start from the newest `main` of the repository `moonfamily7712-svg/edu-games`. It includes PRs 1–9, plus the pull request that added this update (piano review fixes). It replaces every earlier zip and any older copy ChatGPT still holds. **Claude has not published or deployed anything.** The live sites should still show their older versions; nobody has checked them since.
+Start from the newest `main` of the repository `moonfamily7712-svg/edu-games`. It includes PRs 1–10, plus the pull request that added this update (more browser and screen reader tests). It replaces every earlier zip and any older copy ChatGPT still holds. **Claude has not published or deployed anything.** The live sites should still show their older versions; nobody has checked them since.
 
 To continue in ChatGPT, connect the repository (or upload the zip) and say: **"Read CHATGPT_HANDOFF.md, AGENTS.md and studio/POLICY.md, then continue from there. Do not publish until I say so."**
 
 ## Start here
 1. Read `AGENTS.md`, `studio/POLICY.md`, and this file. Then read `implementation/2026-12-21-claude/CLAUDE-PASS-SUMMARY.md` and `implementation/2026-12-21-claude/TEACHER-LOGIN-AND-NEXT-STUDENT.md`.
-2. Run `python3 studio/check_games.py --output implementation/chatgpt-start-checks.json`. The expected result is **148/148 PASS**. Claude's last run is in `implementation/2026-12-25-piano-review-fixes-checks.json`. Python 3 and Node.js are needed, with no packages to install.
+2. Run `python3 studio/check_games.py --output implementation/chatgpt-start-checks.json`. The expected result is **148/148 PASS**. Claude's last run is in `implementation/2026-12-25-engines-and-screen-reader-checks.json`. Python 3 and Node.js are needed, with no packages to install.
 3. Preview over HTTP, not `file://`:
    - Homepage and all seven games: `python3 -m http.server 8000 --directory games/moons-game-corner/.sites-checkout/dist`
 
@@ -21,7 +21,7 @@ To continue in ChatGPT, connect the repository (or upload the zip) and say: **"R
 ## How to publish (only after the owner says so)
 On 2026-12-25 the owner chose "Move to Cloudflare Pages". OpenAI's ChatGPT Sites terms, section 2.5(d), do not allow public sites made mainly for children under 13. **Do not publish these games on ChatGPT Sites again.** Follow `PUBLISHING.md`. It also says what to do with the five old Sites. Their `.openai/hosting.json` files are kept only as a record.
 
-The independent reviews cover the piano game, plus privacy for the whole site. Real devices, Safari, Firefox, screen readers and children are untested. Under `studio/POLICY.md`, the owner must either have that done or explicitly accept the gap before release.
+The independent reviews cover the piano game, plus privacy for the whole site. The piano game was also tested in Firefox, Safari's engine family and the Orca screen reader. Real devices, Safari itself, other screen readers and children are untested. Under `studio/POLICY.md`, the owner must either have that done or explicitly accept the gap before release.
 
 ## What changed in the Claude pass of 2026-12-21
 - **Independent reviews** of the Garden resume, Letter Catcher phonics, MathQuest described tasks and Story Builder privacy changes. The reports are in `implementation/2026-12-21-claude/reviews/`, and each finding ID is fixed in `fixes/*.md`. The one Blocker was fixed: the old word recorder had kept the microphone on after teacher settings closed.
@@ -51,8 +51,8 @@ Claude's browser evidence: headless Chromium only, covering 8 routes × 5 viewpo
 Twenty-four original art files (about 33 MB) were left out of the export. `HANDOFF-OMITTED-ART.json` lists them. The games use smaller copies that are included. The originals should still be in the ChatGPT workspace; keep them there.
 
 ## Owner decisions still open
-- **When to publish,** whether to accept the untested coverage first, and a privacy notice for parents and teachers.
-- **Piano:** whether to keep Oh! Susanna and Camptown Races (written for minstrel shows) and the title Drunken Sailor; which tunes sound wrong, and whether ages 5 to 8 is right. The Korean wording needs a Korean reader.
+- **When to publish,** whether to accept the untested coverage first, and the drafted privacy notice for parents and teachers (it needs a contact email).
+- **Piano:** which tunes sound wrong, and whether ages 5 to 8 is right. The Korean wording needs a Korean reader.
 - **Separate student/teacher accounts:** plan only, in `implementation/2026-12-21-claude/STUDENT-ACCOUNTS-PLAN.md`. It needs a server, a privacy review and owner approval.
 - **One login per homepage site:** all seven games now share one teacher login, and "Forgot password" resets it for all of them. Confirm that this is wanted.
 - **Hosting/server logs** have not been reviewed. Make no whole-site "collects no data" claim until they are.

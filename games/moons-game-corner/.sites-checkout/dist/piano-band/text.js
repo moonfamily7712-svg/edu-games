@@ -24,6 +24,7 @@ const BandText=(()=>{
   'Try Learn or a slower speed to find the keys in your own time.':'배우기나 더 느린 빠르기로 천천히 건반을 찾아보세요.',
   'Sound':'소리','Volume':'소리 크기','Play the tune softly to help me':'도움이 되도록 멜로디를 작게 들려주기','In Learn, play each phrase back with the band':'배우기에서 한 부분이 끝나면 밴드와 함께 다시 들려주기',
   'Show note names':'계이름 보이기','Play with letter keys on a computer keyboard':'컴퓨터 자판의 글자 키로 연주하기',
+  'If you use a screen reader and letter keys do not play, turn on its focus mode.':'화면 낭독기를 쓸 때 글자 키로 연주되지 않으면 화면 낭독기의 포커스 모드를 켜세요.',
   'Listen: the band plays the song.':'듣기: 밴드가 곡을 들려줘요.','Learn: the song waits for you.':'배우기: 노래가 기다려 줘요.','Play with the band: keep up with the music.':'밴드와 연주하기: 음악에 맞춰 연주해요.','Calm view: notes step on the beat instead of sliding':'차분한 화면: 음표가 미끄러지지 않고 박자마다 움직이기',
   'See notes coming':'음표를 미리 보는 시간','2 seconds ahead':'2초 전부터','3 seconds ahead':'3초 전부터','4 seconds ahead':'4초 전부터','5 seconds ahead':'5초 전부터',
   'Sound delay (for wireless headphones)':'소리 늦춤 (무선 이어폰용)','{n} ms':'{n}밀리초','Settings and best scores stay on this device.':'설정과 최고 기록은 이 기기에만 저장돼요.',

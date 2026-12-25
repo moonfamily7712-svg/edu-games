@@ -46,7 +46,7 @@ Edit its line in `tunes.js`. `C` is middle C, `C'` is an octave up, `C,` is an o
 ## Known limits
 1. **Most tunes have not been checked against a printed score.** The first 61 were written from memory. `song-list.md` lists which newer ones came from written music. Least certain of the new ones: Rhapsody in Blue, Winter, Toreador Song, The Swan, Hallelujah Chorus, Pomp and Circumstance, Wedding March. Least certain of the first 61: Bingo, Here We Go Round the Mulberry Bush, Triumphal March, Habanera. The practice tunes' chords were chosen by a rule, not by a musician.
 2. The assistant could not listen to the result. The owner's ear is the test.
-3. Tested in Chromium only, with simulated touch. Not tested: real Android phones, iPhone or iPad, Safari, Firefox, screen readers, wireless headphones.
+3. Tested in Chromium, Firefox and WebKitGTK (Safari's engine family), and with the Orca screen reader in Firefox (`tests/engines/`). Not tested: real Android phones, iPhone or iPad, Safari itself, VoiceOver, TalkBack, NVDA, wireless headphones.
 4. Independent quality, accessibility, safety and learning reviews ran on 2026-12-25. Every Blocker and Major code defect they named was fixed. None gives a full pass, because the coverage in item 3 is missing. `status.md` has the table.
 5. Songs run about 15 to 57 seconds, shorter than the 45 to 90 seconds in the brief.
 6. On a phone held upright, Hard level keys can be about 31px wide and black keys 24px. Sideways is better.

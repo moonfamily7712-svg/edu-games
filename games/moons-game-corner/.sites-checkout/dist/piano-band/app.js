@@ -33,7 +33,7 @@ function catalog(){const kind=$('genre').value,q=$('search').value.trim().toLowe
   card.append(pic,h,p,pace,row);return card}))}
 
 function buildKeys(){keys=new Map();const box=$('keyboard');box.replaceChildren();for(const k of E.layout(song.range[set.level])){const b=document.createElement('button');b.type='button';b.className='key'+(k.black?' black':'');b.dataset.m=k.m;b.style.left=k.left*100+'%';b.style.width=k.width*100+'%';b.style.setProperty('--note',COLORS[k.m%12]);
-  const type=(k.black?BandKeys.black:BandKeys.white)[k.index];b.setAttribute('aria-label',X.spoken(k.m,E));const n=document.createElement('span');n.className='name';n.textContent=set.names?X.note(k.m,E):'';const c=document.createElement('kbd');c.textContent=type?type[1]:'';c.setAttribute('aria-hidden','true');b.append(n,c);
+  const type=(k.black?BandKeys.black:BandKeys.white)[k.index];b.setAttribute('aria-label',X.spoken(k.m,E));const n=document.createElement('span');n.className='name';n.textContent=set.names?X.note(k.m,E):'';const c=document.createElement('kbd');c.textContent=type?type[1]:'';c.setAttribute('aria-hidden','true');if(type)b.setAttribute('aria-keyshortcuts',type[1]);b.append(n,c);
   b.addEventListener('click',e=>{if(e.detail===0){press('assist',k.m,true);setTimeout(()=>lift('assist'),250)}});box.append(b);keys.set(k.m,{...k,el:b,code:type&&type[0]})}}
 
 async function begin(s,m){const mine=++token;song=s;mode=m;state='loading';document.body.classList.add('playing');$('menu').hidden=true;$('play').hidden=false;$('overlay').hidden=true;$('keyboard').inert=false;$('pause').disabled=$('skip').disabled=false;
