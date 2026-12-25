@@ -1,5 +1,52 @@
 FAIL
 
+# QA review 6: Unit 2 Lessons 4 and 5 (space doors, estimating)
+Reviewer: qa-tester. Date: 2026-12-25. Scope: frozen build, design-angles-4-5.md. Earlier reviews are kept below, unchanged.
+Build fingerprint: `8f108f690ae4903536018771895eeb001bca3b20421a4a693333c18b2b41b534` (MATCH before and after testing).
+Inputs (SHA-256): design-angles-4-5.md `baaefd1a8b845d54f667dbccc88d569a5a1649ea49859953ed6d802d99860ea3`; build/lessons/4-1-U2.json `fdf6c14f1ce033d7d0c5d0a4670f9521fa9f8f54f11913181999fe5f1f312dd9`; build/content.json `ef65e482afcc8f38dabb94a0b38c452a721902d5930b5e9f1a46f47d227ed719`; build/content.ko.json `b705dd919151d194749b9e1353dd94011a8fed5d41d39a6da23d76d484513196`; Dan's file /tmp/data/rocket-rescue-grade-4-1.json.
+
+One Major finding is open (QA-33). The FAIL also covers required coverage that could not be run here.
+
+## Checks
+Headless Chromium only; phones and touch are emulated. The developer suites were not rerun. Expected answers and angles come from Dan's file, not from the game.
+
+| Check | Result |
+|---|---|
+| Text, choices, answers, explanations, level of all 200 questions against Dan's file | Equal. His 26 clock and line pictures differ only in the text size of the labels (made larger) |
+| `naming-all.mjs`: every question by touch, miss, second miss, marked answer. All 200 in Korean at 390x844 and in English at 320x568; samples in Both at 844x390 (77) and 360x640 (56), Korean at 1280x800 (36) and at 320x568 with 200% text (43) | All marked answers accepted. No sideways scroll or cut choice, no script error |
+| Same script: answer in visible or spoken text before the lever, with a choice made, and after one miss | None in the text. The door stays shut and unlabelled. See QA-33 for the slingshot picture |
+| Same script: pictures after the answer | Door angle right to 0.06° in all 36 door questions (name, clock, joined); six angles in the right groups; angles between lines equal those measured in Dan's pictures; distances and best estimate; range limits. Read by eye: square mark, set squares, back-working and set-square steps on a sample. See QA-34 to QA-38 |
+| `naming-play.mjs resume`, 16 questions, one of each scene | After Back, reload and 5 language changes: same question, same tries, answer not shown early, no mixed language |
+| `naming-play.mjs middle`, 6 questions, 150 and 1200 ms after the lever | Reload, Back and language change: miss kept, answer counted once |
+| `naming-play.mjs double`, one flight of each lesson | Three quick taps on the lever count as one try, two on Next as one step |
+| `naming-play.mjs keys`, 16 questions | Playable with keys only, ring seen, held Enter counts once, focus on Next after the answer |
+| `naming-play.mjs turn`, 7 questions, with and without less motion | Ends right after turning the phone; no endless animation with less motion |
+| Korean wording, read by the tester | Natural and polite in general; see QA-36 and QA-39 |
+
+## New findings
+Owner for all: game-developer.
+
+| ID | Severity | Steps | Expected | Actual | Fix |
+|---|---|---|---|---|---|
+| QA-33 | **Major** | L5-081 to 100. Example L5-082 (answer 140°), any size: set 75°, fire (`naming-mist.mjs`) | After one miss nothing gives the answer | The tower comes out of the clouds exactly at the answer, in 20 of 20. The numbers within 20° are hidden, but the 5° ticks stay: from 110 count six ticks to 140. The hole in the numbers is also centred on the answer. She can skip the working back. It is the "cloud thins" rule of design-slingshot.md, so Lesson 2 questions such as L2-097 do it too | Keep the clouds shut until the second miss, as L4-029 to 040 and L5-017 to 028 do; or a written decision to accept it |
+| QA-34 | Minor | Same questions: one miss, then the right number (L5-082: 75°, 140°) | All protractor numbers back, the answer marked | The numbers within 20° of the answer stay invisible, the answer's own number too. In 20 of 20; also L2-097 and L3-085. Fine on the first try or after two misses | Clear the mist on a hit (`cover` stays `thin`) |
+| QA-35 | Minor | Answer L5-034, 035, 039 or 040, any size (`naming-look.mjs`) | Labels inside the card and clear of text | 034: "95°" sticks out over the left edge of the card (23 to 29 px beyond the drawing); 035 and 039: "90°" the same. 040: the "180°" label and the caption "점선은 180°..." are printed over each other | More room left and below in `beside()` |
+| QA-36 | Minor | Answer L4-079 in Korean, read the caption | A true sentence | "직각보다 넓은 각은 모두 둔각이에요" is false: 180° is wider than a right angle and L4-072 teaches that it is not obtuse. The English is right | "예각은 모두 직각보다 작고, 둔각은 모두 직각보다 커요." |
+| QA-37 | Minor | Answer L4-073 (89°), any size | "90" readable | The red line for 89° runs through the 9 of "90" and touches "예각". In English the side of the angle also touches the A of "Acute" in L4-074 | Move the "90" to the other side for 89°; move "Acute" right and down |
+| QA-38 | Polish | Answer L5-082 or 089 | Rim numbers readable | The two dashed lines (estimate, measured) run through the inner and outer numbers beside them; the labels above do say the values | End the lines below the numbers |
+| QA-39 | Polish | 200% text, 320 or 360 px wide, L4-005; L5-044 | Labels grow; no break inside a word | Door labels ("177°", "직각") stay about 10 px high; the caption has the name, the question the size. L5-044 breaks "130°" / "예요" | Larger labels when the text is big; keep the ending with the number |
+
+## Untested coverage and limitations
+Release blockers unless tested or accepted by the owner in writing: **Safari/WebKit and Firefox**; **real phones and tablets**; **ten minutes at normal speed**.
+Also untested: a real screen reader, sounds, slow or missing files, blocked storage in these lessons, the single-file preview, forced colours, a child, a Korean teacher's reading. Not every question was looked at by eye; set squares, sentence pictures and the slingshot steps were checked on a sample.
+
+## Next
+Developer fixes QA-33 to QA-37; QA rechecks on a new fingerprint. QA-33 needs a word from the learning analyst if the rule is to stay.
+
+---
+
+FAIL
+
 # QA recheck 5: merge room, alien album, evolved aliens; closing QA-23 to QA-25 and A11Y-B28 to B34
 Reviewer: qa-tester. Date: 2026-12-25. Scope: frozen build, no deployment. Earlier reviews are kept below, unchanged.
 Build fingerprint: `3d28a9652eb3c8634578ad49b5dff9e9b1e805fccf260c92b411028f7120c736` (MATCH before and after testing).
