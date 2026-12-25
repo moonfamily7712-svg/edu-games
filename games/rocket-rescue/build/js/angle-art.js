@@ -194,7 +194,7 @@
     // the picture for the report, or null
     after(q) {
       if (q.angles && q.angles.goal === 'order') return lineup(q.angles.items);
-      if (q.scene) return RR.angleFigures.scene(q.scene);
+      if (q.scene && q.scene.kind !== 'corner') return RR.angleFigures.scene(q.scene);
       const make = q.reveal && { fans, clocks, pair, count, steps, ...RR.angleFigures }[q.reveal.type];
       return make ? make(q.reveal, q) : null;
     }

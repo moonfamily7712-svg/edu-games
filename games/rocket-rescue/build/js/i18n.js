@@ -36,7 +36,7 @@
     .replace(LESS, (m, a, b) => RR.josa(`${a}[은/는] ${b}보다 작다`))
     .replace(MORE, (m, a, b) => RR.josa(`${a}[은/는] ${b}보다 크다`))
     .replace(/크다이에요|크다예요/g, '커요').replace(/작다이에요|작다예요/g, '작아요').replace(/(크다|작다)[가이] 맞아요/g, '$1가 맞아요')
-    .replace(/ \+ /g, ' 더하기 ').replace(/ × /g, ' 곱하기 ').replace(/(\S+) = /g, (m, a) => RR.josa(`${a}[은/는] `))
+    .replace(/ \+ /g, ' 더하기 ').replace(/ × /g, ' 곱하기 ').replace(/ ÷ /g, ' 나누기 ').replace(/(\S+) = /g, (m, a) => RR.josa(`${a}[은/는] `))
     .replace(/□/g, '빈칸').replace(/ → /g, ', ');
   const spokenEnglish = RR.spoken;
   // the English form can also be asked for while the page is Korean ("Both" on a device with only an English voice)
@@ -47,7 +47,7 @@
   };
   RR.spoken = s => {
     const text = spokenEnglish(RR.korean() ? s : RR.nameSigns(s, 'en'));
-    return RR.korean() ? text : text.replace(/([①-④]) > (?=[①-④])/g, '$1, then ').replace(/[①-④]/g, c => '①②③④'.indexOf(c) + 1).replace(/(\d(?:°| degrees)?) - (\d)/g, '$1 minus $2').replace(/ < /g, ' is less than ').replace(/ > /g, ' is greater than ').replace(/□/g, 'box').replace(/ → /g, ', ');
+    return RR.korean() ? text : text.replace(/([①-④]) > (?=[①-④])/g, '$1, then ').replace(/[①-④]/g, c => '①②③④'.indexOf(c) + 1).replace(/(\d(?:°| degrees)?) - (\d)/g, '$1 minus $2').replace(/ ÷ /g, ' divided by ').replace(/ < /g, ' is less than ').replace(/ > /g, ' is greater than ').replace(/□/g, 'box').replace(/ → /g, ', ');
   };
 
   /* ---------- language ---------- */
@@ -116,6 +116,8 @@
         kept = null;
         return;
       }
+      // a comma stays with the sum or the size before it, so that no line begins with one
+      if (part === ', ' && out.lastChild && out.lastChild.nodeType === 1 && /^(keep|tie)$/.test(out.lastChild.className)) { out.lastChild.append(','); out.append(' '); return; }
       kept = /\d/.test(part) && part.length <= 24 ? h('span.keep', null, whole(part)) : null;
       out.append(kept || whole(part));
     });

@@ -1,5 +1,5 @@
 # Rocket Rescue
-A maths rescue game. **Large numbers (큰 수)** holds the family's own lessons: Grade 4-1, Unit 1, seven lessons of 100 questions. **Angles (각도)** is Unit 2: Lessons 1 to 6 are ready with 100 questions each. Lesson 1, comparing angles: feed the Muncher whose mouth fits the question, or find the right moon. Lesson 2, measuring angles: a slingshot in a big protractor. Lesson 3, drawing angles: pick the dot or set the angle for the slingshot. Lesson 4, acute, right and obtuse angles: the name of the angle opens a space door. Lesson 5, estimating: the slingshot with a protractor that has no numbers until the shot has landed. Lesson 6, sums and differences: work the angle out and fire it. The tower is in the clouds, or behind an angle marked ㉠; two set squares go with the moons. The other two lessons say "coming soon". Two sample planets come with it: adding to 20 (Planet Bobbin) and y = mx + b (Planet Slantara). The game speaks Korean, English, or both together. Plain HTML, CSS and JavaScript. No libraries, trackers, accounts, ads or network calls beyond its own files.
+A maths rescue game. **Large numbers (큰 수)** holds the family's own lessons: Grade 4-1, Unit 1, seven lessons of 100 questions. **Angles (각도)** is Unit 2, complete: eight lessons of 100 questions. Lesson 1, comparing angles: feed the Muncher whose mouth fits the question, or find the right moon. Lesson 2, measuring angles: a slingshot in a big protractor. Lesson 3, drawing angles: pick the dot or set the angle for the slingshot. Lesson 4, acute, right and obtuse angles: the name of the angle opens a space door. Lesson 5, estimating: the slingshot with a protractor that has no numbers until the shot has landed. Lesson 6, sums and differences: work the angle out and fire it. The tower is in the clouds, or behind an angle marked ㉠; two set squares go with the moons. Lesson 7, triangles, and Lesson 8, quadrilaterals: find the missing angle. After the answer the corners of the figure break off as star shards and slide together, three to a straight line, four to a full turn. Two sample planets come with it: adding to 20 (Planet Bobbin) and y = mx + b (Planet Slantara). The game speaks Korean, English, or both together. Plain HTML, CSS and JavaScript. No libraries, trackers, accounts, ads or network calls beyond its own files.
 
 ## Run it
 - **Quick look:** open `dist-preview/rocket-rescue.html`. It is one self-contained file and also works in a sandboxed iframe that allows scripts.
@@ -15,16 +15,16 @@ A maths rescue game. **Large numbers (큰 수)** holds the family's own lessons:
 
 ### Open another lesson, or add a unit
 1. Import. This checks every question and writes the lesson file:
-   `node tools/import-lessons.mjs path/to/rocket-rescue-grade-4-1.json --unit 4-1-U2 --lessons 1,2,3,4,5,6`
+   `node tools/import-lessons.mjs path/to/rocket-rescue-grade-4-1.json --unit 4-1-U2 --lessons 1,2,3,4,5,6,7,8`
    Lessons that are not named are listed as "coming soon" and none of their questions go into the game. Without `--lessons`, the list `READY` in the tool is used; a unit not in that list comes in whole.
 2. For a new unit, add a planet to `planets` in `content.json`. `id` must be new, `band` is an existing one:
    `{ "id": "p7", "band": "elementary", "name": "Triangles", "label": "Grade 4-1, Unit 3", "status": "lessons", "unit": "4-1-U3", "currentLesson": 1 }`
    Optional: `"art"` is the id of a planet picture in the sprites, `"boss": "captain"` ends flights with Captain Grumpy instead of Hugsby. Give the same planet id its Korean `name` and `label` in `content.ko.json`.
 3. Run `node tools/build.mjs`, then the tests.
 
-**Angles from pictures.** For a question about reading a protractor, `tools/sling-scenes.mjs` reads the exact degrees of the lines from the picture and works out the answer. If that differs from the marked answer, the import stops and names the question. The picture itself is not kept: the game draws the scene. `tools/angle-scenes.mjs` does the same for four angles to compare, fans and joined angles; there the finished file is checked, and nothing is written when a measured answer differs from the marked one. It also works out how far a space door opens, from the text or from the hands of a clock, and measures the angles between the lines of a picture. Sums, differences, overlaps and the angles two set squares can make are worked out again from the text, and the ㉠ pictures of Lesson 6 are read like a protractor.
+**Angles from pictures.** For a question about reading a protractor, `tools/sling-scenes.mjs` reads the exact degrees of the lines from the picture and works out the answer. If that differs from the marked answer, the import stops and names the question. The picture itself is not kept: the game draws the scene. `tools/angle-scenes.mjs` does the same for four angles to compare, fans and joined angles; there the finished file is checked, and nothing is written when a measured answer differs from the marked one. It also works out how far a space door opens, from the text or from the hands of a clock, and measures the angles between the lines of a picture. Sums, differences, overlaps and the angles two set squares can make are worked out again from the text, and the ㉠ pictures of Lesson 6 are read like a protractor. `tools/crystal-scenes.mjs` measures every corner of the triangles and quadrilaterals of Lessons 7 and 8 and compares it with the printed size; the answer is worked out from the corners, or from the text.
 
-The moving explanations and the tips after a miss go with the skill names of Unit 1 and of Unit 2 Lessons 1 to 6. The importer names the skills it does not know; those questions get one general tip until a rule is added to `SKILLS` in `tools/lesson-reveals.mjs`. The map has room for the two lesson planets it has; a third needs another look at phone sizes. Only Unit 1 and Unit 2 Lessons 1 to 6 were checked question by question.
+The moving explanations and the tips after a miss go with the skill names of Unit 1 and of Unit 2. The importer names the skills it does not know; those questions get one general tip until a rule is added to `SKILLS` in `tools/lesson-reveals.mjs`. The map has room for the two lesson planets it has; a third needs another look at phone sizes. Only Unit 1 and Unit 2 were checked question by question.
 
 ## Merge room and alien album
 From the moon base, and from the end of a flight when a pair is ready. Two aliens of the same family and stage merge into one of the next stage, up to stage 6. The names are in `assets/evolve-names.json`, the pictures in `assets/evolve-sprites.svg`; the build puts both into the game. All other words are in `content.json` and `content.ko.json`.
@@ -53,6 +53,8 @@ More sums or lines need content only. A new kind of puzzle needs a file in `buil
 | `build/js/puzzles/angle-pick.js`, `build/css/angles.css` | Four Munchers or four drawings to choose from; their look, and the dots on the rim |
 | `build/js/puzzles/door-pick.js`, `build/css/doors.css` | The space door: drawing, opening, the four words; its look and that of the drawings below |
 | `build/js/angle-figures.js` | Drawings after an answer in Lessons 4 to 6: three groups, sentences, lines, set squares, nearest estimate, range, biggest and smallest, a book, box lid, scissors and ladder, overlap |
+| `build/js/crystal-rules.js` | Triangles and quadrilaterals: their angles, how the star shards lie together, checks, words for the figure. No drawing |
+| `build/js/crystal-art.js`, `build/css/crystals.css` | The figure in the question; the star shards and the four sets to compare after an answer; their look and movement |
 | `build/js/lesson-planet.js`, `lesson-flight.js` | Lesson screen; a flight of ten questions, reports, summary |
 | `build/js/lessons.js`, `select.js` | Checks a lesson file; chooses questions and keeps the review list |
 | `build/js/reveals.js`, `i18n.js` | Place chart, digits and hops; languages, Korean particles and speech |
@@ -75,17 +77,19 @@ node --test tests/developer/sling.test.mjs     # LESSON_SOURCE_2=<original file>
 node --test tests/developer/angles.test.mjs    # Lessons 1 and 3; LESSON_SOURCE_2 measures every picture again
 node --test tests/developer/naming.test.mjs    # Lessons 4 and 5, the same
 node --test tests/developer/sums.test.mjs      # Lesson 6, the same
+node --test tests/developer/crystals.test.mjs  # Lessons 7 and 8, the same; LESSON_BEFORE=<older 4-1-U2.json> compares Lessons 1 to 6
 node --test tests/developer/evolve.test.mjs    # merging: counting, old and damaged saves, reset
 node tests/developer/evolve-play.mjs           # merge room, album and two tabs, about three minutes; ONLY and SHOTS work here too
 node tests/developer/sling-play.mjs            # the slingshot
 node tests/developer/angles-play.mjs           # Lessons 1 and 3, all 200 questions; SHOTS=<folder> takes pictures
 node tests/developer/naming-play.mjs           # Lessons 4 and 5, the same
 node tests/developer/sums-play.mjs             # Lesson 6, the same, and the clouds of Lessons 2, 3 and 5 (QA-33)
+node tests/developer/crystals-play.mjs         # Lessons 7 and 8, the same; measures the star shards on the screen
 node tests/developer/play.mjs                  # sample planets
 node tests/developer/lessons-play.mjs          # lessons, languages, layouts
 node tools/fingerprint.mjs --check
 ```
-For the browser suites, `ONLY=text` runs the checks whose name matches, and `PART=1/6` to `PART=6/6` split a suite so the parts can run side by side. In 12 parts (`sling-play`), 16 (`sums-play`), 24 (`lessons-play`) or 32 (`angles-play`, `naming-play`), four at a time, most parts take under a minute.
+For the browser suites, `ONLY=text` runs the checks whose name matches, and `PART=1/6` to `PART=6/6` split a suite so the parts can run side by side. In 12 parts (`sling-play`), 16 (`sums-play`, `crystals-play`), 24 (`lessons-play`) or 32 (`angles-play`, `naming-play`), four at a time, most parts take under a minute.
 
 `window.__rr` shows the current puzzle and state for tests, and can speed up the animation clock. It cannot change answers or scores.
 

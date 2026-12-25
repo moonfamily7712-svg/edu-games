@@ -7,10 +7,11 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { revealFor } from './lesson-reveals.mjs';
 import { sceneFor } from './sling-scenes.mjs';
+import { crystalFor } from './crystal-scenes.mjs';
 import { anglesFor, doorFor, drawingFor, describeAngles, describeClock, strongerFans } from './angle-scenes.mjs';
 
 // Units that are being built lesson by lesson: the lesson numbers whose questions are in the game
-const READY = { '4-1-U2': [1, 2, 3, 4, 5, 6] };
+const READY = { '4-1-U2': [1, 2, 3, 4, 5, 6, 7, 8] };
 
 // Written for the adult panel, not taken from the lesson plan. ask: the question to ask after playing, where the words in the plan
 // only make sense in front of a picture. paper: something to do away from the screen. opening: the skill of the very first question.
@@ -39,6 +40,19 @@ const EXTRAS = {
       ko: '색종이에 각을 두 개 그려 오려 주세요. 이어 붙여 보고 겹쳐도 보면서, 더하는 식과 빼는 식을 함께 써 봐 주세요.',
       en: 'Cut two angles out of paper. Put them side by side, then lay one on the other, and write the sum and the difference together.'
     }
+  },
+  '4-1-U2-L7': {
+    paper: {
+      ko: '종이에 모양과 크기가 다른 삼각형을 세 개 그려 오려 주세요. 세 꼭짓점을 잘라 한 점에 모아 보고, 늘 곧은 선이 되는지 함께 확인해 봐 주세요.',
+      en: 'Cut out three paper triangles of different shapes and sizes. Tear off the corners, bring them together at one point and see whether they always make a straight line.'
+    }
+  },
+  '4-1-U2-L8': {
+    ask: { ko: '사각형의 네 각의 합이 왜 360°일까? 삼각형으로 설명해 볼까?', en: 'Why do the four angles of a quadrilateral add up to 360°? Can you explain it with triangles?' },
+    paper: {
+      ko: '종이로 사각형을 두 개 오려 주세요. 하나는 네 꼭짓점을 잘라 한 점에 모으고, 다른 하나는 마주 보는 꼭짓점을 이어 삼각형 두 개로 잘라 봐 주세요.',
+      en: 'Cut out two paper quadrilaterals. Tear the corners off one and join them around a point. Cut the other from corner to corner into two triangles.'
+    }
   }
 };
 
@@ -46,7 +60,7 @@ const at = path => new URL('../' + path, import.meta.url);
 
 function loadChecker() {
   const context = vm.createContext({ console });
-  for (const file of ['strings', 'core', 'validator', 'sling-rules', 'angle-rules', 'lessons']) {
+  for (const file of ['strings', 'core', 'validator', 'sling-rules', 'angle-rules', 'crystal-rules', 'lessons']) {
     vm.runInContext(readFileSync(at(`build/js/${file}.js`), 'utf8'), context, { filename: file });
   }
   return vm.runInContext('RR', context);
@@ -102,15 +116,18 @@ export function importUnit(data, unitId, numbers = READY[unitId]) {
       id: q.id, lesson: q.lesson, level: q.level, skill: q.skill, question: q.question,
       choices: q.choices, answer: q.answer, explanation: q.explanation, image: q.image, nudge
     };
-    const drawing = reveal || drawingFor(q, data.images);
+    const crystal = crystalFor(q, data.images), drawing = reveal || crystal?.reveal || drawingFor(q, data.images);
     if (drawing) out.reveal = drawing;
     // Played with the sling: the game draws the protractor itself from exact numbers, so the picture is not carried along
     // The same for four angles to compare
-    const scene = sceneFor(q, data.images), angles = scene ? null : anglesFor(q, data.images), door = scene || angles ? null : doorFor(q, data.images);
+    const scene = crystal ? crystal.scene : sceneFor(q, data.images), angles = scene ? null : anglesFor(q, data.images), door = scene || angles ? null : doorFor(q, data.images);
     if (door) out.door = door;
+    if (crystal?.crystal) out.crystal = crystal.crystal;
     if (scene || angles) {
       Object.assign(out, scene ? { scene } : { angles });
       out.image = null;
+    } else if (crystal) {
+      out.image = null; // the figure is drawn by the game too
     } else if (q.image) {
       const fans = drawing?.type === 'fans';
       for (const name of Object.values(q.image)) images[name] = fans ? strongerFans(data.images[name]) : biggerLabels(data.images[name]);
@@ -151,11 +168,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(at(`lessons/${unitId}.json`), text);
   const count = type => file.questions.filter(q => (q.reveal?.type || 'none') === type).length;
   console.log(`lessons/${unitId}.json: ${file.lessons.length} lessons, ${file.questions.length} questions, ${Object.keys(file.images).length} pictures, ${Buffer.byteLength(text)} bytes`);
-  console.log(`reveals: ${['altitude', 'chart', 'digits', 'jumps', 'fans', 'clocks', 'pair', 'count', 'steps', 'sort', 'proof', 'lines', 'sets', 'beside', 'closest', 'range', 'combine', 'cannot', 'none'].map(t => `${t} ${count(t)}`).join(', ')}`);
+  console.log(`reveals: ${['altitude', 'chart', 'digits', 'jumps', 'fans', 'clocks', 'pair', 'count', 'steps', 'sort', 'proof', 'lines', 'sets', 'beside', 'closest', 'range', 'combine', 'cannot', 'shards', 'fits', 'none'].map(t => `${t} ${count(t)}`).join(', ')}`);
   const scenes = file.questions.filter(q => q.scene).length;
   if (scenes) console.log(`sling scenes: ${scenes}, every one checked against the marked answer`);
   const four = file.questions.filter(q => q.angles).length;
   if (four) console.log(`four angles to compare: ${four}, measured and checked against the marked answer`);
+  const crystals = file.questions.filter(q => q.crystal).length;
+  if (crystals) console.log(`triangles and quadrilaterals: ${crystals}, measured and checked against the marked answer`);
   const doors = file.questions.filter(q => q.door).length;
   if (doors) console.log(`space doors: ${doors}, each opens to the marked answer`);
   if (unknown.length) console.log(`New skills with only a general nudge and no reveal: ${unknown.join('; ')}`);

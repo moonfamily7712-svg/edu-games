@@ -168,6 +168,8 @@
         const [a, b] = RR.pick(q.alt).match(/[^.]+\./g);
         question.append(h('div.lq-fans', null, [[a, '0 0 260 160'], [b, '260 0 260 160']].map(([alt, view]) => h('img', { src: RR.pictureURI(unitId, RR.pick(q.image), view), alt: alt.trim() }))));
       } else if (q.image) question.append(h('img.lq-pic' + (door ? '.lq-clock' : ''), { src: RR.pictureURI(unitId, RR.pick(q.image)), alt: RR.pick(q.alt) }));
+      const crystal = q.crystal ? RR.crystalArt.picture(q) : null;
+      if (crystal) { question.classList.add('with-crystal'); question.append(crystal); }
       if (q.angles) question.append(four ? h('p.sr', null, t('clockIntro')) : RR.angleArt.board(q.angles.items));
       const report = h('div.report.lr', { id: 'report' }), stage = h('div.stage.mp-stage');
       const tip = h('p.lever-tip', { id: 'levertip', hidden: true }), leverArt = says === MUNCHERS ? RR.angleArt.fruit() : RR.art('lever'), leverText = h('span', null, t(says.go));
@@ -179,6 +181,7 @@
       const grid = h('div.play-grid.t-moon-pick' + (four ? '.t-angle-pick' : '') + (door ? '.t-door' : '') + (boss ? '.boss' : ''), null, question, report, stage, foot);
       host.append(h('section.screen.play', null, head, grid));
       game.layoutMode();
+      if (crystal) crystal.redraw();
       const hugsby = boss ? RR.boss.strip(run.freed, bossName, bossTrio()) : null;
 
       const field = RR.types[says.type].render(stage, q, {
@@ -389,6 +392,7 @@
         if (four && lang === RR.pageLang()) bits.push(...field.texts());
         if (four && !door) { /* the pictures are described already */ } else if (st.phase === 'pick') {
           if (q.angles && lang === RR.pageLang()) bits.push(question.querySelector('.aa-board').getAttribute('aria-label'));
+          if (crystal && lang === RR.pageLang()) bits.push(crystal.getAttribute('aria-label'));
           st.order.forEach((c, i) => bits.push(`${i + 1}. ${q.choices[lang][c]}`));
         }
         if (lang === RR.pageLang()) report.querySelectorAll('.lr-lead, .lr-tip p, .rep-line > b, .boss-line').forEach(e => bits.push(e.textContent));
@@ -413,7 +417,7 @@
       if (st.phase === 'collect') field.aimAtRight();
       game.setPlay({
         launch, askHint: hint, handle: field, read: () => { if (bar.canRead()) readAloud(); },
-        relayout() { game.layoutMode(); game.setBars(head, foot); fitFoot(); if (!flying) field.layout(); paintBelow(); },
+        relayout() { game.layoutMode(); if (crystal) crystal.redraw(); game.setBars(head, foot); fitFoot(); if (!flying) field.layout(); paintBelow(); },
         get flying() { return flying; }, get done() { return st.phase === 'done' && !flying; }, get attempt() { return st.tries; },
         test: () => ({ id: q.id, type: says.type, level: q.level, isBoss: boss, phase: st.phase, question: q, order: st.order.slice(), answer: { moon: st.order.indexOf(q.answer) } })
       });

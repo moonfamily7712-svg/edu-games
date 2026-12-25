@@ -9,6 +9,10 @@
            build (some equal angles of a set square, and a little more or less),
            fill (angles side by side on a straight line or in a right angle, one of them unknown: the arm starts at its side and must close the gap),
            overlap (two angles that partly lie on each other: how big is the shared part),
+           corner (Lessons 7 and 8, an unknown corner of a triangle or a quadrilateral: whole is 180 or 360, parts are the known corners, and way says what is asked:
+             left: what is left, pair: the two unknown corners together, out: the angle outside beside the unknown corner, on the straight line,
+             same: two unknown corners of one size, times: one of them is `by` times the other, more: one is `by` degrees bigger; asked is the smaller one,
+             both: the unknown corner of a triangle and that of a quadrilateral, whose known corners are `other`, together. said: a size that was measured wrongly),
      from, to: the side the arm starts from and the side with the tower, in degrees from the right-hand 0, anticlockwise,
      dir: 1 when the angle opens to the left, -1 to the right,
      parts: the two angles of join and inside, the first estimate and the measured angle of back, [one angle, how many, how much more or less] of build, the known angles of fill from the right, both angles and the whole of overlap, rays: every line drawn, step: degrees for one press, hidden: the tower is in the clouds, readings: one for each choice (who, dot, pick, guess),
@@ -18,8 +22,9 @@
 (function (g) {
   'use strict';
   const RR = g.RR = g.RR || {};
-  const KINDS = ['zero', 'who', 'between', 'three', 'fix', 'gap', 'dot', 'more', 'join', 'inside', 'pick', 'guess', 'off', 'back', 'build', 'fill', 'overlap'], CARDS = ['who', 'dot', 'pick', 'guess'], WIDER = ['more', 'off'];
-  const BARE = ['join', 'inside', 'fill', 'overlap'], THINGS = ['book', 'lid', 'scissors', 'ladder'], PARTS = ['join', 'inside', 'back', 'build', 'fill', 'overlap'];
+  const KINDS = ['zero', 'who', 'between', 'three', 'fix', 'gap', 'dot', 'more', 'join', 'inside', 'pick', 'guess', 'off', 'back', 'build', 'fill', 'overlap', 'corner'], CARDS = ['who', 'dot', 'pick', 'guess'], WIDER = ['more', 'off'];
+  const BARE = ['join', 'inside', 'fill', 'overlap', 'corner'], THINGS = ['book', 'lid', 'scissors', 'ladder'], PARTS = ['join', 'inside', 'back', 'build', 'fill', 'overlap', 'corner'], WAYS = ['left', 'pair', 'out', 'same', 'times', 'more', 'both'];
+  const total = list => list.reduce((x, y) => x + y, 0);
   const degree = v => Number.isInteger(v) && v >= 0 && v <= 180;
   const rad = a => a * Math.PI / 180;
 
@@ -56,6 +61,7 @@
     // Lessons 6 to 8, answers that are worked out: the mistake behind a number, when it can only be that one. The key of its tip, or null
     slip(scene, value) {
       const { kind, parts } = scene, [a, b] = parts;
+      if (kind === 'corner') return S.cornerSlip(scene, value);
       if (kind === 'fill') {
         const known = parts.reduce((x, y) => x + y), whole = scene.rays[scene.rays.length - 1];
         if (whole === 90) return value === 180 - known ? 'tipSquare' : value === known ? 'tipKnown' : null;
@@ -65,6 +71,35 @@
       }
       if (kind === 'overlap') return [a, b].some(p => value === parts[2] - p) ? 'tipRest' : value === a + b ? 'tipTwice' : null;
       return kind === 'join' ? (value === Math.abs(a - b) ? 'tipTaken' : null) : value === a + b ? 'tipAdded' : null;
+    },
+    // An unknown corner: what the known ones leave, and the size that is asked for
+    cornerLeft: s => s.whole - total(s.parts),
+    corner(s) {
+      const left = S.cornerLeft(s);
+      return { left, pair: left, out: 180 - left, same: left / 2, times: left / (1 + s.by), more: (left - s.by) / 2, both: left + 360 - total(s.other || []) }[s.way];
+    },
+    // The angles that stand beside hers on the protractor once it is known: the rest of the straight line, or for two figures the two angles that make hers
+    beside(s) {
+      const left = S.cornerLeft(s), n = S.answer(s);
+      if (s.way === 'both') return [left, n - left];
+      if (s.way === 'out') return [left];
+      return s.whole === 360 ? [] : s.way === 'left' || s.way === 'pair' ? s.parts : s.parts.concat(left - n);
+    },
+    cornerSlip(s, value) {
+      const { parts, whole, way } = s, known = total(parts), left = whole - known, quad = whole === 360;
+      if (s.said === value) return 'tipSaid';
+      if (way === 'both') return value === left || value === S.answer(s) - left ? 'tipOneFigure' : value === Math.abs(S.answer(s) - 2 * left) ? 'tipTaken' : null;
+      if (way === 'out' && value === left) return 'tipInside';
+      if (way === 'pair') return value * 2 === left ? 'tipPairHalf' : parts.includes(value) ? 'tipKnownCorner' : null;
+      if (value === left) return way === 'same' ? 'tipShareSame' : 'tipShare';
+      if (way === 'times' && value === s.by * S.answer(s) || way === 'more' && value === S.answer(s) + s.by) return 'tipSmaller';
+      if (way === 'times' && value * 2 === left) return 'tipNotSame';
+      if (way === 'more' && value * 2 === left) return 'tipDifference';
+      if (parts.length > 1 && value === known) return quad ? 'tipStopTurn' : 'tipStopLine';
+      if (quad && (value === Math.abs(180 - known) || (way === 'out' && value === 180 - Math.abs(180 - known)))) return 'tipHalfTurn';
+      if (parts.includes(90) && parts.some((p, i) => p === 90 && value === whole - known + 90)) return 'tipSquareToo';
+      if (parts.length > 1 && parts.some(p => value === left + p)) return 'tipOneCorner'; // one corner forgotten
+      return parts.includes(value) ? 'tipKnownCorner' : null;
     },
     // Which side of the tower a missed shot passed: what a sighted child sees. Never by how much
     passed: (scene, value) => (scene.kind === 'fill' ? (value > S.answer(scene) ? 'fillOver' : 'fillUnder') : scene.kind === 'guess' ? (value > S.answer(scene) ? 'guessOver' : 'guessUnder') : value > S.answer(scene) ? 'shotOver' : 'shotUnder'),
@@ -101,8 +136,17 @@
         const p = s.parts;
         if (!Array.isArray(p) || p.length !== 3 || !p.every(degree) || s.from !== 0 || s.dir !== 1 || !s.hidden || p[0] >= p[2] || p[1] >= p[2] || s.to !== p[0] + p[1] - p[2]) return 'shape';
       }
+      if (s.kind === 'corner') {
+        const some = v => Array.isArray(v) && v.length > 0 && v.length < 4 && v.every(x => degree(x) && x > 0), n = s.whole / 180 + 2;
+        if (![180, 360].includes(s.whole) || !WAYS.includes(s.way) || !some(s.parts) || s.from !== 0 || s.dir !== 1 || !s.hidden) return 'shape';
+        if (s.parts.length !== (['left', 'out', 'both'].includes(s.way) ? n - 1 : n - 2)) return 'shape';
+        if (['times', 'more'].includes(s.way) ? !(Number.isInteger(s.by) && s.by > 1 && s.by < 180) : s.by !== undefined) return 'shape';
+        if (s.way === 'both' ? s.whole !== 180 || !some(s.other) || s.other.length !== 3 : s.other !== undefined) return 'shape';
+        if (s.said !== undefined && (!degree(s.said) || s.way !== 'left')) return 'shape';
+        if (S.corner(s) !== s.to || S.cornerLeft(s) <= 0) return 'answer';
+      } else if (['whole', 'way', 'by', 'other', 'said'].some(k => s[k] !== undefined)) return 'shape';
       if (s.parts !== undefined && !PARTS.includes(s.kind)) return 'shape';
-      if (s.bare !== undefined ? s.bare !== true || !BARE.includes(s.kind) : ['fill', 'overlap'].includes(s.kind)) return 'shape';
+      if (s.bare !== undefined ? s.bare !== true || !BARE.includes(s.kind) : ['fill', 'overlap', 'corner'].includes(s.kind)) return 'shape';
       if (s.thing !== undefined && (!THINGS.includes(s.thing) || !s.bare || !['join', 'inside'].includes(s.kind))) return 'shape';
       if (s.list !== undefined && (!s.bare || !['join', 'inside'].includes(s.kind) || !Array.isArray(s.list) || s.list.length !== 4 || !s.list.every(degree) || Math.max(...s.list) !== s.parts[0] || Math.min(...s.list) !== s.parts[1])) return 'shape';
       const list = S.cards(s) ? s.readings : said;
@@ -127,6 +171,10 @@
         : scene.kind === 'three' ? 'sceneThree' : scene.from === 0 ? 'sceneRight' : scene.from === 180 ? 'sceneLeft' : 'sceneBetween';
       const words = RR.sayPair(key, { ko: marks, en: marks });
       if (!open || !(scene.parts || scene.kind === 'pick')) return words;
+      if (scene.kind === 'corner') {
+        const near = S.beside(scene), v = { list: near.map(a => `${a}°`).join(', '), a: near[0], b: near[1], n: scene.to }, more = RR.sayPair(scene.way === 'both' ? 'sceneJoined' : near.length ? 'sceneCornerLine' : 'sceneCornerTurn', { ko: v, en: v });
+        return { ko: `${words.ko} ${more.ko}`, en: `${words.en} ${more.en}` };
+      }
       const [a1, b1, x = 0] = scene.parts || [], values = { a: a1, b: b1, n: scene.to, x: Math.abs(x), w: x };
       const more = RR.sayPair({ join: 'sceneJoined', inside: 'sceneInside', pick: 'sceneZones', overlap: 'sceneOverlap', back: 'sceneBack', build: x > 0 ? 'sceneBuildMore' : 'sceneBuildLess' }[scene.kind], { ko: values, en: values });
       return { ko: `${words.ko} ${more.ko}`, en: `${words.en} ${more.en}` };

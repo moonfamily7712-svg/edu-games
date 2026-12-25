@@ -24,6 +24,7 @@
     let won = null;       // the right angle, once it may be shown: { reach, tag }
     const dots = scene.kind === 'dot', more = scene.kind === 'more', off = scene.kind === 'off', wider = S.wider(scene); // wider: an angle is drawn already, and the arm starts from it
     const guess = scene.kind === 'guess';
+    const corner = scene.kind === 'corner', beside = corner ? S.beside(scene) : []; // the angles that end up beside hers
     const fill = scene.kind === 'fill', bare = () => (guess || scene.bare) && !won; // the numbers are away until the angle is known
     const gaps = fill ? scene.rays.slice(1).map((b, i) => [scene.rays[i], b]).filter(([a]) => a !== scene.from) : []; // the known angles
     let landed = opts.done; // the right dot is hit: now the tower may be seen
@@ -183,7 +184,8 @@
         if (scene.kind === 'join') {
           slice(0, scene.parts[0], C.inner, .9);
           slice(scene.parts[0], scene.to, C.outer, .9, (1 - joined) * 34);
-        } else if (scene.kind === 'build') build(slice);
+        } else if (corner) lay(slice);
+        else if (scene.kind === 'build') build(slice);
         else if (scene.kind === 'back') {
           slice(0, both[0], C.cream, .5 * joined);
           slice(both[0], both[1], C.inner, .95 * joined);
@@ -202,6 +204,7 @@
         if (live.reach > 0) ray(live.value, live.reach, C.mine, [2, 9]);
       }
       pen.globalAlpha = 1;
+      if (won && corner) besideSizes();
       if (fill) sizes(); // over every line, so that they can always be read
     }
 
@@ -222,6 +225,18 @@
       const size = Math.max(document.documentElement.dataset.big === 'yes' ? 20 : 15, Math.min(24, L.R * .1)), reach = ([a, b]) => L.wedge * (b - a < 40 ? .87 : .78);
       gaps.forEach(v => write(`${v[1] - v[0]}°`, (v[0] + v[1]) / 2, reach(v), size));
       if (!won) write('㉠', (scene.from + scene.to) / 2, reach([scene.from, scene.to]), size * 1.5);
+    }
+    // An unknown corner is found: the other corners slide in beside it and fill the straight line. For two figures her angle is made of their two corners
+    const TINTS = [C.inner, C.outer, '#FFB3BF'], both2 = corner && scene.way === 'both', starts = beside.map((v, i) => (both2 ? 0 : scene.to) + beside.slice(0, i).reduce((a, b) => a + b, 0));
+    function lay(slice) {
+      if (!both2) slice(0, scene.to, C.right, 1.7);
+      beside.forEach((v, i) => slice(starts[i], starts[i] + v, TINTS[i], 1.7 * (.25 + joined * .75), (1 - joined) * (26 + i * 14)));
+    }
+    function besideSizes() {
+      const size = Math.max(document.documentElement.dataset.big === 'yes' ? 20 : 14, Math.min(22, L.R * .09));
+      pen.globalAlpha = Math.max(0, joined * 2 - 1);
+      beside.forEach((v, i) => write(`${v}°`, starts[i] + v / 2, L.wedge * (v < 40 ? .87 : .72), size));
+      pen.globalAlpha = 1;
     }
     // The equal angles of the set square fill in one after the other; then the last bit is added, or taken off
     function build(slice) {

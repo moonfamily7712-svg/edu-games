@@ -3,6 +3,26 @@ Status: FIXED after the first review round, waiting for rechecks. Closing an iss
 Inputs: hashes are in `build/FINGERPRINT.json`. Fingerprint: see the same file.
 
 
+## 2026-12-25, Unit 2 Lessons 7 and 8
+Status: BUILT, waiting for review. Built from `design-angles-6-8.md`. Fingerprint: see `build/FINGERPRINT.json`. Tests: `crystals.test.mjs`, `crystals-play.mjs`. Unit 2 is complete: nothing in it says "coming soon".
+| Part | What was built |
+|---|---|
+| Star shards | After the answer the corners break off the figure and slide together: three to a straight line, four to a full turn. Each shard has its true angle and its number. The browser test measures them on the screen: one point, one radius, each starts where the last one ends |
+| Figures in the question (88) | Drawn by the game from the corners of the original picture, with right-angle signs and the longer side. Read aloud as "a triangle, written at its corners ..." |
+| Missing angle (146 shots) | The tower is in the clouds and no scale shows until the hit or the second miss. Then the angle, and for triangles and outside angles the others beside it, up to the straight line |
+| Sum of the angles, sum of ㉠ and ㉡ in Lesson 8 (54 questions with "can" and "cannot") | Moons. Small and big triangle, one cut off, a quadrilateral as two triangles each have their own drawing |
+| Can or cannot | The four sets as four small pictures: fits, too little (a gap), too much (laid over) |
+| Tips after a miss | Own tip for each planned mistake (stopped at the known sum, 180 for 360, one corner or the right angle left out, inside for outside, not shared out, the bigger one and others). No tip holds a number. 13 wrong choices fit no such mistake and get the general nudge |
+| Marked answers | The importer works out all 200 again and stops at a wrong one, and at a picture whose number is not the angle drawn |
+
+Decisions: the whole picture of the corners coming together stands in the answer card; at the sling the shards of a triangle fill the straight line, but a full turn does not fit on a half-circle, so for quadrilaterals it is only in the card. As in Lesson 6, on a phone the drawing after a shot comes at the end, not after the second miss. Two unknown corners in Lesson 8 make more than 180 degrees, so those ten questions have moons. Where only a sum is known, an arc shows the sum and no made-up single sizes are printed.
+
+Also changed, in older lessons too: a comma no longer starts a line after a sum, "÷" is read aloud as a word, and the page description names the new topics. Questions, choices and pictures of Lessons 1 to 6 are unchanged. In `sling.test.mjs` and `play.mjs` three expectations follow the finished unit and the new description.
+
+New optional fields: `crystal`; scene kind `corner` (`whole`, `way`, `by`, `other`, `said`); `reveal` types `shards` and `fits`. No new saved data.
+
+Not tested: a real phone, Safari, a screen reader, sound by ear, a child. The new Korean text has not been read by a Korean speaker.
+
 ## 2026-12-25, QA-33 to QA-39, and Unit 2 Lesson 6
 Status: FIXED and BUILT, waiting for review. Input: `reviews/qa.md` and `design-angles-6-8.md`. Fingerprint: see `build/FINGERPRINT.json`. Tests: `sums.test.mjs`, `sums-play.mjs`; the QA scripts `naming-mist.mjs` and `naming-look.mjs` were run again.
 | ID | Change |

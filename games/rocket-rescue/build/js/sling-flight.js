@@ -192,7 +192,7 @@
   /* ---------- the question ---------- */
   RR.slingQuestion = (host, st, flight) => {
     const game = RR.game, { q } = st, { scene } = q, { run } = flight, i = run.i, boss = i >= flight.bossFrom, who = S.cards(scene), dot = scene.kind === 'dot', more = scene.kind === 'more', guess = scene.kind === 'guess', plain = guess || scene.kind === 'pick', twice = { guess: 'guessTwice', pick: 'pickTwice', off: 'pickTwice', back: 'pickTwice', build: 'pickTwice' }[scene.kind] || (scene.bare ? 'pickTwice' : 'slingMissTwice'), answer = S.answer(scene);
-    const coachKey = { pick: 'slingCoachPick', guess: 'slingCoachGuess', off: 'slingCoachOff', fill: 'slingCoachFill' }[scene.kind] || (dot ? 'slingCoachDot' : more ? 'slingCoachMore' : who ? 'slingCoachWho' : scene.kind === 'gap' ? 'slingCoachGap' : scene.bare && scene.step === 1 ? 'slingCoachSum' : scene.hidden ? 'slingCoachCloud' : 'slingCoach');
+    const coachKey = { pick: 'slingCoachPick', guess: 'slingCoachGuess', off: 'slingCoachOff', fill: 'slingCoachFill', corner: 'slingCoachCorner' }[scene.kind] || (dot ? 'slingCoachDot' : more ? 'slingCoachMore' : who ? 'slingCoachWho' : scene.kind === 'gap' ? 'slingCoachGap' : scene.bare && scene.step === 1 ? 'slingCoachSum' : scene.hidden ? 'slingCoachCloud' : 'slingCoach');
     const spots = dot ? S.dots(scene, q.choices.ko) : [], dotOf = value => (spots.find(d => d.value === value) || { n: '' }).n;
     // in words what the scene shows of a miss. While the tower is in the clouds that is nothing
     const passed = value => (dot ? t('dotWent', { n: dotOf(value) }) : S.secret(scene) && st.phase === 'pick' ? '' : t(S.passed(scene, value), { value }));
@@ -201,7 +201,8 @@
     const bar = flight.makeBar({ boss, read: readAloud, coach }), { head, h1, combo, lamps, paintCombo } = bar;
 
     /* question, scene, buttons */
-    const looks = h('p.sr'), question = h('div.lq', { id: 'question' }, h('div.lq-text', null, RR.inLanguages(q.question, 'lines')), looks);
+    const looks = h('p.sr'), question = h('div.lq', { id: 'question' }, h('div.lq-text', null, RR.inLanguages(q.question, 'lines')), looks), crystal = q.crystal ? RR.crystalArt.picture(q) : null;
+    if (crystal) { question.classList.add('with-crystal'); question.append(crystal); }
     const report = h('div.report.lr', { id: 'report' }), stage = h('div.stage.sa-stage');
     const tip = h('p.lever-tip', { id: 'levertip', hidden: true }), fireText = h('span', null, t('launch'));
     const lever = h('button.lever.sa-fire', { type: 'button', 'aria-disabled': 'true', 'aria-describedby': 'levertip' }, RR.icon('sling'), fireText);
@@ -214,6 +215,7 @@
     const grid = h('div.play-grid.t-sling' + (boss ? '.boss' : '') + (scene.kind === 'who' ? '.who' : ''), null, question, report, stage, foot);
     host.append(h('section.screen.play', null, head, grid));
     game.layoutMode();
+    if (crystal) crystal.redraw();
     paintReport();
     fitFoot();
 
@@ -407,6 +409,7 @@
       if (RR.speech.active) return RR.speech.stop();
       const lang = flight.readingLanguage(), bits = flight.wordsOf(question, lang);
       if (lang === RR.pageLang()) {
+        if (crystal) bits.push(crystal.getAttribute('aria-label'));
         if (scene.kind !== 'who' || st.phase !== 'pick') bits.push(looks.textContent);
         else bits.push(...st.misses.map(passed));
         report.querySelectorAll('.lr-lead, .lr-gap, .lr-coach, .lr-tip p, .rep-line > b').forEach(e => bits.push(e.textContent));
@@ -426,7 +429,7 @@
     if (who && st.phase === 'collect') control.only(answer);
     paintButtons();
     offerPad();
-    const relayout = () => { game.layoutMode(); game.setBars(head, foot); fitFoot(); field.layout(); };
+    const relayout = () => { game.layoutMode(); if (crystal) crystal.redraw(); game.setBars(head, foot); fitFoot(); field.layout(); };
     game.setPlay({
       launch: () => fire(false), askHint: hint, handle: { getSetting: () => ({ angle: control.value }), number: who ? n => control.number(n) : null, digit: who ? null : d => { control.spin.focus({ preventScroll: true }); control.digit(d); } },
       read: () => { if (bar.canRead()) readAloud(); }, relayout,

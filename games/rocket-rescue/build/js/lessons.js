@@ -55,9 +55,10 @@
         && ['+', '-', '×'].includes(r.op) && whole(r.hole, -1, r.points.length - 1);
     }
   };
-  Object.assign(REVEALS, RR.angles.REVEALS);
+  Object.assign(REVEALS, RR.angles.REVEALS, RR.crystals.REVEALS);
   // The right answer according to the picture of the maths, or null when the reveal does not name one
   RR.revealAnswer = (r, q) => {
+    if (r.type in RR.crystals.REVEALS) return RR.crystals.revealAnswer(r, q);
     if (r.type in RR.angles.REVEALS) return RR.angles.revealAnswer(r, q);
     if (r.type !== 'altitude') return null;
     const inside = row => !row.bad && (!r.rails || (BigInt(row.v) > BigInt(r.rails[0]) && BigInt(row.v) < BigInt(r.rails[1])));
@@ -137,6 +138,7 @@
         } catch (e) { /* not the right shape */ }
         if (!fine) say('errLessonReveal', { id });
       }
+      if (q.crystal !== undefined && out.length === 0 && (q.image !== null || RR.crystals.problem(q))) say('errLessonAngles', { id });
     });
     if (out.length) return out;
     if (file.lessons.every(l => l.coming)) say('errLessonPart', { key: 'lessons' });
