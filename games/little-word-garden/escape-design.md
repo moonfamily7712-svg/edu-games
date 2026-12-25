@@ -9,7 +9,7 @@ Date: 2026-12-25. Owner decisions, from the project thread. Audience: about 5 ye
 | Agree: give the child something to find. Also "a little more 3d so the student actually has to search the room" | Each room is a 3D scene to look around by dragging, arrows or keyboard, with 10 or 11 places to search. |
 | Disagree: make it shorter | Still five rooms and up to six skills in each. |
 | Disagree: separate the syllable and spelling words. Wants progression, because "the first room might be more difficult than the 5th" | Both still use the same word. Words and questions are sorted from easy to hard across the rooms. |
-| Agree: give the story a payoff | Someone locked the gates. One clue after each of rooms 1 to 4; the child names the friend at the last gate. |
+| Agree: give the story a payoff | Someone locked the gates. Pip the detective works out who, gate by gate (see below). |
 | Korean/English option for instructions and buttons | Language button in the header and the first menu. |
 
 ## Rules
@@ -54,3 +54,15 @@ The owner asked for the player to "write out the word for compound words instead
 - Right letters stay after each try. The hint gives the first letter of each part and counts as help in Skill Practice.
 - After three tries that miss, light letters show the rest to copy, so a child can always finish. No timer and no limit on tries.
 - Letters found so far are kept in the saved game. Games saved with the old three choices still open.
+
+## Pip the detective (owner request, 2026-12-25)
+
+The owner asked "to have Pip figure out who locked the garden as he escapes". Data: `mysteryFriends` and `mysteryTraits` in `escape-scenes.js`. Drawings: `mystery-art.js`.
+
+- Six friends: Puppy, Cat, Owl, Rabbit, Duck and Fox. Each has fur or feathers, a red striped or blue dotted scarf, boots or bare paws, and an apple or a cookie. Scarf patterns mean color is never the only sign.
+- Gates 1 to 3: Pip finds a clue and says what it means. The child crosses out the friends who do not fit. 4, 3 and then 2 friends are left.
+- Gate 4: a party hat and a balloon show that somebody is planning a surprise.
+- Gate 5: the last clue leaves one friend. The child names the friend, who explains the surprise party.
+- A wrong tap says why that friend stays. No timer, no lost points, unlimited tries.
+- The notebook shows Pip's clues and the crossed-out friends in every room. Tapping a friend reads out what that friend wears and holds.
+- The friend and the order of clues come from the adventure's words, so Resume needs no new saved data. Closing Pip's clue early does not lock the gate again.
