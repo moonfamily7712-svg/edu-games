@@ -46,10 +46,11 @@ const pass=[];
  const before=stored();h.nodes.get('nextStudent').click();h.nodes.get('confirmNextSlot').click();const after=stored();
  assert(!after.profiles['explorer-2'],'selected slot cleared in storage');assert.deepEqual(after.profiles['explorer-1'],before.profiles['explorer-1'],'other slots kept');
  assert.deepEqual(after.config,before.config,'teacher settings kept');assert.deepEqual(after.decks,before.decks);assert.equal(h.storage.get(AUTH),auth,'teacher login kept');
- assert.equal(h.run('session'),null,'typed answers of the current practice are dropped');assert(h.nodes.get('classroomStatus').textContent.includes('비웠어요'));assert.equal(h.nodes.get('settings').open,true,'teacher stays in the area to lock it');
+ assert.equal(h.run('session'),null,'typed answers of the current practice are dropped');assert(h.nodes.get('savedSummary').textContent.includes('준비가 끝났어요'));assert.equal(h.nodes.get('settings').open,false);assert.equal(h.run('StudioTeacherAuth.isUnlocked()'),false,'Next student locks the teacher area');
+ await h.run("StudioTeacherAuth._verify('ms-kim','garden42')");h.nodes.get('teacher').click();
  // Clear all slots: every profile and deck goes; settings and login remain.
  h.nodes.get('nextStudent').click();h.nodes.get('confirmNextAll').click();const all=stored();assert.deepEqual(all.profiles,{});assert.deepEqual(all.decks,{});assert.deepEqual(all.config,before.config);assert.equal(h.storage.get(AUTH),auth);
- assert(h.nodes.get('classroomStatus').textContent.includes('모든 탐험가 칸'));
+ assert.equal(h.run('StudioTeacherAuth.isUnlocked()'),false);
  pass.push('next student: confirm, slot-only, all slots, keeps settings/login');}
 
 // 3. Honest failure: when the browser refuses to save, the message says progress may come back.

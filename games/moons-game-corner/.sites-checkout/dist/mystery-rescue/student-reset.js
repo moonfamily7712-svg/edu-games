@@ -46,6 +46,17 @@
     return cleared;
   }
 
+  /* The generation number tells an open Story Builder tab to forget its words instead of saving them again. */
+  function storyBuilder(d) {
+    var cleared = [];
+    if (!isObj(d)) return cleared;
+    if (d.lastKey || (isObj(d.drafts) && Object.keys(d.drafts).length)) {
+      cleared.push('drafts'); d.drafts = {}; d.lastKey = ''; d.cleared = {};
+      d.generation = (d.generation > 0 ? Math.floor(d.generation) : 0) + 1;
+    }
+    return cleared;
+  }
+
   /* Storage plan for the homepage. kind "partial": rewrite the JSON key with only learner data
      removed. kind "remove": delete whole keys that hold learner data only. */
   var GAMES = [
@@ -58,7 +69,11 @@
     { id: 'sentence-bridge', name: 'Sentence Bridge', kind: 'partial', store: 'localStorage', key: 'moon-sentence-bridge-v1', reset: sentenceBridge,
       kept: 'settings and the sentence bank' },
     { id: 'piano', name: 'Piano Parade', kind: 'partial', store: 'localStorage', key: 'moon-piano-parade-v1', reset: piano,
-      kept: 'speed, sound, note names and other play settings' }
+      kept: 'speed, sound, note names and other play settings' },
+    { id: 'word-garden', name: 'Little Word Garden', kind: 'remove', store: 'localStorage', keys: ['little-word-garden-session-v1', 'little-word-garden-session-v1-enabled'],
+      kept: 'teacher settings, lessons and sound choice' },
+    { id: 'story-builder', name: 'Silly Story Builder', kind: 'partial', store: 'localStorage', key: 'silly-story-drafts-v1', reset: storyBuilder,
+      kept: 'teacher settings, custom story, narrator and reading level' }
   ];
 
   function storage(win, kind) { try { return win[kind] || null; } catch (e) { return null; } }
@@ -88,10 +103,13 @@
     } catch (e) { out.status = 'failed'; out.reason = String(e && e.message || e); }
     return out;
   }
-  function resetAll(win) { return GAMES.map(function (g) { return resetGame(win, g); }); }
+  /* A counter that open game tabs can watch, so a song in progress stops even when there were no scores to clear. */
+  var MARK = 'studio-next-student-v1';
+  function mark(win) { var s = storage(win, 'localStorage'); try { if (s) s.setItem(MARK, String((parseInt(s.getItem(MARK), 10) || 0) + 1)); } catch (e) { /* the results already report storage problems */ } }
+  function resetAll(win) { var rows = GAMES.map(function (g) { return resetGame(win, g); }); mark(win); return rows; }
   function game(id) { for (var i = 0; i < GAMES.length; i++) if (GAMES[i].id === id) return GAMES[i]; return null; }
 
-  var api = { mathquest: mathquest, mysteryRescue: mysteryRescue, piano: piano, sentenceBridge: sentenceBridge,
+  var api = { mathquest: mathquest, mysteryRescue: mysteryRescue, piano: piano, sentenceBridge: sentenceBridge, storyBuilder: storyBuilder, MARK: MARK, mark: mark,
     GAMES: GAMES, game: game, resetGame: resetGame, resetAll: resetAll, MQ_TOP: MQ_TOP, MQ_EXPANSION: MQ_EXPANSION };
   root.StudioStudentReset = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
