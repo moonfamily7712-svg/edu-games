@@ -1,8 +1,79 @@
 PASS
 
+**Current build `4a751db5bdb6...`: PASS for private use by the owner and the owner's daughter.** Not cleared for publishing: S-03 and the publishing checks are still open. The first review, of build `98281025cf7b...`, is kept below; its open statuses are replaced by the recheck.
+
+# Recheck: lessons and languages build
+Reviewer: safety-privacy-reviewer (Claude), 2026-12-25. Not a lawyer; this is not legal advice.
+Build fingerprint: `4a751db5bdb6d04ff4200dc38a08bba8dda933d6b601df286c33a9eb0b07a215` (MATCH before and after testing)
+
+| Input | SHA-256 |
+|---|---|
+| dist-preview/rocket-rescue.html | a042fd3538e30869b9c493bcf32c2d79abd9e88495b6bd396ee5367b5fa8e0e5 |
+| Owner's rocket-rescue-grade-4-1.json | 99a1d03a602bff7ccf4f09c21b8032e120aff3486b6e46c70b379041348cd96e |
+| tools/import-lessons.mjs | 66be35dc809525be38ca7ecd0d4eb1ca9e0f7e86fa635cfdbc1f1f5f0bc96995 |
+| assets/LICENSES.md | ce6170d03ec624883490a545a5e15dc7e2f22ec5d2614fce38a165b5d8492628 |
+| studio/POLICY.md | a1584bef8740cd22efda9fd52c19d41a4fe3b73cfb8da98489f0696e7e1e8b47 |
+
+Lessons, design-lessons.md and the other inputs are in build/FINGERPRINT.json.
+
+## Earlier findings
+| ID | State | Evidence on this build |
+|---|---|---|
+| S-01 | CLOSED | After opting out, the entry is exactly `{"v":1,"settings":{"save":false}}`, also after a reload and another lesson question. The switch is still off. Lesson progress is removed too |
+| S-02 | CLOSED | All four original attacks: `scriptRan: 0`. Gap text shows as text; HTML in worked-example numbers is refused |
+| S-03 | OPEN, does not affect private use | The name "Rocket Rescue" is already used. Owner decides before publishing |
+| S-04 | CLOSED as reported | With `isSample` false and `triedWithStudents` missing, the sample planet still says "not been tried with students yet". See S-06 for the lessons |
+| S-05 | CLOSED | The page description names only sums to 20, y = mx + b, and large numbers in Korean and English |
+
+## Lesson import and new code
+Run `node tests/safety-privacy/lessons.mjs` (output: `results-lessons.txt`) and `check.mjs` (`results.txt`). The first review's output is now `results-98281025.txt`.
+
+| Check | Result |
+|---|---|
+| HTML in lesson text | Put into every title, goal, example, skill, question, choice, explanation, tip and picture description, then a whole flight played in Korean, English and Both, with two misses, hints and summary. Nothing ran |
+| Other files | HTML in every Korean interface string and in altered saved data: nothing ran. HTML in place-chart numbers: lesson planet refuses the file, the others stay open |
+| Pictures | 40 in this unit, only rectangles, paths and text. A script is refused. A disguised script gets past the word check (S-09) but did not run or make a request, because pictures are shown only through `<img>` |
+| Network | build/: only its own 23 files. Preview: only itself. No attempt to reach another host. The import tool only reads and writes local files |
+| Import accuracy | Developer tests rerun with the owner's file: 28 of 28 pass; questions, choices, answers and explanations match the original |
+| Pressure and content | No timer, lives, streak or daily return. A second miss still ends in a rescue. Story data in the comparison questions sampled is marked as made up |
+
+**What saved progress now holds.** One entry, `rocketRescue.v1`, in that browser only. New: the language, and for each lesson the question ids with times seen and times right first time, the skills to practise (by name), number of flights and best score. No names, dates or times. It is a small record of what the child finds hard, readable by anyone using that browser profile. "Reset progress" removes it.
+
+**Claims shown.** "No names are ever saved", "practice, not proof" and "The questions come from your own lesson file" are true.
+
+## Where the questions and pictures come from
+- The owner's file says the questions are original and none are copied from a textbook, and that the lesson order follows Didimdol Elementary Math 4-1. This is the file's own statement. It was not compared with the book and names no author.
+- The textbook name and page references are not in the build.
+- **Private use:** nothing here needs action.
+- **Before publishing:** confirm who wrote the questions and pictures and that they may be published; compare the questions, examples and lesson order with the book; get qualified advice if anything is close. Do not suggest a link with the publisher.
+
+## New findings
+None blocks private use.
+
+| ID | Severity | Steps | Expected | Actual | Fix/owner | Rule |
+|---|---|---|---|---|---|---|
+| S-06 | Minor | Finish a lesson, open "For adults" | Adults learn what has not been checked | Lessons have no "not tried with students" line. The English also says "Only first launches without a hint are counted", but launches with a hint are counted as seen; the Korean is right | content-writer/game-developer: add the untested line while `triedWithStudents` is not true; say "counted as right" in English | POLICY.md, evidence |
+| S-07 | Minor; fix before publishing | Read assets/LICENSES.md | Every asset listed | `lesson-sprites.svg`, its source script and the 40 lesson pictures are missing | art-audio-director: add them; record the pictures as supplied by the owner, author to be confirmed | POLICY.md, provenance |
+| S-08 | Minor | Settings, "Reset progress" | The question says what is lost | It mentions only rescued aliens, but lesson records and the practice list go too | content-writer: add lesson progress, both languages | POLICY.md, resettable progress |
+| S-09 | Polish | Lesson picture with `<x:script>` in the SVG namespace | Refused at import | Accepted, though harmless in `<img>` | game-developer: allow only the elements and attributes in use. Never put lesson pictures straight into the page | POLICY.md, no outside sink |
+
+## Limits
+- Law was not checked again, as asked. The earlier law section applies to publishing.
+- No hosting tested. If the file is opened through any website, that host's logs and sharing settings are not covered.
+- Chromium only; on-device voices were checked in code only. Units 2 to 6 were not reviewed; run `lessons.mjs` again after importing one.
+- Saving is cleared from the device when switched off, but turning it on again before a reload saves the current session's progress again (read in code).
+
+## Recommendation
+Fine for the family to use now. Not ready to publish. The owner has accepted no risk.
+Next: learning-analyst; S-06 to S-09 with the next round of changes. A changed build needs a recheck.
+
+---
+
+# First review (build 98281025cf7b...), kept as history
+
 **Scope of this PASS: a private owner preview of the frozen build with its shipped sample content.** For public release the verdict is **FAIL** until S-01 and S-02 are fixed and rechecked, and the release checks below are done. Fix S-02 before loading a content file from anyone else.
 
-# Safety Privacy
+## Safety Privacy, first review
 Reviewer: safety-privacy-reviewer (Claude), 2026-12-25. Not a lawyer; this is not legal advice.
 Build fingerprint: `98281025cf7b4af4782d4c1bc5387e59d4f74dfb7a971a099393bc73bbf5da9b` (MATCH before and after testing)
 

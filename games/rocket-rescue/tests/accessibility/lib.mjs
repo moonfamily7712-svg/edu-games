@@ -3,9 +3,12 @@ import { serve, playwright } from '../developer/lib.mjs';
 export const { chromium } = playwright(); export const srv = await serve(); export const b = await chromium.launch();
 let bad = 0; export const done = async () => { await b.close(); srv.close(); console.log(`\nfailed checks: ${bad}`); process.exitCode = bad ? 1 : 0; };
 export const say = (id, ok, note = '') => { if (ok === false) bad++; console.log(`${ok === null ? 'INFO' : ok ? 'ok  ' : 'FAIL'} ${id} ${note}`); };
-export async function run(id, fn) { try { await fn(); } catch (e) { say(id, false, 'script stopped: ' + String(e.stack || e).slice(0, 500)); } }
+// ONLY=regex runs some checks
+export async function run(id, fn) { if (process.env.ONLY && !new RegExp(process.env.ONLY).test(id)) return; try { await fn(); } catch (e) { say(id, false, 'script stopped: ' + String(e.stack || e).slice(0, 500)); } }
 export async function open(o = {}) {
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', ...o.ctx }); if (o.init) await ctx.addInitScript(o.init);
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', ...o.ctx }); const lang = o.lang === undefined ? process.env.RRLANG || 'en' : o.lang; // null = leave the first-visit default
+  if (lang) await ctx.addInitScript(l => { try { if (!localStorage.length) localStorage.setItem('rocketRescue.v1', JSON.stringify({ v: 1, settings: { lang: l } })); } catch {} }, lang);
+  if (o.init) await ctx.addInitScript(o.init);
   const p = await ctx.newPage(); await p.goto(srv.url); await p.waitForFunction(() => window.__rr && __rr.screen === 'map');
   if (o.css) { await p.addStyleTag({ content: o.css }); await p.evaluate(() => dispatchEvent(new Event('resize'))); await p.waitForTimeout(80); }
   await p.evaluate(s => { __rr.speed = s; }, o.speed || 12); return p;
