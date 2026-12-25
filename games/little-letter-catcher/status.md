@@ -138,3 +138,7 @@ Done in this pass, in Chrome only: headless Chromium smoke with a fake mic on th
 - Older saved settings and setups move over once when loaded. Kept as they are: effects-only, any choice of sounds made after this change, and settings that hold teacher-recorded sounds.
 - The five approved short-vowel recordings stay in the build and can be turned on in Teacher settings → Catch audio.
 - Checks 132/132 (`implementation/2026-12-25-letter-names-checks.json`), including the new `check-letter-names.cjs`. Hub copy synced. Reviews against earlier fingerprints are stale. Not listened to on a real device. Not published.
+
+## Piano review fixes — 2026-12-25 (coordinator note, Game Director role)
+- Next student now locks the teacher login and closes the teacher area (PB-SP-11). Home link is `/`.
+- Checks 148/148 (`implementation/2026-12-25-piano-review-fixes-checks.json`). Earlier review verdicts for this game are stale. Not published.

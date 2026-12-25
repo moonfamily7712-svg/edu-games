@@ -1,0 +1,274 @@
+{
+ "date": "2026-12-25T01:41:08.583Z",
+ "fingerprintBefore": {
+  "files": 427,
+  "aggregate": "120d69db14a06197571ac183d847c9a43eb355fe195114d60fb8d7dac978ad47"
+ },
+ "checks": [
+  {
+   "id": "open homepage: same address only, no cookies, no outside links",
+   "result": "PASS",
+   "detail": {
+    "requests": 6,
+    "outside": [],
+    "nonGet": 0,
+    "missing": [],
+    "cookies": 0,
+    "outsideLinks": [],
+    "links": [
+     "/word-garden/",
+     "/story-builder/",
+     "/mystery-rescue/",
+     "/letter-catcher/",
+     "/mathquest/",
+     "/sentence-bridge/",
+     "/piano-band/index.html"
+    ],
+    "storage": {
+     "local": [],
+     "session": []
+    }
+   }
+  },
+  {
+   "id": "open word-garden/: same address only, no cookies, no outside links",
+   "result": "PASS",
+   "detail": {
+    "requests": 16,
+    "outside": [],
+    "nonGet": 0,
+    "missing": [],
+    "cookies": 0,
+    "outsideLinks": [],
+    "links": [
+     "/"
+    ],
+    "storage": {
+     "local": [
+      "little-word-garden-shuffled-decks-v1",
+      "little-word-garden-effects-v1"
+     ],
+     "session": []
+    }
+   }
+  },
+  {
+   "id": "open story-builder/: same address only, no cookies, no outside links",
+   "result": "PASS",
+   "detail": {
+    "requests": 8,
+    "outside": [],
+    "nonGet": 0,
+    "missing": [],
+    "cookies": 0,
+    "outsideLinks": [],
+    "links": [
+     "/"
+    ],
+    "storage": {
+     "local": [
+      "silly-story-rotation-levels-v2",
+      "silly-story-drafts-v1"
+     ],
+     "session": []
+    }
+   }
+  },
+  {
+   "id": "open mystery-rescue/: same address only, no cookies, no outside links",
+   "result": "PASS",
+   "detail": {
+    "requests": 23,
+    "outside": [],
+    "nonGet": 0,
+    "missing": [],
+    "cookies": 0,
+    "outsideLinks": [],
+    "links": [
+     "/",
+     "/"
+    ],
+    "storage": {
+     "local": [],
+     "session": []
+    }
+   }
+  },
+  {
+   "id": "open letter-catcher/: same address only, no cookies, no outside links",
+   "result": "PASS",
+   "detail": {
+    "requests": 7,
+    "outside": [],
+    "nonGet": 0,
+    "missing": [],
+    "cookies": 0,
+    "outsideLinks": [],
+    "links": [
+     "/letter-catcher/#",
+     "/"
+    ],
+    "storage": {
+     "local": [],
+     "session": []
+    }
+   }
+  },
+  {
+   "id": "open mathquest/: same address only, no cookies, no outside links",
+   "result": "PASS",
+   "detail": {
+    "requests": 29,
+    "outside": [],
+    "nonGet": 0,
+    "missing": [],
+    "cookies": 0,
+    "outsideLinks": [],
+    "links": [
+     "/mathquest/",
+     "/"
+    ],
+    "storage": {
+     "local": [
+      "mq-v1"
+     ],
+     "session": []
+    }
+   }
+  },
+  {
+   "id": "open sentence-bridge/: same address only, no cookies, no outside links",
+   "result": "PASS",
+   "detail": {
+    "requests": 7,
+    "outside": [],
+    "nonGet": 0,
+    "missing": [],
+    "cookies": 0,
+    "outsideLinks": [],
+    "links": [
+     "/sentence-bridge/#",
+     "/"
+    ],
+    "storage": {
+     "local": [
+      "moon-sentence-bridge-v1"
+     ],
+     "session": []
+    }
+   }
+  },
+  {
+   "id": "open piano-band/index.html: same address only, no cookies, no outside links",
+   "result": "PASS",
+   "detail": {
+    "requests": 12,
+    "outside": [],
+    "nonGet": 0,
+    "missing": [],
+    "cookies": 0,
+    "outsideLinks": [],
+    "links": [
+     "/",
+     "/piano-band/credits.html"
+    ],
+    "storage": {
+     "local": [],
+     "session": []
+    }
+   }
+  },
+  {
+   "id": "homepage Next student clears the last child's story words",
+   "result": "PASS",
+   "detail": {
+    "savedBefore": true,
+    "stillSaved": false,
+    "shownToNextChild": "",
+    "button": "Next student for all games on this page",
+    "confirm": "Clear the current learner’s progress in MathQuest, Mystery Rescue, Little Letter Catcher, Sentence Bridge, Piano Parade, Little Word Garden and Silly Story Builder? Scores, stars, story words, saved adventures, learner progress and practice history on this device are cleared. Teacher settings, lessons, question and sentence banks, pictures, recordings and the teacher login are kept.\n\nYes, clear student progress\nCancel",
+    "said": [
+     "Ready for the next student. Student progress was cleared for all 7 games on this page.",
+     "Close any other tabs where these games are open, or they may save the previous learner’s progress again."
+    ]
+   }
+  },
+  {
+   "id": "Next student in word-garden/ closes the shared teacher login",
+   "result": "PASS",
+   "detail": {
+    "sessionStillOpen": false,
+    "homepageTeacherPanelOpensWithoutLogin": false
+   }
+  },
+  {
+   "id": "Next student in story-builder/ closes the shared teacher login",
+   "result": "PASS",
+   "detail": {
+    "sessionStillOpen": false,
+    "homepageTeacherPanelOpensWithoutLogin": false
+   }
+  },
+  {
+   "id": "Next student in mystery-rescue/ closes the shared teacher login",
+   "result": "PASS",
+   "detail": {
+    "sessionStillOpen": false,
+    "homepageTeacherPanelOpensWithoutLogin": false
+   }
+  },
+  {
+   "id": "Next student in letter-catcher/ closes the shared teacher login",
+   "result": "PASS",
+   "detail": {
+    "sessionStillOpen": false,
+    "homepageTeacherPanelOpensWithoutLogin": false
+   }
+  },
+  {
+   "id": "Next student in mathquest/ closes the shared teacher login",
+   "result": "PASS",
+   "detail": {
+    "sessionStillOpen": false,
+    "homepageTeacherPanelOpensWithoutLogin": false
+   }
+  },
+  {
+   "id": "Next student in sentence-bridge/ closes the shared teacher login",
+   "result": "PASS",
+   "detail": {
+    "sessionStillOpen": false,
+    "homepageTeacherPanelOpensWithoutLogin": false
+   }
+  },
+  {
+   "id": "Next student in piano/ closes the shared teacher login",
+   "result": "PASS",
+   "detail": {
+    "sessionStillOpen": false,
+    "homepageTeacherPanelOpensWithoutLogin": false
+   }
+  },
+  {
+   "id": "Next student in piano-band/index.html closes the shared teacher login",
+   "result": "PASS",
+   "detail": {
+    "sessionStillOpen": false,
+    "homepageTeacherPanelOpensWithoutLogin": false
+   }
+  },
+  {
+   "id": "build unchanged by this run",
+   "result": "PASS",
+   "detail": {
+    "files": 427,
+    "aggregate": "120d69db14a06197571ac183d847c9a43eb355fe195114d60fb8d7dac978ad47"
+   }
+  }
+ ],
+ "observed": {},
+ "fingerprintAfter": {
+  "files": 427,
+  "aggregate": "120d69db14a06197571ac183d847c9a43eb355fe195114d60fb8d7dac978ad47"
+ }
+}

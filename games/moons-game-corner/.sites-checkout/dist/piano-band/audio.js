@@ -13,11 +13,12 @@ const BandAudio=(()=>{
  async function one(i,k){const data=await bytes(i+'-'+k);const b=await new Promise((ok,no)=>ctx.decodeAudioData(data,ok,no));buffers.set(i+k,{b,start:onset(b)})}
  /* Waits a short time for the recordings, then the song starts with whatever has arrived. Late ones join in, and failed ones are tried again for the next song. */
  function fetchOne(i,k){const id=i+k;if(buffers.has(id))return null;if(!loading.has(id))loading.set(id,one(i,k).catch(()=>{}).finally(()=>loading.delete(id)));return loading.get(id)}
- function load(){if(!open())return Promise.resolve(false);const all=Promise.all(Object.entries(FILES).flatMap(([i,ks])=>ks.map(k=>fetchOne(i,k))));return Promise.race([all,new Promise(ok=>setTimeout(ok,buffers.size?1500:5000))]).then(()=>buffers.size>0)}
+ function load(){if(!open())return Promise.resolve(false);const all=Promise.all(Object.entries(FILES).flatMap(([i,ks])=>ks.map(k=>fetchOne(i,k))));return Promise.race([all,new Promise(ok=>setTimeout(ok,buffers.size?1500:5000))]).then(()=>FILES.piano.some(k=>buffers.has('piano'+k)))}
  function start(){if(open()&&ctx.state!=='running')return ctx.resume().catch(()=>{})}
  function hold(){if(ctx&&ctx.state==='running')return ctx.suspend().catch(()=>{})}
  const ready=()=>!!ctx&&ctx.state==='running'&&buffers.size>0;
- function play(i,m,{at=0,dur=null,gain=1}={}){if(!ready())return null;const have=FILES[i].filter(k=>buffers.has(i+k));if(!have.length)return null;const k=have.reduce((a,b)=>Math.abs(b-m)<Math.abs(a-m)?b:a),s=buffers.get(i+k);
+ function play(i,m,{at=0,dur=null,gain=1}={}){if(!ready())return null;const have=FILES[i].filter(k=>buffers.has(i+k)&&Math.abs(k-m)<=12);if(!have.length)return null; // an octave is as far as a recording can be stretched and still sound right
+  const k=have.reduce((a,b)=>Math.abs(b-m)<Math.abs(a-m)?b:a),s=buffers.get(i+k);
   const src=ctx.createBufferSource(),g=ctx.createGain(),t=Math.max(at,ctx.currentTime);src.buffer=s.b;src.playbackRate.value=2**((m-k)/12);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain*GAIN[i],t+ATTACK[i]);src.connect(g);g.connect(master);src.start(t,s.start);
   const v={src,g,i};live.add(v);src.onended=()=>live.delete(v);if(dur!==null)stop(v,t+Math.max(dur,ATTACK[i]+.02));return v}

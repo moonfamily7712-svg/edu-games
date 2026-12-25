@@ -20,7 +20,7 @@ const BandText=(()=>{
   'Now hear it with the band':'이제 밴드와 함께 들어 보세요','Listen and watch the keys':'건반을 보면서 들어 보세요',
   'Paused':'잠깐 멈췄어요','Take your time. The band will wait.':'천천히 하세요. 밴드가 기다려요.','That was {title}':'지금 들은 곡: {title}','Ready to try it yourself?':'이제 직접 해 볼까요?',
   'Right key first try: {a} of {b}':'한 번에 맞힌 건반: {b}개 중 {a}개','On the beat: {a} of {b}':'박자에 맞은 음: {b}개 중 {a}개','Extra key presses: {n}':'더 누른 건반: {n}번',
-  'Beautiful playing!':'정말 멋진 연주예요!','The band loved that!':'밴드가 아주 좋아했어요!','You learned {title}. Try it with the band when you like.':'배운 곡: {title}. 원할 때 밴드와 함께 연주해 보세요.',
+  'Beautiful playing!':'정말 멋진 연주예요!','The band loved that!':'밴드가 아주 좋아했어요!','You played all of {title}. Next, try it slowly with the band.':'끝까지 연주한 곡: {title}. 이제 밴드와 천천히 연주해 보세요.','🎹 Play slowly with the band':'🎹 밴드와 천천히 연주하기','Slow notes':'느린 음표','Steady notes':'보통 음표','Fast notes':'빠른 음표',
   'Try Learn or a slower speed to find the keys in your own time.':'배우기나 더 느린 빠르기로 천천히 건반을 찾아보세요.',
   'Sound':'소리','Volume':'소리 크기','Play the tune softly to help me':'도움이 되도록 멜로디를 작게 들려주기','In Learn, play each phrase back with the band':'배우기에서 한 부분이 끝나면 밴드와 함께 다시 들려주기',
   'Show note names':'계이름 보이기','Play with letter keys on a computer keyboard':'컴퓨터 자판의 글자 키로 연주하기',

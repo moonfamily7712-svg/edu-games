@@ -1,19 +1,23 @@
 # Design as built, 2026-12-24
 
-One assistant did this in sequence (game design, music arranging, build, testing). No separate specialist agents ran after the Game Director's brief, and no independent review has been done.
+One assistant did this in sequence (game design, music arranging, build, testing). No separate specialist agents ran after the Game Director's brief, and no independent review had been done then. Reviewed and changed on 2026-12-25; see `reviews/` and `status.md`.
 
 ## Play
 - **Listen:** the game plays everything and the keys light up.
 - **Learn:** no clock. The next note waits. After each phrase the game plays it back with the band (Skip is available, and a setting turns it off).
 - **Play with the band:** the band never stops. The player's notes are the loud lead, with a quiet guide tune underneath (setting).
-- **Easy, Intermediate, Hard:** Easy is the strong beats and Intermediate the beats. Hard is every note, and where a tune is too simple for that to feel different, a second note from the song's own chord is added under the strongest beats. Every song has at least 20% more notes at each step (tested). The game plays the notes the player is not given. A mouse press or a single focused key plays a whole chord, because it can only press one key at a time.
-- **Choosing a level:** the three buttons stay at the top of the song list, each card shows its number of notes, and the end screen offers the next level.
+- **Easy, Intermediate, Hard:** Easy is the strong beats and Intermediate the beats. Hard is every note, and where a tune is too simple for that to feel different, a second note from the song's own chord is added under the strongest beats. Every song has at least 20% more notes at each step (tested). Notes are at least 0.2 s apart in Intermediate, and on the same key in Hard. The game plays the notes the player is not given. A mouse press or a single focused key plays a whole chord, because it can only press one key at a time.
+- **Choosing a level:** the three buttons stay at the top of the song list, and each card shows its number of notes and its pace (rabbit, walker or snail).
 - **Keyboard:** each song and level shows 8 to 11 white keys at the tune's real pitch. Notes outside that range are played by the game and never moved to another octave.
 
 ## Scoring
-- A note counts when its key is pressed within 0.22 s, and "on the beat" within 0.12 s. These are starting guesses.
-- An extra press marks the next waiting note as not found first try. Pressing every key in turn cannot reach the key goal on any song or level (tested).
+- In Play, a right key counts from 0.22 s early to 0.45 s late. It is "on the beat" within 0.12 s. The key stays outlined while a press still counts. These are starting guesses.
+- A wrong key marks the next waiting note as not found first try. Pressing every key in turn cannot reach the key goal on any song or level (tested).
+- Touching the same key again: within 0.12 s it is ignored; within 0.4 s it is an extra press that does not spoil the next note.
+- The beat goal also needs no more extra presses than notes.
+- A mouse press plays the whole chord, so do not compare mouse and touch scores.
 - Goals: right key first try on 8 of 10 notes; on the beat on 7 of 10. Nobody fails out.
+- End screen: after Learn it says all of the song was played and offers "Play slowly with the band" (70% speed or less). A harder level is offered only after the key star in Play.
 - Long notes ring while held but are not scored. The first version of the game scored them.
 
 ## Sound

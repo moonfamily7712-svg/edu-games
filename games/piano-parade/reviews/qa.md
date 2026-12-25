@@ -3,7 +3,7 @@ FAIL
 # QA: Piano Parade with the band
 Reviewer: qa-tester (independent of the developer). Date: 2026-12-25. Scope: frozen build, before release.
 
-Build: `games/moons-game-corner/.sites-checkout/dist/piano-band/`. Homepage dist aggregate SHA-256 `2ad07e087b5a49382f5ad7d0089d5509cbd4fb975c0c41111c8ff7442dfe8f60` (384 files), recomputed before and after testing: unchanged. Git HEAD at the start `240aea193699c108b0493547c31f174d5a04f2bf`.
+First build (current build: see the recheck below): `games/moons-game-corner/.sites-checkout/dist/piano-band/`. Homepage dist aggregate SHA-256 `2ad07e087b5a49382f5ad7d0089d5509cbd4fb975c0c41111c8ff7442dfe8f60` (384 files), recomputed before and after testing: unchanged. Git HEAD at the start `240aea193699c108b0493547c31f174d5a04f2bf`.
 
 | Input | SHA-256 |
 |---|---|
@@ -14,10 +14,75 @@ Build: `games/moons-game-corner/.sites-checkout/dist/piano-band/`. Homepage dist
 | status.md | 7a6ce9fe014a680557ccee03329b0b3cdf9f440e31762b5c5e0af5acfd581507 |
 
 ## Verdict
-FAIL: eight Major defects reproduced, and required coverage is untested. No Blocker defect and no page error found.
+**FAIL, for untested coverage only.** Current build: commit `78844fd`, fingerprint in the recheck section below.
 
-## Findings
-Paths are inside `dist/piano-band/`. All findings are open. Suggested owner is the game developer unless stated.
+- **Defects:** no Blocker or Major is open. Sixteen of the first 19 findings are verified fixed. PB-QA-04, 16 and 19 are partly fixed, and seven new Minor findings (PB-QA-20 to 26) are open. The fixes for PB-QA-04, 20 and 21 are small and worth making first.
+- **Untested coverage:** see "Untested coverage". It blocks release until it is tested or the owner accepts it by name.
+
+First build (2026-12-25, `2ad07e08…`): FAIL, with eight Major defects and untested coverage.
+
+## Recheck, 2026-12-25
+Build: commit `78844fd`, homepage dist aggregate SHA-256 `8ac4175fcd4c5a67dcd9ff9822215cc3691215e67021d72d0c2b3aa15017c84c` (427 files), recomputed and matching. 86 songs.
+
+| Input | SHA-256 |
+|---|---|
+| brief.md | bb6225b96eba4d25846f480fa419206cd2941117b9d8c3c6b8624662cb243632 |
+| design.md | 3c56fb809dcd17c68d0e328e1d4631ee1e1fb364ae7b53f4d9f3e35f1533a396 |
+| learning-spec.md (new) | f48fbe5d6212a22e48ea09adaec20674cb7f67fb60697faea8826253b37d51bb |
+| song-list.md | fd92d807f283ec1d24b20279f1252fdc16d7b2b97c323c9ea699ae8410caf57a |
+| CHATGPT_HANDOFF.md | 5a81e0406599e8bba24968c6c62535845b96c1a3a426a0d8f33200612543247a |
+| status.md | 7a6ce9fe014a680557ccee03329b0b3cdf9f440e31762b5c5e0af5acfd581507 |
+
+### Status of the first 19 findings
+| ID | Status | Evidence |
+|---|---|---|
+| PB-QA-01, 02, 03 | Verified | Their tests pass. The band also leads the notes by exactly the delay (within 0.01 s at 0 and 300 ms) through start and two pauses, with nothing doubled or lost |
+| PB-QA-04 | Partly (now Minor) | A bounce before a different note, and steady 0.18 s late, are fixed. Two promises in learning-spec.md still fail on repeated notes. (a) Every right key 0.25, 0.3 or 0.4 s late still loses the key star on 43, 56 or 71 of 258 song levels (2 to 3 of them Easy), because the press goes to the next repeat. (b) A 70 ms double tap is not ignored when the same key is waiting next: it plays that note too, and the child's real press then counts as wrong. Double-tapping every note loses the key star on 32 levels in Play and 29 in Learn. Chords also forget the first key, because only the last key is remembered. engine.js:16-26 |
+| PB-QA-05, 06, 07, 08 | Verified | Their tests pass. See 22, 23 and 26 for nearby gaps |
+| PB-QA-09 to 15 | Verified | Their tests pass |
+| PB-QA-16 | Partly | No key repeats in under 0.2 s now, and Hard still has more notes than Intermediate in every song. But 11 Intermediate and 35 Hard levels still have notes under 250 ms apart (William Tell Intermediate 104 ms, Bumblebee Hard 109 ms). Learning Designer to accept or thin |
+| PB-QA-17 | Verified | Code reading (app.js:104) and a new screenshot of Für Elise, Hard, 800×360 |
+| PB-QA-18 | Verified | Damaged-data test passes |
+| PB-QA-19 | Partly | learning-spec.md exists, but says no Learning Designer has reviewed it. content.json and copy.md are missing. status.md still has the old brief.md hash, build fingerprint and 90 songs. song-list.md says three songs were "never built", without a reason |
+
+### New findings
+All open. Paths are inside `dist/piano-band/`. Owner: game developer.
+
+| ID | Severity | Where | Steps | Expected | Actual | Suggested fix |
+|---|---|---|---|---|---|---|
+| PB-QA-20 | Minor (also in the first build; I missed it) | app.js:36 | Learn: during a phrase playback, pause, then Start again | Learn restarts and waits for the first note | The first phrase plays by itself for about 11 s. Keys do nothing and there is no Skip button. The song can then be finished normally | Set `phase=''` in `begin` |
+| PB-QA-21 | Minor (caused by the delay fix) | app.js:52, 58 | Learn with Sound delay 300 ms: listen to a phrase playback | It stops at the end of the phrase | The first 0.3 s of the next phrase is heard: 6 sounds in Mary. Only when a delay is set | In `schedule`, during playback, skip sounds at or after `groups[group].to` |
+| PB-QA-22 | Minor | app.js:16, student-reset.js | A learner with no saved scores has a song open. Next student is chosen in another tab | The song closes, as it does when scores exist | The song stays open, so the next learner can finish it and get its score. With nothing to clear, storage does not change and the piano tab hears nothing | Write a reset marker on every Next student, and leave the song when it changes |
+| PB-QA-23 | Minor (also in the first build) | app.js:39 | The browser never finishes starting sound output (simulated) | Play starts without sound | Stays on "Getting the band ready…" with dead keys. Not seen in a real browser; most likely after a phone audio interruption | Do not wait for `BandAudio.start()`, or stop waiting after 1 s |
+| PB-QA-24 | Minor (caused by partial loading) | audio.js:16, 20 | Few or no piano recordings arrive | Close pitches, or a message | With only the lowest one, notes play up to 4.2 times too fast. With none, the piano is silent and the "Sound is unavailable" message is not shown | Use a recording only within about 12 semitones. Have `load` report whether any piano recording loaded |
+| PB-QA-25 | Minor (worse with a delay) | app.js:49, 133 | Play with the band, pause, turn "Play the tune softly" off and on, Continue | Each sound plays once | 1 sound already sent is sent again, or 2 with a 400 ms delay | Remember the last sound sent and do not go back past it |
+| PB-QA-26 | Minor | app.js:118 | Press Escape or Space while sounds load | Pauses, like the Pause button | Ignored for up to 5 s | Add `loading` to the accepted states |
+
+For PB-QA-04, a trial copy of `engine.js` outside the repo lost no key star in any of the cases above. It (1) ignores a second touch of the same key within 0.12 s before looking for a note, remembering each key, and (2) gives a press to the earliest open note on that key. Cost: a player who skips every fifth note but is otherwise exact gets 77.7% on the beat instead of 79.8%. Learning Designer to confirm.
+
+### The developer's changes to my tests
+They are honest. My first version was never committed, so I could not compare the two line by line. Instead I ran the changed tests against the first build: every check for a fixed defect still fails there, so none was weakened. (On that build the damaged-data check fails on the song count before it reaches its own point.)
+- `save(true)` only prepares the saved score. The step being tested is unchanged.
+- The second login in the blocked-storage check is needed, because Next student now locks the teacher area.
+- `swan-lake` (57 s) replaces a song that was removed. 329 voices started and 329 ended.
+- I renamed the damaged-data check from PB-QA-16 to PB-QA-18, which was my labelling mistake.
+
+### Also passed
+- All 86 songs × 3 levels in Play (150 minutes of song time, fast-forwarded) and in Learn. All 86 Easy songs end by themselves.
+- A key 0.35 s late counts for the key and not the beat, and harms no other note.
+- Pause and Continue while sounds load, and leaving to another song while loading.
+- Clearing scores in another tab closes the song. Changing a setting or saving a score there does not. A page brought back by Back re-reads scores (event simulated).
+- All seven games open from their homepage cards at 360 and 1280 px and return with Home, with no page errors, missing files or requests to other sites on the first screen. Word Garden and Story Builder load from `/word-garden/` and `/story-builder/`. Only opening was checked, not the games themselves.
+- Pressing the whole keyboard on every note now earns the beat star on 0 of 258 levels (257 of 270 before).
+
+### How to repeat
+- `node games/piano-parade/tests/qa/browser-qa.cjs`: 34 of 34 pass, run in groups with `ONLY=`.
+- `node games/piano-parade/tests/qa/recheck.cjs`: new. Fails on PB-QA-04 and 20 to 26 only.
+- `node games/piano-parade/tests/qa/data.cjs`: fails on PB-QA-04 only (five new checks).
+- Chromium 159.0.8154.112, headless. The developer's own checks were not rerun.
+
+## Findings from the first build
+These are the first build's findings, kept as written; line numbers refer to that build. Current status is in the recheck above. Paths are inside `dist/piano-band/`. Suggested owner is the game developer unless stated.
 
 | ID | Severity | Where | Steps | Expected | Actual | Suggested fix |
 |---|---|---|---|---|---|---|
@@ -43,7 +108,7 @@ Paths are inside `dist/piano-band/`. All findings are open. Suggested owner is t
 
 Observation, not a defect against the brief: pressing the whole keyboard on every note earns the beat star on 257 of 270 levels (never the key star). Learning Analyst to judge.
 
-## What passed
+## What passed on the first build
 - All 90 songs × 3 levels played through the real page and key events with a virtual clock: every note reachable, full marks, no page errors (159 minutes of song time).
 - All 270 finish in Learn when the player waits for each phrase. All 90 Easy songs end by themselves with no input.
 - Perfect play scores 100% at all four speeds; no play scores 0.
@@ -56,7 +121,7 @@ Observation, not a defect against the brief: pressing the whole keyboard on ever
 ## Music data
 Every bar adds up and every player note is on the keyboard and inside the song. I compared the well-known tunes with memory by reading the note text and saw no clear wrong melody. That is not a score check. 26 bars have a chord that shares under 30% of the tune (Habanera, St. Louis Blues, Blue Danube, Symphony No. 5 and others; `data.cjs` lists them). Many are normal, so use them as an ear-check list. 79 of 90 songs are under the brief's 45 seconds.
 
-## Checks and evidence
+## Checks and evidence for the first build
 Tests assert the expected behaviour, so they should turn to PASS when fixed.
 - `node games/piano-parade/tests/qa/data.cjs`: fails on PB-QA-04 only.
 - `node games/piano-parade/tests/qa/browser-qa.cjs [screenshot folder]`: Chromium 159.0.8154.112, headless, own localhost port. Use `ONLY=PB-QA-05` for one finding. Checks were run in groups, not as one full run.
@@ -75,4 +140,9 @@ Tests assert the expected behaviour, so they should turn to PASS when fixed.
 - Korean wording by a Korean reader.
 
 ## Recheck history
-None yet. Next: developer fixes PB-QA-01 to 08, then QA retests on the new fingerprint.
+| Date | Build | Result |
+|---|---|---|
+| 2026-12-25 | `2ad07e08…` (first build) | FAIL: 8 Major, 11 lesser findings, untested coverage |
+| 2026-12-25 | `8ac4175f…`, commit `78844fd` | FAIL for untested coverage only: no Blocker or Major open, 16 verified, 3 partly fixed, 7 new Minor |
+
+Next: the developer fixes the open Minor findings, or the owner accepts them by name; QA then retests on the new fingerprint. The Learning Designer decides on PB-QA-04 and 16, and the Game Director on PB-QA-19. The owner arranges or accepts the untested coverage.

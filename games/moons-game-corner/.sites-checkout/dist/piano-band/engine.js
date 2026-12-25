@@ -2,28 +2,31 @@
 /* Pure rules: no page, sound or clock. t is song time in units; spu is real seconds per unit at the chosen speed. */
 const BandEngine=(()=>{
  const HIT=.22,ONTIME=.12; // seconds either side of the note
- const LATE=.45,BOUNCE=.12; // a right key this late still finds its note; a second touch of the same key this soon is a bounce
+ const LATE=.45,BOUNCE=.12,REPEAT=.4; // a right key this late still finds its note; a second touch of the same key this soon is a bounce
  const isBlack=m=>[1,3,6,8,10].includes(((m%12)+12)%12);
  const NAMES=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
  const name=m=>NAMES[m%12];
  const spoken=m=>name(m).replace('♯',' sharp')+(m<60?' very low':m<72?' low':m<84?' high':m<96?' very high':' highest');
  const mine=(song,n,level)=>n.lv>0&&n.lv<=level&&n.m>=song.range[level][0]&&n.m<=song.range[level][1];
  function split(song,level){const player=[],auto=[];for(const n of song.melody)(mine(song,n,level)?player:auto).push(n);return {player,auto}}
- function create(song,level){return {level,notes:split(song,level).player.map(n=>({t:n.t,d:n.d,m:n.m,hit:false,missed:false,spoiled:false,err:null})),tapped:null,extra:0,streak:0,best:0}}
+ function create(song,level){return {level,notes:split(song,level).player.map(n=>({t:n.t,d:n.d,m:n.m,hit:false,missed:false,spoiled:false,err:null})),tapped:new Map(),lag:0,extra:0,streak:0,best:0}}
  const pending=g=>g.notes.find(n=>!n.hit&&!n.missed)||null;
  function record(g,n,err){n.hit=true;n.err=err;g.streak=n.spoiled?0:g.streak+1;g.best=Math.max(g.best,g.streak);return n}
  /* A second touch of the key just played is a shaky finger, not a new answer. It returns undefined and changes nothing. */
- const bounced=(g,m,sec)=>g.tapped&&g.tapped.m===m&&sec-g.tapped.sec<BOUNCE;
+ const since=(g,m,sec)=>sec-(g.tapped.get(m)??-Infinity),bounced=(g,m,sec)=>since(g,m,sec)<BOUNCE;
  function wrong(g,n){g.extra++;g.streak=0;if(n)n.spoiled=true;return null}
- /* With the band: the first waiting note on this key that is close enough, or else one that has just gone by.
-    So finding the right key and being on the beat are judged separately. Any other press counts as an extra
+ /* With the band: the open note on this key that best fits how late the player has been pressing, so a child who is
+    always a little late is matched to the right one of several repeats. A note that has just gone by still counts, so finding the right key and being on the beat are judged separately. Any other press counts as an extra
     and marks the notes still open, so pressing every key cannot look like finding the right one. */
- function press(g,m,t,spu){const sec=t*spu,late=n=>(t-n.t)*spu,mine=g.notes.filter(n=>!n.hit&&n.m===m&&late(n)>=-HIT&&late(n)<=LATE),n=mine.find(n=>late(n)<=HIT)||mine.at(-1);
-  if(!n&&bounced(g,m,sec))return undefined;
+ function press(g,m,t,spu){const sec=t*spu,late=n=>(t-n.t)*spu,off=n=>Math.abs(late(n)-g.lag);
+  if(bounced(g,m,sec))return undefined;
+  let n=null;for(const x of g.notes)if(!x.hit&&x.m===m&&late(x)>=-HIT&&late(x)<=LATE&&(!n||off(x)<off(n)-1e-6))n=x;
+  /* Touching the key just played again soon after is an extra press, but it does not spoil the search for the next note. */
+  if(!n&&since(g,m,sec)<REPEAT){g.extra++;g.streak=0;return null}
   if(!n){for(const x of g.notes)if(x.missed&&!x.hit&&late(x)<=LATE)x.spoiled=true;return wrong(g,pending(g))}
-  g.tapped={m,sec};n.missed=false;return record(g,n,late(n))}
+  g.tapped.set(m,sec);g.lag=Math.max(0,late(n));n.missed=false;return record(g,n,late(n))}
  /* Learn: only the next note (or any note of the next chord) counts, however long it takes. */
- function pressLearn(g,m,sec=NaN){const n=pending(g);if(!n)return null;const same=g.notes.find(x=>!x.hit&&x.t===n.t&&x.m===m);if(!same)return bounced(g,m,sec)?undefined:wrong(g,n);g.tapped={m,sec};return record(g,same,null)}
+ function pressLearn(g,m,sec=NaN){const n=pending(g);if(!n)return null;if(bounced(g,m,sec))return undefined;const same=g.notes.find(x=>!x.hit&&x.t===n.t&&x.m===m);if(!same)return wrong(g,n);g.tapped.set(m,sec);return record(g,same,null)}
  function advance(g,t,spu){let missed=0;for(const n of g.notes)if(!n.hit&&!n.missed&&(t-n.t)*spu>HIT){n.missed=true;g.streak=0;missed++}return missed}
  function result(g){const total=g.notes.length,hits=g.notes.filter(n=>n.hit).length,first=g.notes.filter(n=>n.hit&&!n.spoiled).length,onTime=g.notes.filter(n=>n.hit&&n.err!==null&&Math.abs(n.err)<=ONTIME).length;
   return {total,hits,first,onTime,extra:g.extra,best:g.best,keyGoal:first>=total*.8,/* Far more presses than notes is not keeping the beat. */

@@ -26,7 +26,7 @@
 })();
 /* Returns {ok,cleared,reason}. */
 function pianoNextStudent(){const R=window.StudioStudentReset;if(!R)return {ok:false,cleared:[],reason:'student-reset.js did not load'};
- const cleared=R.piano(prefs);if(!prefs.best||typeof prefs.best!=='object')prefs.best={};save(true);let ok=false;
+ const cleared=R.piano(prefs);if(!prefs.best||typeof prefs.best!=='object')prefs.best={};save(true);R.mark(window);let ok=false;
  try{const back=JSON.parse(localStorage.getItem(STORE));ok=!!back&&JSON.stringify(back.best||{})==='{}'}catch{ok=false}
  /* The last learner's song must not finish as the next learner's score. */
  try{if(state!=='menu')leave();else catalog()}catch{}

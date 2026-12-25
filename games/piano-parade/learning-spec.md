@@ -15,6 +15,8 @@ No curriculum source has been matched.
 - The two goals are judged separately. A right key up to 0.22 seconds early or 0.45 seconds late counts for goal 1. Only presses within 0.12 seconds count for goal 2.
 - A wrong key marks the notes still open as not found first try.
 - A second touch of the same key within 0.12 seconds is ignored as a shaky finger.
+- A repeat of the same key within 0.4 seconds is an extra press, but does not spoil the next note.
+- One mouse press plays a whole chord and can credit several notes. Touch needs each key. Do not compare the two.
 - Goal 2 also needs no more extra presses than there are notes, so hitting every key cannot earn it.
 - These numbers are starting guesses.
 

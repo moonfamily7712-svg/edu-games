@@ -172,3 +172,7 @@ Done in this pass, in Chrome only: headless Chrome smoke at 360×640 touch and 1
 - Owner decision recorded (quote: "3. that's fine."): described-route MathQuest answers stay out of "Secure".
 - Open: CC-BY-SA vowel audio (owner asked about AI-generated replacement; awaiting choice of AI tool with paid credits vs teacher self-recording). Separate student/teacher accounts: plan only (`STUDENT-ACCOUNTS-PLAN.md`), needs owner approval and privacy review.
 - Stage: not release-ready. QA, accessibility and safety re-reviews needed against current fingerprints; real-device, Firefox/Safari and screen-reader testing still untested. No approvals recorded.
+
+## Piano review fixes — 2026-12-25 (coordinator note, Game Director role)
+- Now also bundled in the homepage site at `/word-garden/`. Home link is `/`. The homepage Next student clears this game's student work.
+- Checks 148/148 (`implementation/2026-12-25-piano-review-fixes-checks.json`). Earlier review verdicts for this game are stale. Not published.

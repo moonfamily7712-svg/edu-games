@@ -27,6 +27,11 @@ out('bars where over 70% of the tune is outside its chord (ear check)',clash,tru
 // Fairness probes. "Right key first try" should measure the key, not the clock.
 for(const late of [.1,.15,.18,.25,.3,.4]){let none=0,part=0,n=0;for(const s of S)for(const l of [1,2,3]){n++;const g=E.create(s,l);for(const x of g.notes.map(x=>x)){const at=x.t+late/s.sec;E.advance(g,at,s.sec);E.press(g,x.m,at,s.sec)}const r=E.result(g);if(!r.keyGoal)none++}console.log(`INFO every right key, once, in order, always ${late} s late: key star lost on ${none} of ${n} song levels`)}
 {const s=S.find(s=>s.id==='mary'),g=E.create(s,1);for(const x of g.notes){const at=x.t+.3/s.sec;E.advance(g,at,s.sec);E.press(g,x.m,at,s.sec)}const r=E.result(g);if(!r.keyGoal){bad++;console.log('FAIL PB-QA-04 mary Easy, right keys 0.3 s late, right-key score',r.first+'/'+r.total,'extras',r.extra)}}
+// The learning spec promises: a right key up to 0.45 s late counts for the key goal, and a second touch within 0.12 s is ignored.
+const starLost=(late,bounce,learn)=>{const lost=[];for(const s of S)for(const l of [1,2,3]){const g=E.create(s,l),u=s.sec;if(learn){let sec=0;for(const x of [...g.notes]){sec+=.4;E.pressLearn(g,x.m,sec);E.pressLearn(g,x.m,sec+bounce)}}
+ else{const ev=[];for(const x of g.notes){ev.push([x.t*u+late,x.m]);if(bounce)ev.push([x.t*u+late+bounce,x.m])}ev.sort((a,b)=>a[0]-b[0]);for(const [sec,m] of ev){E.advance(g,sec/u,u);E.press(g,m,sec/u,u)}}const r=E.result(g);if(!r.keyGoal)lost.push(`${s.id} L${l} ${r.first}/${r.total}`)}return lost};
+for(const late of [.25,.3,.4])out(`PB-QA-04 every right key ${late} s late still earns the key star`,starLost(late,0));
+out('PB-QA-04 on-beat play with a 70 ms double tap on every note still earns the key star',starLost(0,.07));out('PB-QA-04 the same in Learn',starLost(0,.07,true));
 const twinkle=S.find(s=>s.id==='twinkle');
 {const g=E.create(twinkle,2),spu=twinkle.sec;for(const n of g.notes){E.advance(g,n.t,spu);for(let m=60;m<=81;m++)if(m===n.m)E.press(g,m,n.t,spu);E.press(g,n.m,n.t+.1/spu,spu)}console.log('INFO double tap on every note (twinkle L2):',JSON.stringify(E.result(g)))}
 let starN=0,cells=0;for(const s of S)for(const l of [1,2,3]){cells++;const g=E.create(s,l),ks=E.layout(s.range[l]);for(const n of g.notes){E.advance(g,n.t,s.sec);for(const k of ks)E.press(g,k.m,n.t,s.sec)}if(E.result(g).beatGoal)starN++;}

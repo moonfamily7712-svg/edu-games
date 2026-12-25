@@ -43,7 +43,7 @@
       list.appendChild(li);
     });
     var note = document.createElement('p'); note.className = 'tp-note';
-    note.textContent = 'Close any other tabs where these games are open, or they may save the previous learner’s progress again. Little Word Garden and Silly Story Builder keep their own progress. Use Next student inside each of them.';
+    note.textContent = 'Close any other tabs where these games are open, or they may save the previous learner’s progress again.';
     result.replaceChildren(head, list, note);
     $('tpNext').focus();
   }

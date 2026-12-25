@@ -48,10 +48,11 @@ function mqNextStudentRun(){
  const A=mqTeacherAuth();
  if(!A||!A.isUnlocked()){settings();return}
  const r=mqNextStudentReset();
- settings();
- const status=document.getElementById('mqNextStatus');
- const msg=r.ok?T('Ready for the next student. Learner progress on this device was cleared; teacher settings and question banks were kept.','다음 학생을 위한 준비가 끝났어요. 이 기기의 학생 진도를 지웠고 교사 설정과 문제 은행은 유지했어요.')
+ if(r.ok)A.lock();else settings();
+ const status=r.ok?null:document.getElementById('mqNextStatus');
+ const msg=r.ok?T('Ready for the next student. Learner progress on this device was cleared; teacher settings and question banks were kept. The teacher area is locked.','다음 학생을 위한 준비가 끝났어요. 이 기기의 학생 진도를 지웠고 교사 설정과 문제 은행은 유지했어요. 교사 영역은 잠갔어요.')
   :T('Student progress was NOT fully cleared on this device ('+r.reason+'). The game has been reset for this tab only. Try again, or clear this site’s data in the browser settings.','이 기기의 학생 진도를 모두 지우지 못했어요('+r.reason+'). 이 탭에서만 초기화되었어요. 다시 시도하거나 브라우저 설정에서 사이트 데이터를 지워 주세요.');
+ if(r.ok){home();toast(msg);const b=document.querySelector('header nav button[onclick="settings()"]');if(b)b.focus();return}
  if(status)status.textContent=msg;
  toast(msg);
  const b=document.getElementById('mqNextStudent');if(b)b.focus();

@@ -65,7 +65,8 @@ const pass=[];
  assert(!ss.m.has('catcher-tutorial'),'student key cleared');assert.equal(h.run('hasSeenTutorial()'),false);
  assert.equal(h.run('running'),false);assert.equal(h.run('score'),0);assert.equal(h.run('completed.length'),0);assert.equal(h.run('Object.keys(attempts).length'),0);assert.equal(h.node('#playerName').value,'Little explorer');assert.equal(h.node('#welcome').hidden,false);assert.equal(h.node('#game').hidden,true);
  assert.equal(ls('catcher-settings'),seed['catcher-settings'],'settings untouched');assert.equal(ls('catcher-presets'),seed['catcher-presets'],'setups untouched');assert.equal(ls(AUTH),auth,'login kept');
- assert(h.node('#classroomStatus').textContent.startsWith('Ready for the next student'));
+ assert(h.node('#message').textContent.startsWith('Ready for the next student'));assert.equal(h.run('StudioTeacherAuth.isUnlocked()'),false,'Next student locks the teacher area');assert(!settingsOpen());
+ await h.run("StudioTeacherAuth._verify('ms-lee','meadow7')");h.node('#teacher').onclick();
  // Honest failure when the browser does not delete the key.
  h.run('rememberTutorial()');ss.deny=true;h.node('#nextStudent').onclick();h.node('#confirmNextStudent').onclick();
  assert(h.node('#classroomStatus').textContent.includes('did not confirm deleting'),'failure is reported');assert(h.node('#classroomStatus').textContent.includes('catcher-tutorial'));assert(!h.node('#classroomStatus').textContent.startsWith('Ready'));
