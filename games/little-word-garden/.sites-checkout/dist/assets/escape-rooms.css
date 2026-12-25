@@ -64,3 +64,21 @@ body.room3d .guide p{font-weight:700}
 body.room3d .route{margin:12px 0}
 body.room3d #modeStatus{display:none}body.room3d main{padding-top:14px}body.room3d h1{margin:2px 0;font-size:30px}body.room3d .keys{padding:8px 16px}
 @media(max-width:580px){body.room3d header{padding:8px 12px;gap:6px}body.room3d .subtitle,body.room3d #modeStatus,body.room3d .eyebrow{display:none}body.room3d .header-controls{gap:5px}body.room3d .header-controls>*{font-size:13px;padding:6px 9px;min-height:44px}body.room3d h1{font-size:22px;margin:2px 0}body.room3d .top{flex-wrap:nowrap}body.room3d .keys{padding:6px 10px;white-space:nowrap}body.room3d .guide{flex-wrap:nowrap}body.room3d .guide .guideButtons{flex:0 1 auto;justify-content:flex-end}body.room3d .guide .guideButtons button{font-size:13px;padding:6px 9px;min-height:44px;margin:0}body.room3d #talkToPip{display:none}}
+/* Clue puzzles */
+#openClue[hidden],#hearClue[hidden]{display:none!important}
+.clueMark{width:72px;height:72px;display:grid;place-items:center;font-size:42px}
+#escapeBody .pickPicture{padding:0;background:none;border-radius:16px;min-height:0}#escapeBody .pickPicture:disabled{opacity:.3}
+.jigsaw{display:grid;gap:0;box-sizing:content-box;border:4px solid #a9762a;border-radius:12px;overflow:hidden;background:#a9762a}
+#escapeBody .jigPiece{position:relative;overflow:hidden;padding:0;margin:0;min-height:0;border:2px solid #fff8e2;border-radius:0;background:#eef4df}
+#escapeBody .jigPiece.fits{border:5px solid #2f8a5f}.jigPiece.fits .jigWhole{margin:-5px}
+#escapeBody .jigPiece.held{border:5px solid #b5650b;z-index:1}#escapeBody .jigPiece:focus-visible{outline-offset:-7px}
+.jigWhole{position:absolute!important;border:0!important;border-radius:0!important;max-width:none!important;margin:-2px;background:linear-gradient(135deg,#ffe08a,#bfe6c8 50%,#9ccbee)!important}
+.jigPiece.held .jigWhole{margin:-5px}
+.clueMap{display:grid;gap:6px;justify-content:center;width:100%}
+#escapeBody .mapCell{width:100%;aspect-ratio:1;min-height:0;padding:3px;border-radius:14px;display:grid;place-items:center;background:#dcebd0;border:3px solid #a9c79a;font-size:26px;font-weight:900;color:#1d4a38}
+#escapeBody .mapCell.stone{background:#e9e2d3;border-color:#c9bda3}#escapeBody .mapCell.start{background:#fff0b8;border-color:#b5650b}#escapeBody .mapCell.walked{background:#ffe08a;border-color:#b5650b}
+.mapCell img{width:100%;height:100%;object-fit:contain}.mapCell .clueArt{border:0;background:none}
+.arrowLine{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.arrowLine span{width:46px;height:46px;display:grid;place-items:center;border-radius:12px;background:#236950;color:#fff;font-size:30px;font-weight:900;font-family:Arial,sans-serif}
+.signSpot{display:flex;flex-direction:column;align-items:center;min-width:42px;padding:6px 4px;border:3px solid #b9cdbd;border-radius:12px;background:#fff;font-size:26px;line-height:1.2;color:#8a4b12}.signSpot b{font-size:30px;color:#20473c}.signSpot.now{border-color:#b5650b;background:#fff6dc}
+#escapeBody .signTile{height:78px;line-height:1.1}.signTile small{display:block;font-size:24px;color:#8a4b12}
+.riddle{font-size:24px;font-weight:700;background:#fff6dc;border:3px solid #d5ad63;border-radius:18px;padding:16px 18px}

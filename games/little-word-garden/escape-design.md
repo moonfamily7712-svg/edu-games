@@ -4,7 +4,7 @@ Date: 2026-12-25. Owner decisions, from the project thread. Audience: about 5 ye
 
 | Owner said | What was built |
 |---|---|
-| Agree: make the puzzles connect | Each solved puzzle gives a picture clue to the next hiding place. The syllable answer is the secret knock for the word chest. First letters of the answers open the gate. |
+| Agree: make the puzzles connect | Each solved word puzzle gives a clue puzzle. Its answer is the next hiding place. The syllable answer is the secret knock for the word chest. First letters of the answers open the gate. |
 | Disagree: "make guessing stop working", because it is for 5-year-olds | Multiple choice, hints and unlimited tries are unchanged. |
 | Agree: give the child something to find. Also "a little more 3d so the student actually has to search the room" | Each room is a 3D scene to look around by dragging, arrows or keyboard, with 10 or 11 places to search. |
 | Disagree: make it shorter | Still five rooms and up to six skills in each. |
@@ -13,10 +13,10 @@ Date: 2026-12-25. Owner decisions, from the project thread. Audience: about 5 ye
 | Korean/English option for instructions and buttons | Language button in the header and the first menu. |
 
 ## Rules
-- Chain in a room: picture clue, syllables, spelling, compound words, parts of speech, tricky words, verb tense, gate. Skills the teacher turned off are skipped.
+- Chain in a room: first clue puzzle, syllables, spelling, compound words, parts of speech, tricky words, verb tense, gate. Skills the teacher turned off are skipped.
 - Words: 1, 1, 2, 3, 4 syllables with the full list, shortest first. Questions: sorted by word count plus grammar step; room 1 takes the easiest 15%, then up to 35%, 55%, 78% and 100%.
 - Gate words by room: 2, 2, 3, 3, 4, with 0, 1, 1, 2, 3 extra letters.
-- Clue pictures show the whole place in rooms 1 to 3 and a close-up in rooms 4 and 5. Wrong places bring the full picture back, then a glow.
+- Wrong places give a gentle message, then a glow once the clue is solved (or the riddle has been read).
 - Hiding places and the mystery friend come from the adventure's words, so Resume needs no new saved data.
 - English stays English: the words, sentences, answer choices, clue definitions and the English explanations. In Korean, a Korean line comes before the English explanation. Teacher options stay in English.
 - With "Use illustrated room backgrounds" off, the earlier flat board and flow are used. Skill Practice is unchanged.
@@ -26,3 +26,21 @@ escape-scenes.js (places, sentences, mystery), escape-rooms.js and .css (rooms a
 
 ## Not verified
 A child playing it, real phones and tablets, a screen reader, Korean read-aloud voices, and Korean wording by a teacher. Independent QA, accessibility, safety and learning reviews have not been run on this build; earlier verdicts are stale.
+
+## Clue puzzles (owner request, 2026-12-25)
+
+The owner asked for clues that are "actual puzzles not just pictures of where the student should look next". Code: `dist/assets/clue-puzzles.js`.
+
+| Puzzle | What the child does | Room 1 to room 5 |
+| --- | --- | --- |
+| Jigsaw | Swap pieces to rebuild the picture of the place. A green edge means a piece fits. | 4, 4, 6, 6, 9 pieces |
+| No twin | Find the one picture without a twin. | 2, 3, 4, 4, 5 pairs |
+| Arrow map | Start at Pip, follow the arrows, tap where they stop. | 2, 3, 4, 5, 6 arrows |
+| Secret code | Match signs to letters to spell the place in English. | Not in room 1, then words up to 5, 6, 7 and 9 letters |
+| Riddle | Hear "What am I?" and find the answer in the room. A hint shows three pictures. | Same style in every room |
+
+- A room uses every type before one repeats, and never the same type twice in a row.
+- The first clue opens after Pip's welcome. Closing it is fine: the 🧩 Clue button opens it again.
+- The hiding place opens only after its clue puzzle is solved. A riddle is solved by finding the place.
+- No timer, no lost points and no limit on tries. After a wrong map answer, one more step of the path is numbered each time.
+- A solved clue is not saved. After Resume the child solves that one clue again.
