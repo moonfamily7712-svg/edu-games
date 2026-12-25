@@ -10,14 +10,14 @@ import { importUnit } from '../../tools/import-lessons.mjs';
 
 const read = path => JSON.parse(readFileSync(join(root, path), 'utf8'));
 const RR = loadGame(), S = RR.sling, whole = read('lessons/4-1-U2.json'), copy = v => JSON.parse(JSON.stringify(v));
-const unit = { ...whole, questions: whole.questions.filter(q => q.lesson === '4-1-U2-L2') }; // Lessons 1 and 3 are in angles.test.mjs
+const unit = { ...whole, questions: whole.questions.filter(q => q.lesson === '4-1-U2-L2') }; // 1 and 3 are in angles.test.mjs, 4 and 5 in naming.test.mjs
 const played = unit.questions.filter(q => q.scene), marked = q => q.choices.ko[q.answer];
 const en = content().ui, ko = read('content.ko.json').ui;
 
-test('the lesson file: eight lessons, 1 to 3 are open; lesson 2 has 100 questions, 88 with the sling', () => {
+test('the lesson file: eight lessons, 1 to 5 are open; lesson 2 has 100 questions, 88 with the sling', () => {
   assert.deepEqual(copy(RR.validateLessons(whole)), []);
   assert.equal(readFileSync(join(root, 'build/lessons/4-1-U2.json'), 'utf8'), readFileSync(join(root, 'lessons/4-1-U2.json'), 'utf8'));
-  assert.deepEqual(unit.lessons.map(l => !!l.coming), [false, false, false, true, true, true, true, true]);
+  assert.deepEqual(unit.lessons.map(l => !!l.coming), [false, false, false, false, false, true, true, true]);
   assert.equal(unit.questions.length, 100);
   assert.equal(played.length, 88);
 });
@@ -138,7 +138,7 @@ test('QA-17, QA-18: the laugh and the labels of shots into the sand stay clear o
   }
 });
 
-test('S-10: the register names the source of the Unit 2 scenes', () => assert.match(readFileSync(join(root, 'assets/LICENSES.md'), 'utf8'), /4-1-U2\.json`: 300 questions/));
+test('S-10: the register names the source of the Unit 2 scenes', () => assert.match(readFileSync(join(root, 'assets/LICENSES.md'), 'utf8'), /4-1-U2\.json`: 500 questions/));
 
 test('a tip never tells the answer, and every text exists in both languages with the same values', () => {
   const values = text => (String(text).match(/\{[^}]+\}/g) || []).filter(v => !/[가-힣]/.test(v)).sort().join();

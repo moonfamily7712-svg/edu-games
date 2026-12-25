@@ -226,7 +226,24 @@ const SKILLS = {
   'Drawing with the wrong row': ['nudgeOther', null],
   'How much more to open': ['nudgeMore', null],
   'Drawing one angle next to another': ['nudgeJoin', null],
-  'Drawing one angle inside another': ['nudgeInside', null]
+  'Drawing one angle inside another': ['nudgeInside', null],
+  // Unit 2, Lessons 4 and 5
+  'Sorting by degrees': ['nudgeCorner', null],
+  'Finding it in a picture': ['nudgeFindName', null],
+  'Choosing acute or obtuse': ['nudgePickName', null],
+  'Counting angles in a list': ['nudgeCountNames', null],
+  'Angles on a clock': ['nudgeHands', null],
+  'True statements': ['nudgeSentences', null],
+  'Counting acute and obtuse angles in a figure': ['nudgeLines', null],
+  'What kind is the sum?': ['nudgeSum', null],
+  'Estimating from a picture': ['nudgeGuess', null],
+  'Difference from the measured angle': ['nudgeOff', null],
+  'Angles of set squares': ['nudgeSets', null],
+  'The closest estimate': ['nudgeClosest', null],
+  'Finding an angle of about that size': ['nudgeAbout', null],
+  'Choosing a sensible range': ['nudgeRange', null],
+  'Working back to the measured angle': ['nudgeBack', null],
+  'Estimating by splitting': ['nudgeSplit', null]
 };
 
 function landsOn(result, answer) {
@@ -267,6 +284,9 @@ function protractorNudge(x) {
   return /^직각은 몇 도|직각을 똑같이 \d개로/.test(q) ? 'nudgeRight' : 'nudgeTool';
 }
 
+// "A little bigger than ..." is not about knowing the set squares by heart
+const setsNudge = x => (/조금|반쯤|가운데|사이/.test(x.question.ko) ? 'nudgeNear' : 'nudgeSets');
+
 export function revealFor(x) {
   const entry = SKILLS[x.skill.en];
   if (!entry) return { nudge: 'nudgeGeneral', reveal: null, known: false };
@@ -276,5 +296,5 @@ export function revealFor(x) {
   } catch {
     reveal = null; // the text did not match what this skill expects: show the written explanation only
   }
-  return { nudge: x.skill.en === 'How to use a protractor' ? protractorNudge(x) : entry[0], reveal, known: true };
+  return { nudge: x.skill.en === 'How to use a protractor' ? protractorNudge(x) : x.skill.en === 'Angles of set squares' ? setsNudge(x) : entry[0], reveal, known: true };
 }

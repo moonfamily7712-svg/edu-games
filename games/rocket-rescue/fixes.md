@@ -3,6 +3,23 @@ Status: FIXED after the first review round, waiting for rechecks. Closing an iss
 Inputs: hashes are in `build/FINGERPRINT.json`. Fingerprint: see the same file.
 
 
+## 2026-12-25, Unit 2 Lessons 4 and 5
+Status: BUILT, waiting for review. Built from `design-angles-4-5.md`. Fingerprint: see `build/FINGERPRINT.json`. Tests: `naming.test.mjs`, `naming-play.mjs`.
+| Part | What was built |
+|---|---|
+| Space door | New puzzle `door-pick.js`, 36 questions. Shut and still, the same picture for every question, until the lever. Then it turns by exactly the angle of the question and waits a moment at the dashed right angle. Two sweeps for joined angles. Hugsby sits on the handle |
+| Slingshot | Five new kinds: four angles to fire (acute or obtuse), estimate, difference, work back, equal parts and a bit. For the first and the third the tower stays in the clouds after a first miss and nothing is said about the side it lies on, because either would show the answer |
+| Estimating | No numbers or marks on the protractor, on the page or for screen readers, until the hit or the second miss. Then one row, counted from the first side |
+| Munchers and drawings | As in Lessons 1 and 3. Afterwards each angle is named |
+| After an answer in words | `angle-figures.js`: three groups, sentences, lines, set squares, nearest estimate, range |
+| Marked answers | The importer works out all 200 again, from the picture or the text, and stops at a wrong one |
+
+Decisions: the design says "a small picture where one can be drawn plainly" for the true or false sentences; all 14 have one. "Missed again ... the right angle" would be ambiguous in English where right angles are the topic, so Lessons 4 and 5 say "shows the answer". A label that finds no place lower down on a phone may stand at the top of the sky, and the sky then fades out over 10 pixels instead of 46. Lessons 1 to 3: questions, pictures and play are unchanged.
+
+New optional lesson fields: `door`; `scene.est`; `angles.named`; seven kinds of `reveal`. No new saved data.
+
+Not tested: a real phone, Safari, a screen reader, sound by ear, a child. The new Korean text has not been read by a Korean speaker.
+
 ## 2026-12-25, after QA recheck 5 (merge room and album)
 Input: reviews/qa.md, recheck 5, on build `3d28a965`. New fingerprint: see `build/FINGERPRINT.json`. Tests: `evolve.test.mjs`, `evolve-play.mjs`, `angles-play.mjs`, each named by issue ID.
 | ID | Change |

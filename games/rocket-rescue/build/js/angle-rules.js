@@ -1,6 +1,8 @@
 /* Angles to compare: the four pictures ①②③④, and what the drawings after an answer show. Pure rules: no drawing, no storage.
    q.angles = { goal: max, min, second, over, under (than a right angle), order (biggest first) or size, size (only with size),
+     named: true when the question asks for acute or obtuse, so the names are said afterwards,
      items: four angles in the order ①②③④, each { a: [direction, length], b: [direction, length] } }
+   q.door = { kind: size, clock or join, size: how far the space door opens, parts: the two angles of join, clock: [hour, minute] }
    Directions are in degrees anticlockwise from the right. b always comes after a, less than half a turn on. Lengths are those of the file. */
 (function (g) {
   'use strict';
@@ -9,6 +11,8 @@
   const LENGTHS = { 55: 'lenShort', 75: 'lenMiddle', 95: 'lenLong' };
   const rad = a => a * Math.PI / 180;
   const whole = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+  const list = (v, min, max) => Array.isArray(v) && v.every(x => whole(x, min, max));
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k), COUNTED = ['acute', 'obtuse'];
   const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
 
   const A = RR.angles = {
@@ -33,6 +37,7 @@
       if (!plain(s) || !GOALS.includes(s.goal) || !Array.isArray(s.items) || s.items.length !== 4) return 'shape';
       if (!s.items.every(v => plain(v) && side(v.a) && side(v.b) && A.size(v) >= 10 && A.size(v) <= 170)) return 'shape';
       if ((s.goal === 'size') !== whole(s.size, 1, 179)) return 'shape';
+      if (s.named !== undefined && (s.named !== true || !['over', 'under'].includes(s.goal))) return 'shape';
       if (s.goal === 'order') {
         const order = A.order(s.items), said = order.map(i => LABELS[i]).join(', ');
         if (new Set(s.items.map(A.size)).size !== 4) return 'answer';
@@ -41,6 +46,21 @@
       const places = q.choices.ko.map(A.label), fits = A.right(s);
       if (places.includes(-1) || new Set(places).size !== 4) return 'shape';
       return fits.length === 1 && fits[0] === places[q.answer] ? null : 'answer';
+    },
+
+    /* ---------- acute, right, obtuse ---------- */
+    NAMES: { acute: { ko: '예각', en: 'acute angle' }, right: { ko: '직각', en: 'right angle' }, obtuse: { ko: '둔각', en: 'obtuse angle' } },
+    name: size => (size === 90 ? 'right' : size < 90 ? 'acute' : 'obtuse'), // for angles above 0° and below 180°
+    clockSize([hour, minute]) { const d = Math.abs((hour % 12) * 30 + minute / 2 - minute * 6); return Math.min(d, 360 - d); }, // the smaller side
+    // null when the door is sound and opens to the marked answer, otherwise what is wrong
+    doorProblem(q) {
+      const d = q.door;
+      if (!plain(d) || !['size', 'clock', 'join'].includes(d.kind) || !whole(d.size, 1, 179)) return 'shape';
+      if ((d.kind === 'join') !== (d.parts !== undefined) || (d.kind === 'clock') !== (d.clock !== undefined)) return 'shape';
+      if (d.parts && (!Array.isArray(d.parts) || d.parts.length !== 2 || !d.parts.every(v => whole(v, 1, 178)) || d.parts[0] + d.parts[1] !== d.size)) return 'shape';
+      if (d.clock && (!Array.isArray(d.clock) || !whole(d.clock[0], 1, 12) || !whole(d.clock[1], 0, 59) || A.clockSize(d.clock) !== d.size)) return 'shape';
+      const right = A.NAMES[A.name(d.size)];
+      return ['ko', 'en'].every(lang => q.choices[lang].filter(c => c === right[lang]).length === 1 && q.choices[lang][q.answer] === right[lang]) ? null : 'answer';
     },
 
     /* ---------- in words: where each side points on a clock face, never how far they open ---------- */
@@ -80,14 +100,48 @@
 
     /* ---------- drawings after an answer to a question in words ----------
        fans: pieces of the two fans; clocks: hours in the order of the choices; pair: [side in cm, pieces] of A and B;
-       count: small angles joined, how many make one group; steps: the step that comes next (1 to 3, counting from 0) */
+       count: small angles joined, how many make one group; steps: the step that comes next (1 to 3, counting from 0);
+       sort: which name is counted, the angles of the list; proof: the sentence that is shown to be true or false;
+       lines: which name is counted, the angles between neighbouring lines from the right and where the first line points;
+       sets: the set squares (three angles each) and the angle that is asked for; beside: an angle next to the ones it is compared with;
+       closest: the measured angle and the four estimates; range: the angle and the four ranges. Both in the order of the choices */
     HOUR_STEPS: hour => Math.min(hour % 12, 12 - hour % 12),
     REVEALS: {
       fans: r => Array.isArray(r.pieces) && r.pieces.length === 2 && r.pieces.every(v => whole(v, 1, 11)),
       clocks: r => Array.isArray(r.hours) && r.hours.length === 4 && r.hours.every(v => whole(v, 1, 12)) && ['max', 'min'].includes(r.goal),
       pair: r => [r.a, r.b].every(v => Array.isArray(v) && whole(v[0], 1, 30) && whole(v[1], 1, 11)),
       count: r => whole(r.small, 2, 8) && whole(r.group, 1, r.small),
-      steps: r => whole(r.size, 1, 179) && whole(r.next, 1, 3)
+      steps: r => whole(r.size, 1, 179) && whole(r.next, 1, 3),
+      sort: r => COUNTED.includes(r.want) && list(r.sizes, 1, 179) && r.sizes.length === 6,
+      proof: r => has(A.PROOFS, r.key),
+      lines: r => COUNTED.includes(r.want) && list(r.parts, 5, 170) && r.parts.length > 1 && r.parts.length < 8 && whole(r.from * 2, 0, 360) && r.from + r.parts.reduce((a, b) => a + b) <= 180,
+      sets: r => Array.isArray(r.sets) && r.sets.length > 0 && r.sets.length < 3 && r.sets.every(v => list(v, 1, 90) && ['30,60,90', '45,45,90'].includes(v.join())) && r.sets.every(v => v.includes(r.mark)),
+      beside: r => whole(r.size, 1, 179) && list(r.near, 1, 180) && [1, 2].includes(r.near.length) && !r.near.includes(r.size),
+      closest: r => whole(r.size, 1, 179) && list(r.said, 1, 179) && r.said.length === 4,
+      range: r => whole(r.size, 1, 179) && Array.isArray(r.ranges) && r.ranges.length === 4 && r.ranges.every(v => list(v, 0, 180) && v.length === 2 && v[0] < v[1])
+    },
+    // Sentences about acute and obtuse angles. true: the sentence is right. show: the picture that makes it plain
+    PROOFS: {
+      acuteSmaller: { ko: '예각은 직각보다 작아요', true: true, show: 'corner', at: 50 },
+      obtuseBigger: { ko: '둔각은 직각보다 커요', true: true, show: 'corner', at: 130 },
+      obtuseBelow180: { ko: '둔각은 180°보다 작아요', true: true, show: 'straight', at: 150 },
+      acute89: { ko: '89°는 예각이에요', true: true, show: 'near', at: 89 },
+      obtuse91: { ko: '91°는 둔각이에요', true: true, show: 'near', at: 91 },
+      right90: { ko: '직각은 90°예요', true: true, show: 'corner', at: 90 },
+      anyObtuse: { ko: '어떤 둔각도 어떤 예각보다 커요', true: true, show: 'both' },
+      acute100: { ko: '100°는 예각이에요', true: false, show: 'corner', at: 100 },
+      obtuse90: { ko: '90°는 둔각이에요', true: false, show: 'corner', at: 90 },
+      acute90: { ko: '90°는 예각이에요', true: false, show: 'corner', at: 90 },
+      longObtuse: { ko: '변이 길면 둔각이에요', true: false, show: 'lengths' },
+      obtuseBelow90: { ko: '둔각은 90°보다 작아요', true: false, show: 'corner', at: 120 },
+      turnedObtuse: { ko: '예각을 돌리면 둔각이 돼요', true: false, show: 'turned' },
+      obtuse180: { ko: '180°는 둔각이에요', true: false, show: 'straight', at: 180 }
+    },
+    // every angle between two of the lines: { from, size }, the ones with the first line first
+    allAngles(parts, from = 0) {
+      const at = [from];
+      parts.forEach(p => at.push(at[at.length - 1] + p));
+      return at.flatMap((a, i) => at.slice(i + 1).map(b => ({ from: a, size: b - a })));
     },
     // The place of the choice that the drawing leads to. -1: none, or more than one
     revealAnswer(r, q) {
@@ -102,6 +156,20 @@
         return r.hours.every((hour, i) => ko[i] === `${hour}시`) ? only([0, 1, 2, 3].filter(i => steps[i] === best)) : -1;
       }
       if (r.type === 'pair') { const [a, b] = [r.a[1], r.b[1]]; return find(c => c === (a === b ? bigger(a, b) : `${bigger(a, b)}가 더 큰 각이에요`)); }
+      if (r.type === 'sort') return find(c => c === `${r.sizes.filter(v => A.name(v) === r.want).length}개`);
+      if (r.type === 'lines') return find(c => c === `${A.allAngles(r.parts, r.from).filter(v => A.name(v.size) === r.want).length}개`);
+      if (r.type === 'sets') return find(c => c === `${r.mark}°`);
+      if (r.type === 'beside') { // half of it, between the two, or the nearest one on the side the question names
+        const v = ko.map(c => parseInt(c, 10)), [a, b] = r.near, ask = q.question.ko;
+        const right = b ? v.filter(x => x > a && x < b) : /반쯤/.test(ask) ? [a / 2] : /조금 큰/.test(ask) ? [Math.min(...v.filter(x => x > a))] : [Math.max(...v.filter(x => x < a))];
+        return right.length === 1 && right[0] === r.size ? find(c => c === `${r.size}°`) : -1;
+      }
+      if (r.type === 'closest') { const off = r.said.map(v => Math.abs(v - r.size)), least = Math.min(...off); return only([0, 1, 2, 3].filter(i => off[i] === least)); }
+      if (r.type === 'range') return r.ranges.every(([a, b], i) => ko[i] === `${a}°와 ${b}° 사이`) ? only([0, 1, 2, 3].filter(i => r.ranges[i][0] < r.size && r.size < r.ranges[i][1])) : -1;
+      if (r.type === 'proof') { // the only right sentence of the four, or the only wrong one
+        const p = A.PROOFS[r.key], known = ko.map(c => Object.values(A.PROOFS).find(v => v.ko === c));
+        return known.every(Boolean) && known.filter(v => v.true === p.true).length === 1 && p.true !== /잘못/.test(q.question.ko) ? find(c => c === p.ko) : -1;
+      }
       if (r.type === 'count') return find(c => c === `${r.small - r.group + 1}개`);
       return find(c => c === [null, '각도기의 중심과 꼭짓점, 밑금과 변을 맞추어요', `${r.size}°가 되는 눈금에 점을 찍어요`, '점과 꼭짓점을 이어요'][r.next]);
     }

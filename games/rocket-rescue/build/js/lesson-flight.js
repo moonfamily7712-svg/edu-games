@@ -1,5 +1,5 @@
 /* One flight of a lesson: ten questions, tips, reveals, the boss at the end, and the summary.
-   Questions with four moons, four Munchers or four drawings are played here; questions for the sling are played in sling-flight.js
+   Questions with four moons, four Munchers, four drawings or a space door are played here; questions for the sling are played in sling-flight.js
    with the same `shared` parts. */
 (function (g) {
   'use strict';
@@ -10,7 +10,12 @@
   const MOONS = { type: 'moon-pick', coach: 'aimCoach', first: 'aimFirst', miss: 'missFirst', twice: 'missSecond', hit: 'hitFound', late: 'hitCollected', go: 'launch', goLate: 'goGet' };
   const MUNCHERS = { type: 'angle-pick', coach: 'munchCoach', first: 'munchFirst', miss: 'munchMiss', twice: 'munchTwice', hit: 'munchHit', late: 'munchHitLate', go: 'feed', goLate: 'feed' };
   const DRAWINGS = { type: 'angle-pick', coach: 'drawCoach', first: 'drawFirst', miss: 'drawMiss', twice: 'drawTwice', hit: 'drawHit', late: 'drawHitLate', go: 'check', goLate: 'check' };
-  const wordsFor = q => (!q.angles || q.angles.goal === 'order' ? MOONS : RR.angles.kind(q.angles) === 'muncher' ? MUNCHERS : DRAWINGS);
+  const DOORS = { type: 'door-pick', coach: 'doorCoach', first: 'doorFirst', miss: 'doorMiss', twice: 'doorTwice', hit: 'doorHit', late: 'doorHitLate', go: 'doorOpen', goLate: 'doorLate' };
+  // "about how many degrees": a miss is kind, and never says that another estimate is impossible
+  const ABOUT = [[MOONS, { ...MOONS, miss: 'aboutFirst', twice: 'aboutSecond' }], [DRAWINGS, { ...DRAWINGS, miss: 'aboutDraw', twice: 'aboutDrawTwice' }]];
+  const gently = (q, says) => (/^약 |쯤인가요/.test(q.question.ko) ? (ABOUT.find(([plain]) => plain === says) || [0, says])[1] : says);
+  const wordsFor = q => (q.door ? DOORS : gently(q, choicesOf(q)));
+  const choicesOf = q => (!q.angles || q.angles.goal === 'order' ? MOONS : RR.angles.kind(q.angles) === 'muncher' ? MUNCHERS : DRAWINGS);
 
   // the flight she did not finish in this lesson, or null
   RR.unfinished = (unitId, lessonId) => {
@@ -151,7 +156,7 @@
 
     /* ---------- one question with four moons ---------- */
     function buildQuestion(host, st) {
-      const { q } = st, boss = run.i >= BOSS_FROM, says = wordsFor(q), four = says !== MOONS, CHOICE = four ? '.ap-card' : '.mp', TRIED = four ? '.tried' : '.visited';
+      const { q } = st, boss = run.i >= BOSS_FROM, says = wordsFor(q), door = says === DOORS, four = says.type !== 'moon-pick', CHOICE = door ? '.dp-word' : four ? '.ap-card' : '.mp', TRIED = four ? '.tried' : '.visited';
       keep(); // which question came up is part of what is kept
       const alien = alienOf(run.i);
       let flying = false, readyAt = 0, shown = st.phase; // shown: the phase on screen. st.phase is already ahead while the rocket flies
@@ -162,7 +167,7 @@
       if (q.image && q.reveal && q.reveal.type === 'fans') { // two fans: under each other where there is no room for both (A11Y-D07)
         const [a, b] = RR.pick(q.alt).match(/[^.]+\./g);
         question.append(h('div.lq-fans', null, [[a, '0 0 260 160'], [b, '260 0 260 160']].map(([alt, view]) => h('img', { src: RR.pictureURI(unitId, RR.pick(q.image), view), alt: alt.trim() }))));
-      } else if (q.image) question.append(h('img.lq-pic', { src: RR.pictureURI(unitId, RR.pick(q.image)), alt: RR.pick(q.alt) }));
+      } else if (q.image) question.append(h('img.lq-pic' + (door ? '.lq-clock' : ''), { src: RR.pictureURI(unitId, RR.pick(q.image)), alt: RR.pick(q.alt) }));
       if (q.angles) question.append(four ? h('p.sr', null, t('clockIntro')) : RR.angleArt.board(q.angles.items));
       const report = h('div.report.lr', { id: 'report' }), stage = h('div.stage.mp-stage');
       const tip = h('p.lever-tip', { id: 'levertip', hidden: true }), leverArt = says === MUNCHERS ? RR.angleArt.fruit() : RR.art('lever'), leverText = h('span', null, t(says.go));
@@ -171,7 +176,7 @@
       const hintBtn = h('button.hint-btn', { type: 'button', 'aria-label': t('hint') }, RR.icon('hint'), h('span', null, t('hint')));
       const below = h('button.moons-below', { type: 'button', hidden: true, on: { click: () => showChoices() } }, h('span', null, t('moonsLabel')), RR.icon('next'));
       const foot = h('div.foot', null, below, tip, hintBtn, lever, next);
-      const grid = h('div.play-grid.t-moon-pick' + (four ? '.t-angle-pick' : '') + (boss ? '.boss' : ''), null, question, report, stage, foot);
+      const grid = h('div.play-grid.t-moon-pick' + (four ? '.t-angle-pick' : '') + (door ? '.t-door' : '') + (boss ? '.boss' : ''), null, question, report, stage, foot);
       host.append(h('section.screen.play', null, head, grid));
       game.layoutMode();
       const hugsby = boss ? RR.boss.strip(run.freed, bossName, bossTrio()) : null;
@@ -381,8 +386,8 @@
       function readAloud() {
         if (RR.speech.active) return RR.speech.stop();
         const lang = readingLanguage(), bits = wordsOf(question, lang);
-        if (four) { if (lang === RR.pageLang()) bits.push(...field.texts()); }
-        else if (st.phase === 'pick') {
+        if (four && lang === RR.pageLang()) bits.push(...field.texts());
+        if (four && !door) { /* the pictures are described already */ } else if (st.phase === 'pick') {
           if (q.angles && lang === RR.pageLang()) bits.push(question.querySelector('.aa-board').getAttribute('aria-label'));
           st.order.forEach((c, i) => bits.push(`${i + 1}. ${q.choices[lang][c]}`));
         }

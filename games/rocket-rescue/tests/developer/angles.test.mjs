@@ -11,7 +11,7 @@ import { importUnit } from '../../tools/import-lessons.mjs';
 const read = path => JSON.parse(readFileSync(join(root, path), 'utf8')), copy = v => JSON.parse(JSON.stringify(v));
 const RR = loadGame(), A = RR.angles, S = RR.sling, unit = read('lessons/4-1-U2.json'), en = content().ui, ko = read('content.ko.json').ui;
 RR.uiKo = ko;
-const L1 = '4-1-U2-L1', L3 = '4-1-U2-L3', of = l => unit.questions.filter(q => q.lesson === l), fours = unit.questions.filter(q => q.angles), scenes = of(L3).filter(q => q.scene);
+const L1 = '4-1-U2-L1', L3 = '4-1-U2-L3', of = l => unit.questions.filter(q => q.lesson === l), fours = [...of(L1), ...of(L3)].filter(q => q.angles), scenes = of(L3).filter(q => q.scene);
 const marked = q => q.choices.ko[q.answer], source = process.env.LESSON_SOURCE_2 && JSON.parse(readFileSync(process.env.LESSON_SOURCE_2, 'utf8'));
 const lineup = q => copy(q.choices.ko).map(A.label);
 const raw = q => source.questions.find(x => x.id === q.id);

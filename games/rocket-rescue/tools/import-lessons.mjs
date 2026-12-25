@@ -7,14 +7,14 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { revealFor } from './lesson-reveals.mjs';
 import { sceneFor } from './sling-scenes.mjs';
-import { anglesFor, drawingFor, describeAngles, strongerFans } from './angle-scenes.mjs';
+import { anglesFor, doorFor, drawingFor, describeAngles, describeClock, strongerFans } from './angle-scenes.mjs';
 
 // Units that are being built lesson by lesson: the lesson numbers whose questions are in the game
-const READY = { '4-1-U2': [1, 2, 3] };
+const READY = { '4-1-U2': [1, 2, 3, 4, 5] };
 
 // Written for the adult panel, not taken from the lesson plan. ask: the question to ask after playing, where the words in the plan
 // only make sense in front of a picture. paper: something to do away from the screen. opening: the skill of the very first question.
-// boss: who waits for the last three questions, when it is not the boss of the planet.
+// boss: who waits for the last three questions, when it is not the boss of the planet: hungry (Hugsby wants star fruit) or hugsby.
 const EXTRAS = {
   '4-1-U2-L1': { ask: { ko: '변을 더 길게 그리면 각이 커질까? 왜?', en: 'If you draw the sides longer, does the angle get bigger? Why?' }, boss: 'hungry' },
   '4-1-U2-L2': {
@@ -25,7 +25,15 @@ const EXTRAS = {
     },
     opening: 'Reading from 0 on the right'
   },
-  '4-1-U2-L3': { ask: { ko: '그린 각이 맞는지 확인하는 방법을 두 가지 말해 볼까?', en: 'Can you name two ways to check the angle you drew?' } }
+  '4-1-U2-L3': { ask: { ko: '그린 각이 맞는지 확인하는 방법을 두 가지 말해 볼까?', en: 'Can you name two ways to check the angle you drew?' } },
+  '4-1-U2-L4': { ask: { ko: '예각 두 개를 이어 붙이면 언제나 둔각이 될까? 왜?', en: 'If you join two acute angles, is the new angle always obtuse? Why?' }, boss: 'hugsby' },
+  '4-1-U2-L5': {
+    ask: { ko: '재기 전에 어림할 때 무엇과 비교하면 도움이 될까?', en: 'When you estimate an angle, what helps to compare it with?' },
+    paper: {
+      ko: '집에서 각을 세 개 찾아 먼저 몇 도쯤인지 어림하고, 진짜 각도기로 재어 얼마나 가까운지 함께 봐 주세요.',
+      en: 'Find three angles at home. Let your child estimate each one first, then measure it with a real protractor and see how close it was.'
+    }
+  }
 };
 
 const at = path => new URL('../' + path, import.meta.url);
@@ -92,14 +100,15 @@ export function importUnit(data, unitId, numbers = READY[unitId]) {
     if (drawing) out.reveal = drawing;
     // Played with the sling: the game draws the protractor itself from exact numbers, so the picture is not carried along
     // The same for four angles to compare
-    const scene = sceneFor(q, data.images), angles = scene ? null : anglesFor(q, data.images);
+    const scene = sceneFor(q, data.images), angles = scene ? null : anglesFor(q, data.images), door = scene || angles ? null : doorFor(q, data.images);
+    if (door) out.door = door;
     if (scene || angles) {
       Object.assign(out, scene ? { scene } : { angles });
       out.image = null;
     } else if (q.image) {
       const fans = drawing?.type === 'fans';
       for (const name of Object.values(q.image)) images[name] = fans ? strongerFans(data.images[name]) : biggerLabels(data.images[name]);
-      out.alt = describeAngles(drawing) || { ko: describePicture(data.images[q.image.ko], q.skill).ko, en: describePicture(data.images[q.image.en], q.skill).en };
+      out.alt = (door && describeClock(door.clock)) || describeAngles(drawing) || { ko: describePicture(data.images[q.image.ko], q.skill).ko, en: describePicture(data.images[q.image.en], q.skill).en };
     }
     return out;
   });
@@ -136,10 +145,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(at(`lessons/${unitId}.json`), text);
   const count = type => file.questions.filter(q => (q.reveal?.type || 'none') === type).length;
   console.log(`lessons/${unitId}.json: ${file.lessons.length} lessons, ${file.questions.length} questions, ${Object.keys(file.images).length} pictures, ${Buffer.byteLength(text)} bytes`);
-  console.log(`reveals: ${['altitude', 'chart', 'digits', 'jumps', 'fans', 'clocks', 'pair', 'count', 'steps', 'none'].map(t => `${t} ${count(t)}`).join(', ')}`);
+  console.log(`reveals: ${['altitude', 'chart', 'digits', 'jumps', 'fans', 'clocks', 'pair', 'count', 'steps', 'sort', 'proof', 'lines', 'sets', 'beside', 'closest', 'range', 'none'].map(t => `${t} ${count(t)}`).join(', ')}`);
   const scenes = file.questions.filter(q => q.scene).length;
   if (scenes) console.log(`sling scenes: ${scenes}, every one checked against the marked answer`);
   const four = file.questions.filter(q => q.angles).length;
   if (four) console.log(`four angles to compare: ${four}, measured and checked against the marked answer`);
+  const doors = file.questions.filter(q => q.door).length;
+  if (doors) console.log(`space doors: ${doors}, each opens to the marked answer`);
   if (unknown.length) console.log(`New skills with only a general nudge and no reveal: ${unknown.join('; ')}`);
 }

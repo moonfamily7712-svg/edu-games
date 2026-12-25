@@ -93,8 +93,9 @@
     }
   };
 
-  // Shuffled positions of the four choices. ①②③④ are labels in a picture, so they always stand in counting order.
+  // Shuffled positions of the four choices. ①②③④ are labels in a picture, so they always stand in counting order. The words beside a door keep the order of the file.
   RR.choiceOrder = (q, random = Math.random) => {
+    if (q.door) return [0, 1, 2, 3];
     const order = [0, 1, 2, 3], label = i => (q.choices.ko[i].trim().length === 1 ? '①②③④'.indexOf(q.choices.ko[i].trim()) : -1);
     return order.every(i => label(i) >= 0) ? order.sort((a, b) => label(a) - label(b)) : shuffled(order, random);
   };
