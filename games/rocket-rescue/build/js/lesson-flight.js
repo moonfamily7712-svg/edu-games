@@ -18,7 +18,7 @@
     const game = RR.game, unitId = planet.unit;
     const lesson = RR.lessonOf(unitId, lessonId), questions = RR.questionsOf(unitId, lessonId);
     const record = () => (saved().lessons[lessonId] = saved().lessons[lessonId] || RR.newLessonRecord());
-    let flight = resume ? resume.flight : RR.newFlight(record(), { plan });
+    let flight = resume ? resume.flight : RR.newFlight(record(), { plan: plan || RR.firstPlan(lesson, questions, record()) });
     const run = {
       T: { type: 'moon-pick' }, items: [], i: 0, combo: 0, stars: 0, rescued: [], freed: 0, bossSeen: false, missed: new Map(),
       restart: () => RR.startLesson(planet, lessonId), leaveTo: () => RR.lessonPlanet.open(planet),

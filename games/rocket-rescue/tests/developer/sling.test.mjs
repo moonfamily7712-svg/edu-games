@@ -70,13 +70,78 @@ test('judging: only the exact number hits; the wrong row is told apart; the shot
     }
     // the row to read starts with 0 on the arm's side (when the arm is on a 0) and shows the answer at the tower
     if (s.kind === 'zero') { const row = S.row(s); assert.equal(S.reads(s.from)[row], 0, q.id); assert.equal(S.reads(s.to)[row], n, q.id); }
-    if (n !== 90 && s.kind !== 'gap') assert.equal(S.tip(q, 180 - n), 'slingMirror');
+    if (n !== 90) assert.equal(S.tip(q, 180 - n) === 'slingMirror', ['zero', 'who', 'fix'].includes(s.kind), q.id); // LE-13
   }
 });
 
+test('LE-09, LE-13: one mark off on the right row gets its own tip; the wrong row comes first; other kinds keep the tip of the skill', () => {
+  for (const q of played) {
+    const s = q.scene, n = S.answer(s);
+    for (const d of [-10, -5, 5, 10]) {
+      const v = n + d;
+      if (v < 0 || v > 180) continue;
+      const mirror = v === 180 - n, own = ['zero', 'who'].includes(s.kind);
+      assert.equal(S.tip(q, v), mirror && [...['zero', 'who', 'fix']].includes(s.kind) ? 'slingMirror' : own ? 'slingNear' : q.nudge, `${q.id} ${v}`);
+    }
+    if (n + 15 <= 180 && 2 * n + 15 !== 180) assert.equal(S.tip(q, n + 15), q.nudge, q.id);
+    assert.equal(S.tip(q, null), q.nudge);
+  }
+  const q52 = played.find(q => q.id.endsWith('-052'));
+  assert.equal(S.tip(q52, 125), 'nudgeSides');
+});
+
+test('A11Y-B19: the words for a miss say which side, never how far', () => {
+  for (const q of played) for (let v = 0; v <= 180; v += 5) {
+    const n = S.answer(q.scene);
+    if (v === n) continue;
+    assert.equal(S.passed(q.scene, v), v > n ? 'shotOver' : 'shotUnder');
+  }
+  for (const key of ['shotOver', 'shotUnder']) for (const ui of [en, ko]) assert.deepEqual(ui[key].match(/\{\w+\}|\d+/g), ['{value}']);
+});
+
+test('LE-11: every question about using a protractor has a tip that fits it', () => {
+  const words = Object.fromEntries(unit.questions.filter(q => !q.scene).map(q => [q.id.slice(-3), q.nudge]));
+  for (const id of ['029', '030']) assert.equal(words[id], 'nudgeGeneral');
+  for (const id of ['031', '039', '040']) assert.equal(words[id], 'nudgeRight');
+  assert.equal(Object.values(words).filter(n => n === 'nudgeTool').length, 7);
+});
+
+test('LE-10, LE-14: the question to ask stands on its own, and the adult hears what the game does not practise', () => {
+  const [l1, l2] = unit.lessons;
+  assert.equal(l1.ask.ko, '변을 더 길게 그리면 각이 커질까? 왜?');
+  assert.equal(l2.ask.ko, '재기 전에 직각보다 클지 작을지 먼저 말하면 무엇이 좋을까?');
+  assert.match(l2.paper.ko, /종이에 각을 두 개/);
+  assert.match(l2.paper.en, /two angles on paper/);
+  assert.ok(RR.validateLessons({ ...copy(unit), lessons: [{ ...copy(l1), paper: 'x' }, ...copy(unit.lessons.slice(1))] }).length);
+});
+
+test('LE-12: only the very first flight begins with the right-hand 0', () => {
+  const lesson = unit.lessons[1], first = record => { const f = RR.newFlight(record, { plan: RR.firstPlan(lesson, unit.questions, record) }); return RR.nextQuestion(unit.questions, 1, record, f); }, met = new Set();
+  for (let i = 0; i < 60; i++) {
+    const record = RR.newLessonRecord();
+    assert.equal(first(record).q.skill.en, 'Reading from 0 on the right');
+    RR.recordFirstLaunch(record, RR.newFlight(record), unit.questions[i % 2 ? 0 : 20], true);
+    assert.equal(RR.firstPlan(lesson, unit.questions, record), null);
+    met.add(first(record).q.skill.en);
+  }
+  assert.ok(met.size > 1, 'later flights are mixed');
+  assert.equal(RR.firstPlan({ ...lesson, opening: undefined }, unit.questions, RR.newLessonRecord()), null);
+});
+
+test('QA-17, QA-18: the laugh and the labels of shots into the sand stay clear of the protractor', () => {
+  for (const [W, H] of [[390, 560], [360, 420], [360, 290], [768, 700], [500, 330], [850, 722]]) for (const q of played) {
+    const captain = q.level === 3, L = S.layout({ W, H, scene: q.scene, storeys: captain ? 3 : 1, captain }), name = `${q.id} ${W}x${H}`;
+    const spot = S.speechSpot(L, L.tower.x, L.tower.box.t + 10, 60, 28, []);
+    assert.ok(!spot || S.boxDistance(spot.box, L.cx, L.cy) >= L.R, name);
+    for (const a of [-60, -20, -5, 185, 200, 240]) assert.ok(S.boxDistance(S.sandSpot(L, a, 40, 19, []).box, L.cx, L.cy) >= L.R || S.sandSpot(L, a, 40, 19, []).box.t > L.cy + L.font * .7, `${name} ${a}`);
+  }
+});
+
+test('S-10: the register names the source of the Unit 2 scenes', () => assert.match(readFileSync(join(root, 'assets/LICENSES.md'), 'utf8'), /4-1-U2\.json`: 100 questions, 88 of them/));
+
 test('a tip never tells the answer, and every text exists in both languages with the same values', () => {
   const values = text => (String(text).match(/\{[^}]+\}/g) || []).filter(v => !/[가-힣]/.test(v)).sort().join();
-  for (const key of Object.keys(en).filter(k => /^(sling|angle|pad|scene|captain|pirate|row|shot|nudge(Row|Who|Sides|Three|Other|Apart|Tool)$|baseCaptain|comingSoon)/.test(k))) {
+  for (const key of Object.keys(en).filter(k => /^(sling|angle|pad|scene|captain|pirate|row|shot|nudge(Right|Row|Who|Sides|Three|Other|Apart|Tool)$|baseCaptain|comingSoon)/.test(k))) {
     assert.ok(ko[key], `${key} in Korean`);
     assert.equal(values(ko[key]), values(en[key]), key);
     assert.match(ko[key], /[가-힣]|^\{/, key);

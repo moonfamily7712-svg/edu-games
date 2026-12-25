@@ -8,7 +8,7 @@ A maths rescue game. **Large numbers (큰 수)** holds the family's own lessons:
 
 ## Lessons and languages
 - **Unfinished flights:** closing the page, reloading or going back keeps the flight. The lesson screen then says which question it goes on from, and the first question shown has a small "start over" button. With saving off, nothing is kept.
-- **For adults:** the lesson screen and the end of a flight open a record per skill: right alone, right with a hint, or missed, for all flights and for the latest one, and one question to ask afterwards. That question is the lesson's `ask` text in the lesson file, written by the importer.
+- **For adults:** the lesson screen and the end of a flight open a record per skill: right alone, right with a hint, or missed, for all flights and for the latest one, and one question to ask afterwards. That question is the lesson's `ask` text in the lesson file, written by the importer. A lesson can also have `paper` (something to do away from the screen) and `opening` (the skill of the very first question ever); all three can be set in `EXTRAS` in `tools/import-lessons.mjs`.
 - **Change "Now learning":** in `content.json`, find the planet with `"status": "lessons"` and change `currentLesson`. Then run `node tools/build.mjs`. Every lesson is open whatever this says.
 - **Languages:** the switch is on the star map, the lesson screen and in Settings. A Korean device starts in Korean, any other in Both (Korean, with the English question, choices and explanation under it). All interface text is in `content.json` (English) and `content.ko.json` (Korean). In Korean, write a particle that depends on the word before it as `{count}[을/를]`; the game picks the right one.
 - **Lesson files are generated.** To correct a question, change the original file and import it again.
@@ -65,7 +65,7 @@ node tests/developer/play.mjs                  # sample planets
 node tests/developer/lessons-play.mjs          # lessons, languages, layouts
 node tools/fingerprint.mjs --check
 ```
-For the browser suites, `ONLY=text` runs the checks whose name matches, and `PART=1/6` to `PART=6/6` split a suite so the parts can run side by side. In 8 parts (`sling-play`) or 24 (`lessons-play`), four at a time, most parts take under a minute.
+For the browser suites, `ONLY=text` runs the checks whose name matches, and `PART=1/6` to `PART=6/6` split a suite so the parts can run side by side. In 12 parts (`sling-play`) or 24 (`lessons-play`), four at a time, most parts take under a minute.
 
 `window.__rr` shows the current puzzle and state for tests, and can speed up the animation clock. It cannot change answers or scores.
 

@@ -16,12 +16,13 @@
       row.last ? h('span', null, t('adultLatest', { alone: row.last[0], hinted: row.last[1], missed: row.last[2] })) : null)));
   }
   const question = lesson => (lesson.ask ? h('p.adult-ask', null, RR.marked(t('adultAsk', { question: RR.pick(lesson.ask) }))) : null);
+  const onPaper = lesson => (lesson.paper ? h('p.adult-paper', null, RR.marked(RR.pick(lesson.paper))) : null);
   // lessons: [{ lesson, questions, record }]
   RR.adultPanel = lessons => h('details.adult', null, h('summary', null, t('adultTitle')),
     h('p', null, t('adultSkillTitle')),
     lessons.length ? lessons.flatMap(({ lesson, questions, record }) => [
       lessons.length > 1 ? h('h2', null, `${t('lessonNumber', { number: lesson.number })} \u00b7 `, RR.marked(RR.pick(lesson.title))) : null,
-      skillList(questions, record), question(lesson)]) : h('p', null, t('adultNone')),
+      skillList(questions, record), question(lesson), onPaper(lesson)]) : h('p', null, t('adultNone')),
     h('p', null, t('adultSkillNote')), RR.game.untested ? h('p', null, t('adultUntested')) : null);
 
   function open(planet) {

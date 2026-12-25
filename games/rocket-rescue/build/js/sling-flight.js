@@ -9,8 +9,8 @@
   function numberControl({ step, onChange, onRefuse }) {
     let value = null, typed = '', locked = false, open = false;
     const number = h('span.sa-value', { 'aria-hidden': 'true' }, '?');
-    const spin = h('button.sa-spin', { type: 'button', role: 'spinbutton', 'aria-label': t('angleLabel'), 'aria-valuemin': 0, 'aria-valuemax': S.MAX, 'aria-valuetext': t('angleUnset') },
-      number, h('span.sa-type', { 'aria-hidden': 'true' }, t('padOpen')));
+    const spin = h('div.sa-spin', { role: 'spinbutton', tabindex: '0', 'aria-label': t('angleLabel'), 'aria-valuemin': 0, 'aria-valuemax': S.MAX, 'aria-valuetext': t('angleUnset') }, number);
+    const type = h('button.sa-type', { type: 'button', 'aria-expanded': 'false', 'aria-controls': 'sa-pad' }, t('padOpen'));
     const arrow = (way, key, icon) => {
       const b = h('button.sa-step', { type: 'button', 'aria-label': t(key, { step }) }, RR.icon(icon));
       let timer = 0, held = false;
@@ -26,11 +26,12 @@
       });
       ['pointerup', 'pointercancel', 'pointerleave'].forEach(name => b.addEventListener(name, stop));
       // the press is already counted when it began; a click without one comes from the keyboard or a screen reader
+      b.addEventListener('keydown', () => { held = false; }); // her finger slid off the last time, so no click followed
       b.addEventListener('click', () => { if (held) held = false; else nudge(way); });
       return b;
     };
     const minus = arrow(-1, 'angleDown', 'minus'), plus = arrow(1, 'angleUp', 'plus');
-    const row = h('div.sa-number', { role: 'group', 'aria-label': t('angleLabel') }, minus, spin, plus);
+    const row = h('div.sa-number', { role: 'group', 'aria-label': t('angleLabel') }, minus, h('div.sa-dial', null, spin, type), plus);
 
     function set(next, quiet) {
       value = next;
@@ -57,12 +58,14 @@
     }
     function digit(d) {
       if (locked) return;
-      const next = typed.length >= 3 ? d : typed + d;
-      if (Number(next) > S.MAX) return refuse();
+      // a number that would pass 180 starts afresh with this digit
+      const all = Number(typed + d), over = all > S.MAX, next = typed.length >= 3 || over ? d : typed + d;
       typed = next.replace(/^0+(?=\d)/, '');
       RR.sound.play('step');
       set(Number(typed));
+      if (over && all < 200) return refuse(); // 181 to 199 may well be meant
       if (document.activeElement !== spin) RR.announceQuiet(t('angleValue', { value }));
+      return undefined;
     }
     function erase() {
       if (locked) return;
@@ -75,6 +78,7 @@
       const act = {
         ArrowUp: () => nudge(1), ArrowRight: () => nudge(1), ArrowDown: () => nudge(-1), ArrowLeft: () => nudge(-1), '+': () => nudge(1), '-': () => nudge(-1),
         PageUp: () => !locked && set(Math.min(S.MAX, (value === null ? S.START : value) + 10)), PageDown: () => !locked && set(Math.max(0, (value === null ? S.START : value) - 10)),
+        Enter: () => !locked && !e.repeat && show(!open), ' ': () => !locked && !e.repeat && show(!open),
         Home: () => !locked && set(0), End: () => !locked && set(S.MAX), Backspace: erase, Delete: erase
       }[e.key] || (/^\d$/.test(e.key) ? () => digit(e.key) : null);
       if (!act) return;
@@ -85,7 +89,7 @@
     /* The pad opens in place of the other buttons, so the protractor stays in view */
     const key = d => h('button.sa-key', { type: 'button', on: { click: () => digit(d) } }, d);
     const done = h('button.sa-key.ok', { type: 'button', 'aria-label': t('padDone'), on: { click: () => show(false) } }, RR.icon('check'));
-    const pad = h('div.sa-pad', { role: 'group', 'aria-label': t('padLabel'), hidden: true }, ['1', '2', '3', '4', '5'].map(key),
+    const pad = h('div.sa-pad', { id: 'sa-pad', role: 'group', 'aria-label': t('padLabel'), hidden: true }, ['1', '2', '3', '4', '5'].map(key),
       h('button.sa-key.del', { type: 'button', 'aria-label': t('padDelete'), on: { click: erase } }, RR.icon('back')), ['6', '7', '8', '9', '0'].map(key), done);
     pad.addEventListener('keydown', e => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); show(false); }
@@ -100,17 +104,29 @@
       pad.hidden = !on;
       minus.hidden = plus.hidden = on;
       el.classList.toggle('typing', on);
-      spin.setAttribute('aria-expanded', String(on));
+      type.setAttribute('aria-expanded', String(on));
       if (onPad) onPad(on);
       if (on) pad.firstChild.focus({ preventScroll: true }); else spin.focus({ preventScroll: true });
     }
     let onPad = null;
-    spin.addEventListener('click', () => { if (!locked) show(!open); });
-    spin.setAttribute('aria-expanded', 'false');
+    [spin, type].forEach(b => b.addEventListener('click', () => { if (!locked) show(!open); }));
     return {
       el, digit, spin,
       set, get value() { return value; }, get open() { return open; },
-      lock(on) { locked = on; typed = ''; if (on && open) { open = false; pad.hidden = true; minus.hidden = plus.hidden = false; el.classList.remove('typing'); spin.setAttribute('aria-expanded', 'false'); } el.classList.toggle('locked', on); [minus, spin, plus].forEach(b => (on ? b.setAttribute('aria-disabled', 'true') : b.removeAttribute('aria-disabled'))); },
+      lock(on) {
+        locked = on;
+        typed = '';
+        if (on && open) {
+          if (pad.contains(document.activeElement)) spin.focus({ preventScroll: true }); // before its key disappears
+          open = false;
+          pad.hidden = true;
+          minus.hidden = plus.hidden = false;
+          el.classList.remove('typing');
+          type.setAttribute('aria-expanded', 'false');
+        }
+        el.classList.toggle('locked', on);
+        [minus, spin, type, plus].forEach(b => (on ? b.setAttribute('aria-disabled', 'true') : b.removeAttribute('aria-disabled')));
+      },
       set onPad(fn) { onPad = fn; }
     };
   }
@@ -171,6 +187,8 @@
   /* ---------- the question ---------- */
   RR.slingQuestion = (host, st, flight) => {
     const game = RR.game, { q } = st, { scene } = q, { run } = flight, i = run.i, boss = i >= flight.bossFrom, who = scene.kind === 'who', answer = S.answer(scene);
+    const coachKey = who ? 'slingCoachWho' : scene.kind === 'gap' ? 'slingCoachGap' : scene.hidden ? 'slingCoachCloud' : 'slingCoach';
+    const passed = value => t(S.passed(scene, value), { value }); // in words what the scene shows of a miss
     flight.keep(); // which question came up is part of what is kept
     let busy = false, readyAt = 0, shown = st.phase, lastShot = st.misses.length ? st.misses[st.misses.length - 1] : null;
     const bar = flight.makeBar({ boss, read: readAloud, coach }), { head, h1, combo, lamps, paintCombo } = bar;
@@ -252,12 +270,12 @@
         if (missed) parts.push(h('p.lr-lead', null, RR.icon('close'), t('slingMiss')));
         parts.push(h('div.lr-tip', null, RR.icon('hint'), h('p', null, h('b.sr', null, t('tipTitle') + ': '), t(S.tip(q, missed ? st.misses[0] : null)))));
       } else if (!run.welcome || st.coach) {
-        parts.push(h('p.lr-coach', null, t(who ? 'slingCoachWho' : scene.hidden ? 'slingCoachCloud' : 'slingCoach')));
+        parts.push(h('p.lr-coach', null, t(coachKey)));
       }
       report.className = 'report lr ' + kind;
       report.replaceChildren(...parts);
       grid.dataset.phase = st.phase;
-      looks.textContent = RR.pick(S.describe(scene, st.phase !== 'pick'));
+      looks.textContent = [RR.pick(S.describe(scene, st.phase !== 'pick')), ...st.misses.map(passed)].join(' ');
     }
     function paintButtons() {
       shown = st.phase;
@@ -268,9 +286,15 @@
       paintFire();
       fitFoot();
     }
+    // How far to scroll on a phone so that the whole protractor stands above the buttons, with the words about the last shot still in view
+    function sceneTop() {
+      if (shown !== 'collect') return 0;
+      const bar = root.dataset.stick === 'yes' ? head.offsetHeight : 0;
+      return Math.max(0, Math.min(root.scrollHeight - g.innerHeight, report.getBoundingClientRect().top + g.scrollY - bar - 6));
+    }
     // On a phone the page is a little longer than the screen after an answer: keep the explanation in view
     function showResult() {
-      const top = root.dataset.layout === 'narrow' ? 0 : Math.max(0, report.getBoundingClientRect().bottom + g.scrollY - (g.innerHeight - foot.offsetHeight) + 8);
+      const top = root.dataset.layout === 'narrow' ? sceneTop() : Math.max(0, report.getBoundingClientRect().bottom + g.scrollY - (g.innerHeight - foot.offsetHeight) + 8);
       g.scrollTo({ top, behavior: RR.reduced() ? 'auto' : 'smooth' });
     }
 
@@ -304,7 +328,7 @@
       flight.keep();
       paintFire();
       fitFoot();
-      if (g.scrollY && root.dataset.layout === 'narrow') g.scrollTo({ top: 0, behavior: RR.reduced() ? 'auto' : 'smooth' }); // see the whole shot
+      if (g.scrollY && root.dataset.layout === 'narrow') g.scrollTo({ top: sceneTop(), behavior: RR.reduced() ? 'auto' : 'smooth' }); // see the whole shot
       RR.event('launched', { puzzleId: q.id, attempt: st.tries, correct: right, independent: right && first && !st.hint });
       await field.fly(value, right, pulled);
       if (!stage.isConnected) return;
@@ -336,7 +360,7 @@
       busy = false;
       paintButtons();
       if (hadFocus && (document.activeElement === document.body || who)) (who ? (control.el.querySelector('[tabindex="0"]') || lever) : control.spin).focus({ preventScroll: true });
-      const lines = st.phase === 'collect' ? [t('slingMissTwice'), report.querySelector('.lr-gap').textContent, RR.pick(q.explanation)] : [t('slingMiss'), t(S.tip(q, value))];
+      const lines = st.phase === 'collect' ? [t('slingMissTwice'), report.querySelector('.lr-gap').textContent, RR.pick(q.explanation)] : [t('slingMiss'), passed(value), t(S.tip(q, value))];
       RR.announce(lines.join(' '));
       showResult();
     }
@@ -358,7 +382,7 @@
       if (busy || st.phase !== 'pick') return;
       st.coach = st.showHand = true;
       if (!st.misses.length && !st.hint) paintReport();
-      if (asked) RR.announce(t(who ? 'slingCoachWho' : scene.hidden ? 'slingCoachCloud' : 'slingCoach'));
+      if (asked) RR.announce(t(coachKey));
       paintFire();
     }
     function readAloud() {
@@ -366,6 +390,7 @@
       const lang = flight.readingLanguage(), bits = flight.wordsOf(question, lang);
       if (lang === RR.pageLang()) {
         if (!who || st.phase !== 'pick') bits.push(looks.textContent);
+        else bits.push(...st.misses.map(passed));
         report.querySelectorAll('.lr-lead, .lr-gap, .lr-coach, .lr-tip p, .rep-line > b').forEach(e => bits.push(e.textContent));
       }
       return flight.say(bits.concat(flight.wordsOf(report, lang)), lang);

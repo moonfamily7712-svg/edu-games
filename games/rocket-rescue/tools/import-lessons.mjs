@@ -11,6 +11,20 @@ import { sceneFor } from './sling-scenes.mjs';
 // Units that are being built lesson by lesson: the lesson numbers whose questions are in the game
 const READY = { '4-1-U2': [2] };
 
+// Written for the adult panel, not taken from the lesson plan. ask: the question to ask after playing, where the words in the plan
+// only make sense in front of a picture. paper: something to do away from the screen. opening: the skill of the very first question.
+const EXTRAS = {
+  '4-1-U2-L1': { ask: { ko: '변을 더 길게 그리면 각이 커질까? 왜?', en: 'If you draw the sides longer, does the angle get bigger? Why?' } },
+  '4-1-U2-L2': {
+    ask: { ko: '재기 전에 직각보다 클지 작을지 먼저 말하면 무엇이 좋을까?', en: 'Why does it help to say “bigger or smaller than a right angle” before you measure?' },
+    paper: {
+      ko: '게임에서는 각도기가 이미 맞추어져 있어서 눈금 읽기만 연습해요. 종이에 각을 두 개 그려 주고, 진짜 각도기를 직접 맞추어 재어 보게 해 주세요.',
+      en: 'In the game the protractor is already in place, so this practises reading it. Draw two angles on paper and let your child line up a real protractor and measure them.'
+    },
+    opening: 'Reading from 0 on the right'
+  }
+};
+
 const at = path => new URL('../' + path, import.meta.url);
 
 function loadChecker() {
@@ -60,7 +74,7 @@ export function importUnit(data, unitId, numbers = READY[unitId]) {
   const lessons = unit.lessons.map(id => {
     const { number, title, plan } = data.lessons.find(l => l.id === id);
     const shown = plan.worked_examples[0], ask = closingQuestion(plan.closing);
-    return { id, number, title, goal: plan.goal, example: { problem: shown.problem, solution: shown.solution }, ...(ask ? { ask } : {}), ...(numbers && !numbers.includes(number) ? { coming: true } : {}) };
+    return { id, number, title, goal: plan.goal, example: { problem: shown.problem, solution: shown.solution }, ...(ask ? { ask } : {}), ...EXTRAS[id], ...(numbers && !numbers.includes(number) ? { coming: true } : {}) };
   });
   const open = new Set(lessons.filter(l => !l.coming).map(l => l.id));
   const images = {}, unknown = new Set();

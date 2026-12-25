@@ -4,7 +4,7 @@
 (function (g) {
   'use strict';
   const RR = g.RR, h = RR.h, t = RR.t, S = RR.sling;
-  const C = { deep: '#0F3236', cream: '#FFF4DE', outer: '#8EDBE0', inner: '#FFC94A', mine: '#FF9A82', right: '#B9E86B' };
+  const C = { deep: '#0F3236', cream: '#FFF4DE', outer: '#8EDBE0', inner: '#FFC94A', mine: '#FF9A82', red: '#FF8274', right: '#B9E86B' };
   const PULL = 118, UNITS = 240; // how far the pouch goes back, and the size of the sling drawing
   const rad = a => a * Math.PI / 180;
   const svg = cls => {
@@ -70,11 +70,12 @@
     function drawFace() {
       const { cx, cy, R, font, W, H } = L, wide = R > 220;
       const ticks = Array.from({ length: 37 }, (_, i) => `M${at(i * 5, R)}L${at(i * 5, R - (i % 2 ? font * .5 : font * .95))}`).join('');
+      const ink = scene.kind === 'three' ? C.red : C.cream; // these questions speak of red lines
       const sides = scene.rays.map(a => `M${cx} ${cy}L${at(a, a === scene.to && !scene.hidden ? towards(a) : R)}`).join('');
       face.setAttribute('viewBox', `0 0 ${W} ${H}`);
       face.innerHTML = `<path d="M${at(180, R)}A${R} ${R} 0 0 1 ${at(0, R)}V${n1(cy + font * .8)}H${n1(cx - R)}Z" fill="#17474C" stroke="#8FB8AF" stroke-width="3" stroke-linejoin="round"/>`
         + `<path d="${ticks}" stroke="${C.cream}" stroke-width="${wide ? 2 : 1.6}"/>`
-        + `<path d="${sides}" fill="none" stroke="${C.cream}" stroke-width="${wide ? 5 : 3.5}" stroke-linecap="round"/>`;
+        + `<path d="${sides}" fill="none" stroke="${ink}" stroke-width="${wide ? 5 : 3.5}" stroke-linecap="round"/>`;
       let text = '';
       for (let a = 0; a <= 180; a += 10) {
         [['outer', 180 - a, C.outer], ['inner', a, C.inner]].forEach(([row, value, colour]) => {
@@ -153,11 +154,18 @@
     /* ---------- small labels outside the rim ---------- */
     function tag(text, kind, angle, icon) {
       const el = h('span.sa-tag.' + kind, null, icon ? RR.icon(icon) : null, h('span', null, text));
+      const below = angle < 0 || angle > 180;
+      el.classList.toggle('low', below);
       tags.append(el);
       const avoid = [...tags.querySelectorAll('.sa-tag')].filter(e => e !== el && e.box).map(e => e.box);
       if (cover !== 'full') avoid.push(L.tower.box);
       rocks.childNodes.forEach(e => { if (e.box) avoid.push(e.box); });
-      const spot = S.tagSpot(L, angle, el.offsetWidth, el.offsetHeight, avoid);
+      if (below) { // the names of the two rows and the sling stand down there
+        const half = L.sw * .25;
+        avoid.push({ l: L.cx - half, r: L.cx + half, t: L.cy, b: L.H });
+        legend.childNodes.forEach(e => { const l = legend.offsetLeft + e.offsetLeft, at = legend.offsetTop + e.offsetTop; avoid.push({ l, r: l + e.offsetWidth, t: at, b: at + e.offsetHeight }); });
+      }
+      const spot = (below ? S.sandSpot : S.tagSpot)(L, angle, el.offsetWidth, el.offsetHeight, avoid);
       el.box = spot.box;
       el.style.transform = `translate(${n1(spot.x - el.offsetWidth / 2)}px,${n1(spot.y - el.offsetHeight / 2)}px)`;
       return el;
@@ -166,6 +174,7 @@
       tags.replaceChildren();
       if (scene.kind === 'gap') tag(`${t('angleA')} ${scene.from}°`, 'side', scene.from);
       if (won) tag(`${S.answer(scene)}°`, 'right', scene.to, 'check');
+      if (won && scene.kind === 'gap') tag(`${t('angleB')} ${scene.to}°`, 'side', scene.to); // where the row reads B; the difference is not read there
       ghosts.forEach(v => tag(`${v.value}°`, 'mine', S.angle(scene, v.value)));
     }
 
@@ -214,7 +223,10 @@
     /* ---------- laying out ---------- */
     function layout() {
       const W = stage.clientWidth, H = stage.clientHeight;
-      if (!W || !H || busy || dead) return;
+      if (!W || !H || dead) return;
+      if (busy) { fitWorld(W, H); return; }
+      world.style.cssText = `width:${W}px;height:${H}px`;
+      world.classList.remove('turned');
       L = S.layout({ W, H, scene, storeys: boss ? opts.captives.length : 1, captain: boss });
       const dpr = Math.min(2, g.devicePixelRatio || 1);
       mine.width = W * dpr;
@@ -247,10 +259,21 @@
       ghosts.forEach(v => { const goal = target(v.value); v.reach = goal.reach; if (goal.rock) addRock(goal); });
       if (won) won.reach = towards(scene.to);
       drawTags();
+      if (!laugh.hidden) placeLaugh(); // the labels have moved
       turnArm(scene.from);
       showNumber();
       paint();
       fx.size();
+    }
+
+    // The phone is turned in the middle of a shot: the whole scene is shown smaller or larger, in one piece, until the shot has landed
+    function fitWorld(W, H) {
+      if (!L) return;
+      pendingLayout = true;
+      const k = Math.min(W / L.W, H / L.H);
+      world.classList.toggle('turned', W !== L.W || H !== L.H);
+      world.style.scale = String(k);
+      world.style.translate = `${n1((W - L.W * k) / 2)}px ${n1(H - L.H * k)}px`;
     }
 
     /* ---------- where a wrong shot ends ---------- */
@@ -426,14 +449,22 @@
       await Promise.all([armHome(), clock.wait(620)]);
     }
     function laughs() {
-      const T = L.tower, top = tower.toScene(T, 0, tower.headY);
       laugh.textContent = t(boss ? 'captainLaugh' : 'pirateLaugh');
-      laugh.hidden = false;
-      laugh.classList.toggle('from-right', top.x > L.W * .6);
-      const right = top.x > L.W * .6, w = laugh.offsetWidth, x = right ? T.box.l - w + 14 * T.s : T.box.r - 14 * T.s;
-      laugh.style.left = Math.max(4, Math.min(L.W - w - 4, x)) + 'px';
-      laugh.style.top = Math.max(4, top.y + 6) + 'px';
+      placeLaugh();
       clock.wait(1500).then(() => { laugh.hidden = true; tower.face(''); });
+    }
+    function placeLaugh() {
+      const T = L.tower, top = tower.toScene(T, 0, tower.headY), size = (boss ? S.UNITS.CAPTAIN : S.UNITS.PIRATE) * T.s;
+      laugh.hidden = false;
+      // beside the head, clear of every number and label; not on the face either
+      const taken = [...tags.children, ...rocks.children].filter(e => e.box).map(e => e.box), w = laugh.offsetWidth, tall = laugh.offsetHeight;
+      const head = { l: top.x - size * .44, r: top.x + size * .44, t: top.y, b: top.y + size };
+      const spot = S.speechSpot(L, top.x, top.y + size * .4, w, tall, taken.concat(head));
+      if (spot) {
+        laugh.classList.toggle('from-right', spot.x < top.x);
+        laugh.style.left = n1(spot.x - w / 2) + 'px';
+        laugh.style.top = n1(spot.y - tall / 2) + 'px';
+      } else laugh.hidden = true; // no room: the giggle can still be seen and heard
     }
     function armHome() {
       const from = Number(slingArt.style.getPropertyValue('--sl-angle')) || 0;
@@ -537,7 +568,7 @@
     if (opts.done) { shotValue = S.answer(scene); if (boss) tower.face('is-pout'); else tower.settle(); }
     tower.visible(cover !== 'full', true);
     layout();
-    const watcher = new ResizeObserver(() => { if (busy) pendingLayout = true; else layout(); });
+    const watcher = new ResizeObserver(layout);
     watcher.observe(stage);
 
     return {
@@ -549,6 +580,7 @@
       // after a second miss: the green line, the right row, and no more clouds
       async showRight() {
         busy = true;
+        laugh.hidden = true;
         if (cover !== 'none') await clear('none');
         won = { reach: towards(scene.to) };
         drawTags();

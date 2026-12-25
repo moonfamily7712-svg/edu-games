@@ -26,6 +26,12 @@
     counted: false // whether the latest flight in the record is this one
   });
 
+  // The very first question of a lesson can be of a chosen skill (`opening` in the lesson file). null once she has launched at anything
+  RR.firstPlan = (lesson, questions, record) => {
+    const first = lesson.opening && !record.flights && !Object.keys(record.q).length && questions.find(q => q.level === RR.FLIGHT_LEVELS[0] && skillOf(q) === lesson.opening);
+    return first ? [{ skill: lesson.opening, level: first.level }] : null;
+  };
+
   /* The next question of a level. Rules, strongest first:
      1. a question she has seen less often always comes before one she has seen more often, so all 100 come up before any repeats
      2. a skill missed in this flight, then up to two skills from the review list, then the plan

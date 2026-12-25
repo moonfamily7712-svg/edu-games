@@ -13,8 +13,8 @@ b,h1,h2{font-weight:800}
 i{font-style:italic}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button,summary,dialog,[tabindex]{outline:none}
-button:focus-visible,summary:focus-visible{outline:3px solid var(--mustard);outline-offset:2px;box-shadow:0 0 0 2px var(--ink),0 0 0 8px var(--ink)!important;z-index:6}
-@media (forced-colors:active){button:focus-visible,summary:focus-visible{outline:4px solid Highlight}button{border:2px solid ButtonText!important}.board,.stage,.ex-holder,.pp-moon,.cell-num{forced-color-adjust:none}}
+button:focus-visible,summary:focus-visible,.sa-spin:focus-visible{outline:3px solid var(--mustard);outline-offset:2px;box-shadow:0 0 0 2px var(--ink),0 0 0 8px var(--ink)!important;z-index:6}
+@media (forced-colors:active){button:focus-visible,summary:focus-visible,.sa-spin:focus-visible{outline:4px solid Highlight}button{border:2px solid ButtonText!important}.board,.stage,.ex-holder,.pp-moon,.cell-num{forced-color-adjust:none}}
 
 /* ---------- sky ---------- */
 #sprites{position:absolute;width:0;height:0;overflow:hidden}

@@ -96,6 +96,7 @@
     file.lessons.forEach((l, i) => {
       const fine = isGroup(l) && hasText(l.id) && whole(l.number, 1, 99) && isPair(l.title) && isPair(l.goal)
         && isGroup(l.example) && isPair(l.example.problem) && isPair(l.example.solution) && (l.ask === undefined || isPair(l.ask))
+        && (l.paper === undefined || isPair(l.paper)) && (l.opening === undefined || hasText(l.opening))
         && (l.coming === undefined || l.coming === true); // coming: listed, but its questions are not in the game yet
       if (!fine) return say('errLessonPart', { key: `lessons[${i}]` });
       if (lessonIds.has(l.id)) say('errDuplicate', { id: l.id });

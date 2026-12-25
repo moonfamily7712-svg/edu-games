@@ -139,3 +139,36 @@ Tests changed: `lessons.test` QA-13 expects the new field; `play` S-02 leaves th
 One older check (planet 1, three misses, desktop) failed once while four browsers ran side by side and passed in every other run; the cause was not found.
 
 Tested in Chromium only. Not tested: a real phone, Safari, a screen reader, sound by ear, a child. The new Korean text has not been read by a second Korean speaker.
+
+## Slingshot review round (reviewed build 857160b25e80...; fixes in the build named in `build/FINGERPRINT.json`)
+Status: FIXED, waiting for rechecks. Test names: `sling.test` is `tests/developer/sling.test.mjs`; `sling-play` checks carry the issue ID in their name.
+
+| ID | Change | Test |
+|---|---|---|
+| QA-17 | The laugh looks for a free place near the pirate's head, clear of the protractor, labels, rocks and his face, and moves with the scene. With no free place it is left out. It goes away before the green label is drawn | sling-play, 4 sizes |
+| QA-18 | The label of a shot into the sand stands beside its line below the protractor. On the smallest screens there is sometimes no room there; then it stands outside the rim on that side. All labels search further before giving up | sling-play, sling.test |
+| QA-19, A11Y-B23 | Minus, plus and number shrink with the width they have. "Type it" goes on two lines | sling-play, 8 sizes, 3 languages |
+| QA-20, A11Y-B24 | Names never break. Narrow cards drop the ball and put the name above the reading. "Missed" has its own line below. Large-text labels as proposed | sling-play, all 14 questions |
+| QA-21 | A phone turned in mid-shot shows the whole scene scaled, also while paused; it is laid out again when the shot has landed | sling-play |
+| QA-22 | On small phones the line "Missed again" is left to screen readers after the second miss, and the page scrolls so that the whole protractor stands above the buttons with the report still in view | sling-play |
+| A11Y-B17 | Sizes and row names as proposed. With large text "Type it" stands under the number | sling-play |
+| A11Y-B18 | The three lines of questions 081 to 090 are red (#FF8274) | sling-play |
+| A11Y-B19 | Scene text and the first-miss message say which side the shot passed, never by how much | sling-play, sling.test |
+| A11Y-B20 | A digit that would pass 180 starts a new number; the tip shows only for 181 to 199 and names the delete key | sling-play |
+| A11Y-B21, B22 | The number is a `div` spin button; "Type it" is a button beside it. Focus moves to the number before the pad closes; a key press after a finger slid off counts | sling-play |
+| A11Y-B25, B26 | As proposed | sling-play |
+| A11Y-B27 | The texts speak of the solid line with the tick | read |
+| LE-08 | Own coach line; after the answer the tower's line is labelled "나 160°" | sling-play |
+| LE-09, LE-13 | Own tip for 5 or 10 off on the right row, for readings from 0 and "who". The wrong-row tip comes first and is used only for readings from 0, "who" and "fixing" | sling.test |
+| LE-10, LE-14 | New questions for Lessons 1 and 2; a line about measuring on paper in the adult panel | sling.test, sling-play |
+| LE-11 | 031, 039, 040: think of the right angle. 029, 030: the general tip | sling.test |
+| LE-12 | Only until her first launch in the lesson, a flight opens with "Reading from 0 on the right" | sling.test, sling-play |
+| S-10 | Row for `lessons/4-1-U2.json` in `assets/LICENSES.md`. The author is still for the owner to confirm | sling.test |
+
+Where this differs from the proposals: B20's Korean tip says "지우기" (the name on the number pad), not "Backspace". B23 and B24 go by the width of the control, not of the screen.
+
+Tests changed: `sling.test` expected the wrong-row tip in every kind of question (LE-13); `sling-play` expected a refused digit (A11Y-B20). QA's `sling-all.mjs` still expects the wrong-row tip for all kinds and needs the same change.
+
+New `ui` strings: `slingCoachGap`, `slingNear`, `angleB`, `shotOver`, `shotUnder`, `nudgeRight`. Changed: `slingMatch`, `slingRange`, `slingMissTwice`. New optional lesson fields: `paper`, `opening`. No question, choice, answer or explanation changed. The saved data has no new fields.
+
+Tested in Chromium only, with emulated phones. The new Korean text has not been read by a Korean speaker.

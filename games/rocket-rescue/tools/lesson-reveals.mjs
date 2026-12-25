@@ -241,6 +241,13 @@ function cards(x, v) {
   return altitude(v, x.answer, /가장 큰/.test(q) ? 'max' : 'min', { bad, ...(between ? { rails: between.slice(1).map(BigInt) } : {}) });
 }
 
+// Lining up a protractor is no help with questions about units or parts of a right angle
+function protractorNudge(x) {
+  const q = x.question.ko;
+  if (/단위|똑같이 90/.test(q)) return 'nudgeGeneral';
+  return /^직각은 몇 도|직각을 똑같이 \d개로/.test(q) ? 'nudgeRight' : 'nudgeTool';
+}
+
 export function revealFor(x) {
   const entry = SKILLS[x.skill.en];
   if (!entry) return { nudge: 'nudgeGeneral', reveal: null, known: false };
@@ -250,5 +257,5 @@ export function revealFor(x) {
   } catch {
     reveal = null; // the text did not match what this skill expects: show the written explanation only
   }
-  return { nudge: entry[0], reveal, known: true };
+  return { nudge: x.skill.en === 'How to use a protractor' ? protractorNudge(x) : entry[0], reveal, known: true };
 }

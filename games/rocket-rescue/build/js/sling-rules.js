@@ -25,8 +25,16 @@
       const answer = S.answer(scene);
       return { right: value === answer, gap: value - answer, mirror: value !== answer && value === 180 - answer, angle: S.angle(scene, value) };
     },
-    // The tip after a first miss. The wrong row gets its own tip; everything else gets the tip of the skill
-    tip: (q, value) => (value !== null && S.evaluate(q.scene, value).mirror ? 'slingMirror' : q.nudge),
+    // The tip after a first miss. Reading the wrong row gets its own tip where a side is on a 0. There, a number that is one mark
+    // off gets one too: the row was right. Everything else gets the tip of the skill
+    tip(q, value) {
+      const { kind } = q.scene, r = value === null ? null : S.evaluate(q.scene, value);
+      if (!r || !['zero', 'who', 'fix'].includes(kind)) return q.nudge;
+      if (r.mirror) return 'slingMirror';
+      return kind !== 'fix' && Math.abs(r.gap) <= 10 ? 'slingNear' : q.nudge;
+    },
+    // Which side of the tower a missed shot passed: what a sighted child sees. Never by how much
+    passed: (scene, value) => (value > S.answer(scene) ? 'shotOver' : 'shotUnder'),
 
     // null when the scene is sound and leads to the marked answer, otherwise what is wrong
     problem(q) {
@@ -119,7 +127,7 @@
   S.tagSpot = (L, angle, w, h, avoid) => {
     const box = (x, y) => ({ l: x - w / 2, r: x + w / 2, t: y - h / 2, b: y + h / 2 });
     let best = null;
-    for (let turn = 0; turn <= 60; turn += 2) for (const sign of turn ? [1, -1] : [1]) for (let out = 4; out < 130; out += 6) {
+    for (let turn = 0; turn <= 130; turn += 2) for (const sign of turn ? [1, -1] : [1]) for (let out = 4; out < 130; out += 6) {
       const p = S.point(L, angle + sign * turn, L.R + out), b = box(p.x, p.y), cost = turn * 2.2 + out * .5;
       if (best && cost >= best.cost) continue;
       if (b.l < 3 || b.r > L.W - 3 || b.t < 3 || b.b > L.cy + L.font * .7) continue;
@@ -129,5 +137,27 @@
     if (best) return best;
     const p = S.point(L, angle, L.R + h), x = Math.min(L.W - w / 2 - 3, Math.max(w / 2 + 3, p.x)), y = Math.max(h / 2 + 3, Math.min(L.cy, p.y));
     return { x, y, box: box(x, y), cost: 999 };
+  };
+  // The same for a line that runs down into the sand: beside it, below the protractor
+  S.sandSpot = (L, angle, w, h, avoid) => {
+    const box = (x, y) => ({ l: x - w / 2, r: x + w / 2, t: y - h / 2, b: y + h / 2 }), low = L.cy + L.font * .8 + 3;
+    let best = null;
+    for (let y = low + h / 2; y <= L.H - 5 - h / 2; y += 3) for (let x = w / 2 + 3; x <= L.W - w / 2 - 3; x += 4) {
+      const ux = Math.cos(rad(angle)), uy = -Math.sin(rad(angle)), dx = x - L.cx, dy = y - L.cy;
+      const along = dx * ux + dy * uy, aside = Math.abs(dx * uy - dy * ux), cost = aside + Math.max(0, L.sw * .45 - along) * 3 + Math.max(0, along - L.R) * .3 + (along < 0 ? L.W : 0); // on the other side of the sling only when nothing else is free
+      if ((best && cost >= best.cost) || avoid.some(o => meets(o, box(x, y)))) continue;
+      best = { x, y, box: box(x, y), cost };
+    }
+    return best || S.tagSpot(L, angle < 0 ? 0 : 180, w, h, avoid); // no room down there: outside the rim, on that side
+  };
+  // A place for a word from someone at (x, y): near, but clear of the whole protractor and of the boxes in `avoid`. null when there is none
+  S.speechSpot = (L, x, y, w, h, avoid) => {
+    let best = null;
+    for (let cy = h / 2 + 4; cy <= L.cy; cy += 4) for (let cx = w / 2 + 4; cx <= L.W - w / 2 - 4; cx += 4) {
+      const cost = Math.hypot(cx - x, (cy - y) * 1.3), b = { l: cx - w / 2, r: cx + w / 2, t: cy - h / 2, b: cy + h / 2 };
+      if ((best && cost >= best.cost) || S.boxDistance(b, L.cx, L.cy) < L.R + 3 || avoid.some(o => meets(o, b))) continue;
+      best = { x: cx, y: cy, box: b, cost };
+    }
+    return best;
   };
 })(typeof window !== 'undefined' ? window : globalThis);
