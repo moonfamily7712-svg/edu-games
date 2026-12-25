@@ -115,3 +115,27 @@ New `ui` strings: `decidePlace`, `decideLength`, `lessonResume`, `resumeNote`, `
 Not changed: LE-03, LE-04, LE-07 and S-03 (owner's decisions). At 320 px together with 200% text a few labels are still tight (beyond what WCAG AA asks).
 
 Tested in Chromium only. Not tested: a real phone, Safari, a screen reader, the Korean device voice, a child. The new Korean text has not been read by a second Korean speaker.
+
+# Angle slingshot: Unit 2, Lesson 2
+Status: BUILT, waiting for review. Built from `design-slingshot.md` and the slingshot part of `art-spec.md`. Hashes: `build/FINGERPRINT.json`.
+
+| Part | What was built | Test |
+|---|---|---|
+| Questions | 100 questions of Lesson 2. 88 pictures became scenes with exact degrees, each checked against the marked answer; 12 questions in words keep the moons | sling.test; the original file with 20 answers altered is refused 20 times |
+| No hint before release | The arm stays on the first side while the number changes and however she pulls. A hidden tower's scene has one place and size for every answer | sling-play, sling.test |
+| Ways to play | Pull and let go, buttons, arrow keys, typing, number pad; four children as cards | sling-play: five whole flights |
+| Misses | First: tip, never the answer, with its own tip for the wrong row. Second: green line, right row, explanation; then only the right number fires | sling-play: seven kinds of question |
+| Captain Grumpy | Castle of three floors for the last three questions; at the end he sweeps the moon base | sling-play |
+| Map | Phone columns, label sizes and the parked rocket changed so that three planets fit in the first group | lessons-play A11Y-B16, play |
+
+Found while testing and fixed: digits typed after a miss were added to the old number; bringing the pouch back to its place fired; the captain was drawn tiny because of a shared class name; English planet names covered each other on phones; hidden sprite originals were animating all the time.
+
+Smaller screens: on 360x640 phones and phones held sideways the four readings stand only on the cards (screen readers still hear them in the question), and the line "You missed" is left to screen readers while the tip shows. In Both at 360x640, 12 of 88 questions need up to 32 px of scrolling after a miss; question, number and button stay in view.
+
+Saved data: an unfinished flight's entry has a sixth field, the missed angles. Entries without it load. `hugsby` keeps one bit for each planet; the bit of the Angles planet is the captain.
+
+Tests changed: `lessons.test` QA-13 expects the new field; `play` S-02 leaves the new ids `art` and `boss` alone; `play` S-05 expects the new page description.
+
+One older check (planet 1, three misses, desktop) failed once while four browsers ran side by side and passed in every other run; the cause was not found.
+
+Tested in Chromium only. Not tested: a real phone, Safari, a screen reader, sound by ear, a child. The new Korean text has not been read by a second Korean speaker.

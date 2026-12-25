@@ -53,14 +53,14 @@
       const clock = RR.makeClock(), letters = w => h('span.word', null, [...w].map((c, i) => h('span.lt', { style: `--i:${i};--n:${w.length}`, 'data-c': c }, c)));
       const words = t('title').split(' ');
       const h1 = h('h1.logo', null, h('span.sr', null, t('title')), h('span.logo-in.logo-back', { 'aria-hidden': 'true' }, words.map(letters)), h('span.logo-in', { 'aria-hidden': 'true' }, words.map(letters)));
-      let look = 5; const planet = p => {
+      let look = 5, leads = 0; const planet = p => {
         const k = LOOK[p.id] || (look = look % 6 + 1);
         if (p.status === 'lessons') {
           const lead = h('button.pl-btn', { type: 'button', 'aria-label': `${t('playPlanet', { planet: p.name })}. ${p.label}` },
-            h('span.orb', null, RR.art('planet-numbers')),
+            h('span.orb', null, RR.art(p.art || 'planet-numbers')),
             h('span.tagx', null, h('b', null, p.name), h('span.pl-sub', null, p.label), h('span.go', null, RR.icon('play'), t('play'))));
           lead.addEventListener('click', () => take(lead, p));
-          return h('li.pl.on.lead', null, lead);
+          return h('li.pl.on' + (leads++ ? '.second' : '.lead'), null, lead);
         }
         if (p.status !== 'playable') return h('li.pl.soon', null, h('span.orb', { 'aria-hidden': 'true' }, RR.art('planet-' + Math.max(3, k))), h('span.tagx', null, h('b', null, p.name), h('span', null, t('comingLater'))));
         const b = h('button.pl-btn', { type: 'button', 'aria-label': t('playPlanet', { planet: p.name }) }, h('span.orb', null, RR.art('planet-' + k)), h('span.tagx', null, h('b', null, p.name), C.isSample ? h('span.pl-sample', null, t('sampleTag')) : null, h('span.go', null, RR.icon('play'), t('play'))));
@@ -251,7 +251,7 @@
   }
   function layoutMode() {
     const w = g.innerWidth, H = g.innerHeight, rem = parseFloat(getComputedStyle(root).fontSize), type = run && run.T && run.T.type, line = type === 'line-path';
-    const small = type === 'moon-pick' && w > H && w >= 540 && w / rem >= 33.5; // the smallest phones on their side: lessons fit two columns there
+    const small = (type === 'moon-pick' || type === 'sling-angle') && w > H && w >= 540 && w / rem >= 33.5; // the smallest phones on their side: lessons fit two columns there
     const wide = small || (w / rem >= 37.5) && ((line && w >= 600) || w >= 800 || (w > H && w >= 600));
     root.dataset.layout = wide ? (line && w / rem >= 61 ? 'xwide' : 'wide') : 'narrow'; root.dataset.big = rem >= 22 ? 'yes' : 'no'; root.dataset.short = H < 560 ? 'yes' : 'no';
     root.dataset.stick = H >= 480 && rem < 22 && w >= 340 && w / rem >= 19 ? 'yes' : 'no';
@@ -281,11 +281,13 @@
   }
 
   function goBase() {
+    // one bit for each planet whose boss has moved in
+    const from = who => C.planets.some((p, i) => S().hugsby >> i & 1 && (p.boss === 'captain') === (who === 'captain')), captain = from('captain'), hugsby = from('hugsby');
     run = null; show('base', host => {
       const n = S().rescues, built = RR.base.built(n), was = Math.min(S().built, built), fresh = built > was, next = RR.base.AT.find(x => x > n); S().built = built; RR.store.save();
-      const scene = RR.base.scene(n, S().hugsby, fresh ? was : null), h1 = h('h1', null, t('base'));
+      const scene = RR.base.scene(n, hugsby, fresh ? was : null, captain), h1 = h('h1', null, t('base'));
       host.append(h('section.screen.base', null, scene.el, h('header.bar', null, RR.iconButton('back', t('back'), goMap), h('div.bar-mid', null, h1), soundBtn()),
-        h('div.base-info', null, h('p.count', null, RR.icon('base'), h('b', null, t('baseCount', { count: n + (S().hugsby ? 1 : 0) }))), fresh ? h('p.new', null, RR.art('star-link'), t('baseNew')) : null, h('p', null, n ? (next ? t('baseNext', { count: next - n }) : t('baseFull')) : t('baseEmpty')), S().hugsby ? h('p', null, t('baseHugsby')) : null)));
+        h('div.base-info', null, h('p.count', null, RR.icon('base'), h('b', null, t('baseCount', { count: n + (hugsby ? 1 : 0) + (captain ? 1 : 0) }))), fresh ? h('p.new', null, RR.art('star-link'), t('baseNew')) : null, h('p', null, n ? (next ? t('baseNext', { count: next - n }) : t('baseFull')) : t('baseEmpty')), hugsby ? h('p', null, t('baseHugsby')) : null, captain ? h('p', null, t('baseCaptain')) : null)));
       if (fresh) setTimeout(() => RR.sound.play('land', 2), 500); return { focus: h1, destroy: scene.destroy };
     });
   }
@@ -386,6 +388,7 @@
     if (k === 'm') return setSound(!S().settings.sound); if (name !== 'play' || !play) return;
     if (k === 'p') return settingsDialog(true); if (play.flying) return;
     if (k === 'l') play.launch(); else if (k === 'h') play.askHint(); else if (k === 'r') play.read(); else if (/^[1-5]$/.test(k) && play.handle && play.handle.number && !play.done) play.handle.number(+k);
+    else if (/^\d$/.test(k) && play.handle && play.handle.digit && !play.done) { e.preventDefault(); play.handle.digit(k); }
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (name === 'play' && !document.querySelector('dialog[open]')) settingsDialog(true); else { RR.sound.hold(true); RR.speech.stop(); } } else if (!pausing) RR.sound.hold(!S().settings.sound); });
   document.addEventListener('pointerdown', () => RR.sound.unlock(), { passive: true });

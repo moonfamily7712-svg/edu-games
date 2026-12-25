@@ -104,7 +104,9 @@
     } catch (e) { ac = null; return false; }
   };
   const env = (peak, at, len, attack) => { const n = ac.createGain(), t = ac.currentTime + at; n.gain.setValueAtTime(.0001, t); n.gain.linearRampToValueAtTime(peak, t + (attack || .008)); n.gain.exponentialRampToValueAtTime(.001, t + len); n.connect(master); return n; };
-  const tone = (type, f0, f1, len, peak, at = 0) => { const o = ac.createOscillator(), t = ac.currentTime + at; o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + len); o.connect(env(peak, at, len)); o.start(t); o.stop(t + len + .02); return o; };
+  const tone = (type, f0, f1, len, peak, at = 0) => { const o = ac.createOscillator(), t = ac.currentTime + at; o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + len); o.out = env(peak, at, len); o.connect(o.out); o.start(t); o.stop(t + len + .02); return o; };
+  const filtered = (o, hz) => { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = hz; o.disconnect(); o.connect(f); f.connect(o.out); return o; };
+  const wobble = o => { const v = ac.createOscillator(), n = ac.createGain(), t = ac.currentTime; v.frequency.value = 14; n.gain.setValueAtTime(16, t); n.gain.linearRampToValueAtTime(0, t + .22); v.connect(n); n.connect(o.frequency); v.start(t); v.stop(t + .24); return o; };
   const noise = (kind, freqs, q, len, peak, at = 0, attack) => {
     const s = ac.createBufferSource(), f = ac.createBiquadFilter(), t = ac.currentTime + at; s.buffer = noiseBuf; f.type = kind; f.Q.value = q; f.frequency.setValueAtTime(freqs[0], t);
     freqs.slice(1).forEach((v, i) => f.frequency.linearRampToValueAtTime(v, t + len * (i + 1) / (freqs.length - 1))); s.connect(f); f.connect(env(peak, at, len, attack)); s.start(t); s.stop(t + len + .02); return s;
@@ -123,6 +125,16 @@
     land: c => [tone('sine', 160, 70, .18, .5)].concat([523, 659, 784].concat(c >= 2 ? [1047] : [], c >= 3 ? [1319] : []).map((f, i) => tone('triangle', f, f, .18, .3, .05 + i * .09))),
     giggle: () => [0, 1, 2, 3, 4].map(i => tone('sine', 480 * 1.04 ** i, 600 * 1.04 ** i, .07, .22, i * .1)),
     pop: () => [tone('sine', 300, 1200, .06, .4), noise('highpass', [2000], 1, .03, .15)],
+    // the sling (art-spec.md)
+    stretch: () => [filtered(tone('triangle', 140, 230, .25, .18), 700)],
+    twang: () => [wobble(tone('triangle', 294, 196, .22, .35)), tone('sine', 588, 392, .1, .1)],
+    swing: s => [noise('bandpass', [350, 600], 1, s || .8, .1, 0, .1)],
+    hit: () => [tone('sine', 210, 80, .16, .5), noise('lowpass', [1200, 500], 1, .09, .3)],
+    topple: () => [[220, 120], [190, 105], [165, 95], [145, 85]].flatMap(([a, b], i) => [tone('sine', a, b, .09, .35, i * .11), noise('lowpass', [900], 1, .04, .12, i * .11)]).concat(tone('triangle', 1175, 1175, .12, .06, .46)),
+    thud: () => [tone('sine', 130, 60, .2, .5), noise('lowpass', [500], 1, .1, .25)],
+    bubble: () => [tone('sine', 300, 1200, .06, .2), noise('highpass', [2000], 1, .03, .08)],
+    gigglePirate: () => [0, 1, 2, 3].map(i => filtered(tone('triangle', 620 * .97 ** i, 760 * .97 ** i, .06, .18, i * .09), 1800)),
+    giggleCaptain: () => [0, 1, 2, 3].map(i => filtered(tone('triangle', 260 * .97 ** i, 330 * .97 ** i, .09, .22, i * .13), 1800)),
     boss: () => [523, 659, 784, 1047].flatMap((f, i) => [tone('triangle', f, f, .3, .3, i * .14), tone('triangle', f, f, .8, .12, .6)])
   };
   RR.sound = {

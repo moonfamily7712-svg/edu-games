@@ -1,5 +1,5 @@
 # Rocket Rescue
-A maths rescue game. **Large numbers (큰 수)** holds the family's own lessons: Grade 4-1, Unit 1, seven lessons of 100 questions. Two sample planets come with it: adding to 20 (Planet Bobbin) and y = mx + b (Planet Slantara). The game speaks Korean, English, or both together. Plain HTML, CSS and JavaScript. No libraries, trackers, accounts, ads or network calls beyond its own files.
+A maths rescue game. **Large numbers (큰 수)** holds the family's own lessons: Grade 4-1, Unit 1, seven lessons of 100 questions. **Angles (각도)** is Unit 2: Lesson 2, measuring angles, is ready with 100 questions; 88 are played with a slingshot in a big protractor, 12 in words with the four moons. The other seven lessons say "coming soon". Two sample planets come with it: adding to 20 (Planet Bobbin) and y = mx + b (Planet Slantara). The game speaks Korean, English, or both together. Plain HTML, CSS and JavaScript. No libraries, trackers, accounts, ads or network calls beyond its own files.
 
 ## Run it
 - **Quick look:** open `dist-preview/rocket-rescue.html`. It is one self-contained file and also works in a sandboxed iframe that allows scripts.
@@ -9,20 +9,22 @@ A maths rescue game. **Large numbers (큰 수)** holds the family's own lessons:
 ## Lessons and languages
 - **Unfinished flights:** closing the page, reloading or going back keeps the flight. The lesson screen then says which question it goes on from, and the first question shown has a small "start over" button. With saving off, nothing is kept.
 - **For adults:** the lesson screen and the end of a flight open a record per skill: right alone, right with a hint, or missed, for all flights and for the latest one, and one question to ask afterwards. That question is the lesson's `ask` text in the lesson file, written by the importer.
-- **Change "Now learning":** in `content.json`, find the planet with `"status": "lessons"` and change `currentLesson` (1 to 7). Then run `node tools/build.mjs`. Every lesson is open whatever this says.
+- **Change "Now learning":** in `content.json`, find the planet with `"status": "lessons"` and change `currentLesson`. Then run `node tools/build.mjs`. Every lesson is open whatever this says.
 - **Languages:** the switch is on the star map, the lesson screen and in Settings. A Korean device starts in Korean, any other in Both (Korean, with the English question, choices and explanation under it). All interface text is in `content.json` (English) and `content.ko.json` (Korean). In Korean, write a particle that depends on the word before it as `{count}[을/를]`; the game picks the right one.
 - **Lesson files are generated.** To correct a question, change the original file and import it again.
 
-### Add the next unit
-1. Import it. This checks every question and writes `lessons/4-1-U2.json`:
-   `node tools/import-lessons.mjs path/to/rocket-rescue-grade-4-1.json --unit 4-1-U2`
-2. In `content.json`, add a planet to `planets`. `id` must be new, `band` is an existing one:
-   `{ "id": "p6", "band": "elementary", "name": "Angles", "label": "Grade 4-1, Unit 2", "status": "lessons", "unit": "4-1-U2", "currentLesson": 1 }`
-   To replace Unit 1 on the map instead, change `unit`, `name`, `label` and `currentLesson` on `p3`, and delete `lessons/4-1-U1.json`.
-3. In `content.ko.json`, give the same planet id its Korean `name` and `label`.
-4. Run `node tools/build.mjs`, then the tests.
+### Open another lesson, or add a unit
+1. Import. This checks every question and writes the lesson file:
+   `node tools/import-lessons.mjs path/to/rocket-rescue-grade-4-1.json --unit 4-1-U2 --lessons 2,3`
+   Lessons that are not named are listed as "coming soon" and none of their questions go into the game. Without `--lessons`, the list `READY` in the tool is used; a unit not in that list comes in whole.
+2. For a new unit, add a planet to `planets` in `content.json`. `id` must be new, `band` is an existing one:
+   `{ "id": "p7", "band": "elementary", "name": "Triangles", "label": "Grade 4-1, Unit 3", "status": "lessons", "unit": "4-1-U3", "currentLesson": 1 }`
+   Optional: `"art"` is the id of a planet picture in the sprites, `"boss": "captain"` ends flights with Captain Grumpy instead of Hugsby. Give the same planet id its Korean `name` and `label` in `content.ko.json`.
+3. Run `node tools/build.mjs`, then the tests.
 
-The questions are then playable, with pictures and written explanations. The *moving* explanations (order of size, place chart, hops) and the tips after a miss are matched to the skill names of Unit 1. The importer says which skill names it does not know; those questions get one general tip until a rule is added to `SKILLS` in `tools/lesson-reveals.mjs`. A second lesson planet uses the same planet picture as the first, and the map gets crowded on phones. Units 2 to 6 were only tried this way, not looked at question by question.
+**Angles from pictures.** For a question about reading a protractor, `tools/sling-scenes.mjs` reads the exact degrees of the lines from the picture and works out the answer. If that differs from the marked answer, the import stops and names the question. The picture itself is not kept: the game draws the scene.
+
+The moving explanations and the tips after a miss go with the skill names of Unit 1 and of Unit 2 Lesson 2. The importer names the skills it does not know; those questions get one general tip until a rule is added to `SKILLS` in `tools/lesson-reveals.mjs`. The map has room for the two lesson planets it has; a third needs another look at phone sizes. Only Unit 1 and Unit 2 Lesson 2 were checked question by question.
 
 ## Change the sample puzzles
 1. Edit `content.json` in this folder (not the copy in `build/`). `copy.md` explains each number and its limits.
@@ -39,12 +41,15 @@ More sums or lines need content only. A new kind of puzzle needs a file in `buil
 | `build/js/puzzles/` | `fuel-sum.js` and `line-path.js`: checking, answers, drawing, controls |
 | `build/js/validator.js` | Content checks before the title screen |
 | `build/js/puzzles/moon-pick.js` | The four moons: aiming, flying, empty moon, order of size |
+| `build/js/sling-rules.js` | Slingshot: judging, tips, words for the picture, where everything goes. No drawing |
+| `build/js/puzzles/sling-angle.js`, `sling-tower.js` | Slingshot: protractor, pulling, shot, misses; tower, blocks, pirate |
+| `build/js/sling-flight.js`, `build/css/sling.css` | Slingshot question: number control, four children, report; its look, and the map with two lesson planets |
 | `build/js/lesson-planet.js`, `lesson-flight.js` | Lesson screen; a flight of ten questions, reports, summary |
 | `build/js/lessons.js`, `select.js` | Checks a lesson file; chooses questions and keeps the review list |
 | `build/js/reveals.js`, `i18n.js` | Place chart, digits and hops; languages, Korean particles and speech |
 | `lessons/`, `content.ko.json` | Imported lessons; Korean interface text |
 | `tools/import-lessons.mjs` | Original file to lesson file. `lesson-reveals.mjs` and `korean-numbers.mjs` work out the explanations |
-| `build/js/boss.js`, `base.js` | Hugsby; moon base |
+| `build/js/boss.js`, `base.js` | Hugsby and Captain Grumpy; moon base |
 | `build/js/core.js`, `anim.js` | Number and spoken-maths helpers, saving; clock, particles, sound |
 | `build/js/strings.js` | Generated copy of the error text. Do not edit |
 | `tools/` | `build.mjs` (runs all), `build-preview.mjs`, `fingerprint.mjs` (`--check` compares) |
@@ -54,13 +59,15 @@ Needs Node 22 and Playwright with Chromium.
 ```
 node --test tests/developer/logic.test.mjs
 node --test tests/developer/lessons.test.mjs   # LESSON_SOURCE=<original file> also compares every word with it
+node --test tests/developer/sling.test.mjs     # LESSON_SOURCE_2=<original file> also reads the pictures again
+node tests/developer/sling-play.mjs            # the slingshot
 node tests/developer/play.mjs                  # sample planets
 node tests/developer/lessons-play.mjs          # lessons, languages, layouts
 node tools/fingerprint.mjs --check
 ```
-For the two browser suites, `ONLY=text` runs the checks whose name matches, and `PART=1/6` to `PART=6/6` split a suite so the parts can run side by side.
+For the browser suites, `ONLY=text` runs the checks whose name matches, and `PART=1/6` to `PART=6/6` split a suite so the parts can run side by side. In 8 parts (`sling-play`) or 24 (`lessons-play`), four at a time, most parts take under a minute.
 
 `window.__rr` shows the current puzzle and state for tests, and can speed up the animation clock. It cannot change answers or scores.
 
 ## Privacy
-Optional progress sits in localStorage under `rocketRescue.v1`: settings (with the language), counts, puzzle ids, check results, and for each lesson how often each question was seen, right alone and right with a hint, the results of the latest flight, the skills to practise, and an unfinished flight (question ids, moon order and tries so far). No names, dates or times. Settings can switch it off or reset it. When it is off, the entry holds only `{"v":1,"settings":{"save":false}}`, so the choice lasts (the language is then forgotten too). Learning events stay in memory; there is no code that sends them anywhere (`EXTERNAL_SINK_ENABLED` is false).
+Optional progress sits in localStorage under `rocketRescue.v1`: settings (with the language), counts, puzzle ids, check results, and for each lesson how often each question was seen, right alone and right with a hint, the results of the latest flight, the skills to practise, and an unfinished flight (question ids, moon order, tries and missed angles so far). No names, dates or times. Settings can switch it off or reset it. When it is off, the entry holds only `{"v":1,"settings":{"save":false}}`, so the choice lasts (the language is then forgotten too). Learning events stay in memory; there is no code that sends them anywhere (`EXTERNAL_SINK_ENABLED` is false).

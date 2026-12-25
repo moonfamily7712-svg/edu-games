@@ -198,7 +198,16 @@ const SKILLS = {
   'Reading a number line': ['nudgeLine', null],
   'Packing boxes': ['nudgeStory', null],
   'How long it takes to save': ['nudgeStory', null],
-  'Finding the odd one out': ['nudgeOdd', null]
+  'Finding the odd one out': ['nudgeOdd', null],
+  // Unit 2, Lesson 2. Its drawings are made in sling-scenes.mjs
+  'Reading from 0 on the right': ['nudgeRow', null],
+  'Reading from 0 on the left': ['nudgeRow', null],
+  'How to use a protractor': ['nudgeTool', null],
+  'Measuring without starting at 0': ['nudgeSides', null],
+  'Who read it correctly': ['nudgeWho', null],
+  'Fixing a wrong reading': ['nudgeOther', null],
+  'Three rays on a protractor': ['nudgeThree', null],
+  'Difference of two angles': ['nudgeApart', null]
 };
 
 function landsOn(result, answer) {

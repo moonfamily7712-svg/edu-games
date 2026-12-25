@@ -95,7 +95,8 @@
     const lessonIds = new Set();
     file.lessons.forEach((l, i) => {
       const fine = isGroup(l) && hasText(l.id) && whole(l.number, 1, 99) && isPair(l.title) && isPair(l.goal)
-        && isGroup(l.example) && isPair(l.example.problem) && isPair(l.example.solution) && (l.ask === undefined || isPair(l.ask));
+        && isGroup(l.example) && isPair(l.example.problem) && isPair(l.example.solution) && (l.ask === undefined || isPair(l.ask))
+        && (l.coming === undefined || l.coming === true); // coming: listed, but its questions are not in the game yet
       if (!fine) return say('errLessonPart', { key: `lessons[${i}]` });
       if (lessonIds.has(l.id)) say('errDuplicate', { id: l.id });
       lessonIds.add(l.id);
@@ -120,6 +121,7 @@
         if (!known) say('errLessonPicture', { id });
         if (!isPair(q.alt)) say('errLessonPart', { key: `${id}: alt` });
       }
+      if (q.scene !== undefined && out.length === 0 && RR.sling.problem(q)) say('errLessonScene', { id });
       if (!hasText(q.nudge)) say('errLessonPart', { key: `${id}: nudge` });
       if (q.reveal !== undefined) {
         const check = isGroup(q.reveal) && Object.prototype.hasOwnProperty.call(REVEALS, q.reveal.type) ? REVEALS[q.reveal.type] : null;
@@ -131,7 +133,8 @@
       }
     });
     if (out.length) return out;
-    file.lessons.forEach(l => Object.keys(LEVELS).forEach(level => {
+    if (file.lessons.every(l => l.coming)) say('errLessonPart', { key: 'lessons' });
+    file.lessons.filter(l => !l.coming).forEach(l => Object.keys(LEVELS).forEach(level => {
       const found = file.questions.filter(q => q.lesson === l.id && q.level === Number(level)).length;
       if (found < LEVELS[level]) say('errLessonCount', { id: l.id, level, found, need: LEVELS[level] });
     }));

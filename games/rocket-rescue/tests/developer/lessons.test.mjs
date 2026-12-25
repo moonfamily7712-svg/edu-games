@@ -412,7 +412,7 @@ test('QA-13: a flight can be packed and taken up again at every point; damaged o
     const record = RR.newLessonRecord(), random = seeded(seed), flight = RR.newFlight(record), items = [];
     for (let i = 0; i < 10; i++) {
       const { q } = RR.nextQuestion(questions, RR.FLIGHT_LEVELS[i], record, flight, random), order = RR.choiceOrder(q, random);
-      const wrong = [0, 1, 2, 3].filter(k => order[k] !== q.answer), misses = Math.floor(random() * 3), st = { q, order, visited: [], phase: 'pick', hint: 0, tries: 0, firstTry: false };
+      const wrong = [0, 1, 2, 3].filter(k => order[k] !== q.answer), misses = Math.floor(random() * 3), st = { q, order, visited: [], phase: 'pick', hint: 0, tries: 0, firstTry: false, misses: [] };
       items.push(st);
       const check = index => {
         const now = RR.packFlight(index, items, flight), kept = RR.cleanLessons(JSON.parse(JSON.stringify({ L: { ...record, now } }))).L.now, back = RR.unpackFlight(questions, kept);

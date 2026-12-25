@@ -1,16 +1,21 @@
 // Makes lessons/<unit>.json from a lesson file.
-// Usage: node tools/import-lessons.mjs <lesson file> --unit 4-1-U1
+// Usage: node tools/import-lessons.mjs <lesson file> --unit 4-1-U1 [--lessons 2,3]
+// Without --lessons it takes the lessons that are ready (READY below), or the whole unit. The others are only listed, as coming soon.
 // Question text, choices, answers and ids are copied unchanged. Only a nudge, a reveal and a picture description are added.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { revealFor } from './lesson-reveals.mjs';
+import { sceneFor } from './sling-scenes.mjs';
+
+// Units that are being built lesson by lesson: the lesson numbers whose questions are in the game
+const READY = { '4-1-U2': [2] };
 
 const at = path => new URL('../' + path, import.meta.url);
 
 function loadChecker() {
   const context = vm.createContext({ console });
-  for (const file of ['strings', 'core', 'validator', 'lessons']) {
+  for (const file of ['strings', 'core', 'validator', 'sling-rules', 'lessons']) {
     vm.runInContext(readFileSync(at(`build/js/${file}.js`), 'utf8'), context, { filename: file });
   }
   return vm.runInContext('RR', context);
@@ -49,16 +54,17 @@ const biggerLabels = svg => svg
   .replace(/<text x="50" y="92">(?=[^<]{8,}<)/g, '<text x="4" y="92" text-anchor="start">')
   .replace(/<text x="450" y="92">(?=[^<]{8,}<)/g, '<text x="496" y="92" text-anchor="end">');
 
-export function importUnit(data, unitId) {
+export function importUnit(data, unitId, numbers = READY[unitId]) {
   const unit = data.units.find(u => u.id === unitId);
   if (!unit) throw new Error(`Unit ${unitId} is not in the file. It has: ${data.units.map(u => u.id).join(', ')}`);
   const lessons = unit.lessons.map(id => {
     const { number, title, plan } = data.lessons.find(l => l.id === id);
     const shown = plan.worked_examples[0], ask = closingQuestion(plan.closing);
-    return { id, number, title, goal: plan.goal, example: { problem: shown.problem, solution: shown.solution }, ...(ask ? { ask } : {}) };
+    return { id, number, title, goal: plan.goal, example: { problem: shown.problem, solution: shown.solution }, ...(ask ? { ask } : {}), ...(numbers && !numbers.includes(number) ? { coming: true } : {}) };
   });
+  const open = new Set(lessons.filter(l => !l.coming).map(l => l.id));
   const images = {}, unknown = new Set();
-  const questions = data.questions.filter(q => unit.lessons.includes(q.lesson)).map(q => {
+  const questions = data.questions.filter(q => open.has(q.lesson)).map(q => {
     const { nudge, reveal, known } = revealFor(q);
     if (!known) unknown.add(q.skill.en);
     const out = {
@@ -66,7 +72,12 @@ export function importUnit(data, unitId) {
       choices: q.choices, answer: q.answer, explanation: q.explanation, image: q.image, nudge
     };
     if (reveal) out.reveal = reveal;
-    if (q.image) {
+    // Played with the sling: the game draws the protractor itself from exact numbers, so the picture is not carried along
+    const scene = sceneFor(q, data.images);
+    if (scene) {
+      out.scene = scene;
+      out.image = null;
+    } else if (q.image) {
       for (const name of Object.values(q.image)) images[name] = biggerLabels(data.images[name]);
       out.alt = { ko: describePicture(data.images[q.image.ko], q.skill).ko, en: describePicture(data.images[q.image.en], q.skill).en };
     }
@@ -88,12 +99,13 @@ export function toText(file) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [source, flag, unitId] = process.argv.slice(2);
-  if (!source || flag !== '--unit' || !unitId) {
-    console.error('Usage: node tools/import-lessons.mjs <lesson file> --unit 4-1-U1');
+  const [source, flag, unitId, more, list] = process.argv.slice(2);
+  const numbers = more === '--lessons' && /^\d+(,\d+)*$/.test(list || '') ? list.split(',').map(Number) : undefined;
+  if (!source || flag !== '--unit' || !unitId || (more && !numbers)) {
+    console.error('Usage: node tools/import-lessons.mjs <lesson file> --unit 4-1-U1 [--lessons 2,3]');
     process.exit(2);
   }
-  const { file, unknown } = importUnit(JSON.parse(readFileSync(source, 'utf8')), unitId);
+  const { file, unknown } = importUnit(JSON.parse(readFileSync(source, 'utf8')), unitId, numbers);
   const problems = loadChecker().validateLessons(file);
   if (problems.length) {
     console.error(`Nothing was written. ${problems.length} problem(s):\n` + problems.slice(0, 20).join('\n'));
@@ -105,5 +117,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const count = type => file.questions.filter(q => (q.reveal?.type || 'none') === type).length;
   console.log(`lessons/${unitId}.json: ${file.lessons.length} lessons, ${file.questions.length} questions, ${Object.keys(file.images).length} pictures, ${Buffer.byteLength(text)} bytes`);
   console.log(`reveals: ${['altitude', 'chart', 'digits', 'jumps', 'none'].map(t => `${t} ${count(t)}`).join(', ')}`);
+  const scenes = file.questions.filter(q => q.scene).length;
+  if (scenes) console.log(`sling scenes: ${scenes}, every one checked against the marked answer`);
   if (unknown.length) console.log(`New skills with only a general nudge and no reveal: ${unknown.join('; ')}`);
 }

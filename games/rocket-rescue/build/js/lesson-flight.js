@@ -1,4 +1,5 @@
-/* One flight of a lesson: ten questions, tips, reveals, Hugsby at the end, and the summary. */
+/* One flight of a lesson: ten questions, tips, reveals, the boss at the end, and the summary.
+   Questions with four moons are played here; questions for the sling are played in sling-flight.js with the same `shared` parts. */
 (function (g) {
   'use strict';
   const RR = g.RR, h = RR.h, t = RR.t, root = document.documentElement;
@@ -49,7 +50,7 @@
     function item(i) {
       if (!run.items[i]) {
         const level = RR.FLIGHT_LEVELS[i], { q } = RR.nextQuestion(questions, level, record(), flight);
-        run.items[i] = { q, order: RR.choiceOrder(q), visited: [], hint: 0, phase: 'pick', tries: 0, firstTry: false };
+        run.items[i] = { q, order: RR.choiceOrder(q), visited: [], hint: 0, phase: 'pick', tries: 0, firstTry: false, misses: [] };
       }
       return run.items[i];
     }
@@ -58,33 +59,95 @@
         run.bossSeen = true;
         return moment('intro', showQuestion);
       }
-      return game.show('play', host => buildQuestion(host, item(run.i)));
+      const st = item(run.i), sling = !!st.q.scene;
+      run.T = { type: sling ? 'sling-angle' : 'moon-pick' };
+      return game.show('play', host => (sling ? RR.slingQuestion(host, st, shared) : buildQuestion(host, st)));
     }
     function alienOf(i) { return i >= BOSS_FROM ? i - BOSS_FROM + 1 : i % 4 + 1; }
     function moment(kind, then) {
       game.show('moment', host => {
-        const m = RR.boss.moment(host, kind, then);
+        const m = RR.boss.moment(host, kind, then, planet.boss);
         return { focus: m.title, destroy: m.destroy, relabel: () => moment(kind, then) };
       });
     }
 
-    /* ---------- one question ---------- */
+    /* ---------- parts of a question that the moons and the sling share ---------- */
+    // The bar at the top: which question, stars in a row, lamps of the boss, help, read-aloud, pause
+    function makeBar({ boss, read, coach }) {
+      const progress = t('lessonProgress', { number: run.i + 1, total: 10 });
+      const lessonName = t('lessonNumber', { number: lesson.number });
+      const h1 = h('h1.p-title', null, h('span.p-planet', null, `${lessonName} \u00b7 `), h('span.sr', null, progress), h('span.p-prog', { 'aria-hidden': 'true' }, `${run.i + 1}/10`));
+      const combo = h('div.combo', { role: 'img' }), lamps = h('div.lamp-box');
+      if (boss) lamps.append(RR.boss.lamps(run.freed));
+      const dots = h('div.dots', { 'aria-hidden': 'true' }, RR.FLIGHT_LEVELS.map((_, i) => h('i' + (i < run.i ? '.done' : i === run.i ? '.now' : '') + (i >= BOSS_FROM ? '.boss' : ''))));
+      const readBtn = RR.iconButton('read', t('readAloud'), read, 'read-btn');
+      const head = h('header.bar', null, RR.iconButton('back', t('goUnit'), run.leaveTo), h('div.bar-mid', null, h1, boss ? lamps : dots, combo),
+        RR.iconButton('help', t('showMe'), () => coach(true)), readBtn, RR.iconButton('pause', t('pause'), () => game.settingsDialog(true)));
+      const paintCombo = () => {
+        const n = run.combo;
+        combo.setAttribute('aria-label', t('combo', { count: n }));
+        combo.replaceChildren(...[1, 2, 3].map(i => RR.art(i <= n ? 'star-link' : 'star-link-empty')), n > 3 ? h('b', null, '\u00d7' + n) : '');
+      };
+      const paintRead = () => {
+        const label = t(RR.speech.active ? 'stopReading' : 'readAloud');
+        readBtn.hidden = !readingLanguage();
+        readBtn.classList.toggle('on', RR.speech.active);
+        readBtn.setAttribute('aria-label', label);
+        readBtn.title = label;
+      };
+      RR.speech.onchange = paintRead;
+      paintRead();
+      paintCombo();
+      return { head, h1, combo, lamps, paintCombo, canRead: () => !readBtn.hidden, docTitle: `${lessonName}. ${progress}` };
+    }
+    // The page's language. In "Both" on a device with only an English voice, the English lines are read instead.
+    function readingLanguage() {
+      const page = RR.pageLang();
+      return RR.speech.has(page) ? page : RR.lang === 'both' && RR.speech.has('en') ? 'en' : null;
+    }
+    function exampleDialog() {
+      const { problem, solution } = lesson.example;
+      const read = readingLanguage() ? RR.iconButton('read', t('readAloud'), () => RR.speech.say(readingLanguage() === 'ko' ? `${problem.ko} ${solution.ko}` : `${problem.en} ${solution.en}`, readingLanguage())) : null;
+      let d;
+      const back = h('button.btn.next', { type: 'button', on: { click: () => d.close() } }, h('span', null, t('hintClose')), RR.icon('check'));
+      d = game.dialog(t('hintExampleTitle'), h('div.dlg-body.lesson-example', null,
+        h('p.le-problem', null, RR.inLanguages(problem, 'lines')), h('p.le-solution', null, RR.inLanguages(solution, 'lines')), h('div.btn-row', null, read, back)), null, 'ex-dlg');
+      back.focus();
+    }
+    // The words of an element in one language, for the reading voice
+    const wordsOf = (el, lang) => [...el.querySelectorAll('.tx')].filter(e => e.lang === lang || !e.parentNode.querySelector(`.tx[lang=${lang}]`)).map(e => e.innerText.replace(/\n/g, '. '));
+    const say = (bits, lang) => RR.speech.say(bits.join('. ').replace(/([.!?])\. /g, '$1 '), lang);
+    // Only the first launch at a question counts for the record
+    function firstLaunch(st, right) {
+      st.firstTry = right;
+      if (!right) run.missed.set(st.q.skill.en, st.q.skill);
+      RR.recordFirstLaunch(record(), flight, st.q, right && !st.hint, right && st.hint > 0);
+    }
+    function found(st) {
+      st.phase = 'done';
+      saved().rescues++;
+      run.rescued.push(alienOf(run.i));
+      if (st.firstTry) {
+        run.combo++;
+        run.stars++;
+      }
+      if (run.i >= BOSS_FROM) run.freed++;
+    }
+    function nextQuestion() {
+      run.i++;
+      if (run.i >= RR.FLIGHT_LEVELS.length) return finish();
+      keep();
+      return showQuestion();
+    }
+    const shared = { run, lesson, keep, alienOf, makeBar, firstLaunch, found, nextQuestion, showQuestion, exampleDialog, readingLanguage, wordsOf, say, bossFrom: BOSS_FROM };
+
+    /* ---------- one question with four moons ---------- */
     function buildQuestion(host, st) {
       const { q } = st, boss = run.i >= BOSS_FROM;
       keep(); // which question came up is part of what is kept
       const alien = alienOf(run.i);
       let flying = false, readyAt = 0, shown = st.phase; // shown: the phase on screen. st.phase is already ahead while the rocket flies
-      const progress = t('lessonProgress', { number: run.i + 1, total: 10 });
-      const lessonName = t('lessonNumber', { number: lesson.number });
-
-      /* header */
-      const h1 = h('h1.p-title', null, h('span.p-planet', null, `${lessonName} \u00b7 `), h('span.sr', null, progress), h('span.p-prog', { 'aria-hidden': 'true' }, `${run.i + 1}/10`));
-      const combo = h('div.combo', { role: 'img' }), lamps = h('div.lamp-box');
-      if (boss) lamps.append(RR.boss.lamps(run.freed));
-      const dots = h('div.dots', { 'aria-hidden': 'true' }, RR.FLIGHT_LEVELS.map((_, i) => h('i' + (i < run.i ? '.done' : i === run.i ? '.now' : '') + (i >= BOSS_FROM ? '.boss' : ''))));
-      const readBtn = RR.iconButton('read', t('readAloud'), readAloud, 'read-btn');
-      const head = h('header.bar', null, RR.iconButton('back', t('goUnit'), run.leaveTo), h('div.bar-mid', null, h1, boss ? lamps : dots, combo),
-        RR.iconButton('help', t('showMe'), () => coach(true)), readBtn, RR.iconButton('pause', t('pause'), () => game.settingsDialog(true)));
+      const bar = makeBar({ boss, read: readAloud, coach }), { head, h1, combo, lamps, paintCombo } = bar;
 
       /* question, moons, report, buttons */
       const question = h('div.lq', { id: 'question' }, h('div.lq-text', null, RR.inLanguages(q.question, 'lines')));
@@ -124,12 +187,6 @@
         lever.classList.toggle('fired', flying);
         leverText.textContent = t(shown === 'collect' ? 'goGet' : 'launch');
       }
-      function paintCombo() {
-        const n = run.combo;
-        combo.setAttribute('aria-label', t('combo', { count: n }));
-        combo.replaceChildren(...[1, 2, 3].map(i => RR.art(i <= n ? 'star-link' : 'star-link-empty')), n > 3 ? h('b', null, '\u00d7' + n) : '');
-      }
-
       /* ---------- report ---------- */
       const tipBox = () => h('div.lr-tip', null, RR.icon('hint'), h('p', null, h('b.sr', null, t('tipTitle') + ': '), RR.marked(t(q.nudge))));
       const why = () => {
@@ -215,9 +272,9 @@
         RR.sound.play('lever');
         if (stage.getBoundingClientRect().bottom > g.innerHeight - foot.offsetHeight) showResult(stage); // see the whole flight
         const collecting = st.phase === 'collect';
-        if (first) firstLaunch(right);
+        if (first) firstLaunch(st, right);
         // the result counts from here, so a page closed in mid-air loses nothing. The screen follows after the flight.
-        if (right) found();
+        if (right) found(st);
         else {
           st.visited.push(i);
           if (st.visited.length > 1) st.phase = 'collect';
@@ -228,21 +285,6 @@
         await field.fly(right);
         if (right) await hit(collecting);
         else await miss();
-      }
-      function firstLaunch(right) {
-        st.firstTry = right;
-        if (!right) run.missed.set(q.skill.en, q.skill);
-        RR.recordFirstLaunch(record(), flight, q, right && !st.hint, right && st.hint > 0);
-      }
-      function found() {
-        st.phase = 'done';
-        saved().rescues++;
-        run.rescued.push(alien);
-        if (st.firstTry) {
-          run.combo++;
-          run.stars++;
-        }
-        if (boss) run.freed++;
       }
       async function hit(collecting) {
         if (boss) {
@@ -306,15 +348,6 @@
         RR.announce(tipSeen ? `${t('chartTitle')}: ${inDigits()}` : t(q.nudge));
         return showChoices();
       }
-      function exampleDialog() {
-        const { problem, solution } = lesson.example;
-        const read = readingLanguage() ? RR.iconButton('read', t('readAloud'), () => RR.speech.say(readingLanguage() === 'ko' ? `${problem.ko} ${solution.ko}` : `${problem.en} ${solution.en}`, readingLanguage())) : null;
-        let d;
-        const back = h('button.btn.next', { type: 'button', on: { click: () => d.close() } }, h('span', null, t('hintClose')), RR.icon('check'));
-        d = game.dialog(t('hintExampleTitle'), h('div.dlg-body.lesson-example', null,
-          h('p.le-problem', null, RR.inLanguages(problem, 'lines')), h('p.le-solution', null, RR.inLanguages(solution, 'lines')), h('div.btn-row', null, read, back)), null, 'ex-dlg');
-        back.focus();
-      }
       function coach(asked) {
         if (flying || st.phase !== 'pick') return;
         st.coach = true;
@@ -323,43 +356,16 @@
         field.layout();
         if (asked) RR.announce(t('aimCoach'));
       }
-      // The page's language. In "Both" on a device with only an English voice, the English lines are read instead.
-      function readingLanguage() {
-        const page = RR.pageLang();
-        return RR.speech.has(page) ? page : RR.lang === 'both' && RR.speech.has('en') ? 'en' : null;
-      }
       function readAloud() {
         if (RR.speech.active) return RR.speech.stop();
-        const lang = readingLanguage(), words = el => [...el.querySelectorAll('.tx')].filter(e => e.lang === lang || !e.parentNode.querySelector(`.tx[lang=${lang}]`)).map(e => e.innerText.replace(/\n/g, '. '));
-        const bits = words(question);
+        const lang = readingLanguage(), bits = wordsOf(question, lang);
         if (st.phase === 'pick') st.order.forEach((c, i) => bits.push(`${i + 1}. ${q.choices[lang][c]}`));
         if (lang === RR.pageLang()) report.querySelectorAll('.lr-lead, .lr-tip p, .rep-line > b, .boss-line').forEach(e => bits.push(e.textContent));
-        bits.push(...words(report));
-        return RR.speech.say(bits.join('. ').replace(/([.!?])\. /g, '$1 '), lang);
+        return say(bits.concat(wordsOf(report, lang)), lang);
       }
-      const paintRead = () => {
-        const label = t(RR.speech.active ? 'stopReading' : 'readAloud');
-        readBtn.hidden = !readingLanguage();
-        readBtn.classList.toggle('on', RR.speech.active);
-        readBtn.setAttribute('aria-label', label);
-        readBtn.title = label;
-      };
-
-      /* ---------- moving on ---------- */
-      function nextQuestion() {
-        if (performance.now() < readyAt) return;
-        run.i++;
-        if (run.i >= RR.FLIGHT_LEVELS.length) return finish();
-        keep();
-        return showQuestion();
-      }
-
       lever.addEventListener('click', launch);
-      next.addEventListener('click', nextQuestion);
+      next.addEventListener('click', () => { if (performance.now() >= readyAt) nextQuestion(); });
       hintBtn.addEventListener('click', hint);
-      RR.speech.onchange = paintRead;
-      paintRead();
-      paintCombo();
       if (run.i === 0 && !saved().seen['lesson-planet']) {
         saved().seen['lesson-planet'] = 1;
         RR.store.save();
@@ -374,7 +380,7 @@
       field.layout();
       if (st.phase === 'collect') field.aimAtRight();
       game.setPlay({
-        launch, askHint: hint, handle: field, read: () => { if (!readBtn.hidden) readAloud(); },
+        launch, askHint: hint, handle: field, read: () => { if (bar.canRead()) readAloud(); },
         relayout() { game.layoutMode(); game.setBars(head, foot); fitFoot(); if (!flying) field.layout(); },
         get flying() { return flying; }, get done() { return st.phase === 'done' && !flying; }, get attempt() { return st.tries; },
         test: () => ({ id: q.id, type: 'moon-pick', level: q.level, isBoss: boss, phase: st.phase, question: q, order: st.order.slice(), answer: { moon: st.order.indexOf(q.answer) } })
@@ -382,7 +388,7 @@
       game.setBars(head, foot);
       RR.event('puzzle_started', { puzzleId: q.id, goal: q.skill.en, step: q.level, isCheck: false });
       return {
-        focus: h1, docTitle: `${lessonName}. ${progress}`,
+        focus: h1, docTitle: bar.docTitle,
         // a language change mid-flight waits until the rocket is home
         relabel: () => {
           if (!flying) return showQuestion();

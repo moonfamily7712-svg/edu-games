@@ -35,6 +35,11 @@
       path.setAttribute('class', 'unit-path');
       path.setAttribute('aria-hidden', 'true');
       const stops = unit.file.lessons.map((lesson, i) => {
+        if (lesson.coming) { // listed, not playable yet
+          return h('li', { style: `--i:${i}` }, h('div.stop.soon', null,
+            h('span.stop-moon', { 'aria-hidden': 'true' }, RR.art('lunar-' + (i % FACES + 1), 'is-empty'), h('b', null, String(lesson.number))),
+            h('span.stop-text', null, h('span.sr', null, t('lessonNumber', { number: lesson.number }) + '. '), h('b', null, RR.marked(RR.pick(lesson.title))), h('span.stop-best', null, t('comingSoon')))));
+        }
         const now = lesson.number === p.currentLesson, record = records[lesson.id], best = record ? record.best : -1;
         const title = RR.pick(lesson.title);
         const flight = RR.unfinished(p.unit, lesson.id), resume = flight ? t('lessonResume', { number: flight.i + 1 }) : '';
@@ -52,7 +57,7 @@
             flight ? h('span.stop-best', null, RR.icon('play'), resume) : null));
         return h('li', { style: `--i:${i}` }, button);
       });
-      const list = h('ol.stops', null, stops);
+      const list = h('ol.stops' + (stops.length > 7 ? '.many' : ''), { style: `--n:${stops.length}` }, stops);
       const flown = unit.file.lessons.filter(l => records[l.id] && Object.keys(records[l.id].q).length)
         .sort((a, b) => (b.number === p.currentLesson) - (a.number === p.currentLesson))
         .map(lesson => ({ lesson, record: records[lesson.id], questions: RR.questionsOf(p.unit, lesson.id) }));
