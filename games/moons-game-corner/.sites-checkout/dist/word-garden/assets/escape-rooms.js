@@ -49,9 +49,12 @@ function mysteryFriend(){return mysteryFriends[Math.floor(seeded(adventureSeed()
 function mysteryCase(friend=mysteryFriend()){
  const left=order=>{let list=mysteryFriends;return order.map(t=>(list=list.filter(f=>f.traits[t]===friend.traits[t])))};
  const orders=[];for(const a of [0,1,2,3])for(const b of [0,1,2,3])for(const c of [0,1,2,3]){const d=6-a-b-c;if(new Set([a,b,c,d]).size===4&&left([a,b,c,d]).map(l=>l.length).join()==='4,3,2,1')orders.push([a,b,c,d])}
- const steps=orders[Math.floor(seeded(adventureSeed()+'#case')()*orders.length)];return {friend,steps,left:left(steps)};
+ const steps=orders[Math.floor(seeded(adventureSeed()+'#case')()*orders.length)];const list=left(steps),kase={friend,steps,left:list};
+ // Misleading clues. The first points at the friend whom gate 3 clears; the second at the friend whom the last clue clears.
+ kase.tricks=[list[1].find(f=>!list[2].includes(f)),list[2].find(f=>f!==friend)];return kase;
 }
-// Gates 1 to 3 each give a trait clue. Gate 4 gives the reason clue. Gate 5 gives the last trait clue.
+// Gates 1 to 3 each give a trait clue. Gate 2 adds a misleading clue. Gate 4 gives the reason and a second misleading clue.
+// Gate 5 gives the last trait clue. Trait clues are always true, so a misleading clue never makes the child cross out the right friend.
 const GATE_CLUE=[0,1,2,null,3];
 function gateWords(){
  const out=[],add=(w,art)=>{w=String(w||'').toLowerCase();if(/^[a-z]/.test(w)&&!out.some(o=>o.word===w))out.push({word:w,art})};
@@ -205,52 +208,58 @@ const escapeRoom=(()=>{
  // ---- Pip the detective: each gate gives a clue, and the child helps Pip cross out friends who do not fit.
  const fits=(kase,i,f)=>f.traits[kase.steps[i]]===kase.friend.traits[kase.steps[i]],clueAt=(kase,i)=>mysteryTraits[kase.steps[i]][kase.friend.traits[kase.steps[i]]],otherAt=(kase,i)=>mysteryTraits[kase.steps[i]][1-kase.friend.traits[kase.steps[i]]];
  const traitsOf=f=>[0,1].map(l=>f.name[l]+(l?': ':': ')+f.traits.map((v,t)=>mysteryTraits[t][v].has[l]).join(', '));
+ const trickFound=f=>[f.name[0]+'’s '+f.lost.name[0]+'! Hmm… was it '+f.name[0]+'?',f.name[1]+'의 '+f.lost.name[1]+'! 흠… 혹시 '+f.name[1]+'였을까요?'];
+ const trickOver=f=>[f.name[0]+'’s '+f.lost.name[0]+' was a trick clue! '+f.name[0]+' only lost it here.',f.name[1]+'의 '+f.lost.name[1]+'! 그건 속임수 단서였어요. '+f.name[1]+'가 잃어버린 것뿐이에요.'];
+ const both=(a,b)=>[a[0]+' '+b[0],a[1]+' '+b[1]];
  function pipSays(en,ko){const box=el('div','pipThinks'),pic=el('span','pipDetective'),img=el('img'),text=el('p','',say(en,ko));img.src='assets/pip-mouse.webp';img.alt='';pic.append(img,el('span','lens','🔍'));box.append(pic,text);box.text=text;return box}
  // cluesUsed: how many trait clues have already ruled friends out.
- function board(kase,cluesUsed,onPick){
+ // maybe: the friend whom a misleading clue points at right now. The mark is a guess, not a rule.
+ function board(kase,cluesUsed,onPick,maybe){
   const grid=el('div','suspects'),left=cluesUsed?kase.left[cluesUsed-1]:mysteryFriends;
-  for(const f of mysteryFriends){const out=!left.includes(f),b=button('',()=>onPick?onPick(f,b):gardenLanguage.speak(...traitsOf(f)),'suspect');b.dataset.friend=f.id;b.innerHTML=friendArt(f);b.append(el('span','suspectName',say(...f.name)));crossOut(b,f,out,!!onPick);grid.append(b)}
+  for(const f of mysteryFriends){const out=!left.includes(f),b=button('',()=>onPick?onPick(f,b):gardenLanguage.speak(...traitsOf(f)),'suspect');b.dataset.friend=f.id;b.innerHTML=friendArt(f);b.append(el('span','suspectName',say(...f.name)));crossOut(b,f,out,!!onPick);if(f===maybe&&!out){b.append(el('span','maybe','?'));b.setAttribute('aria-label',b.getAttribute('aria-label')+say('. Maybe?','. 혹시?'))}grid.append(b)}
   return grid;
  }
- function crossOut(b,f,out,locks){b.classList.toggle('out',out);b.disabled=out&&locks;b.setAttribute('aria-label',say(...traitsOf(f))+(out?say('. Crossed out','. 지웠어요'):''))}
+ function crossOut(b,f,out,locks){if(out)b.querySelector('.maybe')?.remove();b.classList.toggle('out',out);b.disabled=out&&locks;b.setAttribute('aria-label',say(...traitsOf(f))+(out?say('. Crossed out','. 지웠어요'):''))}
  const statusLine=()=>{const p=el('p','');p.id='escapeStatus';p.setAttribute('role','status');return p};
- function clueShelf(kase,count,party){const shelf=el('div','codeRow clueShelf');const add=(kind,text)=>{const b=button('',()=>gardenLanguage.speak(...text),'noteButton');b.append(noteArt(kind));b.setAttribute('aria-label',say(...text));shelf.append(b)};for(let i=0;i<count;i++)add(clueAt(kase,i).art,clueAt(kase,i).found);if(party)add('party',PARTY);return shelf}
- const PARTY=['A party hat and a balloon! Somebody is planning a surprise. But who?','파티 모자와 풍선이에요! 누군가 깜짝 놀랄 일을 준비하나 봐요. 누구일까요?'];
+ function clueShelf(kase,count){const shelf=el('div','codeRow clueShelf');const add=(kind,text,mark='')=>{const b=button('',()=>gardenLanguage.speak(...text),'noteButton '+mark);b.append(noteArt(kind));if(mark)b.append(el('span','maybe',mark==='trick'?'✕':'?'));b.setAttribute('aria-label',say(...text));shelf.append(b)};for(let i=0;i<count;i++)add(clueAt(kase,i).art,clueAt(kase,i).found);const [a,b]=kase.tricks;if(room>1)add(a.lost.art,room>2?trickOver(a):trickFound(a),room>2?'trick':'open');if(room>3){add('party',PARTY);add(b.lost.art,trickFound(b),'open')}return shelf}
+ const PARTY=['A party hat and a balloon! Somebody is planning a surprise.','파티 모자와 풍선이에요! 누군가 깜짝 놀랄 일을 준비하나 봐요.'];
  const nextRoom=()=>button(say('Next room','다음 방'),()=>{if(dialog.open)dialog.close();$('door').click()},'primary');
  function afterGate(){
   gateOpen=true;const kase=mysteryCase(),i=GATE_CLUE[room];
   if(room===4)return who(kase);
-  if(i===null){open(say('The gate is open!','문이 열렸어요!'),noteArt('party','big'),pipSays(...PARTY),board(kase,3),row(hear(...PARTY),nextRoom()));if(narratorVoice)gardenLanguage.speak(...PARTY);return}
+  if(i===null){const suspect=kase.tricks[1],text=both(PARTY,trickFound(suspect)),found=el('div','codeRow');found.append(noteArt('party'),noteArt(suspect.lost.art));open(say('The gate is open! Pip found two clues.','문이 열렸어요! 핍이 단서 두 개를 찾았어요.'),found,pipSays(...text),board(kase,3,null,suspect),row(hear(...text),nextRoom()));if(narratorVoice)gardenLanguage.speak(...text);return}
   const clue=clueAt(kase,i),ask=otherAt(kase,i).cross,status=statusLine(),pip=pipSays(...clue.found),task=el('p','crossTask',say(...ask)),before=i?kase.left[i-1]:mysteryFriends,actions=row(hear(clue.found[0]+' '+ask[0],clue.found[1]+' '+ask[1]));let todo=before.length-kase.left[i].length;
   const grid=board(kase,i,(f,b)=>{
    if(!todo)return;
    if(fits(kase,i,f)){gardenFeedback.answer(false);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');status.textContent=say(f.name[0]+' '+clue.has[0]+', just like the clue. '+f.name[0]+' stays!',f.name[1]+'는 단서처럼 '+clue.has[1]+'. 지우지 않아요!');return}
    crossOut(b,f,true,true);todo--;status.textContent=say('Not '+f.name[0]+'!',f.name[1]+'는 아니에요!');
    if(todo){[...grid.children].find(x=>!x.disabled)?.focus();return}
-   const n=kase.left[i].length,done=[['','','Two','Three','Four'][n]+' friends are left. We’re getting closer!','이제 '+['','','두','세','네'][n]+' 친구가 남았어요. 점점 가까워지고 있어요!'];
-   gardenFeedback.answer(true);task.remove();pip.text.textContent=say(...done);status.textContent='';const go=nextRoom();actions.replaceChildren(hear(...done),go);go.focus();if(narratorVoice)gardenLanguage.speak(...done);
-  });
+   const n=kase.left[i].length,done=[['','','Two','Three','Four'][n]+' friends are left.'+(room===2?'':' We’re getting closer!'),'이제 '+['','','두','세','네'][n]+' 친구가 남았어요.'+(room===2?'':' 점점 가까워지고 있어요!')],said=room===2?both(done,trickOver(kase.tricks[0])):done;
+   gardenFeedback.answer(true);task.remove();pip.text.textContent=say(...said);status.textContent='';const go=room===1?button(say('What’s that?','저게 뭐지?'),()=>trick(kase),'primary'):nextRoom();actions.replaceChildren(hear(...said),go);go.focus();if(narratorVoice)gardenLanguage.speak(...said);
+  },room===2?kase.tricks[0]:null);
   open(say('The gate is open! Pip found a clue.','문이 열렸어요! 핍이 단서를 찾았어요.'),el('div','clueTalk'),task,grid,status,actions);body.querySelector('.clueTalk').append(noteArt(clue.art),pip);
   if(narratorVoice)gardenLanguage.speak(clue.found[0]+' '+ask[0],clue.found[1]+' '+ask[1]);
  }
+ // Gate 2: something that points at the wrong friend. Gate 3 clears it up.
+ function trick(kase){const f=kase.tricks[0],text=trickFound(f);open(say('Another clue?','또 다른 단서일까요?'),noteArt(f.lost.art,'big'),pipSays(...text),board(kase,2,null,f),row(hear(...text),nextRoom()));if(narratorVoice)gardenLanguage.speak(...text)}
  function openNotebook(){
-  const kase=mysteryCase(),count=Math.min(room,3),text=count?['These friends still fit my clues. Who locked the garden?','내 단서에 맞는 친구들이에요. 누가 정원을 잠갔을까요?']:['One of these friends locked the garden. Every gate will give us a clue!','이 친구들 중 하나가 정원을 잠갔어요. 문을 열 때마다 단서를 찾을 거예요!'];
-  open(say('Pip’s detective notebook','핍의 탐정 수첩'),pipSays(...text),...(count?[clueShelf(kase,count,room>3)]:[]),board(kase,count),row(hear(...text),button(say('Keep looking','계속 찾기'),close,'primary')));
+  const kase=mysteryCase(),count=Math.min(room,3),text=count===1?['These friends are left. Every gate gives us a new clue!','이 친구들이 남았어요. 문을 열 때마다 새 단서를 찾을 거예요!']:count?['These friends are left. Be careful, a clue with a ? could be a trick!','이 친구들이 남았어요. 물음표가 있는 단서는 속임수일 수도 있으니 조심해요!']:['One of these friends locked the garden. Every gate will give us a clue!','이 친구들 중 하나가 정원을 잠갔어요. 문을 열 때마다 단서를 찾을 거예요!'];
+  open(say('Pip’s detective notebook','핍의 탐정 수첩'),pipSays(...text),...(count?[clueShelf(kase,count)]:[]),board(kase,count,null,room===2?kase.tricks[0]:room===4?kase.tricks[1]:null),row(hear(...text),button(say('Keep looking','계속 찾기'),close,'primary')));
  }
  function who(kase){
   const clue=clueAt(kase,3),status=statusLine(),ask=['Who locked the garden? Tap the friend who fits every clue!','누가 정원을 잠갔을까요? 모든 단서에 맞는 친구를 누르세요!'];
   const grid=board(kase,3,(f,b)=>{
    if(f===kase.friend){gardenFeedback.answer(true);if(dialog.open)dialog.close();ending();$('door').click();return}
-   gardenFeedback.answer(false);crossOut(b,f,true,true);status.textContent=say(f.name[0]+' '+otherAt(kase,3).has[0]+'. That doesn’t fit the last clue.',f.name[1]+'는 '+otherAt(kase,3).has[1]+'. 마지막 단서와 달라요.');[...grid.children].find(x=>!x.disabled)?.focus();
-  });
+   gardenFeedback.answer(false);crossOut(b,f,true,true);status.textContent=say(f.name[0]+' '+otherAt(kase,3).has[0]+'. That doesn’t fit the last clue. '+trickOver(f)[0],f.name[1]+'는 '+otherAt(kase,3).has[1]+'. 마지막 단서와 달라요. '+trickOver(f)[1]);[...grid.children].find(x=>!x.disabled)?.focus();
+  },kase.tricks[1]);
   const talk=el('div','clueTalk');talk.append(noteArt(clue.art),pipSays(...clue.found));
   open(say('The last clue!','마지막 단서예요!'),talk,el('p','crossTask',say(...ask)),grid,status,row(hear(clue.found[0]+' '+ask[0],clue.found[1]+' '+ask[1])));
   if(narratorVoice)gardenLanguage.speak(clue.found[0]+' '+ask[0],clue.found[1]+' '+ask[1]);
  }
  function ending(){
   let box=$('mysteryEnding');if(!box){box=el('div');box.id='mysteryEnding';document.querySelector('.pipCongrats').before(box)}
-  const f=mysteryFriend(),pic=el('span','culprit'),cake=el('span'),words=el('div');pic.innerHTML=friendArt(f);sprite(cake,'cake',90);
-  words.append(el('p','',say('Pip: “I figured it out! It was you, '+f.name[0]+'!”','핍: “알아냈어요! '+f.name[1]+', 바로 너였구나!”')),el('p','',say(f.name[0]+': “Yes, it was me! I locked the garden to hide your surprise party. Surprise, Pip!”',f.name[1]+': “맞아, 나야! 네 깜짝 파티를 숨기려고 정원을 잠갔어. 놀랐지, 핍!”')));box.replaceChildren(pic,words,cake);
+  const {friend:f,tricks:[,helper]}=mysteryCase(),pic=el('span','culprit'),cake=el('span'),words=el('div');pic.innerHTML=friendArt(f);sprite(cake,'cake',90);
+  words.append(el('p','',say('Pip: “I figured it out! It was you, '+f.name[0]+'!”','핍: “알아냈어요! '+f.name[1]+', 바로 너였구나!”')),el('p','',say(f.name[0]+': “Yes, it was me! I locked the garden to hide your surprise party. Surprise, Pip!”',f.name[1]+': “맞아, 나야! 네 깜짝 파티를 숨기려고 정원을 잠갔어. 놀랐지, 핍!”')),el('p','',say(helper.name[0]+': “I only helped with the balloons. My '+helper.lost.name[0]+' tricked you!”',helper.name[1]+': “나는 풍선만 도와줬어. 내 '+helper.lost.name[1]+'에 속았지?”')));box.replaceChildren(pic,words,cake);
  }
 
  // ---- keeping the page in step with the game
@@ -284,9 +293,9 @@ const escapeRoom=(()=>{
  const guide=document.querySelector('.guide');const thumb=el('span');thumb.id='clueThumb';$('guide').before(thumb);
  const tools=el('div','guideButtons'),listen=button('',()=>{const s=now();if(s===null)gardenLanguage.speak('All puzzles are solved! Go to the gate.','퍼즐을 모두 풀었어요! 문으로 가세요.');else gardenLanguage.speak(...placeOf(s).clue)}),book=button('',()=>openNotebook()),puzzle=button('',openClue,'primary');puzzle.id='openClue';listen.id='hearClue';book.id='notebook';guide.append(tools);tools.append(puzzle,listen,book,$('talkToPip'));
  $('talkToPip').onclick=(old=>()=>{if(!active())return old();const s=now();openNarrator([s===null?{heading:say('Great teamwork!','정말 잘했어요!'),text:clueText()}:{heading:say('Let’s follow the clue!','단서를 따라가요!'),text:clueText()+' '+say('The answer to the clue puzzle is the hiding place. Then look left and right in the room.','단서 퍼즐의 답이 숨겨진 장소예요. 방의 왼쪽과 오른쪽을 살펴보세요.')}])})($('talkToPip').onclick);
- introCards=(old=>()=>active()&&playMode!=='practice'?[{heading:say('Oh no! The gates are locked!','이런! 문이 잠겼어요!'),text:say('We’re trapped in here! I’m Pip the detective. One of my friends locked the garden. Help me find out who while we escape!','우리가 갇혔어요! 나는 탐정 핍이에요. 내 친구 중 하나가 정원을 잠갔어요. 탈출하면서 누구인지 함께 찾아봐요!')},{heading:say('Look for clues!','단서를 찾아요!'),text:say('Solve the clue puzzle. Its answer is a place in the room! Look around and tap that place to find a word puzzle.','단서 퍼즐을 푸세요. 퍼즐의 답은 방 안의 어떤 장소예요! 방을 둘러보고 그 장소를 누르면 단어 퍼즐이 나와요.')},{heading:say('Let’s explore!','탐험을 시작해요!'),text:say('Drag the room, or tap the arrows, to look left and right. You can ask for hints, and there’s no timer. We can do this!','방을 끌거나 화살표를 눌러 왼쪽과 오른쪽을 보세요. 힌트를 볼 수 있고 시간 제한도 없어요. 우리는 할 수 있어요!')}]:old())(introCards);
- const arrivals=[null,['This kitchen smells yummy! Four friends could have locked the garden. Let’s find another clue.','부엌에서 맛있는 냄새가 나요! 이제 네 친구가 남았어요. 다른 단서를 찾아봐요.'],['So many books, and even clouds! Only three friends are left. Let’s keep searching.','책도 많고 구름도 있어요! 이제 세 친구만 남았어요. 계속 찾아봐요.'],['Shh, it’s night time in here. It was one of two friends! The clue puzzles are trickier now, so think carefully!','쉿, 여기는 밤이에요. 두 친구 중 하나예요! 이제 단서 퍼즐이 조금 더 어려워요. 잘 생각해 보세요!'],['We’re outside! Somebody is planning a surprise. One more clue, and I will know who locked the garden!','밖으로 나왔어요! 누군가 깜짝 놀랄 일을 준비하고 있어요. 단서 하나만 더 찾으면 누가 정원을 잠갔는지 알 수 있어요!']];
- roomCard=(old=>()=>active()&&playMode!=='practice'&&arrivals[room]?[{heading:gardenLanguage.text($('roomTitle').textContent),text:say(...arrivals[room])}]:old())(roomCard);
+ introCards=(old=>()=>active()&&playMode!=='practice'?[{heading:say('Oh no! The gates are locked!','이런! 문이 잠겼어요!'),text:say('We’re trapped in here! I’m Pip the detective. One of my friends locked the garden. Help me find out who while we escape! Be careful, some clues can trick us.','우리가 갇혔어요! 나는 탐정 핍이에요. 내 친구 중 하나가 정원을 잠갔어요. 탈출하면서 누구인지 함께 찾아봐요! 속임수 단서도 있으니 조심해요.')},{heading:say('Look for clues!','단서를 찾아요!'),text:say('Solve the clue puzzle. Its answer is a place in the room! Look around and tap that place to find a word puzzle.','단서 퍼즐을 푸세요. 퍼즐의 답은 방 안의 어떤 장소예요! 방을 둘러보고 그 장소를 누르면 단어 퍼즐이 나와요.')},{heading:say('Let’s explore!','탐험을 시작해요!'),text:say('Drag the room, or tap the arrows, to look left and right. You can ask for hints, and there’s no timer. We can do this!','방을 끌거나 화살표를 눌러 왼쪽과 오른쪽을 보세요. 힌트를 볼 수 있고 시간 제한도 없어요. 우리는 할 수 있어요!')}]:old())(introCards);
+ const arrivals=[null,['This kitchen smells yummy! Four friends could have locked the garden. Let’s find another clue.','부엌에서 맛있는 냄새가 나요! 이제 네 친구가 남았어요. 다른 단서를 찾아봐요.'],['So many books, and even clouds! Three friends are left. Was it %A? Let’s find out.','책도 많고 구름도 있어요! 이제 세 친구가 남았어요. 정말 %A였을까요? 알아봐요.'],['Shh, it’s night time in here. It was one of two friends! The clue puzzles are trickier now, so think carefully!','쉿, 여기는 밤이에요. 두 친구 중 하나예요! 이제 단서 퍼즐이 조금 더 어려워요. 잘 생각해 보세요!'],['We’re outside! Somebody is planning a surprise. Was it %B? One more clue, and I will know who locked the garden!','밖으로 나왔어요! 누군가 깜짝 놀랄 일을 준비하고 있어요. 정말 %B였을까요? 단서 하나만 더 찾으면 누가 정원을 잠갔는지 알 수 있어요!']];
+ roomCard=(old=>()=>active()&&playMode!=='practice'&&arrivals[room]?[{heading:gardenLanguage.text($('roomTitle').textContent),text:say(...arrivals[room].map((t,l)=>t.replace('%A',()=>mysteryCase().tricks[0].name[l]).replace('%B',()=>mysteryCase().tricks[1].name[l])))}]:old())(roomCard);
  const sealsBefore=updateSeals;updateSeals=function(){
   sealsBefore();const n=done(),same=lastRoom===room+'|'+adventureSeed();refresh();
   if(active()&&playMode!=='practice'&&same&&n===lastDone+1&&!window.gardenResumeRestoring&&found)queueMicrotask(nextClue);lastDone=n;

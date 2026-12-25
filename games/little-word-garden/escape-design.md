@@ -66,3 +66,12 @@ The owner asked "to have Pip figure out who locked the garden as he escapes". Da
 - A wrong tap says why that friend stays. No timer, no lost points, unlimited tries.
 - The notebook shows Pip's clues and the crossed-out friends in every room. Tapping a friend reads out what that friend wears and holds.
 - The friend and the order of clues come from the adventure's words, so Resume needs no new saved data. Closing Pip's clue early does not lock the gate again.
+
+### Misleading clues (owner request, 2026-12-25)
+
+The owner asked for "1 or 2 clues to throw the player off track". There are two in each adventure.
+
+- After gate 2 Pip finds something that belongs to an innocent friend, such as Cat's ball of yarn, and wonders if it was Cat. Gate 3's true clue clears that friend, and Pip says it was a trick clue.
+- At gate 4 the second one lies beside the party hat and points at the other friend who is left. The last clue clears that friend. In the ending the friend says they only helped with the balloons.
+- Trait clues are always true. A misleading clue only adds a "?" to a friend, so it never makes the child cross out the right one.
+- The notebook marks an open one with "?" and a cleared one with "✕". Pip warns in the first room that some clues can trick us.
