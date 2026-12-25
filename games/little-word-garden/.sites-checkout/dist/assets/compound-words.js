@@ -77,12 +77,11 @@ function compoundVocabulary(vocabulary,settings=compoundActive){
  return [...lookup.values()];
 }
 function compoundQuestionRows(){
- const rows=compoundActive.rows;
  return picturedCompoundRows().map(row=>{
   const [word,first,second,,,clue]=row;
   const q=['Which compound word do these pictures make?','',word,first+' + '+second+' = '+word+'. '+clue];
   q.compound=true;q.questionId='picture-compound:'+word;q.partPictures=compoundParts(row);
-  q.choices=[word,...fisherYates(rows.filter(other=>other[0]!==word)).slice(0,2).map(other=>other[0])];
+  q.choices=[word]; // written letter by letter: compound-writing.js
   q.hint='Look at each picture. Say the two picture names, then join them in order.';
   return q;
  });
