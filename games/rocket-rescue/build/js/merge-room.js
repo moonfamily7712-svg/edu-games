@@ -77,10 +77,10 @@
   /* ---------- the room ---------- */
   RR.goMerge = () => RR.game.show('merge', host => {
     const clock = RR.makeClock(), cards = new Map(), lists = {};
-    let end = null, big = false; // end: ends the running show
+    let end = null, big = false, drop = null; // end: ends the running show. drop: puts back the alien that is held
     const h1 = h('h1', null, t('mergeRoom')), info = h('p.mr-info'), sparks = h('div.mr-sparks', { 'aria-hidden': 'true' });
     const none = h('div.mr-none', null, h('p', null, t('mergeNone')), button('launch', 'goMap', RR.game.goMap, '.next'));
-    const homes = E.FAMILIES.filter(f => E.babies(saved().rescues, f)).map(f => h('section.mr-family.f' + f, { 'aria-labelledby': 'mrf' + f },
+    const homes = E.FAMILIES.map(f => h('section.mr-family.f' + f, { 'aria-labelledby': 'mrf' + f },
       h('h2', { id: 'mrf' + f }, t('familyName', { name: nameOf(f, 1) })), lists[f] = h('ul.mr-cards', { role: 'list' })));
     host.append(h('section.screen.merge', null,
       h('header.bar', null, RR.iconButton('back', t('back'), RR.game.goBase), h('div.bar-mid', null, h1), RR.game.soundBtn()),
@@ -96,6 +96,7 @@
       const go = h('button.btn.next.mr-go', { type: 'button', on: { click: () => press(card), keydown: e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); } } });
       const card = { family, stage, el, twins, count, words, foot, go, shown: -1 };
       twins.addEventListener('pointerdown', e => grab(e, card));
+      el.addEventListener('pointerdown', e => { if (end && el.classList.contains('busy') && !e.target.closest('.mr-go')) end(); }); // a tap on the show ends it
       return card;
     }
     function fill(card, have) {
@@ -120,6 +121,7 @@
     // brings a family's cards in line with the numbers; cards that stay are the same elements, so focus stays too
     function paint(family) {
       const have = E.counts(saved(), family);
+      lists[family].parentNode.hidden = !E.babies(saved().rescues, family);
       let after = null;
       E.STAGES.forEach((stage, i) => {
         const key = family + '-' + stage;
@@ -140,13 +142,21 @@
       info.hidden = !pairs;
       none.hidden = !!pairs;
     }
+    // all families, because another tab may have changed any of them
+    function paintAll() {
+      const had = document.activeElement;
+      E.FAMILIES.forEach(paint);
+      paintInfo();
+      if (!had.isConnected) h1.focus({ preventScroll: true });
+    }
 
     function press(card, from = 0) {
       if (big) return;
       if (end) end();
       RR.sound.unlock();
+      RR.store.sync();
       const made = E.merge(saved(), card.family, card.stage);
-      if (!made) return;
+      if (!made) { paintAll(); return; } // merged in another tab
       RR.store.save();
       RR.event('aliens_merged', { family: made.family, stage: made.stage, first: made.first });
       const left = E.counts(saved(), card.family)[card.stage - 1];
@@ -159,8 +169,7 @@
     // after a show: numbers, and focus on this button again, or on what came out
     function settle(card, made, say) {
       end = null;
-      paint(card.family);
-      paintInfo();
+      paintAll();
       const target = cards.get(made.family + '-' + made.stage), mine = !card.go.isConnected || document.activeElement === document.body;
       if (target && !RR.reduced()) { target.el.classList.remove('bump'); void target.el.offsetWidth; target.el.classList.add('bump'); }
       if (mine && target) {
@@ -225,7 +234,9 @@
         e.preventDefault();
         if (performance.now() - born > 400) skip();
       }, true);
-      ok.focus();
+      d.addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); }); // the key that merged may still be down
+      ok.focus({ preventScroll: true });
+      stage.scrollIntoView({ block: 'nearest' });
     }
 
     /* ---------- dragging one onto its twin: an extra, the button does the same ---------- */
@@ -248,6 +259,7 @@
       };
       const up = v => {
         if (v.pointerId !== e.pointerId) return;
+        drop = null;
         ['pointermove', 'pointerup', 'pointercancel'].forEach(k => g.removeEventListener(k, k === 'pointermove' ? move : up));
         card.el.classList.remove('dragging');
         fig.classList.remove('held');
@@ -256,14 +268,17 @@
         if (v.type === 'pointerup' && near) press(card, .2);
         else if (!moved && v.type === 'pointerup' && !RR.reduced()) { fig.classList.remove('hop'); void fig.offsetWidth; fig.classList.add('hop'); RR.sound.play('hop'); }
       };
+      drop = () => up({ pointerId: e.pointerId, type: 'gone' });
       g.addEventListener('pointermove', move);
       g.addEventListener('pointerup', up);
       g.addEventListener('pointercancel', up);
     }
 
-    E.FAMILIES.forEach(f => { if (lists[f]) paint(f); });
-    paintInfo();
-    return { focus: h1, relabel: RR.goMerge, destroy: () => clock.destroy() };
+    paintAll();
+    return {
+      focus: h1, relabel: RR.goMerge, refresh() { if (!end && !big) paintAll(); }, // a show paints everything when it is over
+      destroy() { if (drop) drop(); clock.destroy(); }
+    };
   });
 
   /* ---------- album: 4 families by 6 stages ---------- */

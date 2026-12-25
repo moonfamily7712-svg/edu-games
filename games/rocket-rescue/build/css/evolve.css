@@ -133,3 +133,5 @@
 [data-big=yes] .mr-families { grid-template-columns: minmax(0, 1fr); }
 [data-big=yes] .mr-sub span { white-space: normal; }
 [data-big=yes] .mr-big .btn { padding-inline: .6rem; gap: .3rem; }
+/* the smallest phones: "Merge!" and the alien fit the card without the arrow */
+@container (max-width: 140px) { .mr-go:lang(en) .ic { display: none; } }

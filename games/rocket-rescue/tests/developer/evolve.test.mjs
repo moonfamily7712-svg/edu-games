@@ -10,12 +10,12 @@ const RR = loadGame(), E = RR.evolve, copy = v => JSON.parse(JSON.stringify(v));
 const start = rescues => ({ rescues, merges: E.none() });
 const total = data => E.FAMILIES.reduce((sum, f) => sum + E.counts(data, f).reduce((n, c, i) => n + c * E.inside(i + 1), 0), 0);
 // the saving code with a pretend localStorage
-function browserStore(raw) {
-  const box = new Map(raw === undefined ? [] : [['rocketRescue.v1', typeof raw === 'string' ? raw : JSON.stringify(raw)]]);
+function browserStore(raw, shared) {
+  const box = shared || new Map(raw === undefined ? [] : [['rocketRescue.v1', typeof raw === 'string' ? raw : JSON.stringify(raw)]]);
   const ctx = vm.createContext({ console, setTimeout, clearTimeout, localStorage: { getItem: k => box.get(k) ?? null, setItem: (k, v) => box.set(k, v) } });
-  for (const f of ['core', 'evolve']) vm.runInContext(readFileSync(join(root, 'build/js', f + '.js'), 'utf8'), ctx);
+  for (const f of ['core', 'evolve', 'tabs', 'sling-rules', 'select']) vm.runInContext(readFileSync(join(root, 'build/js', f + '.js'), 'utf8'), ctx);
   const R = vm.runInContext('RR', ctx);
-  return { R, store: R.store, E: R.evolve, saved: () => JSON.parse(box.get('rocketRescue.v1')) };
+  return { R, store: R.store, E: R.evolve, box, saved: () => JSON.parse(box.get('rocketRescue.v1')) };
 }
 
 test('babies are dealt 1, 2, 3, 4 in turn and always add up to the rescues', () => {
@@ -157,4 +157,91 @@ test('every alien has a picture, and ids are unique over all sprites', () => {
   const svg = readFileSync(join(root, 'build/sprites.svg'), 'utf8'), ids = [...svg.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
   assert.equal(new Set(ids).size, ids.length);
   for (const f of E.FAMILIES) for (const s of E.STAGES) assert.ok(ids.includes(E.art(f, s)), E.art(f, s));
+});
+
+/* ---------- two tabs (QA-26) ---------- */
+// two tabs on one storage; nothing tells them about each other, as with a tab that was asleep
+const twoTabs = raw => { const a = browserStore(raw), b = browserStore(undefined, a.box); a.store.load(); b.store.load(); return [a, b]; };
+const answer = (tab, id, right) => {
+  const d = tab.store.data, L = d.lessons['4-1-U1-L1'] = d.lessons['4-1-U1-L1'] || tab.R.newLessonRecord(), v = L.q[id] || [0, 0, 0];
+  L.q[id] = [v[0] + 1, v[1] + (right ? 1 : 0), v[2]]; L.last = { s: [right ? 1 : 0, 0, right ? 0 : 1] };
+  if (right) d.rescues++; else L.review.s = 0;
+  tab.store.save();
+};
+test('QA-26 two tabs take turns: rescues, records, merges and settings of both are kept', () => {
+  const [a, b] = twoTabs({ ...OLD, rescues: 16 });
+  answer(a, 'q1', true); answer(b, 'q1', false); answer(b, 'q2', true); answer(a, 'q3', true);
+  a.E.merge(a.store.data, 1, 1); a.store.save();
+  b.E.merge(b.store.data, 2, 1); b.store.save();
+  a.store.data.settings.sound = true; a.store.save();
+  b.store.data.settings.shortcuts = true; b.store.save();
+  const d = a.saved();
+  assert.equal(d.rescues, 19);
+  assert.deepEqual(d.lessons['4-1-U1-L1'].q, { q1: [2, 1, 0], q2: [1, 1, 0], q3: [1, 1, 0] });
+  assert.deepEqual(d.lessons['4-1-U1-L1'].review, { s: 0 });
+  assert.deepEqual(d.merges.map(r => r[0]), [1, 1, 0, 0]);
+  assert.deepEqual([d.settings.sound, d.settings.shortcuts, d.settings.lang], [true, true, 'ko']);
+  assert.deepEqual(Object.keys(d).sort(), [...Object.keys(OLD), 'merges'].sort(), 'nothing new is saved');
+});
+test('QA-26 the same pair merged in both tabs counts once', () => {
+  const [a, b] = twoTabs({ ...OLD, rescues: 8 });
+  a.E.merge(a.store.data, 1, 1); a.store.save(); b.E.merge(b.store.data, 1, 1); b.store.save();
+  assert.deepEqual(b.saved().merges[0], [1, 0, 0, 0, 0]);
+  assert.equal(total(b.store.data), 8);
+});
+test('QA-26 a reset stays a reset: the other tab adds only what comes after it, also when saving is off meanwhile', () => {
+  const [a, b] = twoTabs({ ...OLD, rescues: 16, merges: [[2, 1, 0, 0, 0]] });
+  answer(b, 'q1', true); a.store.reset();
+  let told = 0; b.store.onreset = () => told++;
+  answer(b, 'q2', true);
+  let d = b.saved();
+  assert.equal(told, 1);
+  assert.deepEqual([d.rescues, d.merges[0][0], d.hugsby, d.launched.length, d.checks.length, d.resets], [1, 0, 0, 0, 0, 1]);
+  assert.deepEqual(d.lessons['4-1-U1-L1'].q, { q2: [1, 1, 0] });
+  // reset while saving is off; the other tab switches saving on again with its old progress
+  const [x, y] = twoTabs({ ...OLD, rescues: 16 });
+  x.store.data.settings.save = false; x.store.save(); x.store.reset(); y.store.sync();
+  assert.deepEqual(y.saved(), { v: 1, settings: { save: false } });
+  y.store.data.settings.save = true; y.store.save(); assert.equal(y.saved().rescues, 16);
+  x.store.sync(); assert.equal(x.saved().rescues, 0); y.store.save(); assert.equal(y.saved().rescues, 0);
+});
+test('QA-26 saving off in one tab: the other writes nothing either, and loses nothing when it is on again', () => {
+  const [a, b] = twoTabs({ ...OLD, rescues: 16 });
+  a.store.data.settings.save = false; a.store.save();
+  answer(b, 'q1', true);
+  assert.deepEqual(b.saved(), { v: 1, settings: { save: false } });
+  b.store.data.settings.save = true; b.store.save();
+  a.store.data.rescues++; a.store.save();
+  assert.equal(a.saved().rescues, 18);
+});
+test('QA-26 an old copy written over newer data by an older version is healed; damaged text is no danger', () => {
+  const [a] = twoTabs({ ...OLD, rescues: 16 }), before = a.box.get('rocketRescue.v1');
+  answer(a, 'q1', true); a.box.set('rocketRescue.v1', before); answer(a, 'q2', true);
+  assert.equal(a.saved().rescues, 18);
+  assert.deepEqual(Object.keys(a.saved().lessons['4-1-U1-L1'].q), ['q1', 'q2']);
+  for (const bad of ['{"v":1,', 'null', '7', '{"v":2}', '{"v":1,"lessons":7,"merges":"x","rescues":-4}']) { a.box.set('rocketRescue.v1', bad); a.store.save(); assert.ok(a.saved().rescues === 18 || /-4/.test(bad), bad); }
+});
+test('QA-26 the same flight in two tabs: the one that got further is kept; one finished elsewhere stays counted', () => {
+  const L = '4-1-U1-L1', items = n => Array.from({ length: n }, (_, i) => ['q' + i, '0123', '', 'done', 0]);
+  const now = n => ({ i: n, items: items(n), missed: [], plan: null, review: [], left: 2, counted: true, who: '1234123412'.slice(0, n) });
+  const [a, b] = twoTabs({ ...OLD, lessons: { [L]: { q: {}, review: {}, flights: 0, best: -1, last: {}, now: now(2) } } });
+  a.store.data.lessons[L].now = now(6); a.store.save();
+  b.store.data.lessons[L].now = now(3); b.store.save();
+  assert.equal(b.saved().lessons[L].now.i, 6);
+  delete a.store.data.lessons[L].now; a.store.data.lessons[L].flights++; a.store.data.lessons[L].best = 9; a.store.save();
+  b.store.data.rescues++; b.store.save();
+  assert.deepEqual([b.saved().lessons[L].now, b.saved().lessons[L].flights, b.saved().lessons[L].best], [undefined, 1, 9]);
+});
+test('QA-26 check results: both tabs\' new ones are added once, at most 60', () => {
+  const [a, b] = twoTabs({ ...OLD, checks: Array.from({ length: 60 }, (_, i) => ({ goal: 'G' + i, ok: true, s: 1 })) });
+  for (const [t, goal] of [[a, 'A'], [b, 'B'], [a, 'C']]) { t.store.data.checks = [...t.store.data.checks, { goal, ok: true, s: 2 }].slice(-60); t.store.save(); }
+  assert.equal(a.saved().checks.length, 60);
+  assert.deepEqual(a.saved().checks.slice(-4).map(c => c.goal), ['G59', 'A', 'B', 'C']);
+});
+test('QA-30 the families of a flight are saved with it; damaged ones are dropped, the flight stays', () => {
+  const L = '4-1-U1-L1', now = who => ({ i: 0, items: [], missed: [], plan: null, review: [], left: 2, counted: false, who });
+  for (const [who, kept] of [['1234', '1234'], ['5', undefined], [7, undefined], [['1'], undefined], ['12341234123', undefined], [undefined, undefined]]) {
+    const b = browserStore({ ...OLD, lessons: { [L]: { q: {}, now: now(who) } } }); b.store.load();
+    assert.equal(b.store.data.lessons[L].now.i, 0); assert.equal(b.store.data.lessons[L].now.who, kept);
+  }
 });

@@ -60,6 +60,7 @@ More sums or lines need content only. A new kind of puzzle needs a file in `buil
 | `build/js/merge-room.js`, `build/css/evolve.css` | Merge room, the merge show, dragging, album, ways in |
 | `build/js/boss.js`, `base.js` | Hugsby and Captain Grumpy; moon base |
 | `build/js/core.js`, `anim.js` | Number and spoken-maths helpers, saving; clock, particles, sound |
+| `build/js/tabs.js` | The game open in two tabs: brings both tabs' progress together |
 | `build/js/strings.js` | Generated copy of the error text. Do not edit |
 | `tools/` | `build.mjs` (runs all), `build-preview.mjs`, `fingerprint.mjs` (`--check` compares) |
 
@@ -71,7 +72,7 @@ node --test tests/developer/lessons.test.mjs   # LESSON_SOURCE=<original file> a
 node --test tests/developer/sling.test.mjs     # LESSON_SOURCE_2=<original file> also reads the pictures again
 node --test tests/developer/angles.test.mjs    # Lessons 1 and 3; LESSON_SOURCE_2 measures every picture again
 node --test tests/developer/evolve.test.mjs    # merging: counting, old and damaged saves, reset
-node tests/developer/evolve-play.mjs           # merge room and album, about two minutes; ONLY and SHOTS work here too
+node tests/developer/evolve-play.mjs           # merge room, album and two tabs, about three minutes; ONLY and SHOTS work here too
 node tests/developer/sling-play.mjs            # the slingshot
 node tests/developer/angles-play.mjs           # Lessons 1 and 3, all 200 questions; SHOTS=<folder> takes pictures
 node tests/developer/play.mjs                  # sample planets
@@ -83,4 +84,4 @@ For the browser suites, `ONLY=text` runs the checks whose name matches, and `PAR
 `window.__rr` shows the current puzzle and state for tests, and can speed up the animation clock. It cannot change answers or scores.
 
 ## Privacy
-Optional progress sits in localStorage under `rocketRescue.v1`: settings (with the language), counts, puzzle ids, check results, and for each lesson how often each question was seen, right alone and right with a hint, the results of the latest flight, the skills to practise, and an unfinished flight (question ids, moon order, tries and missed angles so far), and how many merges were made per family and stage (`merges`). No names, dates or times. Settings can switch it off or reset it. When it is off, the entry holds only `{"v":1,"settings":{"save":false}}`, so the choice lasts (the language is then forgotten too). Learning events stay in memory; there is no code that sends them anywhere (`EXTERNAL_SINK_ENABLED` is false).
+Optional progress sits in localStorage under `rocketRescue.v1`: settings (with the language), counts, puzzle ids, check results, and for each lesson how often each question was seen, right alone and right with a hint, the results of the latest flight, the skills to practise, and an unfinished flight (question ids, moon order, tries, missed angles and the families of the aliens freed so far), and how many merges were made per family and stage (`merges`). After a reset also how many resets there were (`resets`), so that another open tab cannot bring old progress back. No names, dates or times. Settings can switch it off or reset it. When it is off, the entry holds only `{"v":1,"settings":{"save":false}}`, so the choice lasts (the language is then forgotten too). Learning events stay in memory; there is no code that sends them anywhere (`EXTERNAL_SINK_ENABLED` is false).

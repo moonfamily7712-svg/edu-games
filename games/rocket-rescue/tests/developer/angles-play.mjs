@@ -181,6 +181,19 @@ await check('small phone: all four Munchers, dots and drawings can be seen above
   }
 });
 
+await check('QA-24 picture above the moons: the "Four moons" button is there without scrolling, also when the picture comes late', async () => {
+  for (const lang of ['ko', 'both']) for (const id of ['025', '028', '032', '081', '091', '096']) {
+    const p = await open({ lang });
+    await show(p, '4-1-U2-L1-' + id);
+    await p.waitForFunction(() => [...document.querySelectorAll('.lq img')].every(i => i.complete && i.naturalWidth));
+    await p.waitForTimeout(60);
+    const v = await p.evaluate(() => { const f = document.querySelector('.foot').getBoundingClientRect().top; return { needed: [...document.querySelectorAll('.mp-label')].every(m => m.getBoundingClientRect().bottom > f), shown: !document.querySelector('.moons-below').hidden, y: scrollY }; });
+    assert.equal(v.y, 0); assert.equal(v.shown, v.needed, `${lang} ${id}`);
+    if (id < '033') assert.ok(v.needed, id);
+    assert.deepEqual(p.errors, []);
+    await p.context().close();
+  }
+});
 await check('A11Y-D04, D05: before the lever nothing moves, in both motion settings; a miss leaves the angle as it was', async () => {
   for (const reduced of [false, true]) for (const id of [L1 + '-001', L1 + '-054', L3 + '-025', L3 + '-001', L3 + '-066']) {
     const p = await open({ reduced, speed: 1 });

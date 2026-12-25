@@ -34,7 +34,7 @@
       const done = resume.items.filter(st => st.phase === 'done');
       run.i = resume.i;
       run.items = resume.items;
-      run.rescued = done.map((st, k) => RR.evolve.familyOf(saved().rescues - done.length + k));
+      run.rescued = resume.who || done.map((st, k) => RR.evolve.familyOf(saved().rescues - done.length + k));
       run.freed = Math.max(0, done.length - BOSS_FROM);
       run.stars = run.combo = done.filter(st => st.firstTry).length;
       run.bossSeen = run.items.length > BOSS_FROM;
@@ -49,7 +49,7 @@
     // Written down after every step, so that closing the page loses nothing
     function keep() {
       const first = run.items[0], begun = run.i > 0 || (first && (first.tries || first.hint));
-      if (begun && !run.forgotten) record().now = RR.packFlight(run.i, run.items, flight);
+      if (begun && !run.forgotten) record().now = RR.packFlight(run.i, run.items, flight, run.rescued);
       RR.store.save();
     }
 
@@ -70,7 +70,7 @@
       return game.show('play', host => (sling ? RR.slingQuestion(host, st, shared) : buildQuestion(host, st)));
     }
     // The family of the alien at question i. The families come in turn over all her rescues, so the base holds exactly the aliens she saw.
-    function alienOf(i) { return RR.evolve.familyOf(saved().rescues - run.rescued.length + i); }
+    function alienOf(i) { return run.rescued[i] || RR.evolve.familyOf(saved().rescues - run.rescued.length + i); }
     const bossTrio = () => [0, 1, 2].map(k => alienOf(BOSS_FROM + k));
     function moment(kind, then) {
       game.show('moment', host => {
@@ -194,6 +194,7 @@
         below.hidden = !moons.length || moons.some(m => m.getBoundingClientRect().bottom <= foot.getBoundingClientRect().top);
       }
       g.addEventListener('scroll', paintBelow, { passive: true });
+      question.addEventListener('load', paintBelow, true); // a picture has no height until it is there
 
       // side by side, the buttons stay at the bottom of the screen: keep their height free under the report
       function fitFoot() { grid.style.setProperty('--foot', foot.offsetHeight + 'px'); }

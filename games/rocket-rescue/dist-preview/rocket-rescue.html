@@ -1538,6 +1538,8 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
 [data-big=yes] .mr-families { grid-template-columns: minmax(0, 1fr); }
 [data-big=yes] .mr-sub span { white-space: normal; }
 [data-big=yes] .mr-big .btn { padding-inline: .6rem; gap: .3rem; }
+/* the smallest phones: "Merge!" and the alien fit the card without the arrow */
+@container (max-width: 140px) { .mr-go:lang(en) .ic { display: none; } }
 </style>
 </head>
 <body>
@@ -2062,18 +2064,26 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
     if (['ko', 'en', 'both'].includes(s.lang)) f.settings.lang = s.lang;
     if (RR.cleanLessons) f.lessons = RR.cleanLessons(d.lessons);
     ['rescues', 'hugsby', 'session'].forEach(k => { f[k] = whole(d[k]); }); f.built = whole(d.built, 7);
+    if (whole(d.resets)) f.resets = whole(d.resets);
     if (RR.cleanMerges) f.merges = RR.cleanMerges(d.merges, f.rescues); // see evolve.js
     Object.keys(sp).forEach(k => { if (whole(sp[k])) f.setsPlayed[k] = whole(sp[k]); }); Object.keys(seen).forEach(k => { if (seen[k] === 1) f.seen[k] = 1; });
     f.launched = list(d.launched).filter(v => typeof v === 'string'); f.checks = list(d.checks).filter(q => q && typeof q.goal === 'string' && typeof q.ok === 'boolean').slice(-60);
     return f;
   };
+  /* Two tabs may be open. `raw` is the text this tab last read or wrote; when another text is stored, another tab saved since.
+     Then its data is taken over first and only what was done here is added (tabs.js). `base` is the data that belongs to `raw`.
+     `resets` counts the resets, so a tab with progress from before a reset cannot bring it back. */
+  const copy = v => JSON.parse(JSON.stringify(v)), OFF = { v: 1, settings: { save: false } };
   RR.store = {
-    data: fresh(), failed: false, KEY,
+    data: fresh(), base: fresh(), raw: null, failed: false, KEY,
+    stale: false, // another tab changed something that the screen may still show the old way
+    onreset: null, // called when another tab cleared the progress
     load() {
       try {
         const raw = g.localStorage.getItem(KEY);
         if (raw) {
-          const d = JSON.parse(raw); if (d && d.v === 1) this.data = clean(d);
+          this.raw = raw;
+          const d = JSON.parse(raw); if (d && d.v === 1) { this.data = clean(d); this.base = clean(d); }
         }
         this.data.session++;
       } catch (e) { this.failed = true; }
@@ -2083,14 +2093,44 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
     savedLanguage() {
       try { return clean(JSON.parse(g.localStorage.getItem(KEY)) || {}).settings.lang; } catch (e) { return null; }
     },
-    save() {
+    // takes over what another tab saved
+    sync() {
+      let raw, d;
+      try { raw = g.localStorage.getItem(KEY); } catch (e) { this.failed = true; return; }
+      if (raw === this.raw || !raw) return;
+      this.raw = raw;
+      try { d = JSON.parse(raw); } catch (e) { return; }
+      if (!d || d.v !== 1) return;
+      const stored = clean(d), mine = this.data, base = this.base, s = mine.settings;
+      const off = !stored.settings.save; // then nothing else is stored, and each tab keeps what it has until it is closed
+      (off ? ['save'] : Object.keys(s)).forEach(k => { if (s[k] === base.settings[k]) s[k] = stored.settings[k]; });
+      if (off) { base.settings.save = false; return; }
+      const now = stored.resets || 0, was = mine.resets || 0;
+      if (now < was) { this.write(); return; } // progress from before a reset
+      const reset = now > was || (!stored.rescues && base.rescues > 0);
+      this.data = Object.assign(RR.combineSaves(stored, base, mine, reset), { settings: s });
+      this.base = stored;
+      this.stale = true;
+      if (reset && this.onreset) this.onreset();
+    },
+    save() { this.sync(); this.write(); },
+    write() {
       try {
         // with saving off, only that choice is kept, so it still holds after a reload
-        g.localStorage.setItem(KEY, JSON.stringify(this.data.settings.save ? this.data : { v: 1, settings: { save: false } }));
+        const on = this.data.settings.save, raw = JSON.stringify(on ? this.data : OFF);
+        g.localStorage.setItem(KEY, raw);
+        this.raw = raw;
+        if (on) this.base = copy(this.data); else this.base.settings.save = false;
         this.failed = false;
       } catch (e) { this.failed = true; }
     },
-    reset() { const s = this.data.settings, n = this.data.session; this.data = fresh(); this.data.settings = s; this.data.session = n; this.save(); }
+    reset() {
+      this.sync();
+      const { settings, session, resets = 0 } = this.data;
+      this.data = Object.assign(fresh(), { settings, session, resets: resets + 1 });
+      this.base = copy(this.data);
+      this.write();
+    }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -2304,6 +2344,68 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
       return out;
     },
     art: (family, stage) => `alien-${family}${stage > 1 ? '-s' + stage : ''}`
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* The same game open in two tabs: brings two versions of the saved data together. Pure rules: no drawing, no storage.
+   stored: what the other tab saved. base: what this tab last read or wrote. mine: this tab now. So mine minus base is what was done here since.
+   reset: the other tab cleared the progress. Then only what was done here since is added; nothing from before comes back. */
+(function (g) {
+  'use strict';
+  const RR = g.RR = g.RR || {};
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), keys = (...list) => [...new Set(list.flatMap(o => Object.keys(o)))];
+
+  RR.combineSaves = (stored, base, mine, reset) => {
+    // counts only grow, so apart from a reset the result is never below what either tab had
+    const count = (s = 0, b = 0, m = 0) => (reset ? s : Math.max(s, b)) + Math.max(0, m - b);
+    const counts = (s, b, m) => Object.fromEntries(keys(s, b, m).map(k => [k, count(s[k], b[k], m[k])]).filter(([, n]) => n));
+    const lists = (s = [], b = [], m = []) => Array.from({ length: Math.max(s.length, b.length, m.length) }, (_, i) => count(s[i], b[i], m[i]));
+
+    // both went on with the same flight: the one that got further stays
+    const flight = (s, b, m) => {
+      if (reset || same(m, b)) return s;
+      const far = n => n.items.length + n.i, twin = s && m && s.items.length && m.items.length && s.items[0][0] === m.items[0][0];
+      return twin && far(s) > far(m) ? s : m;
+    };
+    const lesson = (s, b, m) => {
+      const out = RR.newLessonRecord(), now = flight(s.now, b.now, m.now);
+      keys(s.q, b.q, m.q).forEach(id => { const n = lists(s.q[id], b.q[id], m.q[id]); if (n[0]) out.q[id] = n; });
+      keys(s.review, m.review, b.review).forEach(k => { const from = m.review[k] === b.review[k] ? s : m; if (k in from.review) out.review[k] = from.review[k]; });
+      if (same(m.last, b.last)) out.last = s.last;
+      else keys(m.last).forEach(k => { const n = reset ? lists([], b.last[k], m.last[k]) : m.last[k]; if (n.some(Boolean)) out.last[k] = n; });
+      out.flights = count(s.flights, b.flights, m.flights);
+      out.best = reset ? Math.max(s.best, m.best > b.best ? m.best : -1) : Math.max(s.best, b.best, m.best);
+      if (now) out.now = now;
+      return out;
+    };
+    const lessons = {}, none = RR.newLessonRecord();
+    keys(stored.lessons, base.lessons, mine.lessons).forEach(id => {
+      const [s, b, m] = [stored, base, mine].map(d => d.lessons[id]);
+      if (s || !reset || !same(m, b)) lessons[id] = lesson(s || none, b || none, m || none);
+    });
+
+    const rescues = count(stored.rescues, base.rescues, mine.rescues);
+    // two tabs may have merged the same pair: never more merges than there are pairs
+    const merges = RR.evolve.FAMILIES.map((f, i) => {
+      let have = RR.evolve.babies(rescues, f);
+      return lists(stored.merges[i], base.merges[i], mine.merges[i]).map(n => (have = Math.min(n, Math.floor(have / 2))));
+    });
+    const isNew = (list, k) => !reset || !list.includes(k);
+    let added = 0; // check results at the end of mine that base does not have (the list drops its oldest)
+    while (added < mine.checks.length && !same(mine.checks.slice(0, mine.checks.length - added), base.checks.slice(base.checks.length - mine.checks.length + added))) added++;
+
+    const out = {
+      ...stored, lessons, rescues, merges,
+      hugsby: stored.hugsby | (reset ? mine.hugsby & ~base.hugsby : mine.hugsby),
+      setsPlayed: counts(stored.setsPlayed, base.setsPlayed, mine.setsPlayed),
+      launched: [...new Set([...stored.launched, ...mine.launched.filter(id => isNew(base.launched, id))])],
+      checks: [...stored.checks, ...mine.checks.slice(mine.checks.length - added)].slice(-60),
+      session: Math.max(stored.session, mine.session),
+      seen: { ...stored.seen, ...Object.fromEntries(Object.entries(mine.seen).filter(([k]) => isNew(Object.keys(base.seen), k))) },
+      built: reset ? stored.built : Math.max(stored.built, mine.built)
+    };
+    return out;
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -3833,10 +3935,11 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
 
   /* ---------- a flight that was interrupted ---------- */
   // items: { q, order, visited, phase, tries, hint, firstTry }, and for the sling misses: the angles that went wrong. Everything else (stars, aliens, lamps) follows from them.
-  RR.packFlight = (index, items, flight) => ({
+  // who: the families of the aliens freed so far, as she saw them
+  RR.packFlight = (index, items, flight, who = []) => ({
     i: index, items: items.map(st => [st.q.id, st.order.join(''), st.visited.join(''), st.phase, st.hint, ...(st.q.scene ? [st.misses.slice()] : [])]),
     missed: flight.missed.map(m => [m.skill, m.level]), plan: flight.plan ? flight.plan.map(p => [p.skill, p.level]) : null,
-    review: flight.review.slice(), left: flight.reviewLeft, counted: flight.counted
+    review: flight.review.slice(), left: flight.reviewLeft, counted: flight.counted, ...(who.length ? { who: who.join('') } : {})
   });
   // null unless the saved flight makes sense with these questions; then the lesson simply starts a new one
   RR.unpackFlight = (questions, now) => {
@@ -3856,8 +3959,9 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
     const between = now.i === items.length && (last < 0 || items[last].phase === 'done'); // on the way to the next question
     if (!fine || !(now.i === last || between) || now.i >= RR.FLIGHT_LEVELS.length) return null;
     const pairs = list => list.map(([skill, level]) => ({ skill, level }));
+    const done = items.filter(st => st.phase === 'done').length;
     return {
-      i: now.i, items,
+      i: now.i, items, who: now.who && now.who.length === done ? [...now.who].map(Number) : null,
       flight: { used: items.map(st => st.q), missed: pairs(now.missed), plan: now.plan && pairs(now.plan), review: now.review.slice(), reviewLeft: now.left, counted: now.counted }
     };
   };
@@ -3871,7 +3975,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
       && (v[3] === 'done' || (v[3] === 'pick' && misses(v) < 2) || (v[3] === 'collect' && misses(v) === 2)) && [0, 1, 2].includes(v[4]);
     const fine = now && typeof now === 'object' && Number.isInteger(now.i) && now.i >= 0 && list(now.items, item) && list(now.missed, pair)
       && (now.plan === null || list(now.plan, pair)) && list(now.review, word) && [0, 1, 2].includes(now.left);
-    return fine ? { i: now.i, items: now.items.map(v => v.slice(0, 6)), missed: now.missed, plan: now.plan, review: now.review, left: now.left, counted: now.counted === true } : null;
+    return fine ? { i: now.i, items: now.items.map(v => v.slice(0, 6)), missed: now.missed, plan: now.plan, review: now.review, left: now.left, counted: now.counted === true, ...(/^[1-4]{1,10}$/.test(typeof now.who === 'string' ? now.who : '') ? { who: now.who } : {}) } : null;
   };
 
   // Saved data may have been altered: keep only values of the right kind
@@ -6080,10 +6184,10 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
   /* ---------- the room ---------- */
   RR.goMerge = () => RR.game.show('merge', host => {
     const clock = RR.makeClock(), cards = new Map(), lists = {};
-    let end = null, big = false; // end: ends the running show
+    let end = null, big = false, drop = null; // end: ends the running show. drop: puts back the alien that is held
     const h1 = h('h1', null, t('mergeRoom')), info = h('p.mr-info'), sparks = h('div.mr-sparks', { 'aria-hidden': 'true' });
     const none = h('div.mr-none', null, h('p', null, t('mergeNone')), button('launch', 'goMap', RR.game.goMap, '.next'));
-    const homes = E.FAMILIES.filter(f => E.babies(saved().rescues, f)).map(f => h('section.mr-family.f' + f, { 'aria-labelledby': 'mrf' + f },
+    const homes = E.FAMILIES.map(f => h('section.mr-family.f' + f, { 'aria-labelledby': 'mrf' + f },
       h('h2', { id: 'mrf' + f }, t('familyName', { name: nameOf(f, 1) })), lists[f] = h('ul.mr-cards', { role: 'list' })));
     host.append(h('section.screen.merge', null,
       h('header.bar', null, RR.iconButton('back', t('back'), RR.game.goBase), h('div.bar-mid', null, h1), RR.game.soundBtn()),
@@ -6099,6 +6203,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
       const go = h('button.btn.next.mr-go', { type: 'button', on: { click: () => press(card), keydown: e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); } } });
       const card = { family, stage, el, twins, count, words, foot, go, shown: -1 };
       twins.addEventListener('pointerdown', e => grab(e, card));
+      el.addEventListener('pointerdown', e => { if (end && el.classList.contains('busy') && !e.target.closest('.mr-go')) end(); }); // a tap on the show ends it
       return card;
     }
     function fill(card, have) {
@@ -6123,6 +6228,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
     // brings a family's cards in line with the numbers; cards that stay are the same elements, so focus stays too
     function paint(family) {
       const have = E.counts(saved(), family);
+      lists[family].parentNode.hidden = !E.babies(saved().rescues, family);
       let after = null;
       E.STAGES.forEach((stage, i) => {
         const key = family + '-' + stage;
@@ -6143,13 +6249,21 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
       info.hidden = !pairs;
       none.hidden = !!pairs;
     }
+    // all families, because another tab may have changed any of them
+    function paintAll() {
+      const had = document.activeElement;
+      E.FAMILIES.forEach(paint);
+      paintInfo();
+      if (!had.isConnected) h1.focus({ preventScroll: true });
+    }
 
     function press(card, from = 0) {
       if (big) return;
       if (end) end();
       RR.sound.unlock();
+      RR.store.sync();
       const made = E.merge(saved(), card.family, card.stage);
-      if (!made) return;
+      if (!made) { paintAll(); return; } // merged in another tab
       RR.store.save();
       RR.event('aliens_merged', { family: made.family, stage: made.stage, first: made.first });
       const left = E.counts(saved(), card.family)[card.stage - 1];
@@ -6162,8 +6276,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
     // after a show: numbers, and focus on this button again, or on what came out
     function settle(card, made, say) {
       end = null;
-      paint(card.family);
-      paintInfo();
+      paintAll();
       const target = cards.get(made.family + '-' + made.stage), mine = !card.go.isConnected || document.activeElement === document.body;
       if (target && !RR.reduced()) { target.el.classList.remove('bump'); void target.el.offsetWidth; target.el.classList.add('bump'); }
       if (mine && target) {
@@ -6228,7 +6341,9 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
         e.preventDefault();
         if (performance.now() - born > 400) skip();
       }, true);
-      ok.focus();
+      d.addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); }); // the key that merged may still be down
+      ok.focus({ preventScroll: true });
+      stage.scrollIntoView({ block: 'nearest' });
     }
 
     /* ---------- dragging one onto its twin: an extra, the button does the same ---------- */
@@ -6251,6 +6366,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
       };
       const up = v => {
         if (v.pointerId !== e.pointerId) return;
+        drop = null;
         ['pointermove', 'pointerup', 'pointercancel'].forEach(k => g.removeEventListener(k, k === 'pointermove' ? move : up));
         card.el.classList.remove('dragging');
         fig.classList.remove('held');
@@ -6259,14 +6375,17 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
         if (v.type === 'pointerup' && near) press(card, .2);
         else if (!moved && v.type === 'pointerup' && !RR.reduced()) { fig.classList.remove('hop'); void fig.offsetWidth; fig.classList.add('hop'); RR.sound.play('hop'); }
       };
+      drop = () => up({ pointerId: e.pointerId, type: 'gone' });
       g.addEventListener('pointermove', move);
       g.addEventListener('pointerup', up);
       g.addEventListener('pointercancel', up);
     }
 
-    E.FAMILIES.forEach(f => { if (lists[f]) paint(f); });
-    paintInfo();
-    return { focus: h1, relabel: RR.goMerge, destroy: () => clock.destroy() };
+    paintAll();
+    return {
+      focus: h1, relabel: RR.goMerge, refresh() { if (!end && !big) paintAll(); }, // a show paints everything when it is over
+      destroy() { if (drop) drop(); clock.destroy(); }
+    };
   });
 
   /* ---------- album: 4 families by 6 stages ---------- */
@@ -6325,6 +6444,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
 
   /* ---------- screens ---------- */
   function show(id, build) {
+    RR.store.sync(); RR.store.stale = false;
     if (cur && cur.destroy) cur.destroy(); RR.speech.stop(); RR.hush(); play = null; name = id; app.replaceChildren(); root.dataset.screen = id; cur = null;
     cur = build(app) || {}; const f = cur.focus || app.querySelector('h1'); if (f) { f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true }); }
     g.scrollTo(0, 0); if (cur.shown) cur.shown(); titleText = cur.docTitle || (f ? f.textContent : ''); document.title = titleText && titleText !== t('title') ? titleText + ' \u2013 ' + t('title') : t('title');
@@ -6347,6 +6467,22 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
     }
     return undefined; // a solved puzzle or Hugsby's moment changes at the next step
   }
+  // progress was cleared, here or in another tab: the flight in the air is not kept either
+  function forgetRun() { if (run) { run.checks = {}; run.repeat = {}; run.counted = false; if (run.forget) run.forget(); } }
+  // Another tab saved something. Its progress is on this screen too, at the place where she is. The language of an open tab stays.
+  function otherTab() {
+    if (!RR.started) return;
+    RR.store.sync(); applyMotion(); document.querySelectorAll('.sound-btn').forEach(paintSound); if (!S().settings.sound) RR.sound.stopAll();
+    if (!RR.store.stale || document.querySelector('dialog[open]')) return;
+    RR.store.stale = false;
+    if (cur && cur.refresh) return cur.refresh();
+    if (!['map', 'base', 'album', 'unit'].includes(name)) return;
+    const stops = () => [...app.querySelectorAll('button,summary,h1')], at = stops().indexOf(document.activeElement), y = g.scrollY;
+    redraw(); const to = stops()[at]; if (to) to.focus({ preventScroll: true }); g.scrollTo(0, y);
+  }
+  g.addEventListener('storage', e => { if (e.key === RR.store.KEY) otherTab(); });
+  g.addEventListener('pageshow', e => { if (e.persisted) otherTab(); });
+  RR.store.onreset = forgetRun;
   function changeLanguage(lang) {
     useLanguage(lang); redraw();
     const pressed = document.querySelector('.lang-switch [aria-pressed=true]'); if (pressed) pressed.focus({ preventScroll: true });
@@ -6607,7 +6743,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
   /* ---------- dialogs ---------- */
   function dialog(title, body, onClose, cls) {
     const back = document.activeElement, id = 'dt' + Date.now(), d = h('dialog' + (cls ? '.' + cls : ''), { 'aria-labelledby': id }, h('div.dlg-head', null, h('h2', { id, tabindex: '-1' }, title), RR.iconButton('close', t('close'), () => d.close())), body, h('div.sr', { role: 'status' }));
-    d.addEventListener('close', () => { d.remove(); RR.speech.stop(); if (onClose) onClose(); if (!d.dataset.gone) { const to = back && back.isConnected && back.offsetParent ? back : app.querySelector('.next:not([hidden]),.lever:not([hidden]),h1'); if (to) to.focus({ preventScroll: true }); } });
+    d.addEventListener('close', () => { d.remove(); RR.speech.stop(); if (onClose) onClose(); if (RR.store.stale) otherTab(); if (!d.dataset.gone) { const to = back && back.isConnected && back.offsetParent ? back : app.querySelector('.next:not([hidden]),.lever:not([hidden]),h1'); if (to) to.focus({ preventScroll: true }); } });
     d.addEventListener('click', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); } });
     document.body.append(d); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); return d;
   }
@@ -6656,7 +6792,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
         zone.replaceChildren(h('p', null, t('resetAsk')), h('div.btn-row', null, no, yes)); no.focus(); RR.announce(t('resetAsk'));
       }
       function clear() {
-        RR.store.reset(); if (run) { run.checks = {}; run.repeat = {}; run.counted = false; if (run.forget) run.forget(); }
+        RR.store.reset(); forgetRun();
         const done = h('p', { tabindex: '-1' }, t('resetDone')); zone.replaceChildren(done); done.focus(); RR.announce(t('resetDone'));
         if (!inPlay) d.addEventListener('close', () => goMap());
       }
@@ -6702,7 +6838,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
     if (k === 'l') play.launch(); else if (k === 'h') play.askHint(); else if (k === 'r') play.read(); else if (/^[1-5]$/.test(k) && play.handle && play.handle.number && !play.done) play.handle.number(+k);
     else if (/^\d$/.test(k) && play.handle && play.handle.digit && !play.done) { e.preventDefault(); play.handle.digit(k); }
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (name === 'play' && !document.querySelector('dialog[open]')) settingsDialog(true); else { RR.sound.hold(true); RR.speech.stop(); } } else if (!pausing) RR.sound.hold(!S().settings.sound); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) otherTab(); if (document.hidden) { if (name === 'play' && !document.querySelector('dialog[open]')) settingsDialog(true); else { RR.sound.hold(true); RR.speech.stop(); } } else if (!pausing) RR.sound.hold(!S().settings.sound); });
   document.addEventListener('pointerdown', () => RR.sound.unlock(), { passive: true });
   let rz; const relay = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (play && play.relayout) play.relayout(); else layoutMode(); }); };
   g.addEventListener('resize', relay);
@@ -6892,7 +7028,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
       const done = resume.items.filter(st => st.phase === 'done');
       run.i = resume.i;
       run.items = resume.items;
-      run.rescued = done.map((st, k) => RR.evolve.familyOf(saved().rescues - done.length + k));
+      run.rescued = resume.who || done.map((st, k) => RR.evolve.familyOf(saved().rescues - done.length + k));
       run.freed = Math.max(0, done.length - BOSS_FROM);
       run.stars = run.combo = done.filter(st => st.firstTry).length;
       run.bossSeen = run.items.length > BOSS_FROM;
@@ -6907,7 +7043,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
     // Written down after every step, so that closing the page loses nothing
     function keep() {
       const first = run.items[0], begun = run.i > 0 || (first && (first.tries || first.hint));
-      if (begun && !run.forgotten) record().now = RR.packFlight(run.i, run.items, flight);
+      if (begun && !run.forgotten) record().now = RR.packFlight(run.i, run.items, flight, run.rescued);
       RR.store.save();
     }
 
@@ -6928,7 +7064,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
       return game.show('play', host => (sling ? RR.slingQuestion(host, st, shared) : buildQuestion(host, st)));
     }
     // The family of the alien at question i. The families come in turn over all her rescues, so the base holds exactly the aliens she saw.
-    function alienOf(i) { return RR.evolve.familyOf(saved().rescues - run.rescued.length + i); }
+    function alienOf(i) { return run.rescued[i] || RR.evolve.familyOf(saved().rescues - run.rescued.length + i); }
     const bossTrio = () => [0, 1, 2].map(k => alienOf(BOSS_FROM + k));
     function moment(kind, then) {
       game.show('moment', host => {
@@ -7052,6 +7188,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
         below.hidden = !moons.length || moons.some(m => m.getBoundingClientRect().bottom <= foot.getBoundingClientRect().top);
       }
       g.addEventListener('scroll', paintBelow, { passive: true });
+      question.addEventListener('load', paintBelow, true); // a picture has no height until it is there
 
       // side by side, the buttons stay at the bottom of the screen: keep their height free under the report
       function fitFoot() { grid.style.setProperty('--foot', foot.offsetHeight + 'px'); }

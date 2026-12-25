@@ -16,6 +16,7 @@
 
   /* ---------- screens ---------- */
   function show(id, build) {
+    RR.store.sync(); RR.store.stale = false;
     if (cur && cur.destroy) cur.destroy(); RR.speech.stop(); RR.hush(); play = null; name = id; app.replaceChildren(); root.dataset.screen = id; cur = null;
     cur = build(app) || {}; const f = cur.focus || app.querySelector('h1'); if (f) { f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true }); }
     g.scrollTo(0, 0); if (cur.shown) cur.shown(); titleText = cur.docTitle || (f ? f.textContent : ''); document.title = titleText && titleText !== t('title') ? titleText + ' \u2013 ' + t('title') : t('title');
@@ -38,6 +39,22 @@
     }
     return undefined; // a solved puzzle or Hugsby's moment changes at the next step
   }
+  // progress was cleared, here or in another tab: the flight in the air is not kept either
+  function forgetRun() { if (run) { run.checks = {}; run.repeat = {}; run.counted = false; if (run.forget) run.forget(); } }
+  // Another tab saved something. Its progress is on this screen too, at the place where she is. The language of an open tab stays.
+  function otherTab() {
+    if (!RR.started) return;
+    RR.store.sync(); applyMotion(); document.querySelectorAll('.sound-btn').forEach(paintSound); if (!S().settings.sound) RR.sound.stopAll();
+    if (!RR.store.stale || document.querySelector('dialog[open]')) return;
+    RR.store.stale = false;
+    if (cur && cur.refresh) return cur.refresh();
+    if (!['map', 'base', 'album', 'unit'].includes(name)) return;
+    const stops = () => [...app.querySelectorAll('button,summary,h1')], at = stops().indexOf(document.activeElement), y = g.scrollY;
+    redraw(); const to = stops()[at]; if (to) to.focus({ preventScroll: true }); g.scrollTo(0, y);
+  }
+  g.addEventListener('storage', e => { if (e.key === RR.store.KEY) otherTab(); });
+  g.addEventListener('pageshow', e => { if (e.persisted) otherTab(); });
+  RR.store.onreset = forgetRun;
   function changeLanguage(lang) {
     useLanguage(lang); redraw();
     const pressed = document.querySelector('.lang-switch [aria-pressed=true]'); if (pressed) pressed.focus({ preventScroll: true });
@@ -298,7 +315,7 @@
   /* ---------- dialogs ---------- */
   function dialog(title, body, onClose, cls) {
     const back = document.activeElement, id = 'dt' + Date.now(), d = h('dialog' + (cls ? '.' + cls : ''), { 'aria-labelledby': id }, h('div.dlg-head', null, h('h2', { id, tabindex: '-1' }, title), RR.iconButton('close', t('close'), () => d.close())), body, h('div.sr', { role: 'status' }));
-    d.addEventListener('close', () => { d.remove(); RR.speech.stop(); if (onClose) onClose(); if (!d.dataset.gone) { const to = back && back.isConnected && back.offsetParent ? back : app.querySelector('.next:not([hidden]),.lever:not([hidden]),h1'); if (to) to.focus({ preventScroll: true }); } });
+    d.addEventListener('close', () => { d.remove(); RR.speech.stop(); if (onClose) onClose(); if (RR.store.stale) otherTab(); if (!d.dataset.gone) { const to = back && back.isConnected && back.offsetParent ? back : app.querySelector('.next:not([hidden]),.lever:not([hidden]),h1'); if (to) to.focus({ preventScroll: true }); } });
     d.addEventListener('click', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); } });
     document.body.append(d); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); return d;
   }
@@ -347,7 +364,7 @@
         zone.replaceChildren(h('p', null, t('resetAsk')), h('div.btn-row', null, no, yes)); no.focus(); RR.announce(t('resetAsk'));
       }
       function clear() {
-        RR.store.reset(); if (run) { run.checks = {}; run.repeat = {}; run.counted = false; if (run.forget) run.forget(); }
+        RR.store.reset(); forgetRun();
         const done = h('p', { tabindex: '-1' }, t('resetDone')); zone.replaceChildren(done); done.focus(); RR.announce(t('resetDone'));
         if (!inPlay) d.addEventListener('close', () => goMap());
       }
@@ -393,7 +410,7 @@
     if (k === 'l') play.launch(); else if (k === 'h') play.askHint(); else if (k === 'r') play.read(); else if (/^[1-5]$/.test(k) && play.handle && play.handle.number && !play.done) play.handle.number(+k);
     else if (/^\d$/.test(k) && play.handle && play.handle.digit && !play.done) { e.preventDefault(); play.handle.digit(k); }
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (name === 'play' && !document.querySelector('dialog[open]')) settingsDialog(true); else { RR.sound.hold(true); RR.speech.stop(); } } else if (!pausing) RR.sound.hold(!S().settings.sound); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) otherTab(); if (document.hidden) { if (name === 'play' && !document.querySelector('dialog[open]')) settingsDialog(true); else { RR.sound.hold(true); RR.speech.stop(); } } else if (!pausing) RR.sound.hold(!S().settings.sound); });
   document.addEventListener('pointerdown', () => RR.sound.unlock(), { passive: true });
   let rz; const relay = () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (play && play.relayout) play.relayout(); else layoutMode(); }); };
   g.addEventListener('resize', relay);
