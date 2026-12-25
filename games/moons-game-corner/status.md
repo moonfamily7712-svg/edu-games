@@ -220,5 +220,5 @@ Done in this pass, in Chrome only: headless Chrome at 360×740 and 1280×800 (ma
 ## Piano review fixes — 2026-12-25 (coordinator note, Game Director role)
 - Owner decision: "Move to Cloudflare Pages" (see `PUBLISHING.md`). Word Garden and Story Builder are now bundled at `/word-garden/` and `/story-builder/`; Home links are `/`.
 - The piano card says 86 songs. The homepage Next student clears seven games, and each game's Next student locks the teacher area.
-- Dist aggregate SHA-256: f0ba86fdfcb7d38932b503fc200e7f2bb6b05c20d5b5903703e62559495bc415. Piano and whole-site privacy reviews: `games/piano-parade/reviews/`.
+- Dist aggregate SHA-256: a97a7372424c39608b53917082267d472c4a2fe50d04318752f591a17b252071. Piano and whole-site privacy reviews: `games/piano-parade/reviews/`.
 - Checks 148/148 (`implementation/2026-12-25-piano-review-fixes-checks.json`). Earlier review verdicts for this game are stale. Not published.

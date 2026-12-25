@@ -3,7 +3,7 @@ Stage: REVIEWED AND FIXED 2026-12-25; awaiting owner decisions. Not release-read
 Game slug: piano-parade
 Owner request (2026-12-23): "I wanted it to be similar to guitar hero. Where the keys play with drop down notes but there should be background music accompanying the song so that the music sounds like the original song. Currently, when I play i have no clue as to what song I'm playing" and "The piano game is by far the weakest. It doesn't do what I wanted."
 Current assignment: owner merges the fixes, then has the untested coverage done or accepts it
-Build: games/moons-game-corner/.sites-checkout/dist/piano-band/. Homepage dist aggregate SHA-256: f0ba86fdfcb7d38932b503fc200e7f2bb6b05c20d5b5903703e62559495bc415
+Build: games/moons-game-corner/.sites-checkout/dist/piano-band/. Homepage dist aggregate SHA-256: a97a7372424c39608b53917082267d472c4a2fe50d04318752f591a17b252071
 
 ## Inputs and dependency hashes
 Listed in brief.md. brief.md SHA-256: bb6225b96eba4d25846f480fa419206cd2941117b9d8c3c6b8624662cb243632
@@ -38,6 +38,10 @@ Listed in brief.md. brief.md SHA-256: bb6225b96eba4d25846f480fa419206cd2941117b9
 | 2026-12-25 | REQUEST: "Run the tests for the piano game", in answer to whether to run the required reviews before release | Owner, project chat | Owner |
 | 2026-12-25 | DECIDED: "Move to Cloudflare Pages". Does not approve publishing | ChatGPT Sites terms do not allow public sites aimed at under-13s | Owner, decision card |
 | 2026-12-25 | DECIDED: "Take out all four" (We Wish You a Merry Christmas, Lavender's Blue, Take Me Out to the Ball Game, St. Louis Blues). 86 songs remain | Rights or suitability, see song-list.md | Owner, decision card |
+| 2026-12-25 | DECIDED: "Run the tests yourself." for the untested coverage. Done as far as a computer can; see PP-7 | Owner, project thread | Owner |
+| 2026-12-25 | DECIDED: "Cloudflare is fine." Accepts PB-SP-01, Cloudflare's under-18 sentence | Owner, project thread | Owner |
+| 2026-12-25 | DECIDED: "Keep if they are in the public domain otherwise get rid of them." All three are, so all three stay: Oh! Susanna ([1848](https://americanmusic.library.pitt.edu/content/oh-susanna)) and Camptown Races ([1850](https://en.wikisource.org/wiki/Camptown_Races)) by Stephen Foster, died 1864; Drunken Sailor, traditional, tune and words [noted on an 1839 voyage and printed in 1841](https://en.wikipedia.org/wiki/Drunken_Sailor) | Owner, project thread | Owner |
+| 2026-12-25 | DECIDED: "Draft it" (privacy notice). Drafted as a document; not approved and not on the site yet | Owner, project thread | Owner |
 | 2026-12-25 (reversible) | Next student locks the shared teacher login in every game | PB-SP-11 | Coordinating assistant |
 | 2026-12-24 | SUPERSEDED 2026-12-25 (reversible): build beside the first game and leave the homepage link alone until the owner has played it | Safe comparison | Coordinating assistant |
 | 2026-12-23 | PROPOSED: Easy/Medium/Full note sets, game plays the rest | Fast pieces stay recognizable | Coordinating assistant; not owner-approved |
@@ -60,10 +64,11 @@ Listed in brief.md. brief.md SHA-256: bb6225b96eba4d25846f480fa419206cd2941117b9
 | PP-3 | Major | Accessibility Reviewer | CLOSED, reviewed 2026-12-25 | Easy shows 8 white keys; Hard up to 11 (about 31px on a 360px phone). Needs review |
 | PP-4 | Major | Content/Music | OPEN | Some new tunes were read from written music (song-list.md). The first 61 songs have not been checked against scores |
 | PP-5 | Minor | Owner | OPEN | Korean wording needs a Korean reader |
-| PP-6 | Major | Owner | OPEN | Rights reviewed independently; four songs removed. The owner still has to choose on Drunken Sailor (title) and Oh! Susanna and Camptown Races (minstrel origins), PB-SP-09 |
-| PP-7 | Major | Owner | OPEN | Untested: real phones and tablets, Safari, Firefox, screen readers, children, live host. Have it done or accept it in words |
-| PP-9 | Major | Owner | OPEN | PB-SP-01: Cloudflare's privacy policy says its services are not intended for under-18s. Get its written answer, legal advice, or accept in words |
-| PP-8 | Major | Owner | OPEN | Privacy notice for parents and teachers, before launch |
+| PP-6 | Major | Owner | CLOSED | Rights reviewed independently; four songs removed; the owner kept the last three on 2026-12-25 (PB-SP-09) |
+| PP-7 | Major | Owner | OPEN | Tested 2026-12-25 by the assistant: Firefox 162; WebKitGTK 2.52.6 (Safari's engine family, on Linux); phone and tablet sizes; the Orca screen reader in Firefox, English and Korean. Still untested: real phones and tablets, Safari itself, VoiceOver, TalkBack and NVDA, children, the live host. Have it done or accept it in words |
+| PP-10 | Minor | Game Developer | OPEN | With Orca, letter keys play only after its focus mode is turned on (Orca key + A). Tab and Enter on the piano keys work without it. Settings now says so. The play area is now marked as an application and each key states its letter |
+| PP-9 | Major | Owner | CLOSED | Owner accepted Cloudflare on 2026-12-25: "Cloudflare is fine." |
+| PP-8 | Major | Owner | OPEN | Privacy notice drafted 2026-12-25. Needs a public contact email and approval, then a page on the site |
 
 ## Owner playtest and release approval
 Playtest: NOT RUN
