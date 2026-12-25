@@ -1,0 +1,4 @@
+const vm=require('vm'),fs=require('fs');const c={console};c.globalThis=c;vm.createContext(c);
+for(const f of ['strings','core','i18n','sling-rules','lessons'])vm.runInContext(fs.readFileSync('build/js/'+f+'.js','utf8'),c);
+const w=x=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1">${x}</svg>`;
+for(const [n,x] of Object.entries({plain:'<rect x="0" y="0" width="1" height="1" fill="#fff"/>',script:'<script>1</script>',xscript:'<x:script xmlns:x="http://www.w3.org/2000/svg">1</x:script>',image:'<image href="/leak"/>',onload:'<rect onload="1"/>',style:'<rect style="fill:red"/>',url:'<rect fill="url(http://a/b)"/>',use:'<use href="#a"/>',foreign:'<foreignObject/>',entity:'<text>&#60;script</text>',cdata:'<text><![CDATA[<script>]]></text>',single:"<rect fill='x'/>",upper:'<SCRIPT>1</SCRIPT>',comment:'<!--x-->'}))console.log(n,c.RR.safeSvg(w(x)));

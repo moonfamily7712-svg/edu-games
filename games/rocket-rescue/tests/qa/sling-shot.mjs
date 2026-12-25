@@ -1,0 +1,7 @@
+// node sling-shot.mjs LANG WxH ID:v1,v2[,right] ... : pictures at ask, when the laugh shows, and 2 s (game time) later, at normal speed around the laugh
+import * as s from './sling.mjs'; const [lang, wh, ...jobs] = process.argv.slice(2), v = await s.serve(), b = await s.chromium.launch(), p = await s.start(b, v.url, lang, wh, { speed: 12 });
+for (const j of jobs) { const [id, vs] = j.split(':'), z = await s.show(p, id), f = n => p.screenshot({ path: `${s.out}/${id}-${wh}-${n}.png` }); await f('ask'); let k = 0;
+  for (const x of (vs ? vs.split(',') : s.wrongs(z).concat('right'))) { const val = x === 'right' ? s.right(z) : +x; k++; await s.set(p, z, val); const n = (await s.st(p)).attempt; await p.evaluate(() => { __rr.speed = 12; const l = document.querySelector('.sa-laugh'); new MutationObserver(() => { if (!l.hidden) __rr.speed = 1; }).observe(l, { attributes: true }); }); await s.hit(p, p.locator('button.lever'));
+    if (val !== s.right(z)) { await p.waitForFunction(() => !document.querySelector('.sa-laugh').hidden); await p.waitForTimeout(350); await f(`m${k}-laugh`); await s.landed(p, n + 1); const t0 = Date.now(); await p.waitForTimeout(250); await f(`m${k}-report`); await p.waitForFunction(() => document.querySelector('.sa-laugh').hidden); console.log(id, val, 'laugh gone', Date.now() - t0, 'ms after the report'); } else await s.landed(p, n + 1);
+    await p.evaluate(() => { __rr.speed = 12; }); await p.waitForTimeout(500); await f(`m${k}`); } }
+await b.close(); v.close(); process.exit();

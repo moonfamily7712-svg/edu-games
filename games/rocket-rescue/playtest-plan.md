@@ -1,6 +1,6 @@
 # Playtest at home: Lesson 7, one page
 
-Status: READY TO USE, NOT RUN. Written 2026-12-25 for build `4a751db5bdb6...`. Best used after LE-01 and LE-02 are fixed.
+Status: READY TO USE, NOT RUN. Written 2026-12-25; checked against build `857160b25e80...`, where LE-01 and LE-02 are fixed. For the angle slingshot, see the last section.
 Inputs: `reviews/learning-effectiveness.md`, `design-lessons.md`, Lesson 7 plan. Hashes are in the review.
 
 **You need:** the device she will really use, pencil, paper, about 25 minutes. Stay beside her. Tell her: "We are testing the game, not you. You can stop any time." Do not write her name, record her or take photos.
@@ -55,3 +55,27 @@ Stars __ of 10. Minutes __. Hints __. Skills missed: __. Asked to play again: ye
 
 Skip Planet Bobbin and Planet Slantara for this test; they are samples for other ages.
 Next owner: Dan runs it; game-director records the results without names.
+
+# When she reaches Unit 2, Lesson 2: the angle slingshot
+Added 2026-12-25 for build `857160b25e80...`. NOT RUN. About 25 minutes. Same rules: no name, no recording, stop any time.
+
+**You need:** a real protractor, a ruler and paper. The game shows a protractor already in place, so only paper shows whether she can place one.
+
+| | Before (set A) | After (set B) |
+|---|---|---|
+| 1. You draw it, she measures it | 50° | 40° |
+| 2. The same, with a side pointing left | 130° | 120° |
+| 3. "직각보다 작은 각인데 반대쪽 눈금을 읽어 ...라고 했어. 바른 각도는?" | 145° (35°) | 125° (55°) |
+| 4. "같은 줄로 재었더니 가는 ..., 나는 ...야. 얼마나 더 커?" | 40°, 110° (70°) | 30°, 120° (90°) |
+
+Count 1 and 2 as right within 2°. Note whether she puts the centre on the vertex.
+
+**Play:** open 각도, then 2차시, one flight. Tick what you see:
+- Looks along the row from 0, or only guesses by eye
+- After a miss, uses the tip or her old line, or just changes the number
+- Is surprised where the sling starts when the tower is in the clouds
+- Wants another flight, or finds the shots slow
+
+**Then ask:** "각도기에는 왜 숫자가 두 줄일까?" and "재기 전에 직각보다 클지 작을지 먼저 말하면 무엇이 좋을까?"
+
+**Write down only:** right of 4 before and after, centre on the vertex (yes / no), stars, minutes, skills missed, asked to play again (yes / no). One child and four tasks cannot prove that the game caused learning.

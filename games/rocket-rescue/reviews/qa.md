@@ -1,6 +1,65 @@
 FAIL
 
-# QA recheck 2: lessons and languages
+# QA recheck 3: the angle slingshot (Unit 2, Lesson 2)
+Reviewer: qa-tester. Date: 2026-12-25. Scope: frozen build, no deployment. Earlier reviews are kept below, unchanged.
+Build fingerprint: `857160b25e804232e8bcec27467de8a3c435f93031979fe06210f17cfb962e3d` (MATCH before and after testing).
+Inputs (SHA-256): design-slingshot.md `5774fb5b4925653eb019a8a893473e46c017fec012019a4a52f14f6a229d2ab9`; design-lessons.md `29981ed07faa3d797e3b320edfd39b7862fa49aadf6c2de2c7c3869ecb353bbf`; content.json `3ad84ac3b977d15224a69f55fc0d80046ac87db2a5580e145ccf80b5a7bee39c`; content.ko.json `d528cd3bdc2aec6dfb97909c14743ccb43b10733def4e70f55989eebe0a3af40`; lessons/4-1-U1.json `2868fe34458b2c1e2f66e0e15bcd3c7f9fab56f34c3ec85caaee1ab66ea5cf4e`; lessons/4-1-U2.json `80fafd6dcee99416fae01b50221ead25d8998ce61ed9f58501b87efa46139dea`; README.md `95960bdd6155f225b0b7e00cf1ff5e6536e7472258b58efc5e82c49fe25ef58e`; fixes.md `13388be8eae0012956c7b738ad185c2b952657ab867868d1e3b5492ffbca2fe4`; source file `99a1d03a602bff7ccf4f09c21b8032e120aff3486b6e46c70b379041348cd96e`.
+
+The FAIL is for required coverage that could not be run here (see the end). There is **no open Blocker or Major finding**: QA-17 to QA-22 are Minor. No wrong answer, score, record or repeated question was found.
+
+## Earlier findings
+| ID | State | Evidence on this build |
+|---|---|---|
+| QA-11 | CLOSED | `lessons.mjs play both 844x390 7` and `640x360 7`: Next and lever on screen in all 20 questions |
+| QA-12 | CLOSED | `closed.mjs QA-12`, all 100 Lesson 7 questions, Both, 360x640: no remaining choice behind the bar after one miss |
+| QA-13 | CLOSED | `closed.mjs QA-13`: same question, moon order and missed moon after a reload |
+| QA-14 | CLOSED | `closed.mjs QA-14`: 118 questions with commas (a sample) at 3 sizes, no line starts with a comma |
+| QA-15 | CLOSED | `closed.mjs QA-15` and screenshot: Korean digits first, English small below |
+| QA-16 | CLOSED | `closed.mjs QA-16`: damaged file, switched to English, message in English |
+
+## Checks on the slingshot
+Headless Chromium only. Phone sizes and touch are emulated; touches went through the browser's own input events. The game clock was sped up except where noted.
+
+| Check | Result |
+|---|---|
+| `sling-data.py`: answers worked out from the red lines and the numbers printed in each picture | 88 of 88 agree with the marked answer, typed answer, explanation, both languages' choices and the game's scene. Text of all 100 equals the source |
+| `sling-all.mjs`: all 88 played with two misses and a hit at 5 sizes (Both 360x640, Korean 390x844, Both 844x390, English 800x1280, Both 1280x800) | 440 of 440 pass. First tip never contains the answer; wrong row gets its own tip; second miss shows the right angle and the right difference; then only the right number fires; the same number cannot be fired twice |
+| No hint before release | In all 440, the scene (all drawing, except the number on the sling) is identical before and after choosing a wrong and the right number. Hidden towers: clouds, sling and size identical for every answer |
+| `sling-touch.mjs touch`: pulls of 4 to 20 px, cancelled touch, pulled and brought back, second finger, release off screen, four directions | Only full pulls fire, once, with the number set. Direction changes nothing. Without a number it asks for one |
+| `sling-touch.mjs mouse` | Right button ignored, release outside the window works, double click fires once, held Enter moves at most one question |
+| `sling-touch.mjs pause`: paused and turned in mid-shot, 4 questions, 3 results each | Shot stays paused, goes on, lands correctly, scene fits the new size. See QA-21 |
+| `sling-touch.mjs language`: 4 changes after a miss, one in mid-air; reload and Back in mid-air | Same question and missed angles; nothing lost or counted twice |
+| `sling-touch.mjs less` | Works; no animation running in the scene |
+| `sling-flights.mjs`: ten flights after a real, unfinished Unit 1 flight, at 360x640 and 1280x800, with reload | 100 different questions, captain, stars and aliens right; Unit 1 record unchanged |
+| Developer `sling.test` | 8 of 8 |
+
+## New findings
+Owner for all: game-developer. All Minor. Pictures come from `sling-shot.mjs`.
+
+| ID | Steps | Expected | Actual | Fix |
+|---|---|---|---|---|
+| QA-17 | 390x844, Korean, question 061: fire 150, then 10. Or `sling-shot.mjs ko 390x844 061` | Speech bubble covers no label or number | After the second miss "하하!" lies on the green "30°" and the red "10°" for about 0.9 s after the report appears. Green label touched in 14 of 88 questions at 390x844, 26 at 360x640, 10 at 844x390, 7 at 800x1280, 0 at 1280x800. After the first miss it also covers protractor numbers (for example 017: 20 to 40). It always goes away | Place the bubble with the same spot search as the labels, or above the pirate's head; hide it before the green label is drawn |
+| QA-18 | 390x844, question 087: fire 150. Also 044, 052, 086, 088, 089, and 091 with 160 | Numbers never covered; label beside her line | When her line points below the protractor, her label sits on the 0 and 180 at the end of the scale, away from her line, and stays there until Next. Also at 360x640, 844x390 and 800x1280 | For shots that end in the sand, put the label by the line below the protractor, or outside the rim |
+| QA-19 | Phone held sideways, 568x320, 640x360, 667x375 or 740x360, any question with − and + | Both buttons whole | − is cut off by the left screen edge and + lies over the scene: by 43 px, 28, 23 and 8 px in Korean and Both. In English 30, 15, 10 and 0. Of the 64 px button, 21 px are left at 568x320. Fine from 844x390. + and typing still work | Let the buttons and number shrink in short wide layouts (smaller basis, hide "숫자로 쓰기") |
+| QA-20 | 1024x768 or 800x1280, Korean or Both, question 055; miss once | Names readable | Names break inside the word ("수/아", "Minj/un", "Seoy/eon") in all 14 "who" questions; at 390x844 Both in 4. The "빗나갔어요" badge covers the name of a missed child, in Both at 1024x768 and 800x1280 (8 questions) and at 360x640 and 844x390 (14) | Drop the ball picture or stack name over number when a card is narrow; no breaks inside names; put the badge below or outside the name |
+| QA-21 | 390x844, question 001: set 120, press Fire, turn the phone in mid-shot | Scene stays in one piece | The protractor shrinks, the coloured wedge no longer fits it and the sling is out of sight until the shot lands. Then it is right. If paused, it stays so. The result is not affected | Lay out at once and redraw the shot from its angle, or scale the whole scene |
+| QA-22 | 360x640, Both, question 069: fire 165, then 25 | The green line can be seen | The lower part of the protractor is behind the buttons and she must scroll (100 px in 069, 83 in 087, 63 in 042). 28 of 88 questions after the second miss; none after the first; none in Korean. fixes.md says 12 questions, up to 32 px. The answer is still in the label and text, and swiping works | Shorten the report after the second miss, or scroll to the scene |
+
+For the owner or designer, not counted as a finding: after a miss, on a phone held sideways, a swipe up that starts on the sling scrolls nothing useful and fires, if a new number is set. That follows from "any pull direction fires".
+
+## Untested coverage and limitations
+Release blockers unless tested or accepted by the owner in writing: **Safari/WebKit and Firefox** (not installed); **real phones and tablets** (no real iPhone, iPad or Android coverage is claimed); **ten minutes at normal speed**.
+Also untested: Korean read-aloud voice, audible sound, slow devices, screen readers, a child, a Korean speaker's reading of the new text. The single-file preview was not rerun for the slingshot.
+The coverage counts in QA-17 and QA-18 use two chosen wrong numbers for each question; other numbers give other counts. The reported case, 091 with the bubble on the green label, was not reproduced with ten pairs of wrong numbers in Korean, English and Both; there the bubble covered numbers instead. It is the same fault.
+
+## Next
+Fix QA-17 to QA-20 first (the four she is most likely to see), then rerun `sling-all.mjs`, `sling-names.mjs` and `sling-sides.mjs` on the new fingerprint.
+
+---
+
+# Second review (verdict at that time: FAIL)
+
+## QA recheck 2: lessons and languages
 Reviewer: qa-tester. Date: 2026-12-25. Scope: frozen build, no deployment. The first review is kept below, unchanged.
 Build fingerprint: `4a751db5bdb6d04ff4200dc38a08bba8dda933d6b601df286c33a9eb0b07a215` (MATCH before and after testing).
 Inputs (SHA-256): design-lessons.md `29981ed07faa3d797e3b320edfd39b7862fa49aadf6c2de2c7c3869ecb353bbf`; design.md `2be9984e83e115e408e7dc094de262b7cc4d4d26be313435fb03d939f7200e14`; content.json `74dc767ebeeafa152de8816157b0de5da90a2d5b82b5fa24d098a6104676b966`; content.ko.json `1d0bb46c1e6c5f570442406a6b2851a8d7e715ca7e81edff0fcaa39bef6035e0`; lessons/4-1-U1.json `95992aeee247298403572d750ecd45ca053273229765c2ddf3694bccaecf4152`; README.md `a6e53d29c533ec7fc3babe0dff363bfbf0629796fa4252a656007510f7c93a0b`; fixes.md `73897d4008994791ed6fc26d687ff7665be394e1a003d1fca05282eb50e133d6`; source file rocket-rescue-grade-4-1.json `99a1d03a602bff7ccf4f09c21b8032e120aff3486b6e46c70b379041348cd96e`.

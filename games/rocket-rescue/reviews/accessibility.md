@@ -1,5 +1,81 @@
 FAIL
 
+**Stage: BUILD, `857160b25e804232e8bcec27467de8a3c435f93031979fe06210f17cfb962e3d`, 2026-12-25.** No Blocker: whole slingshot flights, captain included, were finished by keyboard alone in English, Korean and Both. A11Y-B08 to B16 are closed. Two Major and nine smaller slingshot or map findings are open. Not a WCAG conformance claim; no real screen reader was used. Earlier reviews are kept below, unchanged.
+
+# Angle slingshot review (Unit 2, Lesson 2)
+Fingerprint matched before and after testing; build not edited.
+
+| Input | SHA-256 |
+|---|---|
+| design-slingshot.md | 5774fb5b4925653eb019a8a893473e46c017fec012019a4a52f14f6a229d2ab9 |
+| fixes.md | 13388be8eae0012956c7b738ad185c2b952657ab867868d1e3b5492ffbca2fe4 |
+| art-spec.md | b70c9694d43bca52f5d1a902e35b009351ba73950718bd4ae022aba429d92b94 |
+| lessons/4-1-U2.json | 80fafd6dcee99416fae01b50221ead25d8998ce61ed9f58501b87efa46139dea |
+| content.json | 3ad84ac3b977d15224a69f55fc0d80046ac87db2a5580e145ccf80b5a7bee39c |
+| content.ko.json | d528cd3bdc2aec6dfb97909c14743ccb43b10733def4e70f55989eebe0a3af40 |
+
+## Old findings
+| ID | State | Evidence |
+|---|---|---|
+| A11Y-B08 | CLOSED | No digit cut in 86 long-number questions at 11 sizes, normal and 200% text (`lesson-digits.mjs`) |
+| A11Y-B09 | CLOSED | All 800 questions read through the speech rules: no `<`, `>`, `=`, minus or arrow left unspoken |
+| A11Y-B10 | CLOSED | Radio names whole at 390 and 1280 px after misses |
+| A11Y-B11 | CLOSED | Language switch keeps focus; second miss with L keeps focus in 8 cases |
+| A11Y-B12 | CLOSED | No unmarked Korean or English text, large-number and angle planets, three languages |
+| A11Y-B13 | CLOSED | 390 px at 200% passes. At 320 px with 200% some labels still leave the screen, as noted before |
+| A11Y-B14 | CLOSED | No target under 44 px at 6 sizes |
+| A11Y-B15 | CLOSED | Both with only an English voice reads the English lines. `lesson-keys.mjs` still expects the old behaviour here, so its one FAIL is out of date |
+| A11Y-B16 | CLOSED | Rocket clear of planets at 6 sizes; the left-out hop is said |
+
+## New findings
+Owner for all: game-developer. State: OPEN.
+
+| ID | Severity | Steps and actual | Exact fix | Rule |
+|---|---|---|---|---|
+| A11Y-B17 | Major | Large text makes the protractor smaller. At 1280x800, 200% text takes its numbers from 23.8 to 12 px and its radius from 330 to about 150; at 768x1024, from 23.8 to 12 in most states. "Inner row", "Outer row" and "Type it" vanish too, so the rows differ only by place and colour | In `sling.css`, replace `[data-big=yes] .t-sling .sa-stage{min-height:300px}` with `[data-layout=narrow][data-big=yes] .t-sling .sa-stage{min-height:min(520px,90vw)}`, `[data-layout*=wide][data-short=no][data-big=yes] .t-sling .sa-stage{min-height:calc(100dvh - 78px)}` and `[data-short=yes][data-layout*=wide][data-big=yes] .t-sling .sa-stage{min-height:calc(100dvh - 62px)}`. Replace the hidden legend with `[data-big=yes] .sa-legend{display:flex;font-size:16px}`. Tried: 23.8 px at 1280, 19.7 to 23.8 at 768 | 1.4.4; 1.4.1 for the lost names |
+| A11Y-B18 | Major | All ten three-line questions (081 to 090) say "red line", but the lines are cream. After a miss the only reddish line is her own wrong shot | Keep the question text. In `drawFace()` draw the sides of `scene.kind === 'three'` in `#FF8274` (4.26 on the face, 5.69 on the board) instead of cream. Her shots stay dashed and tagged | Guidance: words must match the picture |
+| A11Y-B19 | Minor | Text form after a miss. A sighted child sees her line, its number and which side of the tower it passed; the text gives none of these. In the 24 cloud questions this cannot be worked out from the text either. Minor because the question is fully solvable and the second miss explains all | In `paintReport()`, for each value in `st.misses` add to `looks`: "Your {value}° shot passed the tower: it opened too wide." or "... it did not open wide enough." (Korean: "{value}°로 쏜 공은 탑을 지나쳤어요. 더 많이 벌어졌어요." / "덜 벌어졌어요."). Say it in the first-miss announcement as well. Never say how many degrees | 1.1.1; design-slingshot.md |
+| A11Y-B20 | Minor | Type 60, change your mind, type 75 without leaving the number. Both digits are refused with "Use a number from 0 to 180", which does not help. After 12, typing 45 gives 124 | In `digit()`: `const over = Number(typed + d) > S.MAX, next = typed.length >= 3 \|\| over ? d : typed + d;` so a number that would pass 180 starts afresh. Call `onRefuse()` after `set()` only when `over` and the refused number was 181 to 199. The 12 then 45 case needs Backspace; add "Backspace clears it" to the tip | Guidance; 3.3.3 intent |
+| A11Y-B21 | Minor | The number is a `button` with `role=spinbutton` and `aria-expanded`, a mix ARIA does not allow. Nothing tells a screen reader that Enter opens a number pad. The visible words "Type it" are not in its name, so "click Type it" fails in voice control | Make `.sa-spin` a `div role=spinbutton tabindex=0` without `aria-expanded`, keep its key and click handling and add Enter and Space. Make "Type it" a real `button` beside it, at least 44 px, with `aria-expanded` and `aria-controls` for the pad | 4.1.2, 2.5.3 |
+| A11Y-B22 | Minor | (a) Number pad open, press L: focus drops to the page body for the whole shot. (b) Press + or −, slide off, let go, then press Enter on it: the first press does nothing | (a) In `lock(on)`, before the pad is hidden: `if (pad.contains(document.activeElement)) spin.focus({preventScroll:true})`. (b) In `arrow()`: `b.addEventListener('keydown', () => { held = false; })` | 2.4.3; 2.1.1 intent |
+| A11Y-B23 | Minor | 320 px wide: the number row is 2 to 9 px too wide in Korean and Both, up to 23 px with wider letter spacing. The page scrolls sideways and + is cut | `.sa-spin{min-width:0;gap:.4rem;padding-inline:.4rem}` and `@media(max-width:359px){.sa-number{gap:7px}.sa-step{flex-basis:52px}.sa-value{min-width:0;font-size:1.8rem}.sa-type{white-space:normal;line-height:1.1;min-width:0}}`. Tried: no sideways scroll at normal size | 1.4.10, 1.4.12 |
+| A11Y-B24 | Minor | The "Missed" label covers the child's name on small phones and phones held sideways, and the reading at 200% text. At 200% on phones her shot's tag covers the green answer tag | Inside the small-screen media block: `.sa-card.used .sa-used{position:static;transform:none;font-size:.72rem;line-height:1.05;padding:0 .3rem;letter-spacing:-.03em}`. Large text: `[data-big=yes] .sa-card.used{flex-wrap:wrap}`, `[data-big=yes] .sa-card.used .sa-used{position:static;transform:none;flex:0 0 100%;text-align:center}`, `[data-big=yes] .sa-tag{font-size:18px}`, `.sa-tag.right{z-index:1}`. Tried with B17: clear | 1.4.4 |
+| A11Y-B25 | Minor | After the answer the other row's numbers fade to 2.39 and 2.46:1. "Fixing a wrong reading" explanations talk about both rows | `.answered .sa-n:not(.row){opacity:.8}` gives 4.83 and 4.86. The chosen row still stands out by its marked numbers | 1.4.3 |
+| A11Y-B26 | Minor | Star map on phones: with wider letter spacing the Angles label covers the end of "Grade 4-1, Unit 1". That line is only 10.4 px at 320 px and stays 10.4 to 12.7 px at 200% text | `@media(max-width:599px){.b-elementary .pl-sub{white-space:normal;max-width:100%}}` and `[data-big=yes] .galaxy .pl .pl-sub{font-size:.78rem}`. Tried: labels clear, 25 px at 200% | 1.4.12, 1.4.4 |
+| A11Y-B27 | Polish | "The green line shows the right angle": for red-green colour blindness the green and coral lines look alike. The solid line and tick tag still tell them apart | "The solid line with the tick shows the right angle." / "체크 표시가 있는 이어진 선이 알맞은 각이에요." Same in `slingMatch` | 1.4.1 intent |
+
+The CSS was tried on the running page only. The script changes in B18 to B22 were written from reading the code and not run. The Korean needs a Korean speaker's eye.
+
+## What passed
+| Area | Evidence |
+|---|---|
+| Keyboard and buttons only | Three whole flights with Tab, arrows, typing, Enter and Space. The nine English sling questions were solved from the exposed text alone, all correctly. A hit by taps only, no drag |
+| Number control | Name, limits and value change; arrows, Page Up and Down, Home, End, Backspace; limits announced; typing works with shortcuts off |
+| Number pad | Opens on its first key, sensible Tab order, Esc closes it and returns to the number without opening Pause. It is an inline group, not a dialog, so nothing is trapped |
+| Four children | Named radio group, one tab stop, arrows skip missed cards, "Missed" is in the name |
+| Scene text | All 88 scenes in two languages give the marks a sighted child can see. Cloud scenes give only the start. In 052 and 093 a visible mark has the same number as the answer by chance |
+| Announcements and tips | One per miss, none on a hit; no first-miss tip names the answer in seven kinds of question |
+| Focus | Starts on the heading, stays on a control after a miss, goes to Next after a hit. Focus ring always visible |
+| Language and read-aloud | All parts marked in three languages; the right voice only. In Both with only an English voice, the scene text and tips are not read |
+| Contrast | Page text: 2,552 runs, no real failure; the ten flags were box edges behind good text (median 12.3 or more). Protractor on its face: outer row 6.54, inner row 6.71, sides 9.43, her line 4.99, right line 7.26. The wedge edge carries the wedge |
+| Colour | Rows differ by place and name, her line is dashed, the right line solid with a tick; checked in simulated red-green and no-colour pictures and in forced colours |
+| Targets and number size | Every button at least 44 px; protractor numbers at least 12 px at 7 sizes. At 320 px the protractor radius is 131 to 141, under the 146 in art-spec.md, but still readable in the pictures |
+| Less motion | No flying shot, no sweep, no loops |
+
+## Tests and limits
+`tests/accessibility/sling-keys.mjs` with `ONLY=flight`, `'semantics|typing|pad'`, `'misses|scene'`, `'lang|speech|settings|motion'`; `sling-layout.mjs` with `SIZE=0` to `6`, `contrast` and `looks`. Each part runs in under a minute and exits 1 while findings are open. The `misses` checks cover B19. `sling-layout.mjs` also lists protractors under radius 140, for information. `states.mjs` reports B26 and its known early 200% map checks; `lesson-layout.mjs` reports the 320 px with 200% text case.
+
+Not tested: a real screen reader, voice control, phone, switch device, device voices, Safari, sounds by ear, or a child. Speech was checked as text sent to a stand-in voice. B21 comes from the markup and from the ARIA rules as remembered. www.w3.org was blocked, so criterion numbers were not checked again; confirm 1.4.12, 2.5.3, 3.3.3 and 4.1.2 in particular.
+
+Next owner: game-developer. B17 and B18 must be fixed and rechecked; B19 to B26 should go in the same pass.
+
+---
+
+# Earlier recheck (kept as written)
+Its open findings B08 to B16 are closed above.
+
+FAIL
+
 **Stage: BUILD, recheck of `4a751db5bdb6d04ff4200dc38a08bba8dda933d6b601df286c33a9eb0b07a215`, 2026-12-25.** No Blocker: lesson flights were finished by keyboard alone in Korean, English and Both. All seven old findings are closed. Three new Major findings are open on the lesson planet. Not a WCAG conformance claim; no real screen reader was used. The review of the first build is kept below, unchanged.
 
 # Recheck: lesson planet and languages
