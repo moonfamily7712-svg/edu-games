@@ -1,3 +1,66 @@
+# Build review: Unit 2 Lessons 1 and 3
+
+**2026-12-25. Stage: BUILD, `40739fa92f197e2193128abb0f3a6a2d80b4e7b1cc11e9521ea286a36b91400e`. Verdict: FAIL.** No Blocker: a whole flight of each lesson was finished by keyboard alone. One Major (A11Y-B28) and four Minor and two Polish findings are open. Not a WCAG conformance claim; no real screen reader was used. Fingerprint matched before and after; build not edited.
+
+| Input | SHA-256 |
+|---|---|
+| design-angles-1-3.md | 1b9a551013d5f4c98aea8ba709ebbae12ca53531f51d55994f74e00878a6b1bd |
+| fixes.md | a3099c0480214ae7e11684fa55c5f2b6d4489e1f3be98d0132292b4ffe9cd80d |
+| content.json | 4ec512e015e99b36812c49a695517693d58bf0ec26e513681dd1f801eb79f834 |
+| content.ko.json | 5e0abe75f82ad8a5ba58826fdb0e5fac3e8bf6c15503c908d2b79f1cdcf9fb8a |
+| lessons/4-1-U2.json | f6688683b527d5ebcc1294e9045558dab3ebf4988df4251c42b45cb59e99a438 |
+
+## New findings
+Owner for all: game-developer. State: OPEN.
+
+| ID | Severity | Steps and actual | Exact fix | Rule |
+|---|---|---|---|---|
+| A11Y-B28 | Major | Open L1-084 (put in order) or L1-026 (fans). Tab to the moons, press the right arrow. The page does not scroll, so the chosen moon is below the screen or wholly behind the button bar. At 360x640 the third and fourth order moons cannot be seen, at 320x568 three of them; also at 1280x800 with 200% text. A keyboard player cannot see what she has chosen. Muncher cards are fine | In `puzzles/moon-pick.js` lines 175 and 426, change `.focus({ preventScroll: true })` to `.focus()`. Tried on the running page: clear at all 9 sizes | 2.4.7, 2.4.11 |
+| A11Y-B29 | Minor | Korean and Both: the ">" between ①②③④ is sent unchanged to read-aloud and announcements, in 44 explanations. ①②③④ are sent as symbols in 94 explanations and in the 10 order questions' choices, in both languages. D09 asked for numbers. Some voices may skip them; raise to Major if a device does, because she could not hear the choices | In `i18n.js`, first in `RR.spokenKorean`: `.replace(/([①-④]) > (?=[①-④])/g, '$1, 그다음 ').replace(/([②④])예요/g, '$1이에요').replace(/[①-④]/g, c => '①②③④'.indexOf(c) + 1 + '번')`. In the English branch of `RR.spoken`: `.replace(/[①-④]/g, c => '①②③④'.indexOf(c) + 1)`. The Korean form was tried on all 200 explanations and reads "2번이에요", "3번만"; the English form was not run. Add a test over all 200 | D09; guidance |
+| A11Y-B30 | Minor | Number questions (L3-066 and all with "Type it"): while the number has focus, its ring covers part of "숫자로 쓰기". At 320 px with 200% text it covers the top half of the words | In `sling.css`: `.sa-spin:focus-visible{outline:4px solid var(--ink);outline-offset:-6px;box-shadow:none!important}`. Position tried and clear; the ink colour was not tried (mustard on cream is too faint) | 1.4.4; guidance |
+| A11Y-B31 | Minor | 320 px, 200% text, after an answer in words (L1-062, L3-042): the "정답" tag covers the top of the answer, such as "7시" | In `lessons.css`: `[data-big=yes] .mp.right{padding-top:1.6rem}`. Tried: clear | 1.4.4 |
+| A11Y-B32 | Minor | 320 px, 200% text, L1-091 to 100: the picture sticks out of its card by 3 px on the right. Nothing in it is lost | `[data-big=yes] .lq-pic{min-width:0}` | 1.4.10 |
+| A11Y-B33 | Polish | The star fruit has no seeds, and its SVG holds the text "[object SVGEllipseElement],...". It is not drawn and is hidden from screen readers | In `angle-art.js`, `fruitBody()`: put `...` before `[0, 1, 2, 3, 4].map(` | Guidance |
+| A11Y-B34 | Polish | With wider letter spacing at 320 px, the inner row's three-digit numbers run into each other. Each can still be worked out from the outer row | `.sa-numbers text{letter-spacing:0!important}`. Not tried | 1.4.12 |
+
+## Design findings
+| ID | State | Evidence |
+|---|---|---|
+| D01 | CLOSED | All 70 four-picture questions, two languages: each side drawn on screen agrees with its words within 3°, and its length word is right. The right answer follows from the words alone. No opening word or degrees |
+| D02 | CLOSED | Tap or arrow selects; L or the lever sends; one Tab stop |
+| D03 | CLOSED | All 24: dots drawn in the order told, both numbers given, no tower and nothing named after one miss |
+| D04 | CLOSED | Before the answer, 8 size and text settings: cards at least 140 px, sides at least 3 px, no shrinking. In "right angle" endings cards shrink to 122 px, which is still readable |
+| D05 | CLOSED | Less motion: things jump or fade, no travel seen in 17 kinds |
+| D06 | CLOSED | "Degrees more" / "더 벌릴 각도", start angle in the text. The past-180 message was read in the files only |
+| D07 | CLOSED | Fans stand one above the other; each has its own text |
+| D08 | CLOSED | No badges overlap in the pictures tried; the order is in the caption |
+| D09 | OPEN in part | Names and "tried" are right, shown by ring, dash and word. Reading ① to ④ as numbers: see B29 |
+
+## Slingshot recheck
+| ID | State | Evidence |
+|---|---|---|
+| B17 | CLOSED | Row names and "Type it" stay at 200%; at 1280x800 and 768x1024 the radius stays 330 and the numbers 23.8 px |
+| B18 | CLOSED | The dot questions' red side was seen too. Three red lines seen in question 085 |
+| B19 | CLOSED | Side passed is told in text and announcement, never by how much |
+| B20, B21, B22 | CLOSED | Typing, pad and control checks pass |
+| B23, B24 | CLOSED | No sideways scroll, cut or overlapping text found at 320 and 360 px, three text settings. The focus ring is new: B30 |
+| B25 | CLOSED | Read in the CSS: opacity .8. Contrast worked out in the last review, not measured again |
+| B26 | CLOSED | 320 px: map does not scroll sideways, label 25 px at 200% |
+| B27 | CLOSED | Texts name the solid line with the tick |
+
+## Also passed
+- Focus in 17 kinds: heading at the start, never lost after a miss, Next after a right answer. One announcement per miss.
+- Contrast: page text checked at 360 and 1280 px. The flags left were box edges or text passing under the button bar, judged by eye. Focus ring colours of the new cards were seen, not measured.
+
+## Tests and limits
+New: `angles-text.mjs`, `angles-keys.mjs`, `angles-layout.mjs` (`ONLY=layout|contrast|focusbar|motion`, `SIZE=0` to `9`). The speech check in `angles-text.mjs` stops at any ①, ">" or "°"; "°" is harmless. `angles-layout.mjs` still flags drawings after the answer (small reveals) and contrast at box edges, for a person to judge.
+
+Not tested: a real screen reader, voice control, phone, switch device, device voices, Safari, sound by ear, or a child. Whether a child can use the clock words is unknown. Speech was checked as text sent to a stand-in voice. The Korean needs a Korean speaker's eye. Criterion numbers were not checked again with W3C; confirm 2.4.11.
+
+Next owner: game-developer. B28 must be fixed and rechecked; B29 to B34 should go in the same pass.
+
+---
+
 # Design review: Unit 2 Lessons 1 and 3
 
 **2026-12-25. Stage: DESIGN, not the build. Verdict: FAIL until D01 to D05 are written into the design; then coding can start.** The idea is sound and nothing needs a new concept. This says nothing about the build reviewed below.

@@ -1,6 +1,61 @@
 FAIL
 
-# QA recheck 3: the angle slingshot (Unit 2, Lesson 2)
+# QA recheck 4: comparing angles and drawing angles (Unit 2, Lessons 1 and 3)
+Reviewer: qa-tester. Date: 2026-12-25. Scope: frozen build, no deployment. Earlier reviews are kept below, unchanged.
+Build fingerprint: `40739fa92f197e2193128abb0f3a6a2d80b4e7b1cc11e9521ea286a36b91400e` (MATCH before and after testing).
+Inputs (SHA-256): design-angles-1-3.md `1b9a551013d5f4c98aea8ba709ebbae12ca53531f51d55994f74e00878a6b1bd`; design-slingshot.md `5774fb5b4925653eb019a8a893473e46c017fec012019a4a52f14f6a229d2ab9`; content.json `4ec512e015e99b36812c49a695517693d58bf0ec26e513681dd1f801eb79f834`; content.ko.json `5e0abe75f82ad8a5ba58826fdb0e5fac3e8bf6c15503c908d2b79f1cdcf9fb8a`; lessons/4-1-U2.json `f6688683b527d5ebcc1294e9045558dab3ebf4988df4251c42b45cb59e99a438`; README.md `73c8e93fc7f906c998b60a155e391b06dedf4e28361d067dfa2cb462e040c804`; fixes.md `a3099c0480214ae7e11684fa55c5f2b6d4489e1f3be98d0132292b4ffe9cd80d`; source file `99a1d03a602bff7ccf4f09c21b8032e120aff3486b6e46c70b379041348cd96e`.
+
+The FAIL is for required coverage that could not be run here (see the end). There is **no open Blocker or Major finding**: QA-23 to QA-25 are Minor. No wrong answer, wrong picture, leaked answer, lost record or repeated question was found.
+
+## Checks on Lessons 1 and 3
+Headless Chromium only. Phone sizes and touch are emulated. The game clock was sped up except where noted.
+
+| Check | Result |
+|---|---|
+| Text, choices, marked answer and explanation of all 200 against Dan's file; the numbers of the 45 "add or take away" questions worked out again | All equal, all right |
+| `angles-all.mjs`: all 200 played with two misses and then the marked answer, at 4 sizes (Korean 390x844, Both 360x640, Both 844x390, English 1280x800) | 800 of 800 pass, no page errors |
+| Pictures: every side of the four-angle pictures measured on screen, and every dot on the rim, against Dan's drawings | Directions within 0.6 degrees, lengths within 2%, one scale for all four, right label on each, no side cut off by its card. Dots within 1.5 degrees |
+| Before release: scene compared for a wrong and the right choice; page text and labels searched | Nothing differs, except that a moon's rocket turns to the chosen moon. No answer in text or labels. First tip never holds the answer; the right one is not marked before the second miss. Clouds stand in the same places for every hidden-tower question |
+| After two misses and at the end | The marked answer is the one shown as right; the order under the overlapped angles equals Dan's explanation |
+| `angles-play.mjs double`: a flight of each lesson on a phone with the lever tapped with nothing chosen, cards tapped twice, lever three times, Next twice | One launch each time, no question skipped, ten records, right review list |
+| `angles-play.mjs resume`: 13 kinds of question: miss, Back, come in again, three language changes, second miss, reload, language change, answer with a language change in mid-launch | Same question and tried choices, revealed answer still there, counted once, no Korean left in English |
+| `angles-play.mjs oldsave`: Lesson 2 flight begun in the build of commit 1f5f7a5, page then served from this build | Progress identical, goes on at question 4 with the miss still marked. Lessons 1 and 3 open as new and do not touch it |
+| `angles-play.mjs review`: three flights of each lesson | Missed skill is listed, comes back, leaves after two right answers. 30 different questions in each |
+| `angles-play.mjs keyboard`: a flight of each lesson with Tab, arrows, digits and Enter only | Works; focus goes to Next after every answer |
+| `angles-play.mjs turn`: phone turned twice in mid-launch, 7 kinds, 3 results, normal speed | Right result, no broken scene, no sideways scroll (21 screenshots looked at) |
+| `angles-fit.mjs`: 568x320, 320x568, 740x360, 844x390, 1024x768, 800x1280 | No sideways scroll. See QA-23 |
+
+## QA-17 to QA-22
+| ID | State | Evidence on this build |
+|---|---|---|
+| QA-17 | CLOSED | `sling-all.mjs`, 73 plays (44 questions in Korean 390x844, 29 in Both 360x640): nothing on a label or number. Question 061 looked at |
+| QA-18 | CLOSED | Same runs; 087 after 150 looked at in both sizes: numbers free. At 360x640 the label stands outside the rim, as fixes.md says |
+| QA-19 | CLOSED | `sling-sides.mjs`: 7 sizes, 3 languages, buttons whole and clear of the scene |
+| QA-20 | CLOSED | `sling-names.mjs`: 10 settings, 14 questions: no broken name, no badge over a name |
+| QA-21 | CLOSED | `sling-touch.mjs pause` passes; screenshot in one piece |
+| QA-22 | CLOSED in play | `sling-behind.mjs both 360x640`: 74 questions after two real misses, no number behind the buttons. What is left is QA-25 |
+
+`sling-all.mjs` expected the wrong-row tip in every question; the build now gives it only where a side is on a 0, as the rules in `sling-rules.js` say. The test was changed to match.
+
+## New findings
+Owner for all: game-developer. All Minor.
+
+| ID | Steps | Expected | Actual | Fix |
+|---|---|---|---|---|
+| QA-23 | Phone held sideways, 844x390 or 740x360, Lesson 1, eighth question of a flight (the first with Hugsby) when it has four Munchers, for example 051. Or `angles-fit.mjs ko 844x390 L1-051` | All four Munchers on screen, as in the questions without Hugsby (cards 156x145) | Cards are 204x181, so ③ and ④ are cut by the bottom of the screen (47 px at 844x390, 36 at 740x360) and she must scroll. Hugsby is off the screen too. Each window size event makes it worse, up to a limit: at 1100x500 the page grows from 519 to 663 px (`angles-play.mjs grow`). The room for the cards is measured from a stage that the cards themselves have stretched. The 20 "right angle" and "second biggest" questions can come up there | Measure the free height from the window, not from `stage.clientHeight`, or shrink the cards before measuring |
+| QA-24 | 360x640, Both: Lesson 1 fans (025 to 032), order (081 to 090) or counting (091 to 100). Picture: `angles-sizes.mjs both 360x640 L1-025 L1-081` | She sees that there are choices | The picture fills the screen. For the fans no choice is visible and the lower fan is partly behind the buttons; for the order only the tops of two moons show. After coming back to a flight, all four choices are out of sight in all 28 (Korean 390x844: 3 of 4 in the fans). Nothing says "scroll down". Swiping works, and after a miss the page scrolls by itself | Smaller pictures on short screens, or a small "choices below" arrow |
+| QA-25 | 360x640, Both, Lesson 2 question 070: miss twice, press Back, go in again | Whole protractor above the buttons, as right after the miss | Page opens at the top; up to 76 px of the protractor is behind the buttons in 64 of the 74 questions tried. The answer is still in the label and text | Do the same scroll when a question opens again |
+
+## Untested coverage and limitations
+Release blockers unless tested or accepted by the owner in writing: **Safari/WebKit and Firefox** (not installed); **real phones and tablets** (no real iPhone, iPad or Android coverage is claimed); **ten minutes at normal speed**.
+Also untested: sound and read-aloud voice, slow devices, blocked storage and the single-file preview for the new lessons, 200% text and screen readers (accessibility review), all 100 questions of a lesson in ten flights in a row (three were played), a child, a Korean speaker's reading of the new text.
+
+## Next
+Fix QA-23 first, then QA-24. Rerun `angles-fit.mjs` and `angles-play.mjs grow` on the new fingerprint.
+
+---
+
+# QA recheck 3: the angle slingshot (Unit 2, Lesson 2) (verdict at that time: FAIL)
 Reviewer: qa-tester. Date: 2026-12-25. Scope: frozen build, no deployment. Earlier reviews are kept below, unchanged.
 Build fingerprint: `857160b25e804232e8bcec27467de8a3c435f93031979fe06210f17cfb962e3d` (MATCH before and after testing).
 Inputs (SHA-256): design-slingshot.md `5774fb5b4925653eb019a8a893473e46c017fec012019a4a52f14f6a229d2ab9`; design-lessons.md `29981ed07faa3d797e3b320edfd39b7862fa49aadf6c2de2c7c3869ecb353bbf`; content.json `3ad84ac3b977d15224a69f55fc0d80046ac87db2a5580e145ccf80b5a7bee39c`; content.ko.json `d528cd3bdc2aec6dfb97909c14743ccb43b10733def4e70f55989eebe0a3af40`; lessons/4-1-U1.json `2868fe34458b2c1e2f66e0e15bcd3c7f9fab56f34c3ec85caaee1ab66ea5cf4e`; lessons/4-1-U2.json `80fafd6dcee99416fae01b50221ead25d8998ce61ed9f58501b87efa46139dea`; README.md `95960bdd6155f225b0b7e00cf1ff5e6536e7472258b58efc5e82c49fe25ef58e`; fixes.md `13388be8eae0012956c7b738ad185c2b952657ab867868d1e3b5492ffbca2fe4`; source file `99a1d03a602bff7ccf4f09c21b8032e120aff3486b6e46c70b379041348cd96e`.
