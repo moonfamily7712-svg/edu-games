@@ -93,3 +93,6 @@ body.room3d #modeStatus{display:none}body.room3d main{padding-top:14px}body.room
 #escapeBody .noteButton{padding:0;background:none}.clueShelf .noteClue{width:72px;height:72px}.clueShelf .noteClue svg{width:56px;height:56px}
 #mysteryEnding .culprit svg{width:110px;height:auto;display:block}#mysteryEnding>div{flex:1 1 220px}#mysteryEnding>div p+p{margin-top:8px}
 @media(max-width:580px){.suspects{grid-template-columns:repeat(3,minmax(0,1fr))}.suspect svg{max-width:84px}.clueTalk{gap:8px}.pipThinks{gap:8px}.pipThinks p{padding:9px 11px;font-size:16px}.pipDetective{width:54px;height:60px}}
+.maybe{position:absolute;top:-6px;right:-6px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#ffd95e;border:3px solid #8a4b12;color:#5b3413;font-size:20px;font-weight:900;line-height:1}
+#escapeBody .noteButton{position:relative}.noteButton.trick .noteClue{background:#e4e4de;border-color:#b9b9ae}.noteButton.trick svg{opacity:.45}.noteButton.trick .maybe{background:#b9322a;border-color:#7d1f18;color:#fff}
+#mysteryEnding>div p+p+p{color:#5b4a2a}
