@@ -99,7 +99,7 @@
       const fine = isGroup(l) && hasText(l.id) && whole(l.number, 1, 99) && isPair(l.title) && isPair(l.goal)
         && isGroup(l.example) && isPair(l.example.problem) && isPair(l.example.solution) && (l.ask === undefined || isPair(l.ask))
         && (l.paper === undefined || isPair(l.paper)) && (l.opening === undefined || hasText(l.opening))
-        && (l.boss === undefined || l.boss === 'hungry') // hungry: Hugsby, who wants to be fed
+        && (l.boss === undefined || l.boss === 'hungry' || l.boss === 'hugsby') // hungry: Hugsby, who wants to be fed
         && (l.coming === undefined || l.coming === true); // coming: listed, but its questions are not in the game yet
       if (!fine) return say('errLessonPart', { key: `lessons[${i}]` });
       if (lessonIds.has(l.id)) say('errDuplicate', { id: l.id });
@@ -127,6 +127,7 @@
       }
       if (q.scene !== undefined && out.length === 0 && RR.sling.problem(q)) say('errLessonScene', { id });
       if (q.angles !== undefined && out.length === 0 && (q.scene !== undefined || q.image !== null || RR.angles.problem(q))) say('errLessonAngles', { id });
+      if (q.door !== undefined && out.length === 0 && (q.scene !== undefined || q.angles !== undefined || (q.door && (q.door.kind === 'clock') !== (q.image !== null)) || RR.angles.doorProblem(q))) say('errLessonDoor', { id });
       if (!hasText(q.nudge)) say('errLessonPart', { key: `${id}: nudge` });
       if (q.reveal !== undefined) {
         const check = isGroup(q.reveal) && Object.prototype.hasOwnProperty.call(REVEALS, q.reveal.type) ? REVEALS[q.reveal.type] : null;

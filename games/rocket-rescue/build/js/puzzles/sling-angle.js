@@ -22,7 +22,9 @@
     let live = null;      // her shot in the air: { value, reach, alpha }
     let ghosts = [];      // shots that missed: { value, reach, rock, tag }
     let won = null;       // the right angle, once it may be shown: { reach, tag }
-    const dots = scene.kind === 'dot', more = scene.kind === 'more'; // more: an angle is drawn already, and the arm starts from it
+    const dots = scene.kind === 'dot', more = scene.kind === 'more', off = scene.kind === 'off', wider = S.wider(scene); // wider: an angle is drawn already, and the arm starts from it
+    const guess = scene.kind === 'guess'; // no numbers and no marks on the protractor until the angle is known
+    const secret = S.secret(scene); // a miss shows nothing of the tower
     let landed = opts.done; // the right dot is hit: now the tower may be seen
     let joined = 1;         // how far the two angles of "side by side" and "inside" have moved to their places
     let cover = scene.hidden ? 'full' : 'none'; // away: there is no tower yet, full: the tower is in the clouds, thin: seen, its numbers are not, none: clear
@@ -73,15 +75,22 @@
     }
     function drawFace() {
       const { cx, cy, R, font, W, H } = L, wide = R > 220;
-      const ticks = Array.from({ length: 37 }, (_, i) => `M${at(i * 5, R)}L${at(i * 5, R - (i % 2 ? font * .5 : font * .95))}`).join('');
+      const bare = guess && !won, first = guess ? scene.from : 0; // the numbers come back counted from the first side
+      const ticks = bare ? '' : Array.from({ length: (180 - first) / 5 + 1 }, (_, i) => i + first / 5).map(i => `M${at(i * 5, R)}L${at(i * 5, R - ((i - first / 5) % 2 ? font * .5 : font * .95))}`).join('');
+      const square = guess || scene.kind === 'pick' && won ? `<path d="M${at(first + 90, L.sw * .3)}L${at(first + 90, R)}" stroke="${C.cream}" stroke-width="${wide ? 3 : 2.4}" stroke-dasharray="${wide ? '10 8' : '7 6'}"/>` : '';
+      const second = off ? `<path d="M${cx} ${cy}L${at(scene.to, R)}" stroke="${C.cream}" stroke-width="${wide ? 3.4 : 2.6}" stroke-dasharray="9 7"/>` : '';
       const ink = scene.kind === 'three' || dots ? C.red : C.cream; // these questions speak of red lines
       const sides = scene.rays.map(a => `M${cx} ${cy}L${at(a, a === scene.to && !scene.hidden ? towards(a) : R)}`).join('');
       face.setAttribute('viewBox', `0 0 ${W} ${H}`);
       face.innerHTML = `<path d="M${at(180, R)}A${R} ${R} 0 0 1 ${at(0, R)}V${n1(cy + font * .8)}H${n1(cx - R)}Z" fill="#17474C" stroke="#8FB8AF" stroke-width="3" stroke-linejoin="round"/>`
         + `<path d="${ticks}" stroke="${C.cream}" stroke-width="${wide ? 2 : 1.6}"/>`
-        + `<path d="${sides}" fill="none" stroke="${ink}" stroke-width="${wide ? 5 : 3.5}" stroke-linecap="round"/>`;
+        + square + second + `<path d="${sides}" fill="none" stroke="${ink}" stroke-width="${wide ? 5 : 3.5}" stroke-linecap="round"/>`;
       let text = '';
-      for (let a = 0; a <= 180; a += 10) {
+      for (let v = 0; guess && !bare && first + v <= 180; v += 10) {
+        const a = first + v, p = S.point(L, a, L.outer), turn = a % 180 ? 90 - a : 0;
+        text += `<g class="sa-n inner" data-at="${a}" transform="translate(${n1(p.x)} ${n1(p.y)}) rotate(${turn}) scale(${v > 99 ? L.narrow : 1} 1)"><text y="${n1(font * .36)}" text-anchor="middle" fill="${C.inner}" font-size="${n1(font * 1.12)}" stroke-width="${n1(font * .42)}">${v}</text></g>`;
+      }
+      for (let a = 0; a <= 180 && !guess; a += 10) {
         [['outer', 180 - a, C.outer], ['inner', a, C.inner]].forEach(([row, value, colour]) => {
           const p = S.point(L, a, L[row]), turn = a % 180 ? 90 - a : 0;
           // no line between the two numbers at each 0, where it would read as a minus sign
@@ -125,6 +134,17 @@
         pen.strokeStyle = colour;
         pen.stroke();
       };
+      // the part of the protractor where the acute, or the obtuse, angles end: under the numbers
+      const band = (a, b, colour) => {
+        pen.beginPath();
+        pen.arc(cx, cy, L.R - 2, -rad(a), -rad(b), true);
+        pen.arc(cx, cy, L.wedge, -rad(b), -rad(a), false);
+        pen.closePath();
+        pen.globalAlpha = .34;
+        pen.fillStyle = colour;
+        pen.fill();
+        pen.globalAlpha = 1;
+      };
       const wedge = (value, colour, alpha) => slice(scene.from, S.angle(scene, value), colour, alpha);
       const ray = (value, reach, colour, dash, width) => rayAt(S.angle(scene, value), reach, colour, dash, width);
       const rayAt = (angle, reach, colour, dash, width = line) => {
@@ -143,7 +163,8 @@
         pen.stroke();
         pen.setLineDash([]);
       };
-      if (more) slice(0, scene.from, C.cream, .55); // the angle that is drawn already
+      if (won && scene.kind === 'pick') { band(0, 90, C.inner); band(90, 180, C.outer); }
+      if (wider) slice(0, scene.from, C.cream, .55); // the angle that is drawn already
       const last = ghosts[ghosts.length - 1];
       if (last && !won && !live) wedge(last.value, C.mine, 1);
       ghosts.forEach(v => ray(v.value, v.reach, C.mine, [11, 7]));
@@ -151,6 +172,12 @@
         if (scene.kind === 'join') {
           slice(0, scene.parts[0], C.inner, .9);
           slice(scene.parts[0], scene.to, C.outer, .9, (1 - joined) * 34);
+        } else if (scene.kind === 'build') build(slice);
+        else if (scene.kind === 'back') {
+          slice(0, both[0], C.cream, .5 * joined);
+          slice(both[0], both[1], C.inner, .95 * joined);
+          slice(both[1], scene.to, C.outer, .95 * joined);
+          both.forEach(a => rayAt(a, L.R, C.cream, [8, 6], 2.4));
         } else wedge(S.answer(scene), C.right, .9);
         if (scene.kind === 'inside') { // the inner angle is lifted out, hers stays
           slice(scene.to, scene.parts[0], C.inner, 1 - joined * .25, joined * 20);
@@ -164,6 +191,28 @@
         if (live.reach > 0) ray(live.value, live.reach, C.mine, [2, 9]);
       }
       pen.globalAlpha = 1;
+    }
+
+    // The equal angles of the set square fill in one after the other; then the last bit is added, or taken off
+    function build(slice) {
+      const [one, times, extra] = scene.parts, all = times + 1, whole = one * times;
+      const seen = i => Math.max(0, Math.min(1, joined * all - i)), size = Math.max(11, Math.min(16, L.R * .08));
+      for (let i = 0; i < times; i++) if (seen(i)) {
+        const k = seen(i), a = i * one, b = a + one;
+        slice(a, b, i % 2 ? C.outer : C.inner, .95 * k, (1 - k) * 26);
+        const p = S.point(L, Math.min(a + one / 2, 176), L.wedge * .8);
+        pen.globalAlpha = k;
+        pen.font = `800 ${size}px ${getComputedStyle(stage).fontFamily}`;
+        pen.textAlign = 'center';
+        pen.textBaseline = 'middle';
+        pen.lineWidth = 4;
+        pen.lineJoin = 'round';
+        pen.strokeStyle = '#17474C';
+        pen.strokeText(`${one}°`, p.x, p.y);
+        pen.fillStyle = '#fff';
+        pen.fillText(`${one}°`, p.x, p.y);
+      }
+      if (seen(times)) slice(Math.min(whole, scene.to), Math.max(whole, scene.to), extra > 0 ? C.right : C.mine, seen(times), extra > 0 ? (1 - seen(times)) * 26 : 0);
     }
 
     /* ---------- small labels outside the rim ---------- */
@@ -181,15 +230,18 @@
         avoid.push({ l: L.cx - half, r: L.cx + half, t: L.cy, b: L.H });
         legend.childNodes.forEach(e => { const l = legend.offsetLeft + e.offsetLeft, at = legend.offsetTop + e.offsetTop; avoid.push({ l, r: l + e.offsetWidth, t: at, b: at + e.offsetHeight }); });
       }
-      const spot = (below ? S.sandSpot : S.tagSpot)(L, angle, el.offsetWidth, el.offsetHeight, avoid);
+      const place = more => (below ? S.sandSpot : S.tagSpot)(L, angle, el.offsetWidth, el.offsetHeight, avoid.concat(more));
+      let spot = place(NAMING.has(scene.kind) && document.documentElement.dataset.layout === 'narrow' ? [{ l: -99, r: L.W + 99, t: -99, b: 42 }] : []); // on a phone the top of the sky fades out
+      if (spot.cost > 990) { spot = place([]); if (spot.box.t < 42) stage.classList.add('sa-high'); }
       el.box = spot.box;
       el.style.transform = `translate(${n1(spot.x - el.offsetWidth / 2)}px,${n1(spot.y - el.offsetHeight / 2)}px)`;
       return el;
     }
     const circled = value => '①②③④'[(opts.dots.find(d => d.value === value) || { n: 1 }).n - 1];
-    const both = scene.parts || [];
+    const both = scene.parts || [], NAMING = new Set(['pick', 'guess', 'off', 'back', 'build']);
     function drawTags() {
       tags.replaceChildren();
+      stage.classList.remove('sa-high');
       paintDots();
       if (dots) { // which dot makes which angle is said only when the right one is known
         if (!won) return;
@@ -203,10 +255,26 @@
         ghosts.forEach(v => tag(`+${v.value}°`, 'mine', S.angle(scene, v.value)));
         return;
       }
+      if (off) { // both angles are known: only the difference is asked
+        [scene.from, scene.to].forEach(a => tag(t(a === scene.est ? 'tagEstimate' : 'tagMeasured', { n: a }), a === scene.est ? 'side.a' : 'side', a));
+        if (won) tag(`${S.answer(scene)}°`, 'right', (scene.from + scene.to) / 2, 'check');
+        ghosts.forEach(v => tag(`${v.value}°`, 'mine', S.angle(scene, v.value)));
+        return;
+      }
+      if (guess) tag(t('rightAngle'), 'side', scene.from + 90);
       if (scene.kind === 'gap') tag(`${t('angleA')} ${scene.from}°`, 'side', scene.from);
       if (won) tag(`${S.answer(scene)}°`, 'right', scene.to, 'check');
       if (won && scene.kind === 'gap') tag(`${t('angleB')} ${scene.to}°`, 'side', scene.to); // where the row reads B; the difference is not read there
       if (won && scene.kind === 'join') { tag(`${both[0]}°`, 'side a', both[0] / 2); tag(`${both[1]}°`, 'side b', both[0] + both[1] / 2); }
+      if (won && scene.kind === 'back') { tag(t('tagEstimate', { n: both[0] }), 'side.a', both[0]); tag(t('tagMeasured', { n: both[1] }), 'side', both[1]); }
+      if (won && scene.kind === 'build') tag(`${both[2] > 0 ? '+' : '\u2212'}${Math.abs(both[2])}°`, both[2] > 0 ? 'side' : 'mine', scene.to - both[2] / 2);
+      if (won && scene.kind === 'pick') {
+        tag(t('rightAngle'), 'side', 90);
+        [['acuteAngle', 'side.a', 40, 1], ['obtuseAngle', 'side.b', 140, -1]].forEach(([key, look, angle, side]) => { // on its own side of 90 degrees, or not at all
+          const el = tag(t(key), look, angle);
+          if ((side > 0 ? el.box.l - L.cx : L.cx - el.box.r) < 0) el.remove();
+        });
+      }
       if (won && scene.kind === 'inside') tag(`${both[1]}°`, 'side a', scene.to + both[1] / 2);
       ghosts.forEach(v => tag(`${v.value}°`, 'mine', S.angle(scene, v.value)));
     }
@@ -301,6 +369,7 @@
       const shore = L.cy + L.sw * .33;
       sand.style.top = n1(shore) + 'px';
       const room = L.cx - L.sw * .36, deep = H - shore;
+      legend.hidden = guess;
       legend.style.cssText = `top:${n1(L.cy + L.font * 1.35)}px;left:${n1(L.cx - L.R)}px;width:${n1(L.R * 2)}px`;
       crew.replaceChildren();
       if (W >= 620 && opts.crew) { // friends freed so far, looking on
@@ -490,10 +559,11 @@
       busy = true;
     }
     async function join() {
+      if (guess || scene.kind === 'pick') drawFace(); // the numbers are back
       if (!scene.parts || RR.reduced()) { joined = 1; return; }
       joined = 0;
       await clock.wait(260);
-      await clock.tween(800, k => { joined = RR.ease.inOut(k); paint(); });
+      await clock.tween(scene.kind === 'build' ? 500 * (both[1] + 1) : 800, k => { joined = scene.kind === 'build' ? k : RR.ease.inOut(k); paint(); });
     }
 
     async function crash(goal) {
@@ -534,7 +604,7 @@
       } else if (goal.end === 'dot') fx.add('puff', p.x, p.y, 10, { spread: 90, size: 9, life: 600 });
       else if (goal.end === 'sand') fx.add('puff', p.x, p.y, 14, { spread: 90, up: 50, size: 12, life: 700, c: '#F2D3A2' });
       else fx.add('spark', p.x, p.y, 10, { spread: 90, size: 9, life: 600 });
-      const last = cover === 'full' && !more && !ghosts.length;
+      const last = cover === 'full' && !secret && !ghosts.length;
       ghosts.push({ value, reach: goal.reach });
       live = null;
       if (last) await clear('thin');
@@ -585,6 +655,7 @@
         cover = 'none';
         joined = 1;
         won = { reach: towards(scene.to) };
+        if (guess || scene.kind === 'pick') drawFace();
         RR.sound.play('hit');
         skyFar.classList.add('fade');
         await clock.wait(220);
@@ -596,7 +667,7 @@
         RR.sound.play('miss');
         if (goal.rock) addRock(goal);
         ghosts.push({ value, reach: goal.reach });
-        if (cover === 'full' && !more) await clear('thin');
+        if (cover === 'full' && !secret) await clear('thin');
         tower.face('is-giggle');
         turnArm(scene.from);
         await clock.wait(200);
@@ -664,7 +735,7 @@
     let pendingLayout = false;
     ghosts = opts.misses.map(value => ({ value, reach: 0 }));
     if (scene.hidden) cover = opts.done || ghosts.length > 1 ? 'none' : ghosts.length ? 'thin' : 'full';
-    if (scene.hidden && more && !opts.done) cover = 'full';
+    if (scene.hidden && (wider || secret && ghosts.length < 2) && !opts.done) cover = 'full';
     if (dots && !opts.done) cover = 'away';
     if (opts.done || ghosts.length > 1) won = { reach: 0 };
     if (ghosts.length) shotValue = ghosts[ghosts.length - 1].value;
@@ -684,9 +755,9 @@
       async showRight() {
         busy = true;
         laugh.hidden = true;
-        if (cover !== 'none' && !dots && !more) await clear('none');
+        if (cover !== 'none' && !dots && !wider) await clear('none');
         won = { reach: cover === 'none' ? towards(scene.to) : L.R };
-        if (scene.parts) join();
+        join();
         drawTags();
         paintNumbers();
         paint();

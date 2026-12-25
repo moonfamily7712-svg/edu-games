@@ -3,6 +3,38 @@ Status: FIXED after the first review round, waiting for rechecks. Closing an iss
 Inputs: hashes are in `build/FINGERPRINT.json`. Fingerprint: see the same file.
 
 
+## 2026-12-25, Unit 2 Lessons 4 and 5
+Status: BUILT, waiting for review. Built from `design-angles-4-5.md`. Fingerprint: see `build/FINGERPRINT.json`. Tests: `naming.test.mjs`, `naming-play.mjs`.
+| Part | What was built |
+|---|---|
+| Space door | New puzzle `door-pick.js`, 36 questions. Shut and still, the same picture for every question, until the lever. Then it turns by exactly the angle of the question and waits a moment at the dashed right angle. Two sweeps for joined angles. Hugsby sits on the handle |
+| Slingshot | Five new kinds: four angles to fire (acute or obtuse), estimate, difference, work back, equal parts and a bit. For the first and the third the tower stays in the clouds after a first miss and nothing is said about the side it lies on, because either would show the answer |
+| Estimating | No numbers or marks on the protractor, on the page or for screen readers, until the hit or the second miss. Then one row, counted from the first side |
+| Munchers and drawings | As in Lessons 1 and 3. Afterwards each angle is named |
+| After an answer in words | `angle-figures.js`: three groups, sentences, lines, set squares, nearest estimate, range |
+| Marked answers | The importer works out all 200 again, from the picture or the text, and stops at a wrong one |
+
+Decisions: the design says "a small picture where one can be drawn plainly" for the true or false sentences; all 14 have one. "Missed again ... the right angle" would be ambiguous in English where right angles are the topic, so Lessons 4 and 5 say "shows the answer". A label that finds no place lower down on a phone may stand at the top of the sky, and the sky then fades out over 10 pixels instead of 46. Lessons 1 to 3: questions, pictures and play are unchanged.
+
+New optional lesson fields: `door`; `scene.est`; `angles.named`; seven kinds of `reveal`. No new saved data.
+
+Not tested: a real phone, Safari, a screen reader, sound by ear, a child. The new Korean text has not been read by a Korean speaker.
+
+## 2026-12-25, after QA recheck 5 (merge room and album)
+Input: reviews/qa.md, recheck 5, on build `3d28a965`. New fingerprint: see `build/FINGERPRINT.json`. Tests: `evolve.test.mjs`, `evolve-play.mjs`, `angles-play.mjs`, each named by issue ID.
+| ID | Change |
+|---|---|
+| QA-26 | `core.js`, new `tabs.js`: before every save, every new screen and every merge the stored copy is read. If another tab saved since, its data is taken over and only what this tab did since is added. Rescues, records and merges are never below the stored ones. No revision number is needed: the stored text itself shows that it changed. `resets` counts resets (saved only after the first one), so old progress stays cleared; a flight open in the other tab is then not kept, as after a reset in its own tab. `engine.js` listens for `storage` and for the page becoming visible and draws map, lesson list, base, album and room again without moving focus. Saving off in one tab holds in all. The language of an open tab does not change by itself |
+| QA-24 | `lesson-flight.js`: the button is worked out again when the picture has loaded |
+| QA-27 | `merge-room.js`: a held Enter or space does nothing in the window |
+| QA-28 | `evolve.css`: in English on the narrowest cards the arrow on "Merge!" is left out |
+| QA-29 | `merge-room.js`: leaving the room puts a held alien back |
+| QA-30 | The families she freed are saved with an unfinished flight (`who`, digits 1 to 4). Flights begun before this build use the old way |
+| QA-31 | The window scrolls to the picture when the show starts |
+| QA-32 | A tap on the card ends the small show. Presses on "Merge!" still merge at once, so many in a row stay quick |
+
+Known limits: two tabs that save in the very same instant can still miss each other's last step. If saving is off, nothing tells another open tab about a reset; it hears of it when the tab that was reset is still open and saving is switched on again.
+
 ## 2026-12-25, after the reviews of Unit 2 Lessons 1 and 3
 | ID | Change |
 |---|---|

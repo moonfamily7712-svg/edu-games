@@ -38,7 +38,7 @@
         c.button.classList.toggle('tried', c.tried);
         c.button.classList.toggle('right', right);
         const than = view === 'corners' ? A.size(items[i]) - 90 : null;
-        const words = than === null ? (c.tried ? t('pickTried') : right ? t('answerTag') : '') : t(than > 0 ? 'squareOver' : than < 0 ? 'squareUnder' : 'squareSame');
+        const words = than === null ? (c.tried ? t('pickTried') : right ? t('answerTag') : '') : t(spec.named ? { acute: 'acuteAngle', right: 'rightAngle', obtuse: 'obtuseAngle' }[A.name(than + 90)] : than > 0 ? 'squareOver' : than < 0 ? 'squareUnder' : 'squareSame');
         c.state.replaceChildren(...[on || right ? RR.icon('check') : null, words ? h('span', null, words) : null].filter(Boolean));
       });
     }

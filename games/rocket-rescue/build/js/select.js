@@ -93,8 +93,9 @@
     }
   };
 
-  // Shuffled positions of the four choices. ①②③④ are labels in a picture, so they always stand in counting order.
+  // Shuffled positions of the four choices. ①②③④ are labels in a picture, so they always stand in counting order. The words beside a door keep the order of the file.
   RR.choiceOrder = (q, random = Math.random) => {
+    if (q.door) return [0, 1, 2, 3];
     const order = [0, 1, 2, 3], label = i => (q.choices.ko[i].trim().length === 1 ? '①②③④'.indexOf(q.choices.ko[i].trim()) : -1);
     return order.every(i => label(i) >= 0) ? order.sort((a, b) => label(a) - label(b)) : shuffled(order, random);
   };
@@ -117,10 +118,11 @@
 
   /* ---------- a flight that was interrupted ---------- */
   // items: { q, order, visited, phase, tries, hint, firstTry }, and for the sling misses: the angles that went wrong. Everything else (stars, aliens, lamps) follows from them.
-  RR.packFlight = (index, items, flight) => ({
+  // who: the families of the aliens freed so far, as she saw them
+  RR.packFlight = (index, items, flight, who = []) => ({
     i: index, items: items.map(st => [st.q.id, st.order.join(''), st.visited.join(''), st.phase, st.hint, ...(st.q.scene ? [st.misses.slice()] : [])]),
     missed: flight.missed.map(m => [m.skill, m.level]), plan: flight.plan ? flight.plan.map(p => [p.skill, p.level]) : null,
-    review: flight.review.slice(), left: flight.reviewLeft, counted: flight.counted
+    review: flight.review.slice(), left: flight.reviewLeft, counted: flight.counted, ...(who.length ? { who: who.join('') } : {})
   });
   // null unless the saved flight makes sense with these questions; then the lesson simply starts a new one
   RR.unpackFlight = (questions, now) => {
@@ -140,8 +142,9 @@
     const between = now.i === items.length && (last < 0 || items[last].phase === 'done'); // on the way to the next question
     if (!fine || !(now.i === last || between) || now.i >= RR.FLIGHT_LEVELS.length) return null;
     const pairs = list => list.map(([skill, level]) => ({ skill, level }));
+    const done = items.filter(st => st.phase === 'done').length;
     return {
-      i: now.i, items,
+      i: now.i, items, who: now.who && now.who.length === done ? [...now.who].map(Number) : null,
       flight: { used: items.map(st => st.q), missed: pairs(now.missed), plan: now.plan && pairs(now.plan), review: now.review.slice(), reviewLeft: now.left, counted: now.counted }
     };
   };
@@ -155,7 +158,7 @@
       && (v[3] === 'done' || (v[3] === 'pick' && misses(v) < 2) || (v[3] === 'collect' && misses(v) === 2)) && [0, 1, 2].includes(v[4]);
     const fine = now && typeof now === 'object' && Number.isInteger(now.i) && now.i >= 0 && list(now.items, item) && list(now.missed, pair)
       && (now.plan === null || list(now.plan, pair)) && list(now.review, word) && [0, 1, 2].includes(now.left);
-    return fine ? { i: now.i, items: now.items.map(v => v.slice(0, 6)), missed: now.missed, plan: now.plan, review: now.review, left: now.left, counted: now.counted === true } : null;
+    return fine ? { i: now.i, items: now.items.map(v => v.slice(0, 6)), missed: now.missed, plan: now.plan, review: now.review, left: now.left, counted: now.counted === true, ...(/^[1-4]{1,10}$/.test(typeof now.who === 'string' ? now.who : '') ? { who: now.who } : {}) } : null;
   };
 
   // Saved data may have been altered: keep only values of the right kind

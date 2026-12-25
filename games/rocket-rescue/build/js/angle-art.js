@@ -187,11 +187,12 @@
   }
 
   RR.angleArt = {
+    kit: { s, at, n1, rad, canvas, g0, line, word, slice, arc, badge, tick, later, figure, INK, PAPER, SKY, MUSTARD, GREEN, LIME, CORAL }, // for angle-figures.js and the space door
     muncher, drawing, square, overlap, measure, board, fruit, orderText,
     // the picture for the report, or null
     after(q) {
       if (q.angles && q.angles.goal === 'order') return lineup(q.angles.items);
-      const make = q.reveal && { fans, clocks, pair, count, steps }[q.reveal.type];
+      const make = q.reveal && { fans, clocks, pair, count, steps, ...RR.angleFigures }[q.reveal.type];
       return make ? make(q.reveal, q) : null;
     }
   };

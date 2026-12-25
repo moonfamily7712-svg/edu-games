@@ -310,6 +310,170 @@ await check('layouts: 4 sizes and 200% text at 3, 3 languages: nothing cut off, 
   return n + ' screens';
 });
 
+/* ---------- two tabs (QA-26) ---------- */
+// deaf: the second tab never hears of the first, as after a sleep. Both must end up right.
+async function tabs(o, deaf) {
+  const a = await open(o), context = a.context();
+  if (deaf) await context.addInitScript(() => addEventListener('storage', e => e.stopImmediatePropagation(), true));
+  const b = await context.newPage();
+  b.errors = []; b.on('pageerror', e => b.errors.push(e.message));
+  await b.goto(server.url); await b.waitForFunction(() => window.__rr && __rr.screen === 'map');
+  await b.evaluate(() => { __rr.speed = 20; });
+  return [a, b];
+}
+const doneBoth = async (a, b) => { assert.deepEqual(b.errors, []); await done(a); };
+async function lesson1(p) { await p.locator('.lead button').click(); await p.locator('.stop').first().click(); await p.waitForFunction(() => __rr.screen === 'play' && __rr.puzzle); }
+async function solve(p) {
+  await p.evaluate(() => { const m = document.querySelectorAll('.mp')[__rr.puzzle.answer.moon]; (m.closest('button') || m.querySelector('button') || m).click(); });
+  await p.keyboard.press('l');
+  await p.waitForFunction(() => __rr.state.done && !__rr.state.flying);
+}
+const nextOne = async p => { await p.waitForTimeout(380); await p.locator('.play .next:visible').click(); await p.waitForFunction(() => __rr.puzzle && __rr.puzzle.phase === 'pick'); };
+const setting = async (p, name) => { await p.evaluate(() => RR.game.settingsDialog(false)); await p.getByRole('switch', { name }).click(); await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('dialog')); };
+for (const deaf of [false, true]) {
+  const how = deaf ? 'unheard' : 'heard';
+  await check(`QA-26 two tabs, ${how}: question solved in one, merge in the other`, async () => {
+    const [a, b] = await tabs({ data: { rescues: 16 } }, deaf);
+    await merge(b);
+    await lesson1(a); await solve(a);
+    if (!deaf) await b.waitForFunction(() => document.querySelector('.f1 .s1 .mr-count').textContent === '\u00d75', null, { timeout: 2000 });
+    await go(b, 1, 1).click(); await meet(b, 'Pufftail');
+    assert.deepEqual(await counts(b, 1), [3, 1, 0, 0, 0, 0]);
+    await nextOne(a); await solve(a);
+    const d = await saved(a), r = d.lessons['4-1-U1-L1'];
+    assert.equal(d.rescues, 18); assert.equal(d.merges[0][0], 1);
+    assert.equal(Object.keys(r.q).length, 2); assert.equal(r.now.items.length, 2);
+    await b.reload(); await b.waitForFunction(() => __rr.screen === 'map');
+    assert.deepEqual(await counts(b, 1), [3, 1, 0, 0, 0, 0]);
+    await doneBoth(a, b);
+  });
+  await check(`QA-26 two tabs, ${how}: merges in both rooms, and the last pair only once`, async () => {
+    const [a, b] = await tabs({ data: { rescues: 11 } }, deaf);
+    await merge(a); await merge(b);
+    await go(b, 2, 1).focus();
+    await go(a, 1, 1).click(); await meet(a, 'Pufftail');
+    if (deaf) { await go(b, 1, 1).click(); assert.equal(await b.locator('dialog').count(), 0, 'nothing to merge any more'); }
+    else { await b.waitForFunction(() => !document.querySelector('.f1 .mr-go')); assert.ok(await b.evaluate(() => document.activeElement.matches('.f2 .mr-go')), 'focus stays'); }
+    await go(b, 3, 1).click(); await meet(b, 'Twocap');
+    const d = await saved(a);
+    assert.deepEqual(d.merges.map(r => r[0]), [1, 0, 1, 0]); assert.equal(d.rescues, 11);
+    await doneBoth(a, b);
+  });
+  await check(`QA-26 two tabs, ${how}: a setting changed in one is not undone by the other`, async () => {
+    const [a, b] = await tabs({ data: { rescues: 16 } }, deaf);
+    await merge(b);
+    await setting(a, /Sound/);
+    if (!deaf) await b.waitForFunction(() => !RR.store.data.settings.sound && /off/i.test(document.querySelector('.sound-btn').getAttribute('aria-label')));
+    await go(b, 1, 1).click(); await meet(b, 'Pufftail');
+    await setting(b, /shortcuts|letter|keys/i);
+    const d = await saved(a);
+    assert.deepEqual([d.settings.sound, d.settings.shortcuts, d.settings.lang, d.merges[0][0], d.rescues], [false, false, 'en', 1, 16]);
+    await doneBoth(a, b);
+  });
+  await check(`QA-26 two tabs, ${how}: reset in one while the other is in a flight and has a room open`, async () => {
+    const [a, b] = await tabs({ data: { rescues: 16, merges: [[1, 0, 0, 0, 0], ...NONE.slice(1)] } }, deaf);
+    await lesson1(b); await solve(b); await nextOne(b);
+    const c = await a.context().newPage(); await c.goto(server.url); await c.waitForFunction(() => window.__rr && __rr.screen === 'map'); await merge(c);
+    await a.evaluate(() => RR.game.settingsDialog(false));
+    await a.getByRole('button', { name: 'Reset progress' }).click(); await a.getByRole('button', { name: 'Yes, clear it' }).click();
+    assert.equal((await saved(a)).rescues, 0);
+    if (!deaf) await c.waitForFunction(() => !document.querySelector('.mr-card') && document.querySelector('.mr-none').offsetHeight);
+    else { await go(c, 2, 1).click(); assert.equal(await c.locator('dialog, .mr-card').count(), 0); }
+    await solve(b);
+    const d = await saved(b), r = d.lessons['4-1-U1-L1'];
+    assert.equal(d.rescues, 1); assert.deepEqual(d.merges, NONE); assert.equal(Object.keys(r.q).length, 1); assert.equal(r.now, undefined);
+    await a.reload(); await a.waitForFunction(() => __rr.screen === 'map');
+    assert.equal(await a.evaluate(() => RR.store.data.rescues), 1);
+    await doneBoth(a, b);
+  });
+  await check(`QA-26 two tabs, ${how}: saving switched off in one stays off, and both keep playing`, async () => {
+    const [a, b] = await tabs({ data: { rescues: 16 } }, deaf), OFF = { v: 1, settings: { save: false } };
+    await merge(b);
+    await setting(a, /Save my progress/);
+    assert.deepEqual(await saved(a), OFF);
+    await go(b, 1, 1).click(); await meet(b, 'Pufftail');
+    assert.deepEqual(await saved(a), OFF); assert.deepEqual(await counts(b, 1), [2, 1, 0, 0, 0, 0]);
+    await lesson1(a); await solve(a); assert.deepEqual(await saved(a), OFF);
+    await setting(b, /Save my progress/); // on again: what b has, and then what a did
+    assert.equal((await saved(b)).merges[0][0], 1);
+    await nextOne(a); await solve(a);
+    const d = await saved(a);
+    assert.deepEqual([d.rescues, d.merges[0][0], d.settings.save], [18, 1, true]);
+    await doneBoth(a, b);
+  });
+}
+await check('QA-26 other tab on the base, the map and a lesson list: redrawn at the same place', async () => {
+  const [a, b] = await tabs({ data: { rescues: 16 } });
+  await b.locator('.topbar .pill-btn').click(); await b.locator('.base-links .btn').nth(1).focus();
+  await lesson1(a); await solve(a);
+  await b.waitForFunction(() => /17/.test(document.querySelector('.base-info').innerText));
+  assert.ok(await b.evaluate(() => document.activeElement === document.querySelectorAll('.base-links .btn')[1]));
+  await b.evaluate(() => RR.lessonPlanet.open(RR.game.planet('p3')));
+  await nextOne(a);
+  await b.waitForFunction(() => /question 2/.test(document.querySelector('.stop').innerText));
+  await doneBoth(a, b);
+});
+
+/* ---------- QA-27 to QA-32 ---------- */
+await check('QA-27 the key that merged is still down: the window stays until a new press', async () => {
+  const p = await open({ speed: 1, data: { rescues: 16 } });
+  await merge(p); await go(p, 1, 1).focus();
+  for (let i = 0; i < 80; i++) { await p.keyboard.down('Enter'); await p.waitForTimeout(40); }
+  assert.equal(await p.locator('.mr-dlg.out').count(), 1);
+  await p.keyboard.up('Enter'); await p.keyboard.press('Enter'); await settled(p);
+  assert.deepEqual(await counts(p, 1), [2, 1, 0, 0, 0, 0]);
+  await done(p);
+});
+await check('QA-28 English on 320 to 390 px: "Merge!" stays inside its card', async () => {
+  for (const w of [320, 330, 340, 350, 360, 390]) for (const big of [false, true]) {
+    const p = await open({ size: [w, 640], big, data: { rescues: 32, merges: [[1, 0, 0, 0, 0], ...NONE.slice(1)] } });
+    await merge(p);
+    const past = await p.evaluate(() => Math.max(...[...document.querySelectorAll('.mr-go')].map(b => Math.max(b.getBoundingClientRect().right - b.closest('.mr-card').getBoundingClientRect().right, b.scrollWidth - b.clientWidth))));
+    assert.ok(past <= 0, `${w}${big ? ' 200%' : ''}: ${past}`);
+    await done(p);
+  }
+});
+await check('QA-29 leaving the room while an alien is held: put back, nothing merges', async () => {
+  const p = await open({ size: [1024, 768], data: { rescues: 16 } });
+  await merge(p);
+  await drag(p, 1, 1, { look: async () => { await p.locator('.merge .bar .icon-btn').first().focus(); await p.keyboard.press('Enter'); await p.waitForFunction(() => __rr.screen === 'base'); } });
+  assert.deepEqual((await saved(p)).merges, NONE);
+  assert.equal(await p.locator('dialog').count(), 0);
+  await done(p);
+});
+await check('QA-31 small phone with 200% text: the picture is in view when the new alien comes', async () => {
+  const seen = [];
+  for (const lang of ['en', 'ko', 'both']) for (const reduced of [false, true]) {
+    const p = await open({ size: [320, 568], big: true, lang, reduced, speed: 4, data: { rescues: 16 } });
+    await merge(p); await go(p, 1, 1).click(); await p.locator('.mr-dlg.out').waitFor(); await p.waitForTimeout(200);
+    seen.push(await p.evaluate(() => { const r = document.querySelector('.mr-big .mr-new').getBoundingClientRect(), d = document.querySelector('.mr-dlg').getBoundingClientRect(); return Math.round(100 * (Math.min(r.bottom, d.bottom, innerHeight) - Math.max(r.top, d.top, 0)) / r.height); }));
+    if (SHOTS) await p.screenshot({ path: join(SHOTS, `qa31-${lang}.png`) });
+    await done(p);
+  }
+  assert.ok(Math.min(...seen) >= 95, seen.join(' '));
+  return `${Math.min(...seen)}% or more`;
+});
+await check('QA-32 a tap on the aliens during the small show ends it', async () => {
+  const p = await open({ touch: true, speed: 1, data: { rescues: 32, merges: [[1, 0, 0, 0, 0], ...NONE.slice(1)] } });
+  await merge(p); await go(p, 1, 1).tap(); await p.waitForTimeout(150);
+  const r = await p.locator('.mr-show').boundingBox();
+  await p.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
+  assert.equal(await p.locator('.mr-show').count(), 0);
+  assert.deepEqual(await counts(p, 1), [4, 2, 0, 0, 0, 0]);
+  await done(p);
+});
+await check('QA-30 a flight with another one in between: the summary keeps the families she saw, also after a reload', async () => {
+  const p = await open({ data: { rescues: 0 } }), seen = [];
+  const begin = async n => { await p.evaluate(n => RR.openLesson(RR.game.planet('p3'), '4-1-U1-L' + n), n); await p.waitForFunction(() => __rr.screen === 'play' && __rr.puzzle); };
+  const some = async (n, note) => { for (let k = 0; k < n; k++) { if (await p.evaluate(() => __rr.state.done)) { await p.waitForTimeout(380); await p.locator('.play .next:visible').click(); await p.waitForTimeout(60); if (await p.evaluate(() => __rr.screen) === 'moment') await p.locator('.moment .next').click(); await p.waitForFunction(() => __rr.puzzle && __rr.puzzle.phase === 'pick'); } if (note) seen.push(await p.evaluate(() => RR.evolve.familyOf(RR.store.data.rescues))); await solve(p); } };
+  await begin(1); await some(3, true); await begin(2); await some(6); await p.reload(); await p.waitForFunction(() => __rr.screen === 'map'); await p.evaluate(() => { __rr.speed = 20; });
+  await begin(1); await some(7, true);
+  await p.waitForTimeout(380); await p.locator('.play .next:visible').click(); await p.locator('.moment .next').click(); await p.waitForFunction(() => __rr.screen === 'summary');
+  const party = await p.evaluate(() => { const size = e => e.innerHTML.replace(/\s+/g, '').length, k = [1, 2, 3, 4].map(f => size(document.getElementById('alien-' + f))); return [...document.querySelectorAll('.party .art')].map(a => k.indexOf(size(a)) + 1); });
+  assert.deepEqual(party, seen); assert.equal(party.join(''), '1232341234');
+  await done(p);
+});
+
 await browser.close();
 server.close();
 console.log(`${passed}/${ran}`);

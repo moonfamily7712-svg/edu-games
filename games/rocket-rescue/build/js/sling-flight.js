@@ -133,18 +133,18 @@
 
   /* ---------- four children, or four dots on the rim: four shots ---------- */
   function shotControl({ q, order, misses, onChange }) {
-    const { readings } = q.scene, dot = q.scene.kind === 'dot';
+    const { readings, kind } = q.scene, dot = kind === 'dot', plain = kind === 'pick' || kind === 'guess'; // plain: the choices are the angles themselves
     let at = -1, locked = false;
     const cards = order.map((choice, i) => {
       const name = { ko: q.choices.ko[choice], en: q.choices.en[choice] }, used = misses.includes(readings[choice]);
       const button = dot ? h('button.sa-card.dot', { type: 'button', role: 'radio', 'aria-checked': 'false', 'aria-label': t('dotName', { n: i + 1 }), tabindex: i ? '-1' : '0' }, h('b', null, name.ko), h('span.sa-used', { hidden: true }, t('pickTried'))) : h('button.sa-card', { type: 'button', role: 'radio', 'aria-checked': 'false', tabindex: i ? '-1' : '0' }, h('span.sa-ball', { 'aria-hidden': 'true' }, RR.art('shot-' + (i % 3 + 1))),
-        h('span.sa-who', null, RR.inLanguages(name)), h('b', null, `${readings[choice]}°`), h('span.sa-used', { hidden: true }, t('shotUsed')));
+        plain ? null : h('span.sa-who', null, RR.inLanguages(name)), h('b', null, `${readings[choice]}°`), h('span.sa-used', { hidden: true }, t('shotUsed')));
       button.addEventListener('click', () => pick(i));
       const card = { button, i, value: readings[choice], used: false };
       if (used) use(card);
       return card;
     });
-    const el = h('div.sa-cards' + (dot ? '.sa-four' : ''), { role: 'radiogroup', 'aria-label': t(dot ? 'dotGroup' : 'shotsLabel') }, cards.map(c => c.button));
+    const el = h('div.sa-cards' + (dot ? '.sa-four' : plain ? '.sa-plain' : ''), { role: 'radiogroup', 'aria-label': t(dot ? 'dotGroup' : kind === 'pick' ? 'pickGroup' : kind === 'guess' ? 'guessGroup' : 'shotsLabel') }, cards.map(c => c.button));
     function use(card) {
       card.used = true;
       card.button.setAttribute('aria-disabled', 'true');
@@ -188,11 +188,11 @@
 
   /* ---------- the question ---------- */
   RR.slingQuestion = (host, st, flight) => {
-    const game = RR.game, { q } = st, { scene } = q, { run } = flight, i = run.i, boss = i >= flight.bossFrom, who = S.cards(scene), dot = scene.kind === 'dot', more = scene.kind === 'more', answer = S.answer(scene);
-    const coachKey = dot ? 'slingCoachDot' : more ? 'slingCoachMore' : who ? 'slingCoachWho' : scene.kind === 'gap' ? 'slingCoachGap' : scene.hidden ? 'slingCoachCloud' : 'slingCoach';
+    const game = RR.game, { q } = st, { scene } = q, { run } = flight, i = run.i, boss = i >= flight.bossFrom, who = S.cards(scene), dot = scene.kind === 'dot', more = scene.kind === 'more', guess = scene.kind === 'guess', plain = guess || scene.kind === 'pick', twice = { guess: 'guessTwice', pick: 'pickTwice', off: 'pickTwice', back: 'pickTwice', build: 'pickTwice' }[scene.kind] || 'slingMissTwice', answer = S.answer(scene);
+    const coachKey = { pick: 'slingCoachPick', guess: 'slingCoachGuess', off: 'slingCoachOff' }[scene.kind] || (dot ? 'slingCoachDot' : more ? 'slingCoachMore' : who ? 'slingCoachWho' : scene.kind === 'gap' ? 'slingCoachGap' : scene.hidden ? 'slingCoachCloud' : 'slingCoach');
     const spots = dot ? S.dots(scene, q.choices.ko) : [], dotOf = value => (spots.find(d => d.value === value) || { n: '' }).n;
     // in words what the scene shows of a miss. Of an arm that opened towards a hidden tower it shows nothing
-    const passed = value => (dot ? t('dotWent', { n: dotOf(value) }) : more ? '' : t(S.passed(scene, value), { value }));
+    const passed = value => (dot ? t('dotWent', { n: dotOf(value) }) : S.secret(scene) ? '' : t(S.passed(scene, value), { value }));
     flight.keep(); // which question came up is part of what is kept
     let busy = false, readyAt = 0, shown = st.phase, lastShot = st.misses.length ? st.misses[st.misses.length - 1] : null;
     const bar = flight.makeBar({ boss, read: readAloud, coach }), { head, h1, combo, lamps, paintCombo } = bar;
@@ -206,7 +206,7 @@
     const hintBtn = h('button.hint-btn', { type: 'button', 'aria-label': t('hint') }, RR.icon('hint'), h('span', null, t('hint')));
     const changed = value => { field.setNumber(value); hideTip(); paintFire(); };
     const control = who ? shotControl({ q, order: st.order, misses: st.misses, onChange: changed })
-      : numberControl({ step: scene.step, label: more ? 'moreLabel' : 'angleLabel', onChange: changed, onRefuse: () => showTip(t('slingRange')) });
+      : numberControl({ step: scene.step, label: more ? 'moreLabel' : scene.kind === 'off' ? 'offLabel' : 'angleLabel', onChange: changed, onRefuse: () => showTip(t('slingRange')) });
     const foot = h('div.foot', null, control.el, tip, hintBtn, lever, next);
     const grid = h('div.play-grid.t-sling' + (boss ? '.boss' : '') + (scene.kind === 'who' ? '.who' : ''), null, question, report, stage, foot);
     host.append(h('section.screen.play', null, head, grid));
@@ -237,7 +237,7 @@
     // Ready when there is a new number. After two misses only the right one, so that nobody is left behind
     const reason = () => {
       const { value } = control;
-      if (value === null) return t(dot ? 'slingFirstDot' : who ? 'slingFirstWho' : 'slingFirst');
+      if (value === null) return t(dot ? 'slingFirstDot' : plain ? 'slingFirstPick' : who ? 'slingFirstWho' : 'slingFirst');
       if (st.phase === 'collect' && value !== answer) return t('slingMatch', { answer });
       return st.misses.includes(value) ? t(dot ? 'slingSameDot' : 'slingSame') : '';
     };
@@ -263,22 +263,22 @@
       if (st.phase === 'done') {
         kind = 'hit';
         const say = st.firstTry ? h('span.combo-say', null, RR.art('star-link'), t('combo' + Math.max(1, Math.min(3, run.combo)))) : null;
-        const words = boss ? 'captainHit' + run.freed : st.tries > 2 ? 'slingHitLate' : 'slingHit';
+        const words = boss ? 'captainHit' + run.freed : st.tries > 2 ? 'slingHitLate' : guess ? 'guessHit' : 'slingHit';
         parts.push(h('div.rep-line', null, h('span.tick', null, RR.icon('check')), h('b', null, t(words)), say), why());
       } else if (st.phase === 'collect') {
         kind = 'late';
         const { gap } = S.evaluate(scene, lastShot);
-        parts.push(h('p.lr-lead', null, t('slingMissTwice')), h('p.lr-gap', null, dot ? t('dotNamed', { n: dotOf(lastShot), value: lastShot, right: dotOf(answer), answer }) : t(gap > 0 ? 'slingOver' : 'slingUnder', { gap: Math.abs(gap) })), why());
+        parts.push(h('p.lr-lead', null, t(twice)), scene.kind === 'pick' ? null : h('p.lr-gap', null, dot ? t('dotNamed', { n: dotOf(lastShot), value: lastShot, right: dotOf(answer), answer }) : t(gap > 0 ? 'slingOver' : 'slingUnder', { gap: Math.abs(gap) })), why());
       } else if (st.misses.length || st.hint) {
         const missed = st.misses.length > 0;
         kind = missed ? 'miss' : 'idle';
-        if (missed) parts.push(h('p.lr-lead', null, RR.icon('close'), dot ? passed(lastShot) : t('slingMiss')));
+        if (missed) parts.push(h('p.lr-lead', null, RR.icon('close'), dot ? passed(lastShot) : t(guess ? 'guessMiss' : 'slingMiss')));
         parts.push(h('div.lr-tip', null, RR.icon('hint'), h('p', null, h('b.sr', null, t('tipTitle') + ': '), t(S.tip(q, missed ? st.misses[0] : null)))));
       } else if (!run.welcome || st.coach) {
         parts.push(h('p.lr-coach', null, t(coachKey)));
       }
       report.className = 'report lr ' + kind;
-      report.replaceChildren(...parts);
+      report.replaceChildren(...parts.filter(Boolean));
       grid.dataset.phase = st.phase;
       looks.textContent = [RR.pick(S.describe(scene, st.phase !== 'pick', q.choices.ko)), ...st.misses.map(passed).filter(Boolean)].join(' ');
     }
@@ -365,7 +365,7 @@
       busy = false;
       paintButtons();
       if (hadFocus && (document.activeElement === document.body || who)) (who ? (control.el.querySelector('[tabindex="0"]') || lever) : control.spin).focus({ preventScroll: true });
-      const lines = st.phase === 'collect' ? [t('slingMissTwice'), report.querySelector('.lr-gap').textContent, RR.pick(q.explanation)] : [dot ? '' : t('slingMiss'), passed(value), t(S.tip(q, value))].filter(Boolean);
+      const lines = st.phase === 'collect' ? [t(twice), (report.querySelector('.lr-gap') || {}).textContent, RR.pick(q.explanation)].filter(Boolean) : [dot ? '' : t(guess ? 'guessMiss' : 'slingMiss'), passed(value), t(S.tip(q, value))].filter(Boolean);
       RR.announce(lines.join(' '));
       showResult();
     }

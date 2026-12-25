@@ -125,18 +125,26 @@
     if (['ko', 'en', 'both'].includes(s.lang)) f.settings.lang = s.lang;
     if (RR.cleanLessons) f.lessons = RR.cleanLessons(d.lessons);
     ['rescues', 'hugsby', 'session'].forEach(k => { f[k] = whole(d[k]); }); f.built = whole(d.built, 7);
+    if (whole(d.resets)) f.resets = whole(d.resets);
     if (RR.cleanMerges) f.merges = RR.cleanMerges(d.merges, f.rescues); // see evolve.js
     Object.keys(sp).forEach(k => { if (whole(sp[k])) f.setsPlayed[k] = whole(sp[k]); }); Object.keys(seen).forEach(k => { if (seen[k] === 1) f.seen[k] = 1; });
     f.launched = list(d.launched).filter(v => typeof v === 'string'); f.checks = list(d.checks).filter(q => q && typeof q.goal === 'string' && typeof q.ok === 'boolean').slice(-60);
     return f;
   };
+  /* Two tabs may be open. `raw` is the text this tab last read or wrote; when another text is stored, another tab saved since.
+     Then its data is taken over first and only what was done here is added (tabs.js). `base` is the data that belongs to `raw`.
+     `resets` counts the resets, so a tab with progress from before a reset cannot bring it back. */
+  const copy = v => JSON.parse(JSON.stringify(v)), OFF = { v: 1, settings: { save: false } };
   RR.store = {
-    data: fresh(), failed: false, KEY,
+    data: fresh(), base: fresh(), raw: null, failed: false, KEY,
+    stale: false, // another tab changed something that the screen may still show the old way
+    onreset: null, // called when another tab cleared the progress
     load() {
       try {
         const raw = g.localStorage.getItem(KEY);
         if (raw) {
-          const d = JSON.parse(raw); if (d && d.v === 1) this.data = clean(d);
+          this.raw = raw;
+          const d = JSON.parse(raw); if (d && d.v === 1) { this.data = clean(d); this.base = clean(d); }
         }
         this.data.session++;
       } catch (e) { this.failed = true; }
@@ -146,13 +154,43 @@
     savedLanguage() {
       try { return clean(JSON.parse(g.localStorage.getItem(KEY)) || {}).settings.lang; } catch (e) { return null; }
     },
-    save() {
+    // takes over what another tab saved
+    sync() {
+      let raw, d;
+      try { raw = g.localStorage.getItem(KEY); } catch (e) { this.failed = true; return; }
+      if (raw === this.raw || !raw) return;
+      this.raw = raw;
+      try { d = JSON.parse(raw); } catch (e) { return; }
+      if (!d || d.v !== 1) return;
+      const stored = clean(d), mine = this.data, base = this.base, s = mine.settings;
+      const off = !stored.settings.save; // then nothing else is stored, and each tab keeps what it has until it is closed
+      (off ? ['save'] : Object.keys(s)).forEach(k => { if (s[k] === base.settings[k]) s[k] = stored.settings[k]; });
+      if (off) { base.settings.save = false; return; }
+      const now = stored.resets || 0, was = mine.resets || 0;
+      if (now < was) { this.write(); return; } // progress from before a reset
+      const reset = now > was || (!stored.rescues && base.rescues > 0);
+      this.data = Object.assign(RR.combineSaves(stored, base, mine, reset), { settings: s });
+      this.base = stored;
+      this.stale = true;
+      if (reset && this.onreset) this.onreset();
+    },
+    save() { this.sync(); this.write(); },
+    write() {
       try {
         // with saving off, only that choice is kept, so it still holds after a reload
-        g.localStorage.setItem(KEY, JSON.stringify(this.data.settings.save ? this.data : { v: 1, settings: { save: false } }));
+        const on = this.data.settings.save, raw = JSON.stringify(on ? this.data : OFF);
+        g.localStorage.setItem(KEY, raw);
+        this.raw = raw;
+        if (on) this.base = copy(this.data); else this.base.settings.save = false;
         this.failed = false;
       } catch (e) { this.failed = true; }
     },
-    reset() { const s = this.data.settings, n = this.data.session; this.data = fresh(); this.data.settings = s; this.data.session = n; this.save(); }
+    reset() {
+      this.sync();
+      const { settings, session, resets = 0 } = this.data;
+      this.data = Object.assign(fresh(), { settings, session, resets: resets + 1 });
+      this.base = copy(this.data);
+      this.write();
+    }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

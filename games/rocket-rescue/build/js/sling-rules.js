@@ -4,14 +4,17 @@
            fix (a reading from the wrong row), gap (how much bigger is one angle than another),
            dot (which of four dots on the rim finishes the angle; readings: the degrees of each from the red side),
            more (an angle is drawn already: how much more must it open), join and inside (two angles side by side, or one in the other),
+           pick (which of four angles is acute, or obtuse), guess (estimate the angle drawn at the sling: the protractor has no numbers until the end),
+           off (how far is the estimate from the measured angle; est: the estimate), back (from one estimate to the measured angle to another estimate),
+           build (some equal angles of a set square, and a little more or less),
      from, to: the side the arm starts from and the side with the tower, in degrees from the right-hand 0, anticlockwise,
      dir: 1 when the angle opens to the left, -1 to the right,
-     parts: the two angles of join and inside, rays: every line drawn, step: degrees for one press, hidden: the tower is in the clouds, readings: one for each choice (who) }
+     parts: the two angles of join and inside, the first estimate and the measured angle of back, [one angle, how many, how much more or less] of build, rays: every line drawn, step: degrees for one press, hidden: the tower is in the clouds, readings: one for each choice (who, dot, pick, guess) }
    On the protractor a line at d degrees shows d on the inner row and 180 - d on the outer row. */
 (function (g) {
   'use strict';
   const RR = g.RR = g.RR || {};
-  const KINDS = ['zero', 'who', 'between', 'three', 'fix', 'gap', 'dot', 'more', 'join', 'inside'], CARDS = ['who', 'dot'];
+  const KINDS = ['zero', 'who', 'between', 'three', 'fix', 'gap', 'dot', 'more', 'join', 'inside', 'pick', 'guess', 'off', 'back', 'build'], CARDS = ['who', 'dot', 'pick', 'guess'], WIDER = ['more', 'off'];
   const degree = v => Number.isInteger(v) && v >= 0 && v <= 180;
   const rad = a => a * Math.PI / 180;
 
@@ -20,9 +23,13 @@
     answer: scene => (scene.to - scene.from) * scene.dir,
     // four cards to pick from, instead of a number to set
     cards: scene => CARDS.includes(scene.kind),
+    // her number is how much wider the arm must open, and the arm is open already
+    wider: scene => WIDER.includes(scene.kind),
+    // seen before the hit, the tower would give the answer away, so nothing is said about where a miss went
+    secret: scene => scene.kind === 'pick' || S.wider(scene),
     // where a shot with this number flies. An arm that is open already stops at the end of the protractor (A11Y-D06)
-    angle: (scene, value) => (scene.kind === 'more' ? Math.min(180, scene.from + value) : scene.from + scene.dir * value),
-    past: (scene, value) => scene.kind === 'more' && scene.from + value > 180,
+    angle: (scene, value) => (S.wider(scene) ? Math.min(180, scene.from + value) : scene.from + scene.dir * value),
+    past: (scene, value) => S.wider(scene) && scene.from + value > 180,
     // which row to read: the one that has its 0 on the side the angle opens from
     row: scene => (scene.dir > 0 ? 'inner' : 'outer'),
     reads: d => ({ inner: d, outer: 180 - d }),
@@ -35,13 +42,13 @@
     tip(q, value) {
       const { kind } = q.scene, r = value === null ? null : S.evaluate(q.scene, value);
       if (r && kind === 'dot') return 'dotTip';
-      if (r && S.past(q.scene, value)) return 'morePast';
+      if (r && S.past(q.scene, value)) return kind === 'off' ? 'offPast' : 'morePast';
       if (!r || !['zero', 'who', 'fix'].includes(kind)) return q.nudge;
       if (r.mirror) return 'slingMirror';
       return kind !== 'fix' && Math.abs(r.gap) <= 10 ? 'slingNear' : q.nudge;
     },
     // Which side of the tower a missed shot passed: what a sighted child sees. Never by how much
-    passed: (scene, value) => (value > S.answer(scene) ? 'shotOver' : 'shotUnder'),
+    passed: (scene, value) => (scene.kind === 'guess' ? (value > S.answer(scene) ? 'guessOver' : 'guessUnder') : value > S.answer(scene) ? 'shotOver' : 'shotUnder'),
 
     // null when the scene is sound and leads to the marked answer, otherwise what is wrong
     problem(q) {
@@ -51,30 +58,52 @@
       if (s.hidden !== undefined && s.hidden !== true) return 'shape';
       if (s.hidden ? s.rays.includes(s.to) : !s.rays.includes(s.to)) return 'shape';
       const answer = S.answer(s), said = q.choices.ko.map(c => (/^(\d{1,3})°$/.test(c) ? Number(c.slice(0, -1)) : null));
+      if (['pick', 'guess'].includes(s.kind) && String(s.readings) !== String(said)) return 'readings'; // the cards show the choices themselves
       if (answer <= 0 || answer % s.step) return 'answer';
       if (s.kind === 'dot' && (![0, 180].includes(s.from) || !s.hidden || !q.choices.ko.every(c => /^[①②③④]$/.test(c)))) return 'shape';
       if (s.kind === 'more' && !s.rays.includes(0)) return 'shape';
-      if (s.kind === 'join' || s.kind === 'inside') {
+      if (['pick', 'back', 'build'].includes(s.kind) && (s.from !== 0 || s.dir !== 1 || !s.hidden)) return 'shape';
+      if (s.kind === 'pick' && (!Array.isArray(s.readings) || RR.angles.name(s.to) === 'right' || s.readings.filter(v => RR.angles.name(v) === RR.angles.name(s.to)).length !== 1)) return 'answer';
+      if (s.kind === 'guess' && (s.hidden || s.dir !== 1 || s.rays.length !== 2 || s.from + 90 > 180)) return 'shape';
+      if (s.kind === 'off' ? s.dir !== 1 || !s.hidden || ![s.from, s.to].includes(s.est) : s.est !== undefined) return 'shape';
+      if (s.kind === 'back') {
+        if (!Array.isArray(s.parts) || s.parts.length !== 2 || !s.parts.every(degree) || !(s.parts[0] < s.parts[1] && s.parts[1] < s.to)) return 'shape';
+      } else if (s.kind === 'build') {
+        const [one, times, extra] = Array.isArray(s.parts) && s.parts.length === 3 && s.parts.every(Number.isInteger) ? s.parts : [];
+        if (![30, 45, 60, 90].includes(one) || !(times > 1) || one * times > 180 || !extra || Math.abs(extra) >= one || s.to !== one * times + extra) return 'shape';
+      } else if (s.kind === 'join' || s.kind === 'inside') {
         const p = s.parts;
         if (!Array.isArray(p) || p.length !== 2 || !p.every(v => degree(v) && v > 0) || s.from !== 0 || s.to !== (s.kind === 'join' ? p[0] + p[1] : p[0] - p[1])) return 'shape';
       } else if (s.parts !== undefined) return 'shape';
       const list = S.cards(s) ? s.readings : said;
-      if (!Array.isArray(list) || list.length !== 4 || !list.every(degree) || new Set(list).size !== 4) return 'readings';
+      if (!Array.isArray(list) || list.length !== 4 || !list.every(v => (S.cards(s) ? degree(v) : Number.isInteger(v) && v < 360)) /* a wrong choice may be past 180° */ || new Set(list).size !== 4) return 'readings';
       return list[q.answer] === answer ? null : 'answer';
     },
 
     // What a sighted child sees, in words. It names the marks, never the answer
     describe(scene, open = false, choices) {
       if (scene.kind === 'dot') return S.describeDots(scene, choices);
+      if (scene.kind === 'guess') return S.describeGuess(scene, open);
+      if (scene.kind === 'off') {
+        const v = { e: scene.est, m: scene.est === scene.to ? scene.from : scene.to, from: scene.from, n: S.answer(scene) };
+        return RR.sayPair(open ? 'sceneOffOpen' : 'sceneOff', { ko: v, en: v });
+      }
       if (scene.kind === 'more' && !open) return RR.sayPair('sceneMore', { ko: { from: scene.from }, en: { from: scene.from } });
       const other = scene.rays.filter(r => r !== scene.from), a = S.reads(scene.from), b = S.reads(open ? scene.to : other.length ? scene.to : scene.from);
       const marks = { i1: a.inner, o1: a.outer, i2: b.inner, o2: b.outer };
       const key = scene.hidden && !open ? (scene.kind === 'gap' ? 'sceneCloudGap' : 'sceneCloud')
         : scene.kind === 'three' ? 'sceneThree' : scene.from === 0 ? 'sceneRight' : scene.from === 180 ? 'sceneLeft' : 'sceneBetween';
       const words = RR.sayPair(key, { ko: marks, en: marks });
-      if (!open || !scene.parts) return words;
-      const values = { a: scene.parts[0], b: scene.parts[1], n: scene.to }, more = RR.sayPair(scene.kind === 'join' ? 'sceneJoined' : 'sceneInside', { ko: values, en: values });
+      if (!open || !(scene.parts || scene.kind === 'pick')) return words;
+      const [a1, b1, x = 0] = scene.parts || [], values = { a: a1, b: b1, n: scene.to, x: Math.abs(x) };
+      const more = RR.sayPair({ join: 'sceneJoined', inside: 'sceneInside', pick: 'sceneZones', back: 'sceneBack', build: x > 0 ? 'sceneBuildMore' : 'sceneBuildLess' }[scene.kind], { ko: values, en: values });
       return { ko: `${words.ko} ${more.ko}`, en: `${words.en} ${more.en}` };
+    },
+    // The angle to estimate, as on a clock face: no degrees until the numbers are back on the protractor
+    describeGuess(scene, open) {
+      const v = { m1: RR.angles.mark(scene.from), m2: RR.angles.mark(scene.to), n: S.answer(scene) };
+      const bits = ['clockIntro', 'sceneGuess'].concat(open ? 'sceneGuessOpen' : []).map(key => RR.sayPair(key, { ko: v, en: v }));
+      return { ko: bits.map(b => b.ko).join(' '), en: bits.map(b => b.en).join(' ') };
     },
     // Dots 1 to 4 in counting order, always the inner number first, and never which row starts at 0
     describeDots(scene, choices) {
