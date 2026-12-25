@@ -13,7 +13,10 @@ for(const [name,scene] of Object.entries(places)){
 // Pip's case: each friend looks different, can be the one, and the clues leave 4, 3, 2 and 1 friend.
 const friends=get('mysteryFriends');assert.equal(friends.length,6);assert.equal(new Set(friends.map(f=>f.traits.join())).size,6);
 for(const pair of get('mysteryTraits'))for(const t of pair){assert.equal(typeof h.run('mysteryArt['+JSON.stringify(t.art)+']'),'string');for(const x of [t.found,t.cross,t.has])assert(ko.test(x[1])&&!ko.test(x[0]));}
-assert.equal(typeof h.run('mysteryArt.party'),'string');for(const [i,f] of friends.entries()){assert(ko.test(f.name[1]));assert(h.run('friendArt(mysteryFriends['+i+'])').startsWith('<svg'));const k=get('(c=>({steps:c.steps,left:c.left.map(l=>l.map(f=>f.id))}))(mysteryCase(mysteryFriends['+i+']))');assert.deepEqual(k.left.map(l=>l.length),[4,3,2,1]);assert.deepEqual(k.left[3],[f.id]);assert.equal(new Set(k.steps).size,4);}
+assert.equal(typeof h.run('mysteryArt.party'),'string');for(const [i,f] of friends.entries()){assert(ko.test(f.name[1]));assert(h.run('friendArt(mysteryFriends['+i+'])').startsWith('<svg'));const k=get('(c=>({steps:c.steps,left:c.left.map(l=>l.map(f=>f.id))}))(mysteryCase(mysteryFriends['+i+']))');assert.deepEqual(k.left.map(l=>l.length),[4,3,2,1]);assert.deepEqual(k.left[3],[f.id]);
+ assert(ko.test(f.lost.name[1]));assert.equal(typeof h.run('mysteryArt['+JSON.stringify(f.lost.art)+']'),'string');
+ // Misleading clues point at two innocent friends who are still possible, and a true clue clears each one.
+ const [a,b]=get('mysteryCase(mysteryFriends['+i+']).tricks.map(f=>f.id)');assert(a!==b&&a!==f.id&&b!==f.id);assert(k.left[1].includes(a)&&!k.left[2].includes(a));assert(k.left[2].includes(b)&&!k.left[3].includes(b));assert.equal(new Set(k.steps).size,4);}
 // Clue puzzles: a riddle and code word for each place, a mix of puzzle types, boards that fit, and arrows that lead to one place.
 const riddles=get('placeRiddles'),types=['jigsaw','twin','map','code','riddle'],size=get('[JIGSAW,TWIN_PAIRS,MAP,CODE_LONGEST]');
 for(const [name,scene] of Object.entries(places)){

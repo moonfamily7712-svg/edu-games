@@ -67,10 +67,11 @@ const roomPlaces={
 };
 /* Pip the detective: who locked the garden? */
 // traits: [fur 1 or feathers 0, red striped scarf 1 or blue dotted 0, boots 1 or bare paws 0, cookie 1 or apple 0].
+// lost: something the friend dropped earlier. Pip finds it as a misleading clue when that friend is innocent.
 // Every friend can be the answer: some order of four clues always leaves 4, 3, 2 and then 1 friend.
 const mysteryFriends=[
- {id:'puppy',name:['Puppy','강아지'],traits:[1,1,1,0]},{id:'cat',name:['Cat','고양이'],traits:[1,1,0,1]},{id:'owl',name:['Owl','부엉이'],traits:[0,0,1,1]},
- {id:'rabbit',name:['Rabbit','토끼'],traits:[1,1,0,0]},{id:'duck',name:['Duck','오리'],traits:[0,1,1,1]},{id:'fox',name:['Fox','여우'],traits:[1,0,1,1]}
+ {id:'puppy',name:['Puppy','강아지'],lost:{art:'bone',name:['bone','뼈다귀']},traits:[1,1,1,0]},{id:'cat',name:['Cat','고양이'],lost:{art:'yarn',name:['ball of yarn','털실 공']},traits:[1,1,0,1]},{id:'owl',name:['Owl','부엉이'],lost:{art:'book',name:['storybook','이야기책']},traits:[0,0,1,1]},
+ {id:'rabbit',name:['Rabbit','토끼'],lost:{art:'rope',name:['jump rope','줄넘기']},traits:[1,1,0,0]},{id:'duck',name:['Duck','오리'],lost:{art:'umbrella',name:['umbrella','우산']},traits:[0,1,1,1]},{id:'fox',name:['Fox','여우'],lost:{art:'kite',name:['kite','연']},traits:[1,0,1,1]}
 ];
 // For each trait, [value 0, value 1]: found = what Pip finds and thinks, cross = who to cross out when the OTHER value was found, has = what a friend has.
 const mysteryTraits=[
