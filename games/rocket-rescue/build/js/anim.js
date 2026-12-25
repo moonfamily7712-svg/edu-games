@@ -80,7 +80,7 @@
         }
       },
       ribbon(px, py, cut) { if (RR.reduced()) return; go(); rib.push({ x: px, y: py, age: 0, cut }); },
-      confetti(n) { if (RR.reduced()) return; go(); for (let i = 0; i < n; i++) { this.add('conf', rnd(0, W), rnd(-60, -8), 1, { spread: 50, g: 190, size: 13, life: 2400, drag: .5 }); } },
+      confetti(n) { if (RR.reduced()) return; go(); for (let i = 0; i < n; i++) { this.add('conf', rnd(0, W), rnd(-60, -8), 1, { spread: 50, g: 190, size: 13, life: 2400, drag: .5, c: CONF[i % 6] }); } },
       // trail behind a moving rocket; the look depends only on links already earned
       trail(px, py, combo, dir) {
         if (combo >= 3) this.ribbon(px, py);
@@ -136,6 +136,9 @@
     bubble: () => [tone('sine', 300, 1200, .06, .2), noise('highpass', [2000], 1, .03, .08)],
     gigglePirate: () => [0, 1, 2, 3].map(i => filtered(tone('triangle', 620 * .97 ** i, 760 * .97 ** i, .06, .18, i * .09), 1800)),
     giggleCaptain: () => [0, 1, 2, 3].map(i => filtered(tone('triangle', 260 * .97 ** i, 330 * .97 ** i, .09, .22, i * .13), 1800)),
+    // merging (merge-room.js): a rising shimmer while the two spin, then the burst; higher stages get a longer fanfare
+    charge: s => [filtered(tone('triangle', 196, 784, s || 1.4, .2), 2400), noise('bandpass', [500, 2600], 3, s || 1.4, .1, 0, (s || 1.4) * .8)].concat([0, 1, 2, 3, 4, 5].map(i => tone('sine', 523 * 1.19 ** i, 523 * 1.19 ** i, .1, .12, (s || 1.4) * (.2 + .72 * (1 - (1 - i / 6) ** 1.6))))),
+    evolve: stage => [tone('sine', 180, 60, .25, .55), noise('highpass', [1800], 1, .3, .14)].concat([523, 659, 784, 1047, 1319, 1568].slice(0, 2 + (stage || 2)).flatMap((f, i) => [tone('triangle', f, f, .26, .28, .04 + i * .085), tone('sine', f * 2, f * 2, .5, .07, .04 + i * .085)])),
     boss: () => [523, 659, 784, 1047].flatMap((f, i) => [tone('triangle', f, f, .3, .3, i * .14), tone('triangle', f, f, .8, .12, .6)])
   };
   RR.sound = {

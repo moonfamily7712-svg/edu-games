@@ -10,7 +10,8 @@
   const spots = (tall, hugsby, captain) => { if (tall) return captain ? CROWD.slice(0, 4).concat(hugsby ? [] : CROWD.slice(11, 14)) : CROWD.slice(0, hugsby ? 11 : 14); const o = []; for (let i = 0; i < 14; i++) o.push([6 + (i % 7) * 7.8 + (i > 6 ? 4 : 0), 83 + Math.floor(i / 7) * 11 + (i % 2) * 2]); return o; };
   RR.base = {
     AT, built: n => AT.filter(x => x <= n).length,
-    scene(count, hugsby, newFrom, captain) {
+    // crew: who stands here, [{ family, stage }], the most evolved first (evolve.js)
+    scene(count, hugsby, newFrom, captain, crew) {
       const el = h('div.base-scene', { 'aria-hidden': 'true' }), built = this.built(count);
       const draw = () => {
         const W = el.clientWidth, H = el.clientHeight; if (!W) return; const tall = H > W * .95; el.replaceChildren();
@@ -21,7 +22,7 @@
           const d = h('div.bld' + (on ? (newFrom != null && i >= newFrom ? '.fresh' : '') : '.plot'), { style: `left:${x}%;top:${y}%;width:${w}px;margin:${-w * .93}px 0 0 ${-w / 2}px;z-index:${Math.round(y * 10)}` }, on ? RR.art('base-' + (i + 1)) : h('b', null, String(n)));
           items.push(d);
         });
-        spots(tall, hugsby, captain).slice(0, count).forEach(([x, y], i) => { const w = unit * (tall ? .45 : .46) * (1 + (i * 7 % 5 - 2) * (tall ? .03 : .06)); items.push(h('div.res' + (i % 3 === 1 ? '.flip' : ''), { style: `left:${x}%;top:${y}%;width:${w}px;margin:${-w}px 0 0 ${-w / 2}px;z-index:${Math.round(y * 10)};--dl:${-i * .37}s` }, RR.art('alien-' + (i % 4 + 1), i % 2 ? 'is-happy' : i % 3 ? '' : 'is-waving'))); });
+        spots(tall, hugsby, captain).slice(0, crew.length).forEach(([x, y], i) => { const { family, stage } = crew[i], w = unit * 1.04 ** (stage - 1) * (tall ? .45 : .46) * (1 + (i * 7 % 5 - 2) * (tall ? .03 : .06)); items.push(h('div.res' + (i % 3 === 1 ? '.flip' : ''), { style: `left:${x}%;top:${y}%;width:${w}px;margin:${-w}px 0 0 ${-w / 2}px;z-index:${Math.round(y * 10)};--dl:${-i * .37}s` }, RR.art(RR.evolve.art(family, stage), i % 2 ? 'is-happy' : i % 3 ? '' : 'is-waving'))); });
         if (hugsby) { const w = tall ? unit * 1.26 : Math.min(unit * 1.5, H * .448), x = tall ? 78 : 86, y = 97; items.push(h('div.res', { style: `left:${x}%;top:${y}%;width:${w}px;margin:${-w * .62}px 0 0 ${-w / 2}px;z-index:${y * 10}` }, (() => { const o = RR.art('octopus', 'is-giggle'); o.querySelectorAll('.oc-hold').forEach(e => e.classList.add('free')); return o; })())); }
         if (captain) { const w = tall ? unit * 1.02 : Math.min(unit * 1.0, H * .31), x = tall ? 28 : 64, y = 97; items.push(h('div.res.skipper', { style: `left:${x}%;top:${y}%;width:${w}px;margin:${-w * .93}px 0 0 ${-w / 2}px;z-index:${y * 10}` }, RR.art('captain', 'is-broom'))); }
         el.append(...items);

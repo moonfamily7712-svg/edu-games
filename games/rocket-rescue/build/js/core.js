@@ -116,7 +116,7 @@
 
   /* ---------- saving: optional, resettable, may fail ---------- */
   const KEY = 'rocketRescue.v1';
-  const fresh = () => ({ v: 1, settings: { sound: true, motion: null, shortcuts: true, save: true, lang: null }, lessons: {}, rescues: 0, hugsby: 0, setsPlayed: {}, launched: [], checks: [], session: 0, seen: {}, built: 0 });
+  const fresh = () => ({ v: 1, settings: { sound: true, motion: null, shortcuts: true, save: true, lang: null }, lessons: {}, rescues: 0, hugsby: 0, setsPlayed: {}, launched: [], checks: [], session: 0, seen: {}, built: 0, merges: [1, 2, 3, 4].map(() => [0, 0, 0, 0, 0]) });
   // saved data may have been altered: keep only values of the right kind
   const whole = (v, max) => Number.isInteger(v) && v >= 0 ? Math.min(v, max || 999999) : 0, group = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, list = v => Array.isArray(v) ? v : [];
   const clean = d => {
@@ -125,6 +125,7 @@
     if (['ko', 'en', 'both'].includes(s.lang)) f.settings.lang = s.lang;
     if (RR.cleanLessons) f.lessons = RR.cleanLessons(d.lessons);
     ['rescues', 'hugsby', 'session'].forEach(k => { f[k] = whole(d[k]); }); f.built = whole(d.built, 7);
+    if (RR.cleanMerges) f.merges = RR.cleanMerges(d.merges, f.rescues); // see evolve.js
     Object.keys(sp).forEach(k => { if (whole(sp[k])) f.setsPlayed[k] = whole(sp[k]); }); Object.keys(seen).forEach(k => { if (seen[k] === 1) f.seen[k] = 1; });
     f.launched = list(d.launched).filter(v => typeof v === 'string'); f.checks = list(d.checks).filter(q => q && typeof q.goal === 'string' && typeof q.ok === 'boolean').slice(-60);
     return f;

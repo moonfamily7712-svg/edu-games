@@ -34,7 +34,7 @@
       const done = resume.items.filter(st => st.phase === 'done');
       run.i = resume.i;
       run.items = resume.items;
-      run.rescued = done.map((st, k) => alienOf(k));
+      run.rescued = done.map((st, k) => RR.evolve.familyOf(saved().rescues - done.length + k));
       run.freed = Math.max(0, done.length - BOSS_FROM);
       run.stars = run.combo = done.filter(st => st.firstTry).length;
       run.bossSeen = run.items.length > BOSS_FROM;
@@ -69,10 +69,12 @@
       run.T = { type: sling ? 'sling-angle' : 'moon-pick' };
       return game.show('play', host => (sling ? RR.slingQuestion(host, st, shared) : buildQuestion(host, st)));
     }
-    function alienOf(i) { return i >= BOSS_FROM ? i - BOSS_FROM + 1 : i % 4 + 1; }
+    // The family of the alien at question i. The families come in turn over all her rescues, so the base holds exactly the aliens she saw.
+    function alienOf(i) { return RR.evolve.familyOf(saved().rescues - run.rescued.length + i); }
+    const bossTrio = () => [0, 1, 2].map(k => alienOf(BOSS_FROM + k));
     function moment(kind, then) {
       game.show('moment', host => {
-        const m = RR.boss.moment(host, kind, then, bossName);
+        const m = RR.boss.moment(host, kind, then, bossName, bossTrio());
         return { focus: m.title, destroy: m.destroy, relabel: () => moment(kind, then) };
       });
     }
@@ -131,8 +133,8 @@
     }
     function found(st) {
       st.phase = 'done';
-      saved().rescues++;
       run.rescued.push(alienOf(run.i));
+      saved().rescues++;
       if (st.firstTry) {
         run.combo++;
         run.stars++;
@@ -172,7 +174,7 @@
       const grid = h('div.play-grid.t-moon-pick' + (four ? '.t-angle-pick' : '') + (boss ? '.boss' : ''), null, question, report, stage, foot);
       host.append(h('section.screen.play', null, head, grid));
       game.layoutMode();
-      const hugsby = boss ? RR.boss.strip(run.freed, bossName) : null;
+      const hugsby = boss ? RR.boss.strip(run.freed, bossName, bossTrio()) : null;
 
       const field = RR.types[says.type].render(stage, q, {
         order: st.order, visited: st.visited, alien, combo: run.combo, hugsby: hugsby && hugsby.el,
@@ -452,6 +454,7 @@
               h('div.star-row', { 'aria-hidden': 'true' }, run.items.map((_, i) => RR.art(i < run.stars ? 'star-link' : 'star-link-empty'))),
               h('p', null, `${t('summaryStars', { count: run.stars })} \u00b7 ${t('summaryRescued', { count: run.rescued.length })}`)),
             practise.length ? h('div.practise', null, h('h2', null, t('practiseNext')), h('ul', { role: 'list' }, practise.map(s => h('li', null, RR.marked(RR.pick(s)))))) : h('p.practise.none', null, t('practiseNone')),
+            RR.mergeOffer(),
             h('div.btn-row', null,
               button('launch', 'newFlight', () => RR.startLesson(planet, lessonId), '.next'),
               button('restart', 'moreLike', () => RR.startLesson(planet, lessonId, { plan: samePlan() })),

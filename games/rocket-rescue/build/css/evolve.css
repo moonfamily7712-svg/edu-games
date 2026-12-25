@@ -1,0 +1,135 @@
+/* Merge room, alien album and the ways into them */
+
+/* ---------- buttons on the moon base, line at the end of a flight ---------- */
+.base-links { position: relative; z-index: 9; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 8px 10px 0; }
+.base-links .btn { min-height: 44px; padding: .3rem 1rem; }
+/* phones held sideways: in the bar, so that no building is covered */
+@media (max-height: 480px) and (min-width: 640px) {
+  html:not([data-big=yes]) .base-links { position: absolute; top: 2px; right: 58px; margin: 0; z-index: 11; }
+  html:not([data-big=yes]) .base:has(.base-links) .bar-mid { justify-content: flex-start; padding-left: .5rem; }
+  html:not([data-big=yes]) .base-links .btn { box-shadow: none; }
+}
+.mr-badge { display: inline-grid; place-items: center; min-width: 1.7rem; height: 1.7rem; padding: 0 .4rem; border-radius: 99px; background: var(--ink); color: #fff; font-size: 1rem; }
+.merge-offer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3rem 1.2rem; background: #FFE9B0; border: 3px solid var(--ink); border-radius: 22px; padding: .6rem 1rem .8rem; }
+.mo-pics { display: flex; align-items: center; }
+.mo-pics > .art { width: clamp(50px, 15vw, 72px); }
+.mo-pics > .art:nth-child(2) { margin-left: -8px; transform: scaleX(-1); }
+.mo-pics .mr-makes { width: clamp(58px, 17vw, 82px); height: auto; padding: 5px; }
+.mo-text { display: grid; gap: .5rem; justify-items: center; text-align: center; }
+.mo-text p > * { display: block; }
+
+/* ---------- frame of both screens ---------- */
+.merge .bar, .album .bar { position: sticky; top: 0; }
+[data-screen=merge], [data-screen=album] { scroll-padding: 62px 0 14px; }
+.merge h1, .album h1 { font-size: 1.2rem; }
+.mr-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem 1rem; padding: 10px 12px 4px; text-align: center; text-wrap: balance; }
+.mr-top .art { width: 24px; }
+.mr-intro { font-size: 1.1rem; font-weight: 800; flex-basis: 100%; }
+.mr-info { background: var(--deep); border-radius: 99px; padding: .3rem 1rem; font-weight: 800; }
+.mr-none { display: grid; gap: .7rem; justify-items: center; text-align: center; margin: 4px auto 6px; padding: .7rem 1.1rem .9rem; background: var(--deep); border-radius: 22px; max-width: calc(100% - 24px); font-weight: 800; }
+.mr-none .btn { color: var(--ink); }
+.mr-families, .al-families { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; max-width: 1240px; margin: 6px auto 0; padding: 0 10px 28px; }
+.mr-family, .al-family { --tint: #8EDBE0; background: rgba(15, 50, 54, .78); border-radius: 24px; padding: .5rem .6rem .8rem; border-top: 6px solid var(--tint); }
+.f2 { --tint: #FFC94A; }
+.f3 { --tint: #FF9A6B; }
+.f4 { --tint: #9BD45A; }
+.mr-family h2, .al-family h2 { font-size: 1.1rem; padding: 0 .4rem .4rem; }
+
+/* ---------- cards ---------- */
+.mr-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr)); gap: 10px; }
+.mr-card { position: relative; display: grid; grid-template: auto 1fr auto / minmax(0, 1fr); background: var(--paper); color: var(--ink); border-radius: 20px; padding: 8px 6px 9px; text-align: center; box-shadow: 0 4px 0 #0A2427; container-type: inline-size; }
+.mr-card:focus-visible { outline: 3px solid var(--mustard); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink), 0 0 0 8px var(--ink); }
+.mr-card.busy, .mr-card.dragging { z-index: 7; }
+.mr-twins { display: flex; justify-content: center; align-items: flex-end; height: 94px; }
+.mr-fig { width: min(calc(62px * var(--grow, 1)), 50%); flex: none; margin: 0 -1px; }
+.mr-fig.flip > .art { transform: scaleX(-1); }
+.pair .mr-fig { cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.mr-fig.held { cursor: grabbing; z-index: 2; position: relative; scale: 1.12; }
+.mr-fig:not(.held) { transition: translate .25s ease-out; }
+.mr-fig.near { scale: 1.12; filter: drop-shadow(0 0 7px #E08A00); }
+.mr-gap { opacity: .16; }
+.s2 { --grow: 1.04; } .s3 { --grow: 1.08; } .s4 { --grow: 1.12; } .s5 { --grow: 1.17; } .s6 { --grow: 1.22; }
+.busy .mr-twins { visibility: hidden; }
+.mr-count { position: absolute; top: 6px; right: 8px; background: var(--ink); color: #fff; border-radius: 99px; padding: .05rem .5rem; font-size: 1.05rem; }
+.mr-name { font-weight: 800; font-size: 1.08rem; line-height: 1.15; overflow-wrap: anywhere; }
+.mr-name .tx, .al-name .tx, .mr-big-name .tx { display: block; }
+.mr-name .en:not(:first-child), .al-name .en:not(:first-child) { font-size: .82em; color: var(--muted); }
+.mr-sub { color: var(--muted); font-size: .92rem; font-weight: 700; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .6em; }
+.mr-sub span { white-space: nowrap; }
+.mr-foot { margin-top: 6px; min-height: 50px; display: grid; align-items: center; }
+.mr-go { width: 100%; min-height: 48px; padding: .15rem .3rem .15rem .6rem; gap: .15rem; font-size: 1.08rem; white-space: nowrap; }
+.mr-go .ic { width: 1.05rem; height: 1.05rem; }
+.mr-makes { position: relative; display: block; width: 38px; height: 40px; flex: none; }
+.mr-makes .art { height: 100%; }
+.mr-makes.unknown { background: var(--paper); border-radius: 12px; padding: 2px; }
+.mr-makes b { position: absolute; right: -4px; bottom: -4px; min-width: 1.15rem; line-height: 1.15rem; border-radius: 99px; background: var(--ink); color: #fff; font-size: .8rem; }
+.mr-go[aria-disabled=true] { background: var(--off); box-shadow: none; cursor: default; }
+.mr-wait { font-weight: 800; color: var(--muted); }
+.s6 .mr-wait { color: var(--hit-ink); }
+
+/* ---------- the show: every part stands in the middle; merge-room.js moves it ---------- */
+.mr-sparks { position: fixed; inset: 0; z-index: 12; pointer-events: none; }
+.mr-show { position: absolute; left: 50%; top: 46px; width: 170px; height: 170px; margin: -85px 0 0 -85px; container-type: size; pointer-events: none; z-index: 3; }
+.mr-show > * { position: absolute; left: 50%; top: 50%; opacity: 0; will-change: transform, opacity; }
+.mr-old { width: 36cqmin; }
+.mr-old.flip > .art { transform: scaleX(-1); }
+.mr-shape, .mr-new { width: 58cqmin; }
+.mr-disc { width: 82cqmin; height: 82cqmin; border-radius: 50%; background: radial-gradient(#FFFDF4 40%, #FFE98A 68%, rgba(255, 201, 74, 0) 71%); }
+.mr-ring { width: 104cqmin; height: 104cqmin; border-radius: 50%; background: repeating-conic-gradient(#FFC94A 0 12deg, rgba(255, 233, 138, .28) 12deg 24deg); -webkit-mask: radial-gradient(closest-side, transparent 56%, #000 62%, #000 80%, transparent); mask: radial-gradient(closest-side, transparent 56%, #000 62%, #000 80%, transparent); }
+.mr-flash { width: 90cqmin; height: 90cqmin; border-radius: 50%; background: radial-gradient(closest-side, #fff 45%, rgba(255, 244, 222, 0)); }
+.mr-show.still .mr-new { animation: mrfade .4s ease-out; }
+@keyframes mrfade { from { opacity: 0; } }
+[data-motion=full] .bump { animation: mrbump .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes mrbump { 0% { transform: scale(.8); } 45% { transform: scale(1.08); } }
+[data-motion=full] .mr-fig.hop { animation: mrhop .45s ease-out; }
+@keyframes mrhop { 40% { transform: translateY(-16px) rotate(-6deg); } 70% { transform: none; } 84% { transform: translateY(-5px); } }
+
+/* ---------- a stage seen for the first time ---------- */
+.mr-dlg { width: min(34rem, calc(100vw - 16px)); overflow-x: hidden; }
+.mr-dlg .dlg-head { text-align: center; }
+.mr-dlg .dlg-head h2 { flex: 1; padding-left: 1.6rem; overflow-wrap: anywhere; }
+.mr-big .btn-row { gap: .5rem; }
+.mr-big { position: relative; text-align: center; }
+.mr-big-stage { position: relative; height: clamp(170px, 37vh, 360px); border-radius: 22px; background: radial-gradient(circle at 50% 55%, #3F7A70, var(--deep) 75%); overflow: hidden; }
+.mr-big-stage .mr-show { inset: 0; width: 100%; height: 100%; margin: 0; }
+.mr-big-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; align-content: center; }
+.mr-big-name { font-size: min(1.9rem, 11vw); font-weight: 800; line-height: 1.1; }
+.mr-big-name .en:not(:first-child) { font-size: .6em; color: var(--muted); }
+[data-motion=full] .out .mr-big-name { animation: mrbump .5s cubic-bezier(.3, 1.6, .5, 1); }
+.mr-big .btn .art { width: 24px; }
+@media (max-height: 480px) and (min-width: 560px) {
+  .mr-dlg { width: min(44rem, calc(100vw - 16px)); }
+  .mr-big { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; }
+  .mr-big-stage { height: calc(100vh - 96px); height: calc(100dvh - 96px); }
+}
+
+/* ---------- album ---------- */
+.al-family ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.al-family li { display: flex; flex-direction: column; align-items: center; background: var(--paper); color: var(--ink); border-radius: 16px; padding: 6px 4px 7px; text-align: center; min-width: 0; }
+.al-pic { width: min(100%, 78px); }
+.al-stage { font-size: .85rem; color: var(--muted); font-weight: 700; }
+.al-name { font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; max-width: 100%; }
+.al-family .later, .al-family .next-up { background: #E9DFC6; }
+.later .al-pic { opacity: .5; }
+.al-family .next-up { background: var(--plate); box-shadow: inset 0 0 0 3px var(--tint); }
+.al-more { font-size: .88rem; font-weight: 800; color: var(--gap-ink); line-height: 1.15; }
+
+@media (min-width: 560px) { .al-family ul { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (min-width: 760px) {
+  .mr-families { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mr-intro { flex-basis: auto; }
+}
+@media (min-width: 1000px) and (min-height: 700px) {
+  .mr-cards { grid-template-columns: repeat(auto-fill, minmax(9.8rem, 1fr)); }
+  .mr-twins { height: 104px; }
+  .mr-fig { width: min(calc(74px * var(--grow, 1)), 50%); }
+  .mr-show { top: 58px; width: 210px; height: 210px; margin: -105px 0 0 -105px; }
+}
+@media (min-width: 1000px) { .al-families { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- large text ---------- */
+[data-big=yes] .merge .bar, [data-big=yes] .album .bar { position: relative; }
+[data-big=yes] .al-family ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr)); }
+[data-big=yes] .mr-families { grid-template-columns: minmax(0, 1fr); }
+[data-big=yes] .mr-sub span { white-space: normal; }
+[data-big=yes] .mr-big .btn { padding-inline: .6rem; gap: .3rem; }

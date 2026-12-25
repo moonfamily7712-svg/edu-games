@@ -26,6 +26,11 @@ A maths rescue game. **Large numbers (큰 수)** holds the family's own lessons:
 
 The moving explanations and the tips after a miss go with the skill names of Unit 1 and of Unit 2 Lessons 1 to 3. The importer names the skills it does not know; those questions get one general tip until a rule is added to `SKILLS` in `tools/lesson-reveals.mjs`. The map has room for the two lesson planets it has; a third needs another look at phone sizes. Only Unit 1 and Unit 2 Lessons 1 to 3 were checked question by question.
 
+## Merge room and alien album
+From the moon base, and from the end of a flight when a pair is ready. Two aliens of the same family and stage merge into one of the next stage, up to stage 6. The names are in `assets/evolve-names.json`, the pictures in `assets/evolve-sprites.svg`; the build puts both into the game. All other words are in `content.json` and `content.ko.json`.
+
+The families come in turn over all rescues (1, 2, 3, 4, 1, ...), and every flight shows the alien whose turn it is. So the rescue count alone says which babies there are.
+
 ## Change the sample puzzles
 1. Edit `content.json` in this folder (not the copy in `build/`). `copy.md` explains each number and its limits.
 2. Run `node tools/build.mjs`. It copies the content and sprites, rebuilds the preview and writes the fingerprint.
@@ -51,6 +56,8 @@ More sums or lines need content only. A new kind of puzzle needs a file in `buil
 | `build/js/reveals.js`, `i18n.js` | Place chart, digits and hops; languages, Korean particles and speech |
 | `lessons/`, `content.ko.json` | Imported lessons; Korean interface text |
 | `tools/import-lessons.mjs` | Original file to lesson file. `lesson-reveals.mjs` and `korean-numbers.mjs` work out the explanations |
+| `build/js/evolve.js` | Merging, the counting only: families, stages, pairs, damaged values |
+| `build/js/merge-room.js`, `build/css/evolve.css` | Merge room, the merge show, dragging, album, ways in |
 | `build/js/boss.js`, `base.js` | Hugsby and Captain Grumpy; moon base |
 | `build/js/core.js`, `anim.js` | Number and spoken-maths helpers, saving; clock, particles, sound |
 | `build/js/strings.js` | Generated copy of the error text. Do not edit |
@@ -63,6 +70,8 @@ node --test tests/developer/logic.test.mjs
 node --test tests/developer/lessons.test.mjs   # LESSON_SOURCE=<original file> also compares every word with it
 node --test tests/developer/sling.test.mjs     # LESSON_SOURCE_2=<original file> also reads the pictures again
 node --test tests/developer/angles.test.mjs    # Lessons 1 and 3; LESSON_SOURCE_2 measures every picture again
+node --test tests/developer/evolve.test.mjs    # merging: counting, old and damaged saves, reset
+node tests/developer/evolve-play.mjs           # merge room and album, about two minutes; ONLY and SHOTS work here too
 node tests/developer/sling-play.mjs            # the slingshot
 node tests/developer/angles-play.mjs           # Lessons 1 and 3, all 200 questions; SHOTS=<folder> takes pictures
 node tests/developer/play.mjs                  # sample planets
@@ -74,4 +83,4 @@ For the browser suites, `ONLY=text` runs the checks whose name matches, and `PAR
 `window.__rr` shows the current puzzle and state for tests, and can speed up the animation clock. It cannot change answers or scores.
 
 ## Privacy
-Optional progress sits in localStorage under `rocketRescue.v1`: settings (with the language), counts, puzzle ids, check results, and for each lesson how often each question was seen, right alone and right with a hint, the results of the latest flight, the skills to practise, and an unfinished flight (question ids, moon order, tries and missed angles so far). No names, dates or times. Settings can switch it off or reset it. When it is off, the entry holds only `{"v":1,"settings":{"save":false}}`, so the choice lasts (the language is then forgotten too). Learning events stay in memory; there is no code that sends them anywhere (`EXTERNAL_SINK_ENABLED` is false).
+Optional progress sits in localStorage under `rocketRescue.v1`: settings (with the language), counts, puzzle ids, check results, and for each lesson how often each question was seen, right alone and right with a hint, the results of the latest flight, the skills to practise, and an unfinished flight (question ids, moon order, tries and missed angles so far), and how many merges were made per family and stage (`merges`). No names, dates or times. Settings can switch it off or reset it. When it is off, the entry holds only `{"v":1,"settings":{"save":false}}`, so the choice lasts (the language is then forgotten too). Learning events stay in memory; there is no code that sends them anywhere (`EXTERNAL_SINK_ENABLED` is false).

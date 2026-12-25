@@ -185,3 +185,24 @@ Tests changed: `sling.test` expected the wrong-row tip in every kind of question
 New `ui` strings: `slingCoachGap`, `slingNear`, `angleB`, `shotOver`, `shotUnder`, `nudgeRight`. Changed: `slingMatch`, `slingRange`, `slingMissTwice`. New optional lesson fields: `paper`, `opening`. No question, choice, answer or explanation changed. The saved data has no new fields.
 
 Tested in Chromium only, with emulated phones. The new Korean text has not been read by a Korean speaker.
+
+# Merge and evolve
+Status: BUILT, waiting for review. Built from `design-evolve.md` and the "evolved aliens" part of `art-spec.md`. Hashes: `build/FINGERPRINT.json`.
+
+| Part | What was built | Test |
+|---|---|---|
+| Counting | `rescues` stays the only number of aliens. `merges` holds merges per family and stage; everything else is worked out | evolve.test |
+| Families | They come in turn over all rescues, and the flights now show them in that order, also the three the boss holds. Before, every flight began with family 1 and brought only one of family 4 | evolve-play: two whole flights, seen against base |
+| Merge room | Cards per family; one button per pair, or drag; a press during the show ends it and works at once; a held key merges once | evolve-play: all stages by button, by drag, by keys; 20 merges in a row |
+| New stage | Large, with name, burst and confetti; a double tap does not skip it | evolve-play |
+| Album | 4 by 6, silhouettes, "more to go" for the next one | evolve-play, evolve.test |
+| Ways in | Two buttons at the base; a panel at the end of a flight when a pair is ready | evolve-play |
+| Saving | Old saves open with babies only; a count that cannot be true is dropped with the ones built on it, and those aliens are babies or the lower stage again; reset clears; saving off writes nothing | evolve.test |
+
+Decisions: no second save field for real families, because the flight follows the count. A stage she has made before gets a show of 1.7 seconds on its card instead of the large one, so that many merges stay quick. The base still says how many she rescued, not how many stand there after merging. "One more!" on a card means one more of that stage.
+
+Also changed: confetti was all red and now has its six colours (also at the end of every flight).
+
+New `ui` strings: `mergeRoom` to `goMerge` in both content files.
+
+Tested in Chromium only. Not tested: a real phone, Safari, a screen reader, sound by ear, a child. The new Korean text has not been read by a Korean speaker.
