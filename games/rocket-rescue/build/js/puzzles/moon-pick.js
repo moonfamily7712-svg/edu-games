@@ -172,7 +172,7 @@
       let i = moons.findIndex(m => m.button === document.activeElement);
       for (let n = 0; n < 4; n++) {
         i = (i + step + 4) % 4;
-        if (aim(i)) return moons[i].button.focus({ preventScroll: true });
+        if (aim(i)) return moons[i].button.focus();
       }
     });
 
@@ -423,7 +423,7 @@
       get aimed() { return aimed; },
       choiceAt: i => moons[i].choice,
       hugsbyBox: () => pad,
-      number(n) { if (moons[n - 1] && aim(n - 1)) moons[n - 1].button.focus({ preventScroll: true }); },
+      number(n) { if (moons[n - 1] && aim(n - 1)) moons[n - 1].button.focus(); },
       getSetting: () => ({ moon: aimed }),
       lock(v) { locked = v; },
       // she has the alien: the rocket stays on the right moon

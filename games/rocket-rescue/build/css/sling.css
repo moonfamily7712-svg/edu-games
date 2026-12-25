@@ -26,6 +26,7 @@
 .sa-back { transition: opacity .2s; }
 .sa-back.fade { opacity: 0; }
 .sa-numbers { will-change: transform; }
+.sa-numbers text { letter-spacing: 0 !important; } /* A11Y-B34 */
 .sa-n text { stroke: #17474C; stroke-linejoin: round; paint-order: stroke; font-family: var(--font); font-weight: 800; }
 .sa-n { transition: opacity .3s; }
 .sa-n.misty { opacity: 0; }
@@ -152,6 +153,7 @@
   color: var(--ink);
 }
 .sa-spin { flex: 1 1 0; min-width: min-content; margin-block: -3px; display: grid; place-items: center; border-radius: 16px; cursor: pointer; }
+.sa-spin:focus-visible { outline: 4px solid var(--ink); outline-offset: -6px; box-shadow: none !important; } /* inside its own box, clear of the words beside it (A11Y-B30) */
 .sa-value { font-size: 2.1rem; font-weight: 900; line-height: 1; min-width: 44px; padding-inline: .15rem; text-align: center; }
 .sa-type {
   flex: 0 1 auto;

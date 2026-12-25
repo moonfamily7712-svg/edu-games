@@ -33,7 +33,7 @@
   const fruitBody = () => [
     s('path', { d: starPath(19, .58), fill: '#F3D83A', stroke: INK, 'stroke-width': 3.4, 'stroke-linejoin': 'round' }),
     s('path', { d: starPath(11, .56), fill: '#FFF3A6', stroke: '#C98E1E', 'stroke-width': 1.6, 'stroke-linejoin': 'round' }),
-    [0, 1, 2, 3, 4].map(i => { const a = -90 + 36 + i * 72, x = Math.cos(rad(a)) * 3.4, y = Math.sin(rad(a)) * 3.4; return s('ellipse', { cx: n1(x), cy: n1(y), rx: 1.1, ry: 1.9, fill: '#8A5A14', transform: `rotate(${a + 90} ${n1(x)} ${n1(y)})` }); }),
+    ...[0, 1, 2, 3, 4].map(i => { const a = -90 + 36 + i * 72, x = Math.cos(rad(a)) * 3.4, y = Math.sin(rad(a)) * 3.4; return s('ellipse', { cx: n1(x), cy: n1(y), rx: 1.1, ry: 1.9, fill: '#8A5A14', transform: `rotate(${a + 90} ${n1(x)} ${n1(y)})` }); }),
     s('path', { d: 'M0 -18Q3 -26 12 -25Q10 -17 0 -18Z', fill: '#6FB84C', stroke: INK, 'stroke-width': 2, 'stroke-linejoin': 'round' })
   ];
   const fruit = cls => s('svg', { viewBox: '-24 -28 48 48', class: 'art aa-fruit' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true', focusable: 'false' }, fruitBody());

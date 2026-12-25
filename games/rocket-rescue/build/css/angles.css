@@ -176,3 +176,7 @@
   .ap-stage, .ap-card, .aa, .aa-board, .sa-rim { forced-color-adjust: none; }
   .ap-card[aria-checked=true] { outline: 4px solid Highlight; }
 }
+
+/* a phone held sideways: Hugsby waits in the corner beside the cards and takes no height from them (QA-23) */
+[data-layout*=wide][data-short=yes] .ap-stage .mp-pad:not([hidden]) { position: absolute; right: 2px; bottom: 2px; width: 64px; height: 64px; pointer-events: none; }
+[data-layout*=wide][data-short=yes] .ap-stage .mp-pad .boss-strip { width: 100%; right: 0; }

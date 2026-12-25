@@ -822,6 +822,16 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
   .mp { border: 0 !important; }
   .mp:focus-visible { outline: 4px solid Highlight !important; }
 }
+
+/* large text: the answer tag stands above the words, and a picture never sticks out of its card (A11Y-B31, B32) */
+[data-big=yes] .mp.right { padding-top: 1.6rem; }
+[data-big=yes] .lq-pic { min-width: 0; }
+
+/* phones: the picture in the question can fill the screen; this says that the four moons are further down (QA-24) */
+.t-moon-pick .foot { position: relative; }
+.moons-below { position: absolute; right: 8px; bottom: calc(100% + 6px); z-index: 12; display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; padding: .2rem .8rem; border: 3px solid var(--ink); border-radius: 99px; background: var(--mustard); color: var(--ink); font: inherit; font-size: 1rem; font-weight: 800; cursor: pointer; }
+.moons-below[hidden] { display: none; }
+.moons-below .ic { width: 1.3rem; height: 1.3rem; rotate: 90deg; }
 </style>
 <style>
 /* The angle slingshot: scene, number control, captain. Shared parts are in style.css and lessons.css. */
@@ -852,6 +862,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
 .sa-back { transition: opacity .2s; }
 .sa-back.fade { opacity: 0; }
 .sa-numbers { will-change: transform; }
+.sa-numbers text { letter-spacing: 0 !important; } /* A11Y-B34 */
 .sa-n text { stroke: #17474C; stroke-linejoin: round; paint-order: stroke; font-family: var(--font); font-weight: 800; }
 .sa-n { transition: opacity .3s; }
 .sa-n.misty { opacity: 0; }
@@ -978,6 +989,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
   color: var(--ink);
 }
 .sa-spin { flex: 1 1 0; min-width: min-content; margin-block: -3px; display: grid; place-items: center; border-radius: 16px; cursor: pointer; }
+.sa-spin:focus-visible { outline: 4px solid var(--ink); outline-offset: -6px; box-shadow: none !important; } /* inside its own box, clear of the words beside it (A11Y-B30) */
 .sa-value { font-size: 2.1rem; font-weight: 900; line-height: 1; min-width: 44px; padding-inline: .15rem; text-align: center; }
 .sa-type {
   flex: 0 1 auto;
@@ -1385,6 +1397,10 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
   .ap-stage, .ap-card, .aa, .aa-board, .sa-rim { forced-color-adjust: none; }
   .ap-card[aria-checked=true] { outline: 4px solid Highlight; }
 }
+
+/* a phone held sideways: Hugsby waits in the corner beside the cards and takes no height from them (QA-23) */
+[data-layout*=wide][data-short=yes] .ap-stage .mp-pad:not([hidden]) { position: absolute; right: 2px; bottom: 2px; width: 64px; height: 64px; pointer-events: none; }
+[data-layout*=wide][data-short=yes] .ap-stage .mp-pad .boss-strip { width: 100%; right: 0; }
 </style>
 </head>
 <body>
@@ -1940,6 +1956,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
   const NUMBER = '([\\d,□억만조]*[\\d□억만조](?: [\\d□]+[억만조]?)*)';
   const BETWEEN = new RegExp(`${NUMBER} < ${NUMBER} < ${NUMBER}`, 'g'), LESS = new RegExp(`${NUMBER} < ${NUMBER}`, 'g'), MORE = new RegExp(`${NUMBER} > ${NUMBER}`, 'g');
   RR.spokenKorean = s => String(s)
+    .replace(/([①-④]) > (?=[①-④])/g, '$1, 그다음 ').replace(/([①-④])예요/g, '$1이에요').replace(/[①-④]/g, c => '①②③④'.indexOf(c) + 1 + '번')
     .replace(/\((−?\d+), (−?\d+)\)/g, '점 $1, $2')
     .replace(/(\d+) (\d+)\/(\d+)/g, '$1과 $3분의 $2')
     .replace(/(\d+)\/(\d+)/g, '$2분의 $1')
@@ -1959,7 +1976,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
   };
   RR.spoken = s => {
     const text = spokenEnglish(s);
-    return RR.korean() ? text : text.replace(/(\d) - (\d)/g, '$1 minus $2').replace(/ < /g, ' is less than ').replace(/ > /g, ' is greater than ').replace(/□/g, 'box').replace(/ → /g, ', ');
+    return RR.korean() ? text : text.replace(/([①-④]) > (?=[①-④])/g, '$1, then ').replace(/[①-④]/g, c => '①②③④'.indexOf(c) + 1).replace(/(\d) - (\d)/g, '$1 minus $2').replace(/ < /g, ' is less than ').replace(/ > /g, ' is greater than ').replace(/□/g, 'box').replace(/ → /g, ', ');
   };
 
   /* ---------- language ---------- */
@@ -3688,7 +3705,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
   const fruitBody = () => [
     s('path', { d: starPath(19, .58), fill: '#F3D83A', stroke: INK, 'stroke-width': 3.4, 'stroke-linejoin': 'round' }),
     s('path', { d: starPath(11, .56), fill: '#FFF3A6', stroke: '#C98E1E', 'stroke-width': 1.6, 'stroke-linejoin': 'round' }),
-    [0, 1, 2, 3, 4].map(i => { const a = -90 + 36 + i * 72, x = Math.cos(rad(a)) * 3.4, y = Math.sin(rad(a)) * 3.4; return s('ellipse', { cx: n1(x), cy: n1(y), rx: 1.1, ry: 1.9, fill: '#8A5A14', transform: `rotate(${a + 90} ${n1(x)} ${n1(y)})` }); }),
+    ...[0, 1, 2, 3, 4].map(i => { const a = -90 + 36 + i * 72, x = Math.cos(rad(a)) * 3.4, y = Math.sin(rad(a)) * 3.4; return s('ellipse', { cx: n1(x), cy: n1(y), rx: 1.1, ry: 1.9, fill: '#8A5A14', transform: `rotate(${a + 90} ${n1(x)} ${n1(y)})` }); }),
     s('path', { d: 'M0 -18Q3 -26 12 -25Q10 -17 0 -18Z', fill: '#6FB84C', stroke: INK, 'stroke-width': 2, 'stroke-linejoin': 'round' })
   ];
   const fruit = cls => s('svg', { viewBox: '-24 -28 48 48', class: 'art aa-fruit' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true', focusable: 'false' }, fruitBody());
@@ -4133,7 +4150,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
       let i = moons.findIndex(m => m.button === document.activeElement);
       for (let n = 0; n < 4; n++) {
         i = (i + step + 4) % 4;
-        if (aim(i)) return moons[i].button.focus({ preventScroll: true });
+        if (aim(i)) return moons[i].button.focus();
       }
     });
 
@@ -4384,7 +4401,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
       get aimed() { return aimed; },
       choiceAt: i => moons[i].choice,
       hugsbyBox: () => pad,
-      number(n) { if (moons[n - 1] && aim(n - 1)) moons[n - 1].button.focus({ preventScroll: true }); },
+      number(n) { if (moons[n - 1] && aim(n - 1)) moons[n - 1].button.focus(); },
       getSetting: () => ({ moon: aimed }),
       lock(v) { locked = v; },
       // she has the alien: the rocket stays on the right moon
@@ -4471,11 +4488,11 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
       const W = group.parentNode.clientWidth;
       if (!W) return;
       const css = getComputedStyle(stage), inner = W - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight), wide = document.documentElement.dataset.layout !== 'narrow', gap = wide ? 12 : 6;
-      const strip = cards.reduce((most, c) => Math.max(most, c.button.firstChild.offsetHeight), 22), padHeight = opts.hugsby && !pad.hidden ? (wide ? 110 : 56) : 0;
+      const strip = cards.reduce((most, c) => Math.max(most, c.button.firstChild.offsetHeight), 22), padHeight = opts.hugsby && !pad.hidden ? (wide ? (document.documentElement.dataset.short === 'yes' ? 0 : 110) : 56) : 0;
       stage.style.setProperty('--pad', padHeight + 'px');
       const room = opts.space() - padHeight - (parseFloat(css.paddingTop) + parseFloat(css.paddingBottom)) - gap - (view === 'corners' ? row.offsetHeight + gap : 0);
       const most = Math.min(440, (inner - gap) / 2), fits = ((room / 2) - strip - 10) * A.AREA[0] / A.AREA[1] + 6;
-      const width = view === 'figure' ? Math.min(wide ? 230 : 150, most) : Math.max(Math.min(view === 'corners' ? 122 : 140, most), Math.min(most, fits));
+      const width = view === 'figure' ? Math.min(wide ? 230 : 150, most) : Math.max(Math.min(view === 'corners' && !wide ? 122 : 140, most), Math.min(most, fits));
       stage.style.setProperty('--card', Math.floor(width) + 'px');
       if (view === 'figure') drawFigure(Math.floor(Math.min(620, inner - 12)));
       fx.size();
@@ -5770,7 +5787,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
   function show(id, build) {
     if (cur && cur.destroy) cur.destroy(); RR.speech.stop(); RR.hush(); play = null; name = id; app.replaceChildren(); root.dataset.screen = id; cur = null;
     cur = build(app) || {}; const f = cur.focus || app.querySelector('h1'); if (f) { f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true }); }
-    g.scrollTo(0, 0); titleText = cur.docTitle || (f ? f.textContent : ''); document.title = titleText && titleText !== t('title') ? titleText + ' \u2013 ' + t('title') : t('title');
+    g.scrollTo(0, 0); if (cur.shown) cur.shown(); titleText = cur.docTitle || (f ? f.textContent : ''); document.title = titleText && titleText !== t('title') ? titleText + ' \u2013 ' + t('title') : t('title');
   }
 
   /* ---------- language ---------- */
@@ -6465,7 +6482,8 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
       const lever = h('button.lever', { type: 'button', 'aria-disabled': 'true', 'aria-describedby': 'levertip' }, leverArt, leverText);
       const next = h('button.btn.next', { type: 'button', hidden: true, 'aria-describedby': 'report' }, h('span', null, t('next')), RR.icon('next'));
       const hintBtn = h('button.hint-btn', { type: 'button', 'aria-label': t('hint') }, RR.icon('hint'), h('span', null, t('hint')));
-      const foot = h('div.foot', null, tip, hintBtn, lever, next);
+      const below = h('button.moons-below', { type: 'button', hidden: true, on: { click: () => showChoices() } }, h('span', null, t('moonsLabel')), RR.icon('next'));
+      const foot = h('div.foot', null, below, tip, hintBtn, lever, next);
       const grid = h('div.play-grid.t-moon-pick' + (four ? '.t-angle-pick' : '') + (boss ? '.boss' : ''), null, question, report, stage, foot);
       host.append(h('section.screen.play', null, head, grid));
       game.layoutMode();
@@ -6477,11 +6495,18 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
       });
       // height the moons may use without pushing the lever off the screen
       function space() {
-        if (root.dataset.layout !== 'narrow') return Math.max(200, stage.clientHeight);
+        if (root.dataset.layout !== 'narrow') return Math.max(200, four ? Math.min(stage.clientHeight, g.innerHeight - 86) : stage.clientHeight); // the cards stretch the stage, so it cannot be their measure (QA-23)
         const css = getComputedStyle(grid), gaps = parseFloat(css.rowGap) * 3 + parseFloat(css.paddingTop) + parseFloat(css.paddingBottom);
         const used = [head, question, foot].concat(report.childNodes.length ? report : []).reduce((sum, el) => sum + el.offsetHeight, gaps);
         return Math.max(250, g.innerHeight - used);
       }
+
+      // phones: point downwards while a picture keeps all four moons out of sight (QA-24)
+      function paintBelow() {
+        const moons = four || flying || shown === 'done' || root.dataset.layout !== 'narrow' || getComputedStyle(foot).position !== 'sticky' ? [] : [...stage.querySelectorAll('.mp-label')];
+        below.hidden = !moons.length || moons.some(m => m.getBoundingClientRect().bottom <= foot.getBoundingClientRect().top);
+      }
+      g.addEventListener('scroll', paintBelow, { passive: true });
 
       // side by side, the buttons stay at the bottom of the screen: keep their height free under the report
       function fitFoot() { grid.style.setProperty('--foot', foot.offsetHeight + 'px'); }
@@ -6558,6 +6583,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
         hintBtn.hidden = st.phase !== 'pick';
         paintLever();
         fitFoot();
+        paintBelow();
       }
 
       /* ---------- launching ---------- */
@@ -6694,7 +6720,7 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
       if (st.phase === 'collect') field.aimAtRight();
       game.setPlay({
         launch, askHint: hint, handle: field, read: () => { if (bar.canRead()) readAloud(); },
-        relayout() { game.layoutMode(); game.setBars(head, foot); fitFoot(); if (!flying) field.layout(); },
+        relayout() { game.layoutMode(); game.setBars(head, foot); fitFoot(); if (!flying) field.layout(); paintBelow(); },
         get flying() { return flying; }, get done() { return st.phase === 'done' && !flying; }, get attempt() { return st.tries; },
         test: () => ({ id: q.id, type: says.type, level: q.level, isBoss: boss, phase: st.phase, question: q, order: st.order.slice(), answer: { moon: st.order.indexOf(q.answer) } })
       });
@@ -6708,7 +6734,8 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
           const wait = setInterval(() => { if (!flying) { clearInterval(wait); if (stage.isConnected) showQuestion(); } }, 100);
           return undefined;
         },
-        destroy() { field.destroy(); RR.speech.onchange = null; root.style.scrollPaddingTop = root.style.scrollPaddingBottom = ''; }
+        shown: paintBelow,
+        destroy() { g.removeEventListener('scroll', paintBelow); field.destroy(); RR.speech.onchange = null; root.style.scrollPaddingTop = root.style.scrollPaddingBottom = ''; }
       };
     }
 
@@ -7182,6 +7209,8 @@ dialog::backdrop{background:rgba(10,36,39,.72)}
     RR.event('puzzle_started', { puzzleId: q.id, goal: q.skill.en, step: q.level, isCheck: false });
     return {
       focus: h1, docTitle: bar.docTitle,
+      // a question taken up again after two misses opens where the miss left it, with the protractor above the buttons (QA-25)
+      shown() { if (st.phase === 'collect' && root.dataset.layout === 'narrow') g.scrollTo(0, sceneTop()); },
       // a language change in mid-air waits until the shot has landed
       relabel: () => {
         if (!busy) return flight.showQuestion();

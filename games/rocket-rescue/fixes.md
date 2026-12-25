@@ -2,6 +2,19 @@
 Status: FIXED after the first review round, waiting for rechecks. Closing an issue is the reviewer's decision.
 Inputs: hashes are in `build/FINGERPRINT.json`. Fingerprint: see the same file.
 
+
+## 2026-12-25, after the reviews of Unit 2 Lessons 1 and 3
+| ID | Change |
+|---|---|
+| A11Y-B28 | `moon-pick.js`: arrow keys scroll the chosen moon into view |
+| A11Y-B29 | `i18n.js`: ①–④ are read as numbers and the signs between them as "then". Test over all 200 explanations and choices, both languages |
+| A11Y-B30, B34 | `sling.css`: the number's focus ring stays inside its own box, in ink; protractor numbers keep their letter spacing |
+| A11Y-B31, B32 | `lessons.css`: with large text the answer tag stands above the words, the counting picture fits its card |
+| A11Y-B33 | `angle-art.js`: star fruit has its seeds |
+| QA-23 | Room for the four cards is measured from the window. On a phone held sideways Hugsby waits in the corner beside them |
+| QA-24 | Phones: a "Four moons" button with a down arrow while a picture hides every choice. It scrolls to them and goes away |
+| QA-25 | A slingshot question reopened after two misses scrolls to where the miss left it |
+
 ## Accessibility design requirements
 | ID | What was built |
 |---|---|

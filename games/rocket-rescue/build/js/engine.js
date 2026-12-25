@@ -18,7 +18,7 @@
   function show(id, build) {
     if (cur && cur.destroy) cur.destroy(); RR.speech.stop(); RR.hush(); play = null; name = id; app.replaceChildren(); root.dataset.screen = id; cur = null;
     cur = build(app) || {}; const f = cur.focus || app.querySelector('h1'); if (f) { f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true }); }
-    g.scrollTo(0, 0); titleText = cur.docTitle || (f ? f.textContent : ''); document.title = titleText && titleText !== t('title') ? titleText + ' \u2013 ' + t('title') : t('title');
+    g.scrollTo(0, 0); if (cur.shown) cur.shown(); titleText = cur.docTitle || (f ? f.textContent : ''); document.title = titleText && titleText !== t('title') ? titleText + ' \u2013 ' + t('title') : t('title');
   }
 
   /* ---------- language ---------- */

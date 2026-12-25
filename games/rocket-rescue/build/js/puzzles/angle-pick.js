@@ -70,11 +70,11 @@
       const W = group.parentNode.clientWidth;
       if (!W) return;
       const css = getComputedStyle(stage), inner = W - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight), wide = document.documentElement.dataset.layout !== 'narrow', gap = wide ? 12 : 6;
-      const strip = cards.reduce((most, c) => Math.max(most, c.button.firstChild.offsetHeight), 22), padHeight = opts.hugsby && !pad.hidden ? (wide ? 110 : 56) : 0;
+      const strip = cards.reduce((most, c) => Math.max(most, c.button.firstChild.offsetHeight), 22), padHeight = opts.hugsby && !pad.hidden ? (wide ? (document.documentElement.dataset.short === 'yes' ? 0 : 110) : 56) : 0;
       stage.style.setProperty('--pad', padHeight + 'px');
       const room = opts.space() - padHeight - (parseFloat(css.paddingTop) + parseFloat(css.paddingBottom)) - gap - (view === 'corners' ? row.offsetHeight + gap : 0);
       const most = Math.min(440, (inner - gap) / 2), fits = ((room / 2) - strip - 10) * A.AREA[0] / A.AREA[1] + 6;
-      const width = view === 'figure' ? Math.min(wide ? 230 : 150, most) : Math.max(Math.min(view === 'corners' ? 122 : 140, most), Math.min(most, fits));
+      const width = view === 'figure' ? Math.min(wide ? 230 : 150, most) : Math.max(Math.min(view === 'corners' && !wide ? 122 : 140, most), Math.min(most, fits));
       stage.style.setProperty('--card', Math.floor(width) + 'px');
       if (view === 'figure') drawFigure(Math.floor(Math.min(620, inner - 12)));
       fx.size();

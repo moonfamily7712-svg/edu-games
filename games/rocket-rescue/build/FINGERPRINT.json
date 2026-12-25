@@ -1,34 +1,34 @@
 {
   "game": "rocket-rescue",
   "method": "SHA-256 of lines \"<file sha256>  <path>\\n\" sorted by path; this manifest is excluded",
-  "fingerprint": "40739fa92f197e2193128abb0f3a6a2d80b4e7b1cc11e9521ea286a36b91400e",
+  "fingerprint": "7f1188fe31444a07de69ddac646f0dbfa689ee3fda8929cfa34bc25e6b6dc29d",
   "files": {
     "content.json": "4ec512e015e99b36812c49a695517693d58bf0ec26e513681dd1f801eb79f834",
     "content.ko.json": "5e0abe75f82ad8a5ba58826fdb0e5fac3e8bf6c15503c908d2b79f1cdcf9fb8a",
-    "css/angles.css": "c86f6458eb7006fad730c0e5d46b6e56855eacc3fcfbfbb0beb02e1dd1e5b1f5",
-    "css/lessons.css": "89c7954597ca1a62869c2a7cc7de766acf1d49ae28a705f86cdd3e554c58efbc",
-    "css/sling.css": "2fe7961fc694431295761efd9d299c6463418e12ea12af39aac7d99b8226b640",
+    "css/angles.css": "4941a41edff34ce5ae50e80ddb69c875970d3acfcdffe8ffc848f710c404f8ac",
+    "css/lessons.css": "1915bbd4f1caae63038403c56b1b1e6006ad3ab9769813a36efde40f7568d82f",
+    "css/sling.css": "73d338459759903f8bffa52e9b0fb8d42709976a01931e283f2918659e0e8b84",
     "css/style.css": "c1f68e02984bb79d655962b1c313b9eb9064d8b2ebbcaec35eaf57939176f8e7",
     "index.html": "e71e1563692c468a1ea66fcf17e13070681ac379dd6b5fbafd1f589e0695db1a",
-    "js/angle-art.js": "174ef92bcdd0e8373bc08c48bda8d9140d82c8bedf2d0fe43dd118435c87d023",
+    "js/angle-art.js": "b1a9aac13cf5e9161d36be089f55894e96305a673d8687965311a8577c00f110",
     "js/angle-rules.js": "a61d731500b63c60f79926cc87cc9d6f8f02880e806a2e4faaefab9909e27d11",
     "js/anim.js": "cdd0e3795184af9e6e699444f53599b74ad7144172d047455565a0a7d0ee6be4",
     "js/base.js": "1eb71fceb5b905b0ca245fd1e2f4aab9eed7b7fb54b1e1af8d18e595fc8f3369",
     "js/boss.js": "3743b3211803684ee2ea403e9a3b7c9d3004790a7f2de37f2514dddb458b0d05",
     "js/core.js": "d293985a26856455d6051a5e859a35a29f8d6772ed037d0038a72f9fc4c69c95",
-    "js/engine.js": "2853faa173a9df14c5397168e13c06413afd843fddeb52fb97fef24089fde963",
-    "js/i18n.js": "b8d01d2bbff8c121372f07da6a8ae2d7cab512e2c1cb69b1a606f35c6ac52457",
-    "js/lesson-flight.js": "f8c545a51c189ebc62a69c1ca7ccb6eb2250a1e20e3272fbc3af1451fd891382",
+    "js/engine.js": "bee2c96bf72984f91e6a3f4308a2ae4183bdf3f6725e62290bd48ce03c7b2764",
+    "js/i18n.js": "500df1b1a91405d58151edf54c93fce89df0e3844ddbecedb11f0aa80613a6df",
+    "js/lesson-flight.js": "c4bd7299e2129adbfdf568cb596830dc0e0ef70ab3846d25e9756dcb45a1de39",
     "js/lesson-planet.js": "0b8d78c52b0ac4684f0d3fee2140a6edcbe7310124f04aceda014d9e6d1bd7e8",
     "js/lessons.js": "def091ef58a4f0bf2f80c9de965a8458f1653db14bfee740bcc54d7563c6dfc7",
-    "js/puzzles/angle-pick.js": "f2bd18ca28b54d342919eec7dc5bc4a30a71bb37a3d0568a1e30a1af047cc875",
+    "js/puzzles/angle-pick.js": "c7ecc1ac15291dee7bb0859542cf6e3eff58afa258a79e2e0327e24c859e40ac",
     "js/puzzles/fuel-sum.js": "ba9f63e5bf814f6bc1fb9dbbd9b1aa3c8d640717a9a80329eea0dafc39c04ca5",
     "js/puzzles/line-path.js": "8e43898ab45c2f887d6dad238b8ba8b0c2427f7a78619c05eeab1b3b7ad541bd",
-    "js/puzzles/moon-pick.js": "e707c34ee9ea89995565eed9b632d4278f1daa501198f4ac3a01aee4b1696cbf",
+    "js/puzzles/moon-pick.js": "20d5b3324e0d219336154deddcfe73ccd58dbc9f060d226f356de33893bab27a",
     "js/puzzles/sling-angle.js": "5b5943f984abd6b3153b025ff4c576eb58069606836bd1c598c980887c79b427",
     "js/reveals.js": "4a3a8399576f23cc28a0e7f3517d3d025d33be3e22ec755c70de35db31a4724d",
     "js/select.js": "a10de3877c5cfd957e01f0b967c098f89e03b60bce690537ae24536f89de2426",
-    "js/sling-flight.js": "1fb5f76fbd8d38c2031bb90e312e3285043010e05de15a8da018a94b47337d79",
+    "js/sling-flight.js": "c3892764af4919a56f8ca11f7efdecd0af033689b659915c724d7fb84311bc65",
     "js/sling-rules.js": "17d126b066dec41853fe3cc3e4afef7be36c782b5bd4e2e4e3c37b9bc21a77fd",
     "js/sling-tower.js": "fcf2be4719216eec9a052cb8676173a4c1986ee2412f4285f8842d34c94ed4cd",
     "js/strings.js": "41f377921e59276ca04eae823ed2c5e4009bd197f5898991cf6c025b59c4e7fe",
@@ -55,6 +55,6 @@
     "reviews/accessibility-design.md": "1e0f3a0102e41156b30926f2a97a4c7739ca7618e168d9efd45f8cec838c5d81"
   },
   "preview": {
-    "dist-preview/rocket-rescue.html": "619867669f5464550e2624aafda4e2e39b1c887ab4656a7cc2d0ea594f269b3c"
+    "dist-preview/rocket-rescue.html": "c4c733e021c328c5a69a8263efbc07856ed8f48822f468d966dc6161dc915ba6"
   }
 }

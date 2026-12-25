@@ -167,7 +167,8 @@
       const lever = h('button.lever', { type: 'button', 'aria-disabled': 'true', 'aria-describedby': 'levertip' }, leverArt, leverText);
       const next = h('button.btn.next', { type: 'button', hidden: true, 'aria-describedby': 'report' }, h('span', null, t('next')), RR.icon('next'));
       const hintBtn = h('button.hint-btn', { type: 'button', 'aria-label': t('hint') }, RR.icon('hint'), h('span', null, t('hint')));
-      const foot = h('div.foot', null, tip, hintBtn, lever, next);
+      const below = h('button.moons-below', { type: 'button', hidden: true, on: { click: () => showChoices() } }, h('span', null, t('moonsLabel')), RR.icon('next'));
+      const foot = h('div.foot', null, below, tip, hintBtn, lever, next);
       const grid = h('div.play-grid.t-moon-pick' + (four ? '.t-angle-pick' : '') + (boss ? '.boss' : ''), null, question, report, stage, foot);
       host.append(h('section.screen.play', null, head, grid));
       game.layoutMode();
@@ -179,11 +180,18 @@
       });
       // height the moons may use without pushing the lever off the screen
       function space() {
-        if (root.dataset.layout !== 'narrow') return Math.max(200, stage.clientHeight);
+        if (root.dataset.layout !== 'narrow') return Math.max(200, four ? Math.min(stage.clientHeight, g.innerHeight - 86) : stage.clientHeight); // the cards stretch the stage, so it cannot be their measure (QA-23)
         const css = getComputedStyle(grid), gaps = parseFloat(css.rowGap) * 3 + parseFloat(css.paddingTop) + parseFloat(css.paddingBottom);
         const used = [head, question, foot].concat(report.childNodes.length ? report : []).reduce((sum, el) => sum + el.offsetHeight, gaps);
         return Math.max(250, g.innerHeight - used);
       }
+
+      // phones: point downwards while a picture keeps all four moons out of sight (QA-24)
+      function paintBelow() {
+        const moons = four || flying || shown === 'done' || root.dataset.layout !== 'narrow' || getComputedStyle(foot).position !== 'sticky' ? [] : [...stage.querySelectorAll('.mp-label')];
+        below.hidden = !moons.length || moons.some(m => m.getBoundingClientRect().bottom <= foot.getBoundingClientRect().top);
+      }
+      g.addEventListener('scroll', paintBelow, { passive: true });
 
       // side by side, the buttons stay at the bottom of the screen: keep their height free under the report
       function fitFoot() { grid.style.setProperty('--foot', foot.offsetHeight + 'px'); }
@@ -260,6 +268,7 @@
         hintBtn.hidden = st.phase !== 'pick';
         paintLever();
         fitFoot();
+        paintBelow();
       }
 
       /* ---------- launching ---------- */
@@ -396,7 +405,7 @@
       if (st.phase === 'collect') field.aimAtRight();
       game.setPlay({
         launch, askHint: hint, handle: field, read: () => { if (bar.canRead()) readAloud(); },
-        relayout() { game.layoutMode(); game.setBars(head, foot); fitFoot(); if (!flying) field.layout(); },
+        relayout() { game.layoutMode(); game.setBars(head, foot); fitFoot(); if (!flying) field.layout(); paintBelow(); },
         get flying() { return flying; }, get done() { return st.phase === 'done' && !flying; }, get attempt() { return st.tries; },
         test: () => ({ id: q.id, type: says.type, level: q.level, isBoss: boss, phase: st.phase, question: q, order: st.order.slice(), answer: { moon: st.order.indexOf(q.answer) } })
       });
@@ -410,7 +419,8 @@
           const wait = setInterval(() => { if (!flying) { clearInterval(wait); if (stage.isConnected) showQuestion(); } }, 100);
           return undefined;
         },
-        destroy() { field.destroy(); RR.speech.onchange = null; root.style.scrollPaddingTop = root.style.scrollPaddingBottom = ''; }
+        shown: paintBelow,
+        destroy() { g.removeEventListener('scroll', paintBelow); field.destroy(); RR.speech.onchange = null; root.style.scrollPaddingTop = root.style.scrollPaddingBottom = ''; }
       };
     }
 

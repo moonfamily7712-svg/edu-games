@@ -225,3 +225,17 @@ test('flights: ten questions of the right levels, order lists are mixed, picture
   const order = fours.find(q => q.angles.goal === 'order');
   assert.ok(new Set(Array.from({ length: 40 }, () => copy(RR.choiceOrder(order, Math.random)).join(''))).size > 5);
 });
+
+test('read aloud: the circled labels become numbers in all 200 explanations and every choice, with no sign left over (A11Y-B29)', () => {
+  let read = 0;
+  for (const q of [...of(L1), ...of(L3)]) {
+    for (const lang of ['ko', 'en']) for (const text of [q.explanation[lang], ...q.choices[lang]]) {
+      const said = RR.spokenIn(lang, text);
+      assert.doesNotMatch(said, /[①-④>]|greater than \d$/, `${q.id} ${lang}: ${said}`);
+      if (/[①-④]/.test(text)) read++;
+    }
+  }
+  assert.ok(read > 200, `${read} texts with labels`);
+  assert.equal(RR.spokenIn('ko', '② > ① > ③예요.'), '2번, 그다음 1번, 그다음 3번이에요.');
+  assert.equal(RR.spokenIn('en', '② > ① > ③'), '2, then 1, then 3');
+});

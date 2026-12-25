@@ -423,6 +423,8 @@
     RR.event('puzzle_started', { puzzleId: q.id, goal: q.skill.en, step: q.level, isCheck: false });
     return {
       focus: h1, docTitle: bar.docTitle,
+      // a question taken up again after two misses opens where the miss left it, with the protractor above the buttons (QA-25)
+      shown() { if (st.phase === 'collect' && root.dataset.layout === 'narrow') g.scrollTo(0, sceneTop()); },
       // a language change in mid-air waits until the shot has landed
       relabel: () => {
         if (!busy) return flight.showQuestion();
