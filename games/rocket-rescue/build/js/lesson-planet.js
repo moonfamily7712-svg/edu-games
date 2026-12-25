@@ -4,6 +4,26 @@
   const RR = g.RR, h = RR.h, t = RR.t;
   const FACES = 4;
 
+  /* ---------- the record, for the adult ---------- */
+  // One entry for each skill she has met: in all flights, and in the latest one
+  function skillList(questions, record) {
+    const rows = RR.skillTable(questions, record).filter(row => row.seen);
+    if (!rows.length) return h('p', null, t('adultNone'));
+    return h('ul.adult-skills', null, rows.map(row => h('li', null,
+      h('b', null, RR.marked(RR.pick(row.skill))),
+      h('span', null, t('adultTotal', { alone: row.right, hinted: row.hinted, missed: row.missed })),
+      row.unknown ? h('span', null, t('adultEarlier', { count: row.unknown })) : null,
+      row.last ? h('span', null, t('adultLatest', { alone: row.last[0], hinted: row.last[1], missed: row.last[2] })) : null)));
+  }
+  const question = lesson => (lesson.ask ? h('p.adult-ask', null, RR.marked(t('adultAsk', { question: RR.pick(lesson.ask) }))) : null);
+  // lessons: [{ lesson, questions, record }]
+  RR.adultPanel = lessons => h('details.adult', null, h('summary', null, t('adultTitle')),
+    h('p', null, t('adultSkillTitle')),
+    lessons.length ? lessons.flatMap(({ lesson, questions, record }) => [
+      lessons.length > 1 ? h('h2', null, `${t('lessonNumber', { number: lesson.number })} \u00b7 `, RR.marked(RR.pick(lesson.title))) : null,
+      skillList(questions, record), question(lesson)]) : h('p', null, t('adultNone')),
+    h('p', null, t('adultSkillNote')), RR.game.untested ? h('p', null, t('adultUntested')) : null);
+
   function open(planet) {
     const unit = RR.units[planet.unit], game = RR.game;
     game.setRun(null);
@@ -17,22 +37,30 @@
       const stops = unit.file.lessons.map((lesson, i) => {
         const now = lesson.number === p.currentLesson, record = records[lesson.id], best = record ? record.best : -1;
         const title = RR.pick(lesson.title);
-        const result = best >= 0 ? t('lessonBest', { count: best }) : t('lessonNew');
+        const flight = RR.unfinished(p.unit, lesson.id), resume = flight ? t('lessonResume', { number: flight.i + 1 }) : '';
+        const result = [best >= 0 ? t('lessonBest', { count: best }) : flight ? '' : t('lessonNew'), resume].filter(Boolean).join('. ');
         const name = t('lessonOpen', { number: lesson.number, title, best: result });
         const button = h('button.stop' + (now ? '.now' : '') + (best >= 0 ? '.flown' : ''), {
-          type: 'button', 'aria-label': (now ? t('lessonNow') + '. ' : '') + name, on: { click: () => RR.startLesson(p, lesson.id) }
+          type: 'button', on: { click: () => RR.openLesson(p, lesson.id) }
         },
+          h('span.sr', null, RR.marked((now ? t('lessonNow') + '. ' : '') + name)),
           h('span.stop-moon', { 'aria-hidden': 'true' }, RR.art('lunar-' + (i % FACES + 1), best >= 0 ? 'is-found' : ''), h('b', null, String(lesson.number))),
-          h('span.stop-text', null,
+          h('span.stop-text', { 'aria-hidden': 'true' },
             now ? h('span.stop-now', null, RR.icon('play'), t('lessonNow')) : null,
-            h('b', null, title),
-            h('span.stop-best', null, best >= 0 ? RR.art('star-link') : null, best >= 0 ? `${best}/10` : t('lessonNew'))));
+            h('b', null, RR.marked(title)),
+            flight && best < 0 ? null : h('span.stop-best', null, best >= 0 ? RR.art('star-link') : null, best >= 0 ? `${best}/10` : t('lessonNew')),
+            flight ? h('span.stop-best', null, RR.icon('play'), resume) : null));
         return h('li', { style: `--i:${i}` }, button);
       });
       const list = h('ol.stops', null, stops);
+      const flown = unit.file.lessons.filter(l => records[l.id] && Object.keys(records[l.id].q).length)
+        .sort((a, b) => (b.number === p.currentLesson) - (a.number === p.currentLesson))
+        .map(lesson => ({ lesson, record: records[lesson.id], questions: RR.questionsOf(p.unit, lesson.id) }));
       host.append(h('section.screen.unit', null,
         h('header.bar', null, RR.iconButton('back', t('map'), game.goMap), h('div.bar-mid', null, h1, h('span.unit-label', null, p.label)), game.soundBtn(), RR.iconButton('settings', t('settings'), () => game.settingsDialog(false))),
-        h('div.unit-body', null, h('div.unit-head', null, h('p.unit-ask', null, t('unitChoose')), RR.languageSwitch(game.changeLanguage)), h('div.stops-wrap', null, path, list))));
+        h('div.unit-body', null, h('div.unit-head', null, h('p.unit-ask', null, t('unitChoose')), RR.languageSwitch(game.changeLanguage)), h('div.stops-wrap', null, path, list),
+          h('div.unit-adult', null, RR.adultPanel(flown.length ? flown : unit.file.lessons.filter(l => l.number === p.currentLesson)
+            .map(lesson => ({ lesson, record: RR.newLessonRecord(), questions: [] })))))));
 
       const draw = () => {
         const wrap = path.parentNode.getBoundingClientRect();
@@ -47,7 +75,7 @@
       const watcher = new ResizeObserver(draw);
       watcher.observe(list);
       const current = host.querySelector('.stop.now');
-      if (current) setTimeout(() => { if (current.isConnected) current.focus({ preventScroll: true }); current.scrollIntoView({ block: 'nearest' }); }, 80);
+      if (current) setTimeout(() => { if (document.activeElement === h1) current.focus({ preventScroll: true }); current.scrollIntoView({ block: 'nearest' }); }, 80);
       return { focus: h1, relabel: () => open(planet), destroy: () => watcher.disconnect() };
     });
     return undefined;

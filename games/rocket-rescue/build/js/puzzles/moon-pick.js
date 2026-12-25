@@ -18,7 +18,7 @@
       const label = h('span.mp-label', null, h('span.mp-text', null, RR.inLanguages(pair)));
       const row = reveal && reveal.type === 'altitude' ? reveal.rows.find(r => r.c === choice) : null;
       if (row && /^\d+$/.test(pair.ko)) label.classList.add('number');
-      if (row && reveal.show && pair.ko !== row.v) label.append(h('span.mp-value', { hidden: true }, RR.inLanguages(RR.numberPair(row.v))));
+      if (row && reveal.show && pair.ko !== row.v) label.append(h('span.mp-value.sr', { hidden: true }, RR.inLanguages(RR.numberPair(row.v))));
       const button = h('button.mp', { type: 'button', role: 'radio', 'aria-checked': 'false', tabindex: i ? '-1' : '0' }, h('span.mp-moon', { 'aria-hidden': 'true' }, art), label, tag);
       button.addEventListener('click', () => aim(i));
       return { choice, button, art, tag, label, row, moon: button.firstChild, text: label.firstChild };
@@ -66,7 +66,7 @@
       stage.classList.remove('wraps');
       for (let size = max; size >= min; size -= 1) {
         group.style.setProperty('--fs', size / 16 + 'rem');
-        const inside = m => m.text.scrollWidth <= m.text.clientWidth + 1 && m.label.scrollWidth <= m.label.clientWidth + 1
+        const inside = m => (view !== 'pick' && m.label.classList.contains('number')) || m.text.scrollWidth <= m.text.clientWidth + 1 && m.label.scrollWidth <= m.label.clientWidth + 1
           && (view !== 'order' || m.text.getBoundingClientRect().left >= m.label.getBoundingClientRect().left + 1.95 * rem);
         if (moons.every(inside)) return true;
       }
@@ -75,6 +75,7 @@
     }
     function layout() {
       if (!stage.clientWidth) return;
+      stackDigits();
       const wide = document.documentElement.dataset.layout !== 'narrow', short = document.documentElement.dataset.short === 'yes';
       const room = opts.space(), root = Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16);
       const padHeight = short ? 58 : view === 'lined' && room < 440 ? 56 : Math.max(66, Math.min(150, room * .19));
@@ -100,7 +101,7 @@
         stage.style.setProperty('--moon', Math.max(short ? 44 : 54, size) + 'px');
       } else {
         stage.classList.replace('tile', 'card');
-        const rows = view === 'order' ? 4 + (reveal.rails ? 1.1 : 0) : 1.6;
+        const rows = view === 'order' ? 4 + (reveal.rails ? 1.1 : 0) + .5 : 1.6;
         const size = Math.max(short ? 34 : 42, Math.min(wide ? 92 : 62, (room - 40) / rows - 18));
         stage.style.setProperty('--moon', size + 'px');
         largestThatFits(view === 'order' ? (wide && !short ? 34 : 24) : 30, CARD_MIN);
@@ -328,6 +329,18 @@
         place();
       }, RR.ease.inOut);
     }
+    // Large text on a phone: one row per number would leave tiny digits, so each number stands in rows of four instead
+    let columnCount = 0;
+    function setColumns(n) {
+      columnCount = n;
+      stage.style.setProperty('--cols', n);
+      stage.style.setProperty('--first', 4 - (n - 1) % 4);
+      stackDigits();
+    }
+    function stackDigits() {
+      const root = document.documentElement.dataset;
+      stage.classList.toggle('stacked', root.big === 'yes' && root.layout === 'narrow' && (columnCount > 7 || g.innerWidth < 360));
+    }
     // After a first miss on a small screen: the four numbers stand under each other in a place chart, still to be picked from.
     // Same order as before, nothing ringed. On a big screen the chart is in the report instead.
     function lineUp(animate) {
@@ -337,8 +350,12 @@
         stage.classList.add('lined');
         const limits = reveal.rails || [], columns = Math.max(...reveal.rows.map(r => r.v.length), ...limits.map(v => v.length));
         const cells = v => h('span.mp-digits', { 'aria-hidden': 'true' }, RR.reveals.cells(v, columns));
-        stage.style.setProperty('--cols', columns);
-        moons.forEach(m => m.label.append(cells(m.row.v)));
+        setColumns(columns);
+        moons.forEach(m => {
+          const value = m.label.querySelector('.mp-value'); // the same number for a screen reader
+          if (value) value.hidden = false;
+          m.label.append(cells(m.row.v));
+        });
         group.prepend(h('div.mp-heads.mp-digits', { 'aria-hidden': 'true' }, RR.reveals.heads(columns)));
         if (reveal.rails) {
           group.querySelector('.mp-heads').after(limit(limits[0], 'railLow', cells));
@@ -354,6 +371,11 @@
     function takeOrder() {
       stage.classList.remove('lined');
       group.querySelectorAll('.mp-digits, .mp-limit').forEach(e => e.remove());
+      // the numbers stay in columns from the ones place. Ringed: where the answer first differs from its nearest rival
+      const columns = Math.max(...reveal.rows.map(r => r.v.length)), decided = RR.decision(reveal);
+      const ring = row => (decided && [decided.answer, decided.rival].includes(row.v) ? new Set([decided.place]) : null);
+      setColumns(columns);
+      group.prepend(h('div.mp-heads.mp-digits', { 'aria-hidden': 'true' }, RR.reveals.heads(columns)));
       view = 'order';
       stage.classList.add('order');
       caption.hidden = axis.hidden = false;
@@ -362,6 +384,8 @@
         m.button.style.order = k * 2 + 2;
         const value = m.label.querySelector('.mp-value');
         if (value) value.hidden = false;
+        m.label.append(h('span.mp-figures', { 'aria-hidden': 'true' }, h('span.mp-digits', null, RR.reveals.cells(row.v, columns, ring(row))),
+          RR.lang === 'ko' ? null : h('span.mp-commas', { lang: 'en' }, RR.commas(row.v))));
         if (row.bad) m.label.append(h('span.mp-bad', null, t('breaksRule')));
       });
       if (reveal.rails) {

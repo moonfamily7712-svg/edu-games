@@ -104,7 +104,7 @@
   RR.announce = text => {
     clearTimeout(sayT); clearTimeout(quietT);
     const r = region(); if (!r) return; r.textContent = '';
-    sayT = setTimeout(() => { r.textContent = RR.spoken(text); }, 100);
+    sayT = setTimeout(() => { const said = RR.spoken(text); r.replaceChildren(RR.marked ? RR.marked(said) : said); }, 100);
   };
   RR.announceQuiet = text => { clearTimeout(quietT); quietT = setTimeout(() => RR.announce(text), 400); };
   RR.hush = () => { clearTimeout(sayT); clearTimeout(quietT); const r = region(); if (r) r.textContent = ''; };

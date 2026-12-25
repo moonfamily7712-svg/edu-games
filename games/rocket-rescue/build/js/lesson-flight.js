@@ -5,17 +5,46 @@
   const BOSS_FROM = RR.FLIGHT_LEVELS.length - 3;
   const saved = () => RR.store.data;
 
-  RR.startLesson = (planet, lessonId, plan) => {
+  // the flight she did not finish in this lesson, or null
+  RR.unfinished = (unitId, lessonId) => {
+    const record = saved().lessons[lessonId];
+    return record && record.now ? RR.unpackFlight(RR.questionsOf(unitId, lessonId), record.now) : null;
+  };
+  // From the lesson screen: goes on with an unfinished flight. RR.startLesson always starts a new one.
+  RR.openLesson = (planet, lessonId) => RR.startLesson(planet, lessonId, { resume: RR.unfinished(planet.unit, lessonId) });
+
+  RR.startLesson = (planet, lessonId, { plan, resume } = {}) => {
     const game = RR.game, unitId = planet.unit;
     const lesson = RR.lessonOf(unitId, lessonId), questions = RR.questionsOf(unitId, lessonId);
     const record = () => (saved().lessons[lessonId] = saved().lessons[lessonId] || RR.newLessonRecord());
-    let flight = RR.newFlight(record(), { plan });
+    let flight = resume ? resume.flight : RR.newFlight(record(), { plan });
     const run = {
       T: { type: 'moon-pick' }, items: [], i: 0, combo: 0, stars: 0, rescued: [], freed: 0, bossSeen: false, missed: new Map(),
       restart: () => RR.startLesson(planet, lessonId), leaveTo: () => RR.lessonPlanet.open(planet),
-      forget: () => { flight = RR.newFlight(record()); }
+      forget: () => { flight = RR.newFlight(record()); run.forgotten = true; } // after "Reset progress" this flight is not kept either
     };
+    if (resume) {
+      const done = resume.items.filter(st => st.phase === 'done');
+      run.i = resume.i;
+      run.items = resume.items;
+      run.rescued = done.map((st, k) => alienOf(k));
+      run.freed = Math.max(0, done.length - BOSS_FROM);
+      run.stars = run.combo = done.filter(st => st.firstTry).length;
+      run.bossSeen = run.items.length > BOSS_FROM;
+      run.items.filter(st => st.tries && !st.firstTry).forEach(st => run.missed.set(st.q.skill.en, st.q.skill));
+      run.welcome = true;
+    } else if (record().now) {
+      delete record().now;
+      RR.store.save();
+    }
     game.setRun(run);
+
+    // Written down after every step, so that closing the page loses nothing
+    function keep() {
+      const first = run.items[0], begun = run.i > 0 || (first && (first.tries || first.hint));
+      if (begun && !run.forgotten) record().now = RR.packFlight(run.i, run.items, flight);
+      RR.store.save();
+    }
 
     function item(i) {
       if (!run.items[i]) {
@@ -31,6 +60,7 @@
       }
       return game.show('play', host => buildQuestion(host, item(run.i)));
     }
+    function alienOf(i) { return i >= BOSS_FROM ? i - BOSS_FROM + 1 : i % 4 + 1; }
     function moment(kind, then) {
       game.show('moment', host => {
         const m = RR.boss.moment(host, kind, then);
@@ -41,9 +71,9 @@
     /* ---------- one question ---------- */
     function buildQuestion(host, st) {
       const { q } = st, boss = run.i >= BOSS_FROM;
-      if (!st.alien) st.alien = boss ? run.freed + 1 : run.rescued.length % 4 + 1;
-      const alien = st.alien;
-      let flying = false, readyAt = 0;
+      keep(); // which question came up is part of what is kept
+      const alien = alienOf(run.i);
+      let flying = false, readyAt = 0, shown = st.phase; // shown: the phase on screen. st.phase is already ahead while the rocket flies
       const progress = t('lessonProgress', { number: run.i + 1, total: 10 });
       const lessonName = t('lessonNumber', { number: lesson.number });
 
@@ -72,7 +102,7 @@
 
       const field = RR.types['moon-pick'].render(stage, q, {
         order: st.order, visited: st.visited, alien, combo: run.combo, hugsby: hugsby && hugsby.el,
-        firstTry: () => st.firstTry, space, onAim: () => { tip.hidden = true; tip.textContent = ''; paintLever(); }
+        firstTry: () => st.firstTry, space, onAim: () => { tip.hidden = true; tip.textContent = ''; fitFoot(); paintLever(); }
       });
       // height the moons may use without pushing the lever off the screen
       function space() {
@@ -82,14 +112,17 @@
         return Math.max(250, g.innerHeight - used);
       }
 
+      // side by side, the buttons stay at the bottom of the screen: keep their height free under the report
+      function fitFoot() { grid.style.setProperty('--foot', foot.offsetHeight + 'px'); }
+
       const canLaunch = () => !flying && st.phase !== 'done' && field.aimed >= 0;
       function paintLever() {
         const ok = canLaunch();
         lever.setAttribute('aria-disabled', String(!ok));
-        lever.classList.toggle('glow', ok && (st.phase === 'collect' || run.i === 0 && !st.tries));
+        lever.classList.toggle('glow', ok && (shown === 'collect' || run.i === 0 && !st.tries));
         leverArt.classList.toggle('is-pulled', flying);
         lever.classList.toggle('fired', flying);
-        leverText.textContent = t(st.phase === 'collect' ? 'goGet' : 'launch');
+        leverText.textContent = t(shown === 'collect' ? 'goGet' : 'launch');
       }
       function paintCombo() {
         const n = run.combo;
@@ -98,16 +131,22 @@
       }
 
       /* ---------- report ---------- */
-      const tipBox = () => h('div.lr-tip', null, RR.icon('hint'), h('p', null, h('b.sr', null, t('tipTitle') + ': '), t(q.nudge)));
+      const tipBox = () => h('div.lr-tip', null, RR.icon('hint'), h('p', null, h('b.sr', null, t('tipTitle') + ': '), RR.marked(t(q.nudge))));
       const why = () => {
-        const drawn = RR.reveals.after(q);
-        return [h('div.lr-why', null, h('b.sr', null, t('whyTitle')), h('p', null, RR.inLanguages(q.explanation, 'lines'))), drawn];
+        const drawn = RR.reveals.after(q), decision = RR.reveals.decisionText(q.reveal);
+        return [decision && h('p.lr-decide', null, RR.inLanguages(decision, 'lines')), h('div.lr-why', null, h('b.sr', null, t('whyTitle')), h('p', null, RR.inLanguages(q.explanation, 'lines'))), drawn];
       };
+      // where writing the numbers in digits is the skill itself, she gets only the tip first
+      const digitsAllowed = () => !RR.needsConverting(q) || st.hint > 1;
       // small screens have no room for a chart next to the moons, so there the moons themselves line up
-      const chartInMoons = () => !!q.reveal && q.reveal.type === 'altitude' && (root.dataset.layout === 'narrow' || root.dataset.short === 'yes');
+      const chartInMoons = () => digitsAllowed() && !!q.reveal && q.reveal.type === 'altitude' && (root.dataset.layout === 'narrow' || root.dataset.short === 'yes');
       function paintReport() {
         const parts = [];
         let kind = 'idle';
+        if (run.welcome) {
+          parts.push(h('div.lr-resume', null, h('p', null, t('resumeNote')),
+            h('button.btn.small', { type: 'button', on: { click: () => { if (!flying) run.restart(); } } }, RR.icon('restart'), h('span', null, t('startOver')))));
+        }
         if (st.phase === 'done') {
           kind = 'hit';
           const say = st.firstTry ? h('span.combo-say', null, RR.art('star-link'), t('combo' + Math.max(1, Math.min(3, run.combo)))) : null;
@@ -121,7 +160,7 @@
             kind = 'miss';
             parts.push(h('p.lr-lead', null, RR.icon('close'), t('missFirst')));
           }
-          if (st.visited.length || st.hint) parts.push(tipBox(), chartInMoons() ? null : RR.reveals.before(q, st.order));
+          if (st.visited.length || st.hint) parts.push(tipBox(), chartInMoons() || !digitsAllowed() ? null : RR.reveals.before(q, st.order));
           else if (st.coach) parts.push(h('p.lr-lead', null, t('aimCoach')));
         }
         report.className = 'report lr ' + kind;
@@ -131,19 +170,29 @@
         report.hidden = !report.childNodes.length;
       }
       const scrollTo = top => g.scrollTo({ top: Math.max(0, top), behavior: RR.reduced() ? 'auto' : 'smooth' });
-      const showTop = () => scrollTo(0);
       // Bring the explanation above the button, but never push the moons with the answer off the top
       function showResult(el = report) {
-        const y = g.scrollY, barBottom = head.offsetHeight + 6, below = root.dataset.layout === 'narrow' ? foot.offsetHeight : 0;
+        const y = g.scrollY, barBottom = (getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0) + 6;
+        const below = getComputedStyle(foot).position === 'sticky' ? foot.offsetHeight : 0;
         const wanted = el.getBoundingClientRect().bottom + y - (g.innerHeight - below) + 6;
         scrollTo(Math.min(wanted, (root.dataset.layout === 'narrow' ? stage : report).getBoundingClientRect().top + y - barBottom));
       }
+      // After a miss or a hint: the tip and every moon that is left, above the buttons. Without room for both, the moons.
+      function showChoices() {
+        if (root.dataset.layout !== 'narrow') return showResult(); // the moons stay in view beside it
+        const left = [...stage.querySelectorAll(st.phase === 'collect' ? '.mp.right' : '.mp:not(.visited), .mp-limit')], y = g.scrollY;
+        const free = g.innerHeight - (getComputedStyle(foot).position === 'sticky' ? foot.offsetHeight : 0) - 8;
+        const lowest = Math.max(...left.map(m => m.getBoundingClientRect().bottom)) + y;
+        return scrollTo(lowest > free ? lowest - free : 0);
+      }
       function paintButtons() {
+        shown = st.phase;
         const done = st.phase === 'done';
         lever.hidden = done;
         next.hidden = !done;
         hintBtn.hidden = st.phase !== 'pick';
         paintLever();
+        fitFoot();
       }
 
       /* ---------- launching ---------- */
@@ -153,31 +202,39 @@
         if (!canLaunch()) {
           tip.textContent = t('aimFirst');
           tip.hidden = false;
+          fitFoot();
           RR.announce(t('aimFirst'));
           return;
         }
         const i = field.aimed, choice = field.choiceAt(i), right = choice === q.answer, first = st.tries === 0;
         st.tries++;
         flying = true;
-        paintLever();
+        run.welcome = false;
         RR.speech.stop();
         RR.hush();
         RR.sound.play('lever');
         if (stage.getBoundingClientRect().bottom > g.innerHeight - foot.offsetHeight) showResult(stage); // see the whole flight
+        const collecting = st.phase === 'collect';
         if (first) firstLaunch(right);
+        // the result counts from here, so a page closed in mid-air loses nothing. The screen follows after the flight.
+        if (right) found();
+        else {
+          st.visited.push(i);
+          if (st.visited.length > 1) st.phase = 'collect';
+        }
+        keep();
+        paintLever();
         RR.event('launched', { puzzleId: q.id, attempt: st.tries, correct: right, independent: right && first && !st.hint });
         await field.fly(right);
-        if (right) await hit();
-        else await miss(i);
+        if (right) await hit(collecting);
+        else await miss();
       }
       function firstLaunch(right) {
         st.firstTry = right;
         if (!right) run.missed.set(q.skill.en, q.skill);
-        RR.recordFirstLaunch(record(), flight, q, right && !st.hint);
-        RR.store.save();
+        RR.recordFirstLaunch(record(), flight, q, right && !st.hint, right && st.hint > 0);
       }
-      async function hit() {
-        const collecting = st.phase === 'collect';
+      function found() {
         st.phase = 'done';
         saved().rescues++;
         run.rescued.push(alien);
@@ -185,13 +242,14 @@
           run.combo++;
           run.stars++;
         }
+        if (boss) run.freed++;
+      }
+      async function hit(collecting) {
         if (boss) {
-          run.freed++;
           lamps.replaceChildren(RR.boss.lamps(run.freed));
           hugsby.react('hit', run.freed);
           RR.sound.play('pop');
         }
-        RR.store.save();
         paintCombo();
         if (st.firstTry) combo.classList.add('bump');
         field.lock(true);
@@ -203,8 +261,7 @@
         next.focus({ preventScroll: true });
         showResult();
       }
-      async function miss(i) {
-        st.visited.push(i);
+      async function miss() {
         if (boss) {
           hugsby.react('miss');
           RR.sound.play('giggle');
@@ -216,10 +273,9 @@
           flying = false;
           paintButtons();
           RR.announce(`${t('missFirst')} ${t(q.nudge)}`);
-          showTop();
+          showChoices();
           return;
         }
-        st.phase = 'collect';
         paintReport();
         field.lock(true);
         await field.settle(true);
@@ -227,29 +283,32 @@
         field.aimAtRight();
         flying = false;
         paintButtons();
-        RR.announce(`${t('missSecond')} ${RR.pick(q.explanation)}`);
-        showTop();
+        if (document.activeElement === document.body) lever.focus({ preventScroll: true }); // the moon she chose from is gone
+        const decision = RR.reveals.decisionText(q.reveal);
+        RR.announce([t('missSecond'), decision && RR.pick(decision) + '.', RR.pick(q.explanation)].filter(Boolean).join(' '));
+        showChoices();
       }
 
       /* ---------- help ---------- */
       function hint() {
         if (flying || st.phase !== 'pick') return;
-        const seen = st.hint || st.visited.length;
-        st.hint = seen ? 2 : 1;
+        const tipSeen = st.hint || st.visited.length, digitsSeen = digitsAllowed();
+        run.welcome = false;
+        st.hint = tipSeen ? 2 : 1;
+        keep();
         RR.event('hint_opened', { puzzleId: q.id, level: st.hint });
-        if (!seen) {
-          paintReport();
-          if (chartInMoons()) field.lineUp(true);
-          else field.layout();
-          RR.announce(t(q.nudge));
-          return showTop();
-        }
-        return exampleDialog();
+        if (tipSeen && digitsSeen) return exampleDialog();
+        // first the tip, then the numbers in digits when they were not there yet, then the worked example
+        paintReport();
+        if (chartInMoons()) field.lineUp(true).then(showChoices);
+        else field.layout();
+        const inDigits = () => st.order.map(c => RR.pick(RR.numberPair(q.reveal.rows.find(row => row.c === c).v))).join(', ');
+        RR.announce(tipSeen ? `${t('chartTitle')}: ${inDigits()}` : t(q.nudge));
+        return showChoices();
       }
       function exampleDialog() {
         const { problem, solution } = lesson.example;
-        const say = `${RR.pick(problem)} ${RR.pick(solution)}`;
-        const read = RR.speech.available() ? RR.iconButton('read', t('readAloud'), () => RR.speech.say(say)) : null;
+        const read = readingLanguage() ? RR.iconButton('read', t('readAloud'), () => RR.speech.say(readingLanguage() === 'ko' ? `${problem.ko} ${solution.ko}` : `${problem.en} ${solution.en}`, readingLanguage())) : null;
         let d;
         const back = h('button.btn.next', { type: 'button', on: { click: () => d.close() } }, h('span', null, t('hintClose')), RR.icon('check'));
         d = game.dialog(t('hintExampleTitle'), h('div.dlg-body.lesson-example', null,
@@ -264,18 +323,23 @@
         field.layout();
         if (asked) RR.announce(t('aimCoach'));
       }
+      // The page's language. In "Both" on a device with only an English voice, the English lines are read instead.
+      function readingLanguage() {
+        const page = RR.pageLang();
+        return RR.speech.has(page) ? page : RR.lang === 'both' && RR.speech.has('en') ? 'en' : null;
+      }
       function readAloud() {
         if (RR.speech.active) return RR.speech.stop();
-        const lang = RR.pageLang(), words = el => [...el.querySelectorAll('.tx')].filter(e => e.lang === lang || !e.parentNode.querySelector(`.tx[lang=${lang}]`)).map(e => e.innerText.replace(/\n/g, '. '));
+        const lang = readingLanguage(), words = el => [...el.querySelectorAll('.tx')].filter(e => e.lang === lang || !e.parentNode.querySelector(`.tx[lang=${lang}]`)).map(e => e.innerText.replace(/\n/g, '. '));
         const bits = words(question);
-        if (st.phase === 'pick') st.order.forEach((c, i) => bits.push(`${i + 1}. ${RR.pick({ ko: q.choices.ko[c], en: q.choices.en[c] })}`));
-        report.querySelectorAll('.lr-lead, .lr-tip p, .rep-line > b, .boss-line').forEach(e => bits.push(e.textContent));
+        if (st.phase === 'pick') st.order.forEach((c, i) => bits.push(`${i + 1}. ${q.choices[lang][c]}`));
+        if (lang === RR.pageLang()) report.querySelectorAll('.lr-lead, .lr-tip p, .rep-line > b, .boss-line').forEach(e => bits.push(e.textContent));
         bits.push(...words(report));
-        return RR.speech.say(bits.join('. ').replace(/([.!?])\. /g, '$1 '));
+        return RR.speech.say(bits.join('. ').replace(/([.!?])\. /g, '$1 '), lang);
       }
       const paintRead = () => {
         const label = t(RR.speech.active ? 'stopReading' : 'readAloud');
-        readBtn.hidden = !RR.speech.available();
+        readBtn.hidden = !readingLanguage();
         readBtn.classList.toggle('on', RR.speech.active);
         readBtn.setAttribute('aria-label', label);
         readBtn.title = label;
@@ -285,8 +349,9 @@
       function nextQuestion() {
         if (performance.now() < readyAt) return;
         run.i++;
-        if (run.i < RR.FLIGHT_LEVELS.length) showQuestion();
-        else finish();
+        if (run.i >= RR.FLIGHT_LEVELS.length) return finish();
+        keep();
+        return showQuestion();
       }
 
       lever.addEventListener('click', launch);
@@ -310,8 +375,8 @@
       if (st.phase === 'collect') field.aimAtRight();
       game.setPlay({
         launch, askHint: hint, handle: field, read: () => { if (!readBtn.hidden) readAloud(); },
-        relayout() { game.layoutMode(); game.setBars(head, foot); if (!flying) field.layout(); },
-        get flying() { return flying; }, get done() { return st.phase === 'done'; }, get attempt() { return st.tries; },
+        relayout() { game.layoutMode(); game.setBars(head, foot); fitFoot(); if (!flying) field.layout(); },
+        get flying() { return flying; }, get done() { return st.phase === 'done' && !flying; }, get attempt() { return st.tries; },
         test: () => ({ id: q.id, type: 'moon-pick', level: q.level, isBoss: boss, phase: st.phase, question: q, order: st.order.slice(), answer: { moon: st.order.indexOf(q.answer) } })
       });
       game.setBars(head, foot);
@@ -332,6 +397,7 @@
     function finish() {
       const r = record();
       r.flights++;
+      delete r.now;
       r.best = Math.max(r.best, run.stars);
       saved().hugsby |= 1 << game.planetIndex(planet.id);
       RR.event('planet_finished', { planetId: planet.id, lesson: lessonId, stars: run.stars });
@@ -345,23 +411,19 @@
         const clock = RR.makeClock(), r = record(), h1 = h('h1', null, t('summaryTitle'));
         const waiting = questions.map(q => q.skill).filter(s => s.en in r.review);
         const practise = [...new Map([...run.missed, ...waiting.map(s => [s.en, s])]).values()].slice(0, 4);
-        const rows = RR.skillTable(questions, r).filter(row => row.seen);
         const el = h('section.screen.summary.lesson-summary', null,
           h('div.party', { 'aria-hidden': 'true' }, run.rescued.map((a, i) => h('span' + (i % 3 === 1 ? '.flip' : ''), { style: `--dl:${-i * .13}s` }, RR.art('alien-' + a, 'is-happy')))),
           h('div.sum-card', null, h1,
-            h('p.sum-lesson', null, `${t('lessonNumber', { number: lesson.number })} \u00b7 ${RR.pick(lesson.title)}`),
+            h('p.sum-lesson', null, `${t('lessonNumber', { number: lesson.number })} \u00b7 `, RR.marked(RR.pick(lesson.title))),
             h('div.stars', null,
               h('div.star-row', { 'aria-hidden': 'true' }, run.items.map((_, i) => RR.art(i < run.stars ? 'star-link' : 'star-link-empty'))),
               h('p', null, `${t('summaryStars', { count: run.stars })} \u00b7 ${t('summaryRescued', { count: run.rescued.length })}`)),
-            practise.length ? h('div.practise', null, h('h2', null, t('practiseNext')), h('ul', { role: 'list' }, practise.map(s => h('li', null, RR.pick(s))))) : h('p.practise.none', null, t('practiseNone')),
+            practise.length ? h('div.practise', null, h('h2', null, t('practiseNext')), h('ul', { role: 'list' }, practise.map(s => h('li', null, RR.marked(RR.pick(s)))))) : h('p.practise.none', null, t('practiseNone')),
             h('div.btn-row', null,
               button('launch', 'newFlight', () => RR.startLesson(planet, lessonId), '.next'),
-              button('restart', 'moreLike', () => RR.startLesson(planet, lessonId, samePlan())),
+              button('restart', 'moreLike', () => RR.startLesson(planet, lessonId, { plan: samePlan() })),
               button('back', 'goUnit', run.leaveTo), button('base', 'goBase', game.goBase)),
-            h('details.adult', null, h('summary', null, t('adultTitle')),
-              h('p', null, t('adultSkillTitle')),
-              h('ul.adult-skills', null, rows.map(row => h('li', null, t('adultSkill', { skill: RR.pick(row.skill), right: row.right, seen: row.seen })))),
-              h('p', null, t('adultSkillNote')))));
+            RR.adultPanel([{ lesson, questions, record: r }])));
         host.append(el);
         const fx = RR.makeFx(el, clock);
         fx.confetti(24);

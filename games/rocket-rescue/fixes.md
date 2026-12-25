@@ -83,3 +83,35 @@ Decisions taken where the design left room:
 - S-05: the page description now also names large numbers. Language buttons are 44 px like all other targets.
 
 Not tested: a real phone or tablet, a screen reader, the Korean device voice, a child. The Korean interface text has not been read by a second Korean speaker.
+
+## Lesson review round (reviewed build 4a751db5bdb6...; fixes in the build named in `build/FINGERPRINT.json`)
+Test names: `lessons.test` is `tests/developer/lessons.test.mjs`; `lessons-play` checks carry the issue ID in their name.
+
+| ID | Change | Test |
+|---|---|---|
+| LE-01 | Greatest, smallest, real-life and different-form questions: after the answer the moons keep their digits in place columns, the first place where the answer differs from its nearest rival is ringed on both, and one computed line says why ("2525004와 2525001: 일의 자리에서 4 > 1"; with different lengths, the digit counts). Particles are worked out. The line also shows on wide layouts and on questions with worded choices | lessons.test: the line is worked out again by separate code for every such question, ko and en. lessons-play: columns and ring at 7 sizes |
+| LE-02, LE-06 | "For adults" is on the lesson screen too. Per skill: right alone, right with a hint, missed, for all flights and for the latest. One question to ask, per lesson (`ask`, written by the importer; Lesson 2 has none) | lessons-play, lessons.test |
+| LE-05 | Different-form questions: the tip comes first, the digits with the second hint, the example after that | lessons-play |
+| QA-11 | Phones held sideways (540 px wide or more): two columns, and Next or the lever stays at the bottom of the left one | lessons-play: all of Lesson 7, pick, both misses and done, at 6 sizes in ko, en and both |
+| QA-12 | After a miss the page scrolls so the tip and every remaining moon are above the bar | lessons-play: all of Lesson 7 at 360x640, ko and both |
+| QA-13 | Owner's decision: resume. The flight is saved at every question, hint and launch, and opens at the same question with stars, tries and moon order. "Start over" is beside the welcome-back note and in pause. Nothing is kept when saving is off | lessons-play, lessons.test (also damaged saves) |
+| QA-14 | A comma stays with the number before it | lessons-play: 700 questions at 4 sizes |
+| QA-15 | In Both, the Korean number comes first in the order picture, with the English one small below it | lessons-play, with LE-01 |
+| QA-16 | A lesson file error is named in the language now chosen | lessons-play |
+| A11Y-B08 to B16 | B08 digits sized from their own panel. B09 comparisons, minus and particles read out correctly. B10 no break inside heard numbers. B11 focus is never lost. B12 Korean words inside English carry `lang="ko"`, also in spoken messages. B13 200% text. B14 44 px targets. B15 Both reads the English lines when only an English voice exists. B16 map rocket clear of planets at 7 sizes; left-out hops are said | lessons-play and lessons.test; reviewer's `lesson-*.mjs` |
+| S-06 | The lesson adult note says the questions have not been tried with students. The English no longer says hinted launches are left out: they are counted apart, in the panel and in the note | lessons-play |
+| S-07 | `assets/LICENSES.md` lists `lesson-sprites.svg`, its source, and the 40 lesson pictures from the owner's file. Their author and terms are still for the owner to confirm | read |
+| S-08 | Reset says what will be cleared, lesson records included | lessons-play |
+| S-09 | Lesson pictures pass an allow-list of drawing elements and attributes; anything else is refused | lessons.test |
+
+Found while testing and fixed: the bar behind Next dimmed the whole page at 200% text on a computer; the "Nobody here" label covered a line of the moon above on phones held sideways (only with some moon orders).
+
+Saved data: a question's entry was `[seen, right]` and is now `[seen, right alone, right with a hint]`. Old entries load; right answers count as right alone and older misses that cannot be told apart from hinted ones are kept as "unknown" and shown on their own line ("from before hints were counted"). New fields: `last` (latest flight) and `now` (unfinished flight).
+
+Decisions: leaving with the back button also keeps the flight. On short screens the small comma form is hidden after the answer, because the digits are already in columns. With large text on a phone, long numbers stand in rows of four digits.
+
+New `ui` strings: `decidePlace`, `decideLength`, `lessonResume`, `resumeNote`, `startOver`, `jumpGap`, `adultTotal`, `adultLatest`, `adultEarlier`, `adultNone`, `adultAsk`. Changed: `resetAsk`, `resetNo`, `adultSkillTitle`, `adultSkillNote`. Removed: `adultSkill`. No question, choice, answer or explanation changed.
+
+Not changed: LE-03, LE-04, LE-07 and S-03 (owner's decisions). At 320 px together with 200% text a few labels are still tight (beyond what WCAG AA asks).
+
+Tested in Chromium only. Not tested: a real phone, Safari, a screen reader, the Korean device voice, a child. The new Korean text has not been read by a second Korean speaker.

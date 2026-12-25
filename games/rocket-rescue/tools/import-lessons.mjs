@@ -16,6 +16,13 @@ function loadChecker() {
   return vm.runInContext('RR', context);
 }
 
+// The question that ends a lesson plan, for the adult: the words in quotation marks. Some plans have none.
+export function closingQuestion(closing) {
+  const quoted = text => text.match(/“([^”]+)”/)?.[1];
+  const ko = quoted(closing.ko), en = quoted(closing.en);
+  return ko && en ? { ko, en } : null;
+}
+
 // Describes a number line by its ticks and labels, so the picture is not needed. It never says the answer.
 export function describePicture(svg, skill) {
   const line = svg.match(/<path d="([^"]*)" stroke="#1b1b22"/), mark = svg.match(/<path d="M([\d.]+) [\d.]+l/);
@@ -47,8 +54,8 @@ export function importUnit(data, unitId) {
   if (!unit) throw new Error(`Unit ${unitId} is not in the file. It has: ${data.units.map(u => u.id).join(', ')}`);
   const lessons = unit.lessons.map(id => {
     const { number, title, plan } = data.lessons.find(l => l.id === id);
-    const shown = plan.worked_examples[0];
-    return { id, number, title, goal: plan.goal, example: { problem: shown.problem, solution: shown.solution } };
+    const shown = plan.worked_examples[0], ask = closingQuestion(plan.closing);
+    return { id, number, title, goal: plan.goal, example: { problem: shown.problem, solution: shown.solution }, ...(ask ? { ask } : {}) };
   });
   const images = {}, unknown = new Set();
   const questions = data.questions.filter(q => unit.lessons.includes(q.lesson)).map(q => {

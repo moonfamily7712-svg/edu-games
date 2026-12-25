@@ -137,10 +137,11 @@
 
   /* ---------- read aloud: only with a voice for the language on screen, stored on the device ---------- */
   const synth = g.speechSynthesis;
-  const voice = () => { try { return synth && synth.getVoices().find(v => v.localService === true && (RR.korean() ? /^ko/i : /^en/i).test(v.lang)); } catch (e) { return null; } };
+  const voiceFor = lang => { try { return synth && synth.getVoices().find(v => v.localService === true && v.lang.toLowerCase().startsWith(lang)); } catch (e) { return null; } };
+  const voice = lang => voiceFor(lang || (RR.korean() ? 'ko' : 'en'));
   RR.speech = {
-    available: () => !!voice(), active: false, onchange: null,
-    say(text) { const v = voice(); if (!v) return; synth.cancel(); const u = new SpeechSynthesisUtterance(RR.spoken(text)); u.voice = v; u.lang = v.lang; u.rate = .92; const end = () => { if (this.cur === u) { this.active = false; this.onchange && this.onchange(); } }; u.onend = end; u.onerror = end; this.cur = u; this.active = true; synth.speak(u); this.onchange && this.onchange(); },
+    available: () => !!voice(), has: lang => !!voice(lang), active: false, onchange: null,
+    say(text, lang) { const v = voice(lang); if (!v) return; synth.cancel(); const u = new SpeechSynthesisUtterance(lang === 'en' ? RR.spokenIn('en', text) : RR.spoken(text)); u.voice = v; u.lang = v.lang; u.rate = .92; const end = () => { if (this.cur === u) { this.active = false; this.onchange && this.onchange(); } }; u.onend = end; u.onerror = end; this.cur = u; this.active = true; synth.speak(u); this.onchange && this.onchange(); },
     stop() { if (synth && this.active) { this.active = false; try { synth.cancel(); } catch (e) { /* optional */ } this.onchange && this.onchange(); } }
   };
   if (synth && synth.addEventListener) synth.addEventListener('voiceschanged', () => RR.speech.onchange && RR.speech.onchange());

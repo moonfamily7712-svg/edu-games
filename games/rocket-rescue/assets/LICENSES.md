@@ -1,11 +1,15 @@
 # Asset register
-Updated 2026-12-25. Everything here was made for this project. Nothing was downloaded, traced or produced by an image generator.
+Updated 2026-12-25. Everything in `assets/` was made for this project. Nothing in it was downloaded, traced or produced by an image generator. The pictures in the lesson questions are different: they came inside the owner's lesson file (last table row).
 
 | File | Author | Method/tool | Source | Exact license | Required attribution | Bytes |
 |---|---|---|---|---|---|---|
 | sprites.svg (62 symbols) | art-audio-director agent (Claude), for the project owner | Hand-written SVG, output by src/build-sprites.mjs | Self-made; no outside source | Self-made project asset; no public licence granted, owner decides | None | 143234 |
+| lesson-sprites.svg (11 symbols: `lunar-1` to `lunar-4` and `planet-numbers`, with their gradients and clip path) | Same | Hand-written SVG, output by src/build-lesson-sprites.mjs | Self-made; no outside source | As above | None | 17492 |
 | preview/scene.png (review only, do not ship) | Same | Chromium screenshot of sprites.svg | Self-made | As above | None | 752080 |
-| src/build-sprites.mjs, src/contact-sheet.cjs (source, do not ship) | Same | Hand-written code | Self-made | As above | None | — |
+| src/build-sprites.mjs, src/build-lesson-sprites.mjs, src/contact-sheet.cjs (source, do not ship) | Same | Hand-written code | Self-made | As above | None | — |
+| `../lessons/4-1-U1.json`: 40 number-line pictures (SVG, in the `images` list; 20 questions, one Korean and one English picture each) | Not stated in the file | Imported by tools/import-lessons.mjs. Only the label size was changed (16 to 24 units) | Supplied by the owner in `rocket-rescue-grade-4-1.json` | Not stated. Private family use only, until the owner confirms who made them and on what terms | To be confirmed by the owner | inside the lesson file |
+
+The question texts, choices and explanations come from the same owner file, and the same open question applies to them.
 
 Fonts: the player's own system fonts; none bundled.
 Sounds: synthesized while playing from the recipes in art-spec.md; no audio files.

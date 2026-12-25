@@ -13,7 +13,7 @@
   const heads = columns => {
     const out = [];
     for (let k = Math.floor((columns - 1) / 4); k >= 0; k--) {
-      out.push(h('b.pc-group' + (k % 2 ? '.odd' : ''), { style: `grid-column:span ${Math.min(4, columns - k * 4)}` }, t(GROUPS[k])));
+      out.push(h('b.pc-group' + (k % 2 ? '.odd' : ''), { style: `grid-column:span ${Math.min(4, columns - k * 4)}` }, RR.marked(t(GROUPS[k]))));
     }
     return out;
   };
@@ -55,7 +55,7 @@
     const list = h('ol.jp', null, shown.map(({ point, i }, k) => {
       const gap = k < shown.length - 1 && shown[k + 1].i !== i + 1;
       const hop = k < shown.length - 1 ? h('span.jp-hop' + (gap ? '.many' : ''), { 'aria-hidden': 'true' }, gap ? '···' : `${spec.op === '-' ? '\u2212' : spec.op}${RR.pick(spec.step)}`) : null;
-      return h('li' + (i === spec.hole ? '.hole' : ''), null, inBoth(point, '.jp-num'), hop);
+      return h('li' + (i === spec.hole ? '.hole' : ''), null, inBoth(point, '.jp-num'), hop, gap ? h('span.sr', null, ` (${t('jumpGap')})`) : null);
     }));
     return h('figure.jumps', null, list, h('figcaption', null, spec.op === '×' ? t('jumpTimes') : t('jumpEach', { step: RR.pick(spec.step) })));
   }
@@ -64,13 +64,24 @@
   function orderText(spec, q) {
     const rows = spec.rows.map(r => {
       const words = RR.pick({ ko: q.choices.ko[r.c], en: q.choices.en[r.c] }), value = RR.pick(RR.numberPair(r.v));
-      return h('li', null, words + (spec.show && words !== value ? `: ${value}` : '') + (r.bad ? ` (${t('breaksRule')})` : ''));
+      return h('li', null, RR.marked(words + (spec.show && words !== value ? `: ${value}` : '') + (r.bad ? ` (${t('breaksRule')})` : '')));
     });
     return h('div.sr', null, h('p', null, `${t('revealTop')} \u2192 ${t('revealBottom')}`), h('ol', null, rows));
   }
 
+  /* ---------- why the answer beats its nearest rival, in one line ---------- */
+  function decisionText(reveal) {
+    const d = RR.decision(reveal);
+    if (!d) return null;
+    const place = words => (words || '').split(',')[d.place], same = { x: d.x, y: d.y, sign: d.sign };
+    return RR.sayPair(d.lengths ? 'decideLength' : 'decidePlace', {
+      ko: { ...same, a: d.answer, b: d.rival, place: place(RR.uiKo.places || RR.ui.places) },
+      en: { ...same, a: RR.commas(d.answer), b: RR.commas(d.rival), place: place(RR.ui.places) }
+    });
+  }
+
   RR.reveals = {
-    heads, cells,
+    heads, cells, decisionText,
     // what the report shows after an answer
     after(q) {
       const r = q.reveal;

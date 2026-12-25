@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { root, content, loadGame } from './lib.mjs';
-import { importUnit } from '../../tools/import-lessons.mjs';
+import { importUnit, closingQuestion } from '../../tools/import-lessons.mjs';
 
 const read = path => readFileSync(join(root, path), 'utf8');
 const unit = JSON.parse(read('lessons/4-1-U1.json'));
@@ -311,7 +311,7 @@ test('choices are shuffled evenly, unless they are labels in a picture', () => {
 test('altered saved lessons are cleaned', () => {
   const odd = { '4-1-U1-L7': { q: { a: [2, 9], b: 'x', c: [-1, 0], d: [1.5, 1] }, review: { s: 1, t: 'x', u: 50 }, flights: -3, best: 99 }, '<b>': {}, x: null };
   const clean = copy(RR.cleanLessons(odd)), one = clean['4-1-U1-L7'];
-  assert.deepEqual(one.q, { a: [2, 2] });
+  assert.deepEqual(one.q, { a: [2, 2, 0] });
   assert.deepEqual(one.review.s, 1);
   assert.equal('t' in one.review, false);
   assert.ok(one.flights >= 0 && one.best <= 10);
@@ -324,4 +324,148 @@ test('every lesson file in lessons/ is used by a planet, and the planet opens on
   assert.deepEqual(readdirSync(join(root, 'lessons')).sort(), planets.map(p => p.unit + '.json').sort());
   assert.equal(planets[0].currentLesson, 7);
   assert.ok(unit.lessons.some(l => l.number === planets[0].currentLesson));
+});
+
+/* ---------- why the answer is the answer (LE-01) ---------- */
+const deciding = unit.questions.filter(q => q.reveal && q.reveal.type === 'altitude' && q.reveal.goal !== 'between');
+test('LE-01: the computed line is right for every greatest and smallest question, in both languages', () => {
+  RR.uiKo = korean.ui;
+  const count = {}, sound = { 0: '과', 1: '과', 2: '와', 3: '과', 4: '와', 5: '와', 6: '과', 7: '과', 8: '과', 9: '와' };
+  const topic = { 0: '은', 1: '은', 2: '는', 3: '은', 4: '는', 5: '는', 6: '은', 7: '은', 8: '은', 9: '는' };
+  deciding.forEach(q => {
+    // worked out again from the English choices and question, not from the reveal rows
+    const said = q.question.en.replaceAll('\n', ' '), min = /smallest|least|fewest|lowest|shortest|cheapest|nearest|closest/.test(said);
+    const labelled = Object.fromEntries([...said.matchAll(/([A-Z][a-z]+ [A-D]|[A-D]): ([\d,]+)/g)].map(m => [m[1], english(m[2])]));
+    const bad = new Set(q.reveal.rows.filter(r => r.bad).map(r => r.c));
+    const values = q.choices.en.map((c, i) => (bad.has(i) ? null : labelled[c] ?? english(c)));
+    const answer = values[q.answer], others = values.filter((v, i) => v !== null && i !== q.answer);
+    const rival = others.reduce((a, b) => ((min ? b < a : b > a) ? b : a));
+    const a = String(answer), b = String(rival), sign = min ? '<' : '>', line = copy(RR.reveals.decisionText(q.reveal)), comma = n => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
+    let want;
+    if (a.length !== b.length) {
+      want = { ko: `${a}${topic[a.at(-1)]} ${a.length}자리, ${b}${topic[b.at(-1)]} ${b.length}자리: ${a.length} ${sign} ${b.length}`, en: `${comma(a)} has ${a.length} digits and ${comma(b)} has ${b.length} digits: ${a.length} ${sign} ${b.length}` };
+    } else {
+      let place = 19;
+      while (digit(answer, place) === digit(rival, place)) place--;
+      const name = ['일', '십', '백', '천', '만', '십만', '백만', '천만', '억', '십억', '백억', '천억', '조', '십조', '백조', '천조'][place];
+      const x = digit(answer, place), y = digit(rival, place);
+      assert.ok(min ? x < y : x > y, q.id);
+      want = { ko: `${a}${sound[a.at(-1)]} ${b}: ${name}의 자리에서 ${x} ${sign} ${y}`, en: `${comma(a)} and ${comma(b)}: ${x} ${sign} ${y} in the ${PLACE_NAMES[place]} place` };
+    }
+    assert.deepEqual(line, want, q.id);
+    if (q.lesson.endsWith('L7')) count[q.skill.en] = (count[q.skill.en] || 0) + 1;
+  });
+  assert.deepEqual(count, { 'Finding the greatest number': 14, 'Finding the smallest number': 13, 'Comparing different forms': 10, 'Comparing in real life': 10, 'Making a number to fit': 10 });
+  assert.equal(RR.reveals.decisionText(unit.questions.find(q => q.id.endsWith('L7-004')).reveal).ko, '2525004와 2525001: 일의 자리에서 4 > 1');
+  assert.deepEqual(copy(RR.reveals.decisionText({ type: 'altitude', goal: 'max', rows: [{ c: 0, v: '12345678' }, { c: 1, v: '9999999' }, { c: 2, v: '5' }, { c: 3, v: '4' }] })),
+    { ko: '12345678은 8자리, 9999999는 7자리: 8 > 7', en: '12,345,678 has 8 digits and 9,999,999 has 7 digits: 8 > 7' });
+});
+
+test('LE-05: only questions about different forms hold the digits back', () => {
+  assert.deepEqual([...new Set(unit.questions.filter(q => RR.needsConverting(q)).map(q => q.skill.en))], ['Comparing different forms']);
+  assert.equal(unit.questions.filter(q => RR.needsConverting(q)).length, 10);
+});
+
+test('LE-06: closing questions come from the lesson plan', () => {
+  assert.equal(unit.lessons[6].ask.ko, '자릿수가 다를 때와 같을 때 어떻게 비교해?');
+  assert.match(unit.lessons[6].ask.en, /^How do you compare/);
+  assert.equal(unit.lessons[1].ask, undefined, 'a plan without a question in quotation marks has none');
+  assert.equal(closingQuestion({ ko: '“왜?”', en: 'Explain.' }), null);
+});
+
+test('A11Y-B09: spoken Korean for every question has no signs left and joins no broken sentence', () => {
+  RR.lang = 'ko';
+  const say = text => RR.spoken(text);
+  for (const [text, want] of [
+    ['5500000 < 5523379 < 5600000이에요.', '5523379는 5500000보다 크고 5600000보다 작아요.'],
+    ['214076 < 8735640이 맞아요.', '214076은 8735640보다 작다가 맞아요.'],
+    ['9억 800만 > 9억 80만', '9억 800만은 9억 80만보다 크다'],
+    ['2525004와 2525001: 일의 자리에서 4 > 1', '2525004와 2525001: 일의 자리에서 4는 1보다 크다'],
+    ['5□5188 > 578640', '5빈칸5188은 578640보다 크다'],
+    ['10000 - 9900 = 100이에요.', '10000 빼기 9900은 100이에요.'], ['7 + 8 = 15', '7 더하기 8은 15']
+  ]) assert.equal(say(text), want);
+  unit.questions.forEach(q => {
+    const texts = [q.question.ko, q.explanation.ko, ...q.choices.ko];
+    const line = RR.reveals.decisionText(q.reveal);
+    if (line) texts.push(line.ko);
+    texts.flatMap(t => t.split('\n')).forEach(t => {
+      const spoken = say(t);
+      assert.doesNotMatch(spoken, /[<>=□]|\d - \d/, `${q.id}: ${t} -> ${spoken}`);
+      assert.doesNotMatch(spoken, /다이에요|다예요|다[이] |[가-힣]가보다|보다보다/, `${q.id}: ${t} -> ${spoken}`);
+      assert.doesNotMatch(spoken, /\[[가-힣]+\//, q.id);
+    });
+  });
+  RR.lang = 'en';
+});
+
+test('S-09: only the drawing parts in use are allowed in pictures', () => {
+  const wrap = inner => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9">${inner}</svg>`;
+  assert.ok(RR.safeSvg(wrap('<rect x="1" y="1" width="2" height="2" fill="#fff"/><text x="1" y="2">10만 → 20만</text>')));
+  for (const bad of ['<x:script xmlns:x="http://www.w3.org/2000/svg">1</x:script>', '<g/>', '<path style="x"/>', '<path fill="url(#a)"/>', '<path d="M0 0" onclick="x()"/>', '<path d="M0 0"onclick="x"/>',
+    '<text x=1>a</text>', '<text>&#60;script&#62;</text>', '<!-- x -->', '<rect fill="&#117;rl(x)"/>', '<path d=\'M0\'/>', '< path/>', '<rect href="x"/>']) assert.equal(RR.safeSvg(wrap(bad)), false, bad);
+});
+
+/* ---------- unfinished flights and the adult record ---------- */
+test('QA-13: a flight can be packed and taken up again at every point; damaged ones are dropped', () => {
+  const questions = unit.questions.filter(q => q.lesson.endsWith('L7'));
+  for (let seed = 1; seed <= 30; seed++) {
+    const record = RR.newLessonRecord(), random = seeded(seed), flight = RR.newFlight(record), items = [];
+    for (let i = 0; i < 10; i++) {
+      const { q } = RR.nextQuestion(questions, RR.FLIGHT_LEVELS[i], record, flight, random), order = RR.choiceOrder(q, random);
+      const wrong = [0, 1, 2, 3].filter(k => order[k] !== q.answer), misses = Math.floor(random() * 3), st = { q, order, visited: [], phase: 'pick', hint: 0, tries: 0, firstTry: false };
+      items.push(st);
+      const check = index => {
+        const now = RR.packFlight(index, items, flight), kept = RR.cleanLessons(JSON.parse(JSON.stringify({ L: { ...record, now } }))).L.now, back = RR.unpackFlight(questions, kept);
+        assert.ok(back, `seed ${seed} question ${i} ${st.phase}`);
+        assert.equal(back.i, index);
+        assert.deepEqual(copy(back.items), copy(items));
+        assert.deepEqual(copy({ ...back.flight, used: 0 }), copy({ ...flight, used: 0 }));
+        assert.equal(back.flight.used.map(x => x.id).join(), flight.used.map(x => x.id).join());
+      };
+      check(i);
+      RR.recordFirstLaunch(record, flight, q, !misses);
+      for (let m = 0; m < misses; m++) { st.visited.push(wrong[m]); st.tries++; st.phase = m ? 'collect' : 'pick'; check(i); }
+      st.tries++; st.phase = 'done'; st.firstTry = !misses;
+      check(i);
+      if (i < 9) check(i + 1);
+    }
+    const good = JSON.parse(JSON.stringify(RR.packFlight(9, items, flight)));
+    for (const spoil of [n => { n.i = 3; }, n => { n.i = 10; }, n => { n.items[2][0] = 'nope'; }, n => { n.items[0][3] = 'pick'; n.items[0][2] = ''; }, n => { n.items[1][1] = '0012'; }, n => { n.items = 5; },
+      n => { n.items[3] = n.items[2]; }, n => { n.items[9][2] = String(items[9].order.indexOf(items[9].q.answer)); }, n => { delete n.missed; }, n => { n.items[0] = null; }]) {
+      const n = copy(good);
+      spoil(n);
+      const kept = RR.cleanLessons({ L: { q: {}, now: n } }).L.now;
+      assert.equal(kept ? RR.unpackFlight(questions, kept) : null, null, spoil.toString());
+    }
+  }
+});
+
+test('LE-02: alone, with a hint and missed are counted apart, and older records say what is not known', () => {
+  const questions = unit.questions.filter(q => q.lesson.endsWith('L7')), [a, b, c, d] = questions, record = RR.newLessonRecord(), flight = RR.newFlight(record);
+  RR.recordFirstLaunch(record, flight, a, true);
+  RR.recordFirstLaunch(record, flight, b, false, true);
+  RR.recordFirstLaunch(record, flight, c, false);
+  let [row] = RR.skillTable(questions, record);
+  assert.deepEqual([row.seen, row.right, row.hinted, row.missed, row.unknown, copy(row.last)], [3, 1, 1, 1, 0, [1, 1, 1]]);
+  RR.recordFirstLaunch(record, RR.newFlight(record), d, true);
+  [row] = RR.skillTable(questions, record);
+  assert.deepEqual([row.seen, row.right, copy(row.last)], [4, 2, [1, 0, 0]], 'the latest flight starts again');
+  // a record saved by the version before this one
+  const old = RR.cleanLessons({ L: { q: { [a.id]: [3, 1], [b.id]: [1, 1] }, review: { [a.skill.en]: 1 }, flights: 2, best: 6 } }).L;
+  assert.deepEqual(copy(old), { q: { [a.id]: [3, 1, 0, 2], [b.id]: [1, 1, 0] }, review: { [a.skill.en]: 1 }, flights: 2, best: 6, last: {} });
+  RR.recordFirstLaunch(old, RR.newFlight(old), a, false, true);
+  [row] = RR.skillTable(questions, old);
+  assert.deepEqual([row.seen, row.right, row.hinted, row.missed, row.unknown], [5, 2, 1, 0, 2]);
+  assert.deepEqual(copy(RR.cleanLessons(JSON.parse(JSON.stringify({ L: old }))).L), copy(old), 'and it survives another save');
+});
+
+test('QA-16: messages about a damaged lesson file follow the language', () => {
+  const f = copy(unit);
+  f.questions[0].answer = 9;
+  RR.lang = 'ko';
+  RR.addUnit('4-1-U1', JSON.stringify(f));
+  assert.match(RR.units['4-1-U1'].problems[0], /[가-힣]/);
+  RR.lang = 'en';
+  assert.equal(RR.units['4-1-U1'].problems[0], '4-1-U1-L1-001: the answer must be a position from 0 to 3.');
+  assert.equal(RR.units['4-1-U1'].file, null);
 });

@@ -20,19 +20,30 @@
   });
 
   /* ---------- spoken forms ---------- */
+  // a number with its units, such as "2525004", "9억 800만" or "5□5188", and nothing after it
+  const NUMBER = '([\\d,□억만조]*[\\d□억만조](?: [\\d□]+[억만조]?)*)';
+  const BETWEEN = new RegExp(`${NUMBER} < ${NUMBER} < ${NUMBER}`, 'g'), LESS = new RegExp(`${NUMBER} < ${NUMBER}`, 'g'), MORE = new RegExp(`${NUMBER} > ${NUMBER}`, 'g');
   RR.spokenKorean = s => String(s)
     .replace(/\((−?\d+), (−?\d+)\)/g, '점 $1, $2')
     .replace(/(\d+) (\d+)\/(\d+)/g, '$1과 $3분의 $2')
     .replace(/(\d+)\/(\d+)/g, '$2분의 $1')
-    .replace(/ − /g, ' 빼기 ').replace(/−\s?/g, '마이너스 ')
-    .replace(/ \+ /g, ' 더하기 ').replace(/ = /g, ' 는 ').replace(/ × /g, ' 곱하기 ')
-    .replace(/(\S+) < (\S+)/g, (m, a, b) => RR.josa(`${a}[은/는] ${b}보다 작다`))
-    .replace(/(\S+) > (\S+)/g, (m, a, b) => RR.josa(`${a}[은/는] ${b}보다 크다`))
+    .replace(/ − /g, ' 빼기 ').replace(/−\s?/g, '마이너스 ').replace(/([\d만억조]) - (\d)/g, '$1 빼기 $2')
+    .replace(BETWEEN, (m, a, b, c) => RR.josa(`${b}[은/는] ${a}보다 크고 ${c}보다 작다`))
+    .replace(LESS, (m, a, b) => RR.josa(`${a}[은/는] ${b}보다 작다`))
+    .replace(MORE, (m, a, b) => RR.josa(`${a}[은/는] ${b}보다 크다`))
+    .replace(/크다이에요|크다예요/g, '커요').replace(/작다이에요|작다예요/g, '작아요').replace(/(크다|작다)[가이] 맞아요/g, '$1가 맞아요')
+    .replace(/ \+ /g, ' 더하기 ').replace(/ × /g, ' 곱하기 ').replace(/(\S+) = /g, (m, a) => RR.josa(`${a}[은/는] `))
     .replace(/□/g, '빈칸').replace(/ → /g, ', ');
   const spokenEnglish = RR.spoken;
+  // the English form can also be asked for while the page is Korean ("Both" on a device with only an English voice)
+  RR.spokenIn = (lang, s) => {
+    const was = RR.lang;
+    RR.lang = lang;
+    try { return RR.spoken(s); } finally { RR.lang = was; }
+  };
   RR.spoken = s => {
     const text = spokenEnglish(s);
-    return RR.korean() ? text : text.replace(/ < /g, ' is less than ').replace(/ > /g, ' is greater than ').replace(/□/g, 'box').replace(/ → /g, ', ');
+    return RR.korean() ? text : text.replace(/(\d) - (\d)/g, '$1 minus $2').replace(/ < /g, ' is less than ').replace(/ > /g, ' is greater than ').replace(/□/g, 'box').replace(/ → /g, ', ');
   };
 
   /* ---------- language ---------- */
@@ -67,29 +78,49 @@
   };
 
   /* ---------- text that exists in both languages ---------- */
+  // Korean words inside English text are marked, so that a screen reader can change its voice for them
+  RR.marked = (text, lang = RR.pageLang()) => {
+    const out = document.createDocumentFragment();
+    text.split(/([가-힣]+)/).forEach((part, i) => { if (part) out.append(i % 2 && lang === 'en' ? h('span', { lang: 'ko' }, part) : part); });
+    return out;
+  };
   // Long numbers may only break between groups: after a comma, or every four digits from the right
-  const softNumber = text => {
+  const softNumber = (text, lang) => {
     const out = document.createDocumentFragment();
     text.split(/(\d[\d,]{4,})/).forEach((part, i) => {
-      if (i % 2 === 0) return out.append(part);
+      if (i % 2 === 0) return out.append(RR.marked(part, lang));
       const groups = part.includes(',') ? part.match(/[^,]+,?/g) : part.split(/(?=(?:\d{4})+$)/);
       groups.forEach((piece, k) => { if (k) out.append(document.createElement('wbr')); out.append(piece); });
     });
     return out;
   };
   // Items of a list such as "29043, 29052" or "10만 → 20만" stay in one piece when the line wraps
-  const line = text => {
+  // together with the comma after them
+  // and so does a short comparison such as "4 > 1"
+  const line = (text, lang) => {
+    const whole = part => {
+      const some = document.createDocumentFragment();
+      part.split(/(\b\d{1,2} [<>] \d{1,2}(?!\d))/).forEach((piece, i) => { if (piece) some.append(i % 2 ? h('span.keep', null, piece) : RR.marked(piece, lang)); });
+      return some;
+    };
     const out = document.createDocumentFragment();
+    let kept = null;
     text.split(/( → | \/ |, )/).forEach(part => {
-      const keep = /\d/.test(part) && part.length <= 24;
-      out.append(keep ? h('span.keep', null, part) : part);
+      if (part === ', ' && kept) {
+        kept.append(',');
+        out.append(' ');
+        kept = null;
+        return;
+      }
+      kept = /\d/.test(part) && part.length <= 24 ? h('span.keep', null, RR.marked(part, lang)) : null;
+      out.append(kept || whole(part));
     });
     return out;
   };
   const oneLanguage = (text, lang, kind) => {
     const el = h('span.tx.' + lang, { lang });
-    if (kind === 'lines') text.split('\n').forEach((l, i) => el.append(h('span.ln' + (i ? '.more' : ''), null, line(l))));
-    else el.append(softNumber(text));
+    if (kind === 'lines') text.split('\n').forEach((l, i) => el.append(h('span.ln' + (i ? '.more' : ''), null, line(l, lang))));
+    else el.append(softNumber(text, lang));
     return el;
   };
   RR.pick = pair => (RR.korean() ? pair.ko : pair.en);
@@ -99,6 +130,8 @@
     if (pair.ko === pair.en) return [oneLanguage(pair.ko, 'ko', kind)];
     return [oneLanguage(pair.ko, 'ko', kind), oneLanguage(pair.en, 'en', kind)];
   };
+  // One of the game's own sentences in both languages. values: { ko: {...}, en: {...} }
+  RR.sayPair = (key, values) => ({ ko: RR.josa(RR.fill(RR.uiKo[key] || RR.ui[key], values.ko)), en: RR.fill(RR.ui[key], values.en) });
   RR.commas = digits => String(digits).replace(/\B(?=(\d{3})+$)/g, ',');
   RR.numberPair = digits => ({ ko: String(digits), en: RR.commas(digits) });
 
@@ -106,7 +139,7 @@
   RR.languageSwitch = onChange => {
     const names = { ko: 'langKo', en: 'langEn', both: 'langBoth' };
     return h('div.lang-switch', { role: 'group', 'aria-label': RR.t('language') }, ['ko', 'en', 'both'].map(code => h('button', {
-      type: 'button', 'data-code': code, 'aria-pressed': String(RR.lang === code), lang: code === 'en' ? 'en' : null,
+      type: 'button', 'data-code': code, 'aria-pressed': String(RR.lang === code), lang: code === 'both' ? null : code,
       on: { click: () => { if (RR.lang !== code) onChange(code); } }
     }, RR.t(names[code]))));
   };

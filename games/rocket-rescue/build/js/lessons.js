@@ -9,11 +9,29 @@
   const isPair = v => isGroup(v) && hasText(v.ko) && hasText(v.en);
   const whole = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 
-  // Pictures are only ever shown through <img>, which runs nothing. This refuses anything odd before it gets that far.
-  RR.safeSvg = s => typeof s === 'string' && /^<svg[\s>]/.test(s) && /<\/svg>\s*$/.test(s)
-    && !/<\s*(script|foreignObject|iframe|image|a|use|style|animate|set|audio|video)\b/i.test(s)
-    && !/[\s"'/]on[a-z]+\s*=/i.test(s)
-    && !/<!|javascript:|\bhref\b|url\(|@import|data:/i.test(s);
+  // Pictures are only ever shown through <img>, which runs nothing. Before that, only the drawing parts that the lesson
+  // pictures really use are let in: everything not on this list is refused.
+  const PAINT = ['fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin'];
+  const WORDS = ['font-family', 'font-size', 'font-weight', 'text-anchor'];
+  const DRAWING = {
+    svg: ['xmlns', 'viewBox', 'width', 'height', ...WORDS, ...PAINT], rect: ['x', 'y', 'width', 'height', 'rx', ...PAINT], path: ['d', ...PAINT],
+    circle: ['cx', 'cy', 'r', ...PAINT], polygon: ['points', ...PAINT], polyline: ['points', ...PAINT], text: ['x', 'y', 'paint-order', ...WORDS, ...PAINT]
+  };
+  const PLAIN_VALUE = /^[\w\s.,#%()'\-]*$/;
+  RR.safeSvg = s => {
+    if (typeof s !== 'string' || !/^<svg[\s>]/.test(s) || !/<\/svg>\s*$/.test(s)) return false;
+    let fine = true;
+    const rest = s.replace(/<(\/?)([\w:-]+)((?:\s+[\w:-]+="[^"<>]*")*)\s*(\/?)>/g, (tag, closing, name, attributes) => {
+      const allowed = Object.prototype.hasOwnProperty.call(DRAWING, name) ? DRAWING[name] : null;
+      if (!allowed || (closing && attributes)) fine = false;
+      else for (const [, key, value] of attributes.matchAll(/([\w:-]+)="([^"]*)"/g)) {
+        const plain = key === 'xmlns' ? value === 'http://www.w3.org/2000/svg' : PLAIN_VALUE.test(value) && !/url\s*\(/i.test(value);
+        if (!allowed.includes(key) || !plain) fine = false;
+      }
+      return '';
+    });
+    return fine && !/[<>&]/.test(rest); // only words are left
+  };
 
   const REVEALS = {
     altitude(r) {
@@ -46,6 +64,24 @@
     return r.goal === 'min' ? rows[rows.length - 1].c : rows[0].c;
   };
 
+  /* Why the answer to a greatest or smallest question is the answer: it is compared with its nearest rival.
+     { answer, rival, place, x, y, sign }: x and y are the digits at the first different place,
+     or the two numbers of digits when those differ (then lengths is true). null when there is nothing to compare. */
+  RR.decision = r => {
+    if (!r || r.type !== 'altitude' || !['max', 'min'].includes(r.goal)) return null;
+    const inside = row => !row.bad && (!r.rails || (BigInt(row.v) > BigInt(r.rails[0]) && BigInt(row.v) < BigInt(r.rails[1])));
+    const rows = r.rows.filter(inside); // greatest first
+    if (rows.length < 2) return null;
+    if (r.goal === 'min') rows.reverse();
+    const [answer, rival] = rows.map(row => row.v), sign = r.goal === 'max' ? '>' : '<';
+    if (answer.length !== rival.length) return { answer, rival, sign, lengths: true, place: Math.max(answer.length, rival.length) - 1, x: answer.length, y: rival.length };
+    const at = [...answer].findIndex((d, i) => d !== rival[i]);
+    return { answer, rival, sign, lengths: false, place: answer.length - 1 - at, x: Number(answer[at]), y: Number(rival[at]) };
+  };
+
+  // The question asks her to turn the numbers into digits herself, so digits are not shown with the first tip
+  RR.needsConverting = q => !!q.reveal && q.reveal.type === 'altitude' && !!q.reveal.show && q.reveal.rows.some(row => !q.question.ko.includes(row.v));
+
   RR.validateLessons = file => {
     const out = [], say = (key, values) => { out.push(RR.t(key, values)); };
     if (!isGroup(file) || file.format !== 'rocket-rescue-lessons' || file.formatVersion !== 1) return [RR.t('errLessonFormat')];
@@ -59,7 +95,7 @@
     const lessonIds = new Set();
     file.lessons.forEach((l, i) => {
       const fine = isGroup(l) && hasText(l.id) && whole(l.number, 1, 99) && isPair(l.title) && isPair(l.goal)
-        && isGroup(l.example) && isPair(l.example.problem) && isPair(l.example.solution);
+        && isGroup(l.example) && isPair(l.example.problem) && isPair(l.example.solution) && (l.ask === undefined || isPair(l.ask));
       if (!fine) return say('errLessonPart', { key: `lessons[${i}]` });
       if (lessonIds.has(l.id)) say('errDuplicate', { id: l.id });
       lessonIds.add(l.id);
@@ -106,15 +142,18 @@
   RR.units = {}; // unit id: { file, problems }
   RR.FLIGHT_LEVELS = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3];
   RR.addUnit = (id, text) => {
-    let file = null, problems;
-    try {
-      file = JSON.parse(text);
-      problems = RR.validateLessons(file);
-      if (!problems.length && file.unit.id !== id) problems = [RR.t('errLessonPart', { key: 'unit.id' })];
-    } catch (e) {
-      problems = [RR.t('errLessonFormat')];
-    }
-    RR.units[id] = { file: problems.length ? null : file, problems };
+    const check = () => {
+      try {
+        const file = JSON.parse(text), problems = RR.validateLessons(file);
+        if (!problems.length && file.unit.id !== id) problems.push(RR.t('errLessonPart', { key: 'unit.id' }));
+        return { file, problems };
+      } catch (e) {
+        return { file: null, problems: [RR.t('errLessonFormat')] };
+      }
+    };
+    const { file, problems } = check();
+    // checked again when shown, so the messages are in the language on screen
+    RR.units[id] = problems.length ? { file: null, get problems() { return check().problems; } } : { file, problems: [] };
   };
   RR.lessonOf = (unitId, lessonId) => RR.units[unitId].file.lessons.find(l => l.id === lessonId);
   RR.questionsOf = (unitId, lessonId) => RR.units[unitId].file.questions.filter(q => q.lesson === lessonId);

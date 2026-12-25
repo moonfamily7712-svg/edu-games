@@ -137,7 +137,7 @@ for (const [lang, size, extra] of [['ko', [390, 844], { touch: true }], ['en', [
     const practise = await p.locator('.practise li').allInnerTexts();
     assert.equal(practise.length, new Set([1, 4, 8].map(i => skills[i][1])).size);
     await p.locator('.adult summary').click();
-    assert.match(await p.locator('.adult').innerText(), lang === 'en' ? /\d of \d/ : /\d번 중 \d번/);
+    assert.match(await p.locator('.adult').innerText(), lang === 'en' ? /Latest flight: \d right alone, \d right with a hint, \d missed/ : /최근 비행: 혼자 맞힘 \d번, 힌트 보고 맞힘 \d번, 틀림 \d번/);
     // more like this: the same line-up of skills with new questions
     await p.locator('.btn-row .btn').nth(1).click();
     await p.waitForFunction(() => __rr.screen === 'play' && __rr.puzzle);
@@ -189,7 +189,7 @@ await check('the unit screen shows seven open lessons with Lesson 7 first in foc
   await p.waitForFunction(() => __rr.screen === 'unit');
   assert.equal(await p.locator('.stop').count(), 7);
   await p.waitForFunction(() => document.activeElement.classList.contains('now'));
-  assert.match(await p.evaluate(() => document.activeElement.getAttribute('aria-label')), /^Now learning\. Lesson 7/);
+  assert.match(await p.evaluate(() => document.activeElement.textContent), /^Now learning\. Lesson 7/);
   assert.doesNotMatch(await p.locator('#app').innerText(), /sample/i);
   await p.locator('.bar .icon-btn').first().click();
   assert.equal(await p.locator('.look-1 .pl-sample, .look-2 .pl-sample').count(), 2);
@@ -209,7 +209,7 @@ await check('hints: a nudge, then the worked example, and the star stays possibl
   await p.waitForFunction(() => !document.querySelector('dialog[open]'));
   await launchAt(p, z.answer.moon);
   assert.equal((await state(p)).combo, 1);
-  assert.deepEqual((await saved(p)).lessons[lessonId(7)].q[z.id], [1, 0], 'the adult record counts only launches without a hint as right');
+  assert.deepEqual((await saved(p)).lessons[lessonId(7)].q[z.id], [1, 0, 1], 'right with a hint is counted apart');
 });
 
 await check('a broken or missing lesson file is explained, and the other planets still work', async () => {
@@ -262,6 +262,8 @@ await check('saving: review list and seen questions survive a reload; saving off
   await p.reload();
   await p.waitForFunction(() => window.__rr && __rr.screen === 'map');
   await openLesson(p, 7);
+  assert.equal((await puzzle(p)).id, z.id, 'the interrupted flight goes on');
+  await p.locator('.lr-resume button').click();
   const again = await puzzle(p);
   assert.notEqual(again.id, z.id, 'a seen question waits');
   assert.equal(again.question.skill.en, z.question.skill.en, 'the missed skill is practised first');
@@ -293,7 +295,8 @@ for (const size of [[360, 640], [390, 844], [768, 1024], [1024, 768], [1280, 800
         }, id);
         const z = await puzzle(p);
         for (const moment of ['pick', 'miss', 'done']) {
-          if (moment === 'miss') await launchAt(p, wrongMoons(z)[0]);
+          // the lowest wrong moon: its tag comes closest to the text above it
+          if (moment === 'miss') await launchAt(p, wrongMoons(z).at(-1));
           if (moment === 'done') await launchAt(p, z.answer.moon);
           await p.waitForTimeout(60);
           const found = await p.evaluate(() => {
@@ -386,6 +389,453 @@ await check('the single-file preview plays Lesson 7 in a sandboxed iframe with s
   assert.deepEqual(errors, []);
   assert.deepEqual(requests, []);
   return `${(html.length / 1e6).toFixed(2)} million characters`;
+});
+
+/* ---------- review round 2 ---------- */
+const ONE = (p, id) => p.evaluate(id => {
+  RR.store.data.seen['lesson-planet'] = 1;
+  const q = RR.units['4-1-U1'].file.questions.find(x => x.id.endsWith(id));
+  RR.nextQuestion = () => ({ q });
+  RR.startLesson(RR.game.planet('p3'), q.lesson);
+}, id);
+const comeBack = async p => {
+  await p.reload();
+  await p.waitForFunction(() => window.__rr && __rr.screen === 'map');
+  await p.evaluate(() => { __rr.speed = 25; });
+};
+const seenIn = (p, selector) => p.locator(selector).evaluate(e => { const r = e.getBoundingClientRect(); return r.top >= -1 && r.bottom <= innerHeight + 1 && r.height > 40; });
+
+await check('QA-13 a reload at any point of a flight goes on at the same question with everything kept', async () => {
+  const p = await open({ lang: 'both', touch: true }), o = { touch: true };
+  await openLesson(p, 7, o);
+  const expect = async (z, n, phase, combo) => {
+    await openLesson(p, 7, o);
+    const s = await state(p), back = await puzzle(p);
+    assert.deepEqual([back.id, back.order.join(), s.index, back.phase, s.combo], [z.id, z.order.join(), n, phase, combo]);
+  };
+  let z = await puzzle(p);
+  await launchAt(p, z.answer.moon, o);
+  await comeBack(p);
+  await expect(z, 0, 'done', 1); // finished, but Next not pressed
+  assert.equal((await saved(p)).rescues, 1);
+  await p.waitForTimeout(370);
+  await p.locator('.foot .next').tap();
+  await p.waitForFunction(() => __rr.state.index === 1);
+  z = await puzzle(p);
+  await comeBack(p);
+  await expect(z, 1, 'pick', 1);
+  assert.ok(await seenIn(p, '.lr-resume button'), 'start over is in view');
+  await launchAt(p, wrongMoons(z)[0], o);
+  await comeBack(p);
+  await expect(z, 1, 'pick', 1);
+  assert.equal(await p.locator('.mp.visited').count(), 1);
+  // closed while the rocket is in the air: the second miss counts once, and the alien waits
+  await p.evaluate(() => { __rr.speed = .2; });
+  await p.locator('.mp').nth(wrongMoons(z)[1]).tap();
+  await p.locator('button.lever').tap();
+  await comeBack(p);
+  await expect(z, 1, 'collect', 1);
+  await p.locator('button.lever').tap();
+  await p.waitForFunction(() => __rr.state.done && !__rr.state.flying);
+  // closed in the air on the way to the right moon
+  await p.waitForTimeout(370);
+  await p.locator('.foot .next').tap();
+  await p.waitForFunction(() => __rr.state.index === 2);
+  z = await puzzle(p);
+  await p.evaluate(() => { __rr.speed = .2; });
+  await p.locator('.mp').nth(z.answer.moon).tap();
+  await p.locator('button.lever').tap();
+  await comeBack(p);
+  const d = await saved(p);
+  assert.equal(d.rescues, 3);
+  assert.deepEqual(Object.values(d.lessons[lessonId(7)].q).map(v => v[0]), [1, 1, 1], 'each question counted once');
+  await expect(z, 2, 'done', 2);
+  // play on to the end, with a reload at Hugsby's door
+  for (let i = 2; i < 10; i++) {
+    if (i > 2) {
+      if (i === 7) {
+        await p.waitForFunction(() => __rr.screen === 'moment');
+        await comeBack(p);
+        await p.locator('.lead button').tap();
+        await p.locator('.stop').nth(6).tap();
+        await p.locator('.moment .next').tap();
+      }
+      await p.waitForFunction(n => __rr.screen === 'play' && __rr.state.index === n && __rr.puzzle.phase === 'pick', i);
+      await launchAt(p, (await puzzle(p)).answer.moon, o);
+    }
+    await p.waitForTimeout(370);
+    await p.locator('.foot .next').tap();
+  }
+  await p.locator('.moment .next').tap();
+  await p.waitForFunction(() => __rr.screen === 'summary');
+  const end = (await saved(p)).lessons[lessonId(7)];
+  assert.deepEqual([end.best, end.flights, end.now, Object.keys(end.q).length], [9, 1, undefined, 10]);
+  assert.equal(await p.locator('.party .art').count(), 10);
+  assert.deepEqual(p.errors, []);
+});
+
+await check('QA-13 start over, the save switch, and data from the version before', async () => {
+  const p = await open({ lang: 'en' });
+  await openLesson(p, 7);
+  const z = await puzzle(p);
+  await launchAt(p, z.answer.moon);
+  await comeBack(p);
+  await p.locator('.lead button').click();
+  assert.match(await p.locator('.stop.now').innerText(), /Go on from question 1/);
+  await p.locator('.stop.now').click();
+  await p.getByRole('button', { name: 'Start over' }).click();
+  assert.equal((await state(p)).index, 0);
+  assert.equal((await state(p)).combo, 0);
+  assert.notEqual((await puzzle(p)).id, z.id);
+  let d = await saved(p);
+  assert.equal(d.lessons[lessonId(7)].now, undefined);
+  assert.deepEqual(d.lessons[lessonId(7)].q[z.id], [1, 1, 0], 'the record stays');
+  // saving off: nothing about the flight is written
+  await p.evaluate(() => { RR.store.data.settings.save = false; RR.store.save(); });
+  await launchAt(p, (await puzzle(p)).answer.moon);
+  assert.deepEqual(await saved(p), { v: 1, settings: { save: false } });
+  await comeBack(p);
+  await openLesson(p, 7);
+  assert.equal(await p.locator('.lr-resume').count(), 0);
+  // exactly what the live version writes
+  const old = { v: 1, settings: { sound: true, motion: null, shortcuts: true, save: true, lang: 'en' }, lessons: { [lessonId(7)]: { q: { '4-1-U1-L7-004': [2, 1], '4-1-U1-L7-030': [1, 1] }, review: { 'Finding the greatest number': 1 }, flights: 1, best: 6 } }, rescues: 10, hugsby: 4, setsPlayed: {}, launched: [], checks: [], session: 3, seen: { 'lesson-planet': 1 }, built: 2 };
+  await p.evaluate(v => localStorage.setItem('rocketRescue.v1', JSON.stringify(v)), old);
+  await comeBack(p);
+  d = await saved(p);
+  assert.deepEqual([d.rescues, d.hugsby, d.session, d.built], [10, 4, 4, 2]);
+  assert.deepEqual(d.lessons[lessonId(7)], { ...old.lessons[lessonId(7)], q: { '4-1-U1-L7-004': [2, 1, 0, 1], '4-1-U1-L7-030': [1, 1, 0] }, last: {} });
+  await p.locator('.lead button').click();
+  assert.match(await p.locator('.stop.now').innerText(), /6\/10/);
+  await p.locator('.stop.now').click();
+  await launchAt(p, (await puzzle(p)).answer.moon);
+  assert.deepEqual(p.errors, []);
+});
+
+await check('LE-02 LE-06 S-06 S-08 the adult panel on the lesson screen, and what reset says', async () => {
+  for (const lang of ['en', 'ko']) {
+    const p = await open({ lang });
+    await p.locator('.lead button').click();
+    await p.locator('.adult summary').click();
+    assert.match(await p.locator('.adult').innerText(), lang === 'en' ? /No first launches/ : /아직 첫 발사 기록이 없어요/);
+    await p.locator('.stop.now').click();
+    await p.waitForFunction(() => __rr.puzzle);
+    await p.locator('.hint-btn').click();
+    await launchAt(p, (await puzzle(p)).answer.moon);
+    await p.locator('.bar .icon-btn').first().click();
+    await p.locator('.adult summary').click();
+    const text = await p.locator('.adult').innerText();
+    for (const want of lang === 'en'
+      ? [/All flights: 0 right alone, 1 right with a hint, 0 missed/, /Latest flight: 0 right alone, 1 right/, /How do you compare when the number of digits is different/, /not been tried with students/, /counted as right alone only without a hint/]
+      : [/모든 비행: 혼자 맞힘 0번, 힌트 보고 맞힘 1번, 틀림 0번/, /최근 비행:/, /자릿수가 다를 때와 같을 때 어떻게 비교해/, /아직 학생들과 함께 써 보지 않은/]) assert.match(text, want);
+    assert.doesNotMatch(text, /\[object|\{\w+\}/);
+    await p.locator('.bar .icon-btn').last().click();
+    await p.getByRole('button', { name: lang === 'en' ? 'Reset progress' : '기록 지우기' }).click();
+    assert.match(await p.locator('.reset p').innerText(), lang === 'en' ? /lesson records, practice lists/ : /차시별 기록, 연습 목록/);
+    assert.deepEqual(p.errors, []);
+    await p.context().close();
+  }
+});
+
+// LE-01, QA-15, A11Y-B08, B10, B14: every question whose answer is a greatest or smallest number
+for (const [size, langs] of [[[360, 640], ['both']], [[360, 640], ['ko']], [[390, 844], ['both']], [[640, 360], ['both']], [[640, 360], ['en']], [[1280, 800], ['both']], [[1280, 800], ['en']], [[320, 568], ['en']]]) {
+  await check(`LE-01 columns, ring and line on all questions with an order, ${size.join('x')} ${langs}`, async () => {
+    for (const lang of langs) {
+      const p = await open({ lang, size, reduced: true });
+      const problems = await p.evaluate(async () => {
+        const out = [], frame = () => new Promise(requestAnimationFrame);
+        RR.store.data.seen['lesson-planet'] = 1;
+        __rr.speed = 500;
+        for (const q of RR.units['4-1-U1'].file.questions.filter(x => x.reveal && x.reveal.type === 'altitude')) {
+          const say = text => out.push(`${q.id.slice(7)} ${text}`);
+          RR.nextQuestion = () => ({ q });
+          RR.startLesson(RR.game.planet('p3'), q.lesson);
+          const right = __rr.puzzle.answer.moon;
+          const launch = async i => { document.querySelectorAll('.mp')[i].click(); document.querySelector('button.lever').click(); while (__rr.state.flying) await frame(); await frame(); };
+          await launch((right + 1) % 4);
+          for (let turn = 0; turn < 2; turn++) { // after a miss, then after the answer
+            const cells = [...document.querySelectorAll('.mp .pc-cell')], group = document.querySelector('.moons').getBoundingClientRect();
+            const lefts = {}, columns = +getComputedStyle(document.querySelector('.stage')).getPropertyValue('--cols');
+            cells.forEach((c, i) => {
+              const box = c.getBoundingClientRect(), label = c.closest('.mp-label').getBoundingClientRect();
+              (lefts[i % columns] ||= []).push(Math.round(box.left));
+              if (box.left < label.left || box.right > label.right || box.right > group.right + 1) say('digit cut');
+              if (c.textContent && parseFloat(getComputedStyle(c).fontSize) * .62 > box.width + 1) say('digits touch');
+            });
+            if (Object.values(lefts).some(l => Math.max(...l) - Math.min(...l) > 1)) say('columns not in line');
+            document.querySelectorAll('.lined .mp, .order .mp').forEach(m => { if (m.offsetHeight < 44) say('low target'); });
+            document.querySelectorAll('.lined .number wbr, .order .number .mp-text wbr').forEach(w => { if (getComputedStyle(w).display !== 'none') say('broken name'); });
+            const line = document.querySelector('.lr-decide');
+            if (!turn) {
+              if (document.querySelector('.ring') || line) say('gives the answer after one miss');
+              if (RR.needsConverting(q) && cells.length) say('digits shown with the first tip');
+              if (document.scrollingElement.scrollWidth > innerWidth) say('sideways');
+              await launch(right);
+              continue;
+            }
+            const want = RR.decision(q.reveal), rung = [...document.querySelectorAll('.order .ring')];
+            if (cells.length !== 4 * columns) say('no columns after the answer');
+            if (!want) { if (rung.length || line) say('a line without a decision'); continue; }
+            if (!line || !line.textContent.includes(RR.pick(RR.reveals.decisionText(q.reveal)))) say('no line');
+            const digits = rung.map(r => r.textContent).join();
+            if (want.lengths ? rung.length !== 1 : digits.split(',').sort().join() !== [want.x, want.y].sort().join()) say('ring ' + digits);
+            if (RR.lang === 'both' && document.querySelector('.mp-commas') && document.querySelector('.mp-commas').previousSibling.className !== 'mp-digits') say('English first');
+            if (document.scrollingElement.scrollWidth > innerWidth) say('sideways');
+          }
+        }
+        return out;
+      });
+      assert.deepEqual(problems, [], lang);
+      assert.deepEqual(p.errors, []);
+      await p.context().close();
+    }
+  });
+}
+
+await check('LE-05 different forms: tip first, digits with the second hint, then the worked example', async () => {
+  for (const size of [[390, 844], [1280, 800]]) {
+    const p = await open({ lang: 'en', size }), chart = '.pc-cell';
+    await ONE(p, 'L7-052');
+    await p.locator('.hint-btn').click();
+    assert.equal(await p.locator('.lr-tip').count(), 1);
+    assert.equal(await p.locator(chart).count(), 0);
+    await p.locator('.hint-btn').click();
+    await p.waitForFunction(() => document.querySelectorAll('.pc-cell').length >= 36);
+    assert.equal(await p.locator('dialog[open]').count(), 0);
+    await p.locator('.hint-btn').click();
+    await p.locator('dialog[open]').waitFor();
+    assert.deepEqual(p.errors, []);
+    await p.context().close();
+  }
+});
+
+for (const size of [[844, 390], [640, 360], [667, 331], [568, 320], [1280, 800], [1024, 768]]) for (const lang of ['ko', 'both', 'en']) for (const third of [0, 1, 2]) {
+  await check(`QA-11 lever and Next in view without scrolling, ${size.join('x')} ${lang}, Lesson 7, part ${third + 1} of 3`, async () => {
+    const p = await open({ lang, size, touch: size[1] < 500, reduced: true });
+    const problems = await p.evaluate(async third => {
+      const out = [], frame = () => new Promise(requestAnimationFrame);
+      RR.store.data.seen['lesson-planet'] = 1;
+      __rr.speed = 500;
+      for (const q of RR.units['4-1-U1'].file.questions.filter(x => x.lesson.endsWith('L7')).filter((x, i) => i % 3 === third)) {
+        RR.nextQuestion = () => ({ q });
+        RR.startLesson(RR.game.planet('p3'), q.lesson);
+        const right = __rr.puzzle.answer.moon;
+        const look = when => {
+          const button = document.querySelector('.foot .next:not([hidden]), .foot button.lever:not([hidden])'), r = button.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          if (r.top < 0 || r.bottom > innerHeight || !button.contains(top)) out.push(`${RR.lang} ${q.id.slice(7)} ${when} ${r.top | 0}-${r.bottom | 0}`);
+        };
+        const launch = async i => { if (i !== null) document.querySelectorAll('.mp')[i].click(); document.querySelector('button.lever').click(); while (__rr.state.flying) await frame(); await frame(); };
+        await frame();
+        look('pick');
+        await launch((right + 1) % 4);
+        look('miss');
+        await launch((right + 2) % 4);
+        look('second miss');
+        await launch(null);
+        look('done');
+        scrollTo(0, 0);
+        await frame();
+        look('done, at the top');
+        scrollTo(0, 9999);
+        await frame();
+        look('done, at the bottom');
+      }
+      return out;
+    }, third);
+    assert.deepEqual(p.errors, []);
+    await p.context().close();
+    assert.deepEqual(problems, []);
+  });
+}
+
+await check('QA-12 small phone: after a miss every moon that is left is above the lever bar, all of Lesson 7', async () => {
+  const left = {};
+  for (const lang of ['both', 'ko']) {
+    const p = await open({ lang, size: [360, 640], reduced: true });
+    left[lang] = await p.evaluate(async () => {
+      const out = [], frame = () => new Promise(requestAnimationFrame);
+      RR.store.data.seen['lesson-planet'] = 1;
+      __rr.speed = 500;
+      for (const q of RR.units['4-1-U1'].file.questions.filter(x => x.lesson.endsWith('L7'))) {
+        RR.nextQuestion = () => ({ q });
+        RR.startLesson(RR.game.planet('p3'), q.lesson);
+        document.querySelectorAll('.mp')[(__rr.puzzle.answer.moon + 1) % 4].click();
+        document.querySelector('button.lever').click();
+        while (__rr.state.flying) await frame();
+        await frame();
+        const bar = document.querySelector('.foot').getBoundingClientRect().top, head = document.querySelector('.bar').getBoundingClientRect().bottom;
+        const hidden = [...document.querySelectorAll('.mp:not(.visited)')].filter(m => { const r = m.querySelector('.mp-label').getBoundingClientRect(); return r.bottom > bar + 1 || r.top < head - 1; }).length;
+        const tip = document.querySelector('.lr-tip').getBoundingClientRect();
+        if (hidden) out.push(`${q.id.slice(7)} ${hidden} moons`);
+        if (tip.top < head - 1) out.push(`${q.id.slice(7)} tip ${Math.round(head - tip.top)}`);
+      }
+      return out;
+    });
+    await p.context().close();
+  }
+  assert.deepEqual(left, { both: [], ko: [] });
+});
+
+for (const [size, lang] of [[[800, 1280], 'both'], [[360, 640], 'both'], [[844, 390], 'both'], [[390, 844], 'en']]) {
+  await check(`QA-14 no line starts with a comma, all 700 questions, ${size.join('x')}`, async () => {
+    const p = await open({ lang, size });
+    const bad = await p.evaluate(() => {
+      const out = [], range = document.createRange();
+      for (const q of RR.units['4-1-U1'].file.questions) {
+        RR.nextQuestion = () => ({ q });
+        RR.startLesson(RR.game.planet('p3'), q.lesson);
+        for (const line of document.querySelectorAll('.lq .ln')) {
+          const walk = document.createTreeWalker(line, 4);
+          let bottom = null;
+          while (walk.nextNode()) [...walk.currentNode.data].forEach((c, i) => {
+            range.setStart(walk.currentNode, i);
+            range.setEnd(walk.currentNode, i + 1);
+            const r = range.getBoundingClientRect();
+            if (!r.width || c === ' ') return;
+            if (c === ',' && bottom !== null && r.top > bottom - 4) out.push(q.id);
+            bottom = r.bottom;
+          });
+        }
+      }
+      return out;
+    });
+    assert.deepEqual(bad, []);
+    await p.context().close();
+  });
+}
+
+await check('QA-16 a damaged lesson file is explained in the language chosen afterwards', async () => {
+  const s = await serve((path, was) => (path.startsWith('/lessons/') ? JSON.stringify({ ...unit, questions: unit.questions.map((q, i) => (i ? q : { ...q, answer: 9 })) }) : was)), p = await open({ url: s.url, lang: 'ko' });
+  await p.locator('.lang-switch [data-code=en]').click();
+  await p.locator('.lead button').click();
+  assert.match(await p.locator('.error li').first().innerText(), /the answer must be a position/);
+  s.close();
+});
+
+await check('A11Y-B11 focus stays where it was put, and is never lost after a second miss', async () => {
+  const p = await open({ lang: 'en' });
+  await p.locator('.lead button').click();
+  await p.waitForFunction(() => document.activeElement.classList.contains('now'));
+  await p.locator('.lang-switch button').first().click();
+  await p.waitForTimeout(250);
+  assert.equal(await p.evaluate(() => document.activeElement.dataset.code), 'ko');
+  await ONE(p, 'L6-051');
+  const z = await puzzle(p);
+  for (const moon of wrongMoons(z).slice(0, 2)) {
+    const n = (await state(p)).attempt;
+    await p.keyboard.press(String(moon + 1));
+    await p.keyboard.press('l');
+    await p.waitForFunction(k => __rr.state.attempt === k + 1 && !__rr.state.flying, n);
+  }
+  assert.equal(await p.evaluate(() => document.activeElement.className.split(' ')[0]), 'lever');
+});
+
+await check('A11Y-B12 Korean words in English text are marked as Korean', async () => {
+  const p = await open({ lang: 'en' }), left = new Set();
+  const scan = async where => (await p.evaluate(() => {
+    const out = [], walk = document.createTreeWalker(document.body, 4);
+    while (walk.nextNode()) {
+      const e = walk.currentNode.parentElement;
+      if (/[가-힣]/.test(walk.currentNode.data) && !e.closest('script,style,noscript') && e.closest('[lang]').lang !== 'ko') out.push(walk.currentNode.data.slice(0, 40));
+    }
+    return out;
+  })).forEach(t => left.add(`${where}: ${t}`));
+  await scan('map');
+  await p.locator('.lead button').click();
+  await p.waitForFunction(() => __rr.screen === 'unit');
+  await scan('unit');
+  for (const id of ['L7-052', 'L5-001', 'L4-051', 'L6-051', 'L5-041']) {
+    await ONE(p, id);
+    const z = await puzzle(p);
+    await launchAt(p, wrongMoons(z)[0]);
+    await scan(id);
+    await launchAt(p, z.answer.moon);
+    await scan(id);
+  }
+  assert.deepEqual([...left], []);
+});
+
+await check('A11Y-B13 200% text at 390 px: no sideways scroll on the lesson screen, hops and order', async () => {
+  for (const lang of ['both', 'en']) {
+    const p = await open({ lang });
+    await p.addStyleTag({ content: 'html{font-size:200%!important}' });
+    await p.waitForTimeout(100);
+    const wide = () => p.evaluate(() => document.scrollingElement.scrollWidth);
+    await p.locator('.lead button').click();
+    await p.waitForFunction(() => __rr.screen === 'unit');
+    assert.ok(await wide() <= 390, 'unit');
+    for (const id of ['L6-051', 'L7-062', 'L7-052', 'L5-100']) {
+      await ONE(p, id);
+      await launchAt(p, (await puzzle(p)).answer.moon);
+      assert.ok(await wide() <= 390, id);
+    }
+    await p.context().close();
+  }
+});
+
+await check('A11Y-B13 200% text: the button bar covers nothing beside it, and long numbers keep readable digits', async () => {
+  for (const size of [[1280, 800], [390, 844], [320, 568]]) for (const id of ['L7-004', 'L7-052', 'L5-100']) {
+    const p = await open({ lang: 'both', size });
+    await p.addStyleTag({ content: 'html{font-size:200%!important}' });
+    await p.waitForTimeout(100);
+    await ONE(p, id);
+    const covered = await p.evaluate(() => [...document.querySelectorAll('.mp')].filter(m => {
+      m.scrollIntoView({ block: 'center' });
+      const r = m.querySelector('.mp-label').getBoundingClientRect();
+      return !m.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+    }).length);
+    assert.equal(covered, 0, `${size} ${id} covered`);
+    await launchAt(p, (await puzzle(p)).answer.moon);
+    const [wide, small] = await p.evaluate(() => [document.scrollingElement.scrollWidth - innerWidth, Math.min(...[...document.querySelectorAll('.order .pc-cell:not(.none)')].map(e => parseFloat(getComputedStyle(e).fontSize)))]);
+    if (size[0] >= 390) assert.ok(wide <= 0, `${size} ${id} sideways`);
+    assert.ok(small >= 11, `${size} ${id} digits ${small}`);
+    await p.context().close();
+  }
+});
+
+await check('A11Y-B12 spoken messages in English mark their Korean parts', async () => {
+  const p = await open({ lang: 'en' });
+  await ONE(p, 'L4-051');
+  await launchAt(p, wrongMoons(await puzzle(p))[0]);
+  await p.waitForFunction(() => /Make groups/.test(document.getElementById('status').textContent));
+  assert.deepEqual(await p.locator('#status [lang=ko]').allTextContents(), ['만', '억', '조']);
+});
+
+await check('A11Y-B15 Both with only an English voice reads the English lines', async () => {
+  const p = await open({ lang: 'both' });
+  await p.addInitScript(() => {
+    window.__spoke = [];
+    const voice = { localService: true, lang: 'en-US', name: 'e' };
+    Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => [voice], speak: u => __spoke.push([u.lang, u.text]), cancel() {}, addEventListener() {} } });
+    window.SpeechSynthesisUtterance = function (text) { this.text = text; };
+  });
+  await comeBack(p);
+  await ONE(p, 'L7-041');
+  await launchAt(p, (await puzzle(p)).answer.moon);
+  await p.locator('.read-btn').click();
+  const [[lang, text]] = await p.evaluate(() => __spoke);
+  assert.equal(lang, 'en-US');
+  assert.doesNotMatch(text, /[가-힣<>]/);
+  assert.match(text, /is less than|is greater than/);
+  await p.evaluate(() => { RR.game.changeLanguage('ko'); });
+  assert.equal(await p.locator('.read-btn').isVisible(), false, 'Korean only: no English voice');
+});
+
+await check('A11Y-B16 the map rocket is clear of every planet, and left-out hops are said', async () => {
+  for (const lang of ['ko', 'en', 'both']) for (const size of [[390, 844], [360, 640], [320, 568], [430, 932], [844, 390], [768, 1024], [1280, 800]]) {
+    const p = await open({ lang, size });
+    await p.waitForTimeout(150);
+    const over = await p.evaluate(() => {
+      const s = document.querySelector('.map-ship').getBoundingClientRect(), inset = s.width * .12;
+      return [...document.querySelectorAll('.pl .go, .pl b')].filter(e => { const r = e.getBoundingClientRect(); return Math.min(r.right, s.right - inset) > Math.max(r.left, s.left + inset) && Math.min(r.bottom, s.bottom) > Math.max(r.top, s.top); }).map(e => e.textContent);
+    });
+    assert.deepEqual(over, [], `${lang} ${size}`);
+    await p.context().close();
+  }
+  const p = await open({ lang: 'en' });
+  const id = unit.questions.find(q => q.reveal && q.reveal.type === 'jumps' && q.reveal.points.length > 6).id;
+  await ONE(p, id);
+  await launchAt(p, (await puzzle(p)).answer.moon);
+  assert.match(await p.locator('.jp').textContent(), /some hops not shown/);
 });
 
 await browser.close();

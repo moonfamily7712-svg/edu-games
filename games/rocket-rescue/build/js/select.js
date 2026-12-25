@@ -1,11 +1,13 @@
 /* Which question comes next, and what is remembered about each lesson. Pure rules: no drawing, no storage.
-   A lesson record is { q: { questionId: [seen, right] }, review: { skill: streak }, flights, best }. */
+   A lesson record is { q: { questionId: [seen, right alone, right with a hint, unknown] }, review: { skill: streak }, flights, best,
+   last: { skill: [right alone, right with a hint, missed] } of the latest flight, now: a flight that is not finished }.
+   "unknown" is only for records saved before hints were counted: not right alone, but it was not written down why. */
 (function (g) {
   'use strict';
   const RR = g.RR = g.RR || {};
   const skillOf = q => q.skill.en;
 
-  RR.newLessonRecord = () => ({ q: {}, review: {}, flights: 0, best: -1 });
+  RR.newLessonRecord = () => ({ q: {}, review: {}, flights: 0, best: -1, last: {} });
   const seenCount = (record, q) => (record.q[q.id] || [0, 0])[0];
 
   const shuffled = (list, random) => {
@@ -20,7 +22,8 @@
   // options.plan: skills to ask for, in order, used by "More like this"
   RR.newFlight = (record, options = {}) => ({
     used: [], missed: [], plan: options.plan || null,
-    review: Object.keys(record.review), reviewLeft: 2
+    review: Object.keys(record.review), reviewLeft: 2,
+    counted: false // whether the latest flight in the record is this one
   });
 
   /* The next question of a level. Rules, strongest first:
@@ -65,9 +68,16 @@
   };
 
   // Called once for each question, at its first launch
-  RR.recordFirstLaunch = (record, flight, q, right) => {
-    const skill = skillOf(q), [seen, good] = record.q[q.id] || [0, 0];
-    record.q[q.id] = [seen + 1, good + (right ? 1 : 0)];
+  // right: without a hint. hinted: right, but after a hint
+  RR.recordFirstLaunch = (record, flight, q, right, hinted = false) => {
+    const skill = skillOf(q), [seen, good, helped = 0, ...unknown] = record.q[q.id] || [0, 0, 0];
+    record.q[q.id] = [seen + 1, good + (right ? 1 : 0), helped + (hinted ? 1 : 0), ...unknown];
+    if (!flight.counted) {
+      flight.counted = true;
+      record.last = {};
+    }
+    const last = record.last[skill] = record.last[skill] || [0, 0, 0];
+    last[right ? 0 : hinted ? 1 : 2]++;
     if (!right) {
       record.review[skill] = 0;
       flight.missed.push({ skill, level: q.level });
@@ -86,13 +96,53 @@
   RR.skillTable = (questions, record) => {
     const rows = new Map();
     questions.forEach(q => {
-      const row = rows.get(skillOf(q)) || { skill: q.skill, seen: 0, right: 0 };
-      const [seen, right] = record.q[q.id] || [0, 0];
+      const row = rows.get(skillOf(q)) || { skill: q.skill, seen: 0, right: 0, hinted: 0, unknown: 0 };
+      const [seen, right, hinted = 0, unknown = 0] = record.q[q.id] || [0, 0];
       row.seen += seen;
       row.right += right;
+      row.hinted += hinted;
+      row.unknown += unknown;
+      row.missed = row.seen - row.right - row.hinted - row.unknown;
+      row.last = (record.last || {})[skillOf(q)] || null;
       rows.set(skillOf(q), row);
     });
     return [...rows.values()];
+  };
+
+  /* ---------- a flight that was interrupted ---------- */
+  // items: { q, order, visited, phase, tries, hint, firstTry }. Everything else (stars, aliens, lamps) follows from them.
+  RR.packFlight = (index, items, flight) => ({
+    i: index, items: items.map(st => [st.q.id, st.order.join(''), st.visited.join(''), st.phase, st.hint]),
+    missed: flight.missed.map(m => [m.skill, m.level]), plan: flight.plan ? flight.plan.map(p => [p.skill, p.level]) : null,
+    review: flight.review.slice(), left: flight.reviewLeft, counted: flight.counted
+  });
+  // null unless the saved flight makes sense with these questions; then the lesson simply starts a new one
+  RR.unpackFlight = (questions, now) => {
+    if (!now) return null;
+    const byId = new Map(questions.map(q => [q.id, q])), last = now.items.length - 1;
+    const items = now.items.map(([id, order, visited, phase, hint]) => ({
+      q: byId.get(id), order: [...order].map(Number), visited: [...visited].map(Number), phase, hint,
+      tries: visited.length + (phase === 'done' ? 1 : 0), firstTry: phase === 'done' && !visited
+    }));
+    const fine = items.every((st, k) => st.q && st.q.level === RR.FLIGHT_LEVELS[k] && (st.phase === 'done' || k === last)
+      && !st.visited.some(v => st.order[v] === st.q.answer)) && new Set(items.map(st => st.q.id)).size === items.length;
+    const between = now.i === items.length && (last < 0 || items[last].phase === 'done'); // on the way to the next question
+    if (!fine || !(now.i === last || between) || now.i >= RR.FLIGHT_LEVELS.length) return null;
+    const pairs = list => list.map(([skill, level]) => ({ skill, level }));
+    return {
+      i: now.i, items,
+      flight: { used: items.map(st => st.q), missed: pairs(now.missed), plan: now.plan && pairs(now.plan), review: now.review.slice(), reviewLeft: now.left, counted: now.counted }
+    };
+  };
+  const cleanFlight = now => {
+    const word = v => typeof v === 'string' && v.length <= 200, list = (v, test) => Array.isArray(v) && v.length <= 60 && v.every(test);
+    const pair = p => Array.isArray(p) && word(p[0]) && [1, 2, 3].includes(p[1]);
+    const item = v => Array.isArray(v) && typeof v[0] === 'string' && /^[\w-]{1,40}$/.test(v[0]) && typeof v[1] === 'string' && [...v[1]].sort().join('') === '0123'
+      && typeof v[2] === 'string' && /^[0-3]{0,2}$/.test(v[2]) && new Set(v[2]).size === v[2].length
+      && (v[3] === 'done' || (v[3] === 'pick' && v[2].length < 2) || (v[3] === 'collect' && v[2].length === 2)) && [0, 1, 2].includes(v[4]);
+    const fine = now && typeof now === 'object' && Number.isInteger(now.i) && now.i >= 0 && list(now.items, item) && list(now.missed, pair)
+      && (now.plan === null || list(now.plan, pair)) && list(now.review, word) && [0, 1, 2].includes(now.left);
+    return fine ? { i: now.i, items: now.items.map(v => v.slice(0, 5)), missed: now.missed, plan: now.plan, review: now.review, left: now.left, counted: now.counted === true } : null;
   };
 
   // Saved data may have been altered: keep only values of the right kind
@@ -104,9 +154,16 @@
       if (!/^[\w-]{1,40}$/.test(id) || id === '__proto__') return;
       const record = RR.newLessonRecord(), from = group(r);
       Object.entries(group(from.q)).forEach(([qid, v]) => {
-        if (qid !== '__proto__' && Array.isArray(v) && count(v[0]) > 0) record.q[qid] = [count(v[0]), Math.min(count(v[1]), count(v[0]))];
+        if (qid === '__proto__' || !Array.isArray(v) || !count(v[0])) return;
+        const seen = count(v[0]), right = Math.min(count(v[1]), seen), hinted = Math.min(count(v[2]), seen - right);
+        // two numbers: saved before right-with-a-hint was counted apart
+        const unknown = v.length < 3 ? seen - right : Math.min(count(v[3]), seen - right - hinted);
+        record.q[qid] = unknown ? [seen, right, hinted, unknown] : [seen, right, hinted];
       });
       Object.entries(group(from.review)).forEach(([skill, v]) => { if (skill !== '__proto__' && (v === 0 || v === 1)) record.review[skill] = v; });
+      Object.entries(group(from.last)).slice(0, 10).forEach(([skill, v]) => { if (skill !== '__proto__' && Array.isArray(v)) record.last[skill] = [count(v[0]), count(v[1]), count(v[2])]; });
+      const now = cleanFlight(from.now);
+      if (now) record.now = now;
       record.flights = count(from.flights);
       record.best = Number.isInteger(from.best) ? Math.max(-1, Math.min(10, from.best)) : -1;
       out[id] = record;

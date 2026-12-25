@@ -250,8 +250,9 @@
     const stick = root.dataset.stick === 'yes'; root.style.scrollPaddingTop = (stick ? head.offsetHeight : 0) + 12 + 'px'; root.style.scrollPaddingBottom = (stick && root.dataset.layout === 'narrow' ? foot.offsetHeight : 0) + 12 + 'px';
   }
   function layoutMode() {
-    const w = g.innerWidth, H = g.innerHeight, rem = parseFloat(getComputedStyle(root).fontSize), line = run && run.T && run.T.type === 'line-path';
-    const wide = (w / rem >= 37.5) && ((line && w >= 600) || w >= 800 || (w > H && w >= 600));
+    const w = g.innerWidth, H = g.innerHeight, rem = parseFloat(getComputedStyle(root).fontSize), type = run && run.T && run.T.type, line = type === 'line-path';
+    const small = type === 'moon-pick' && w > H && w >= 540 && w / rem >= 33.5; // the smallest phones on their side: lessons fit two columns there
+    const wide = small || (w / rem >= 37.5) && ((line && w >= 600) || w >= 800 || (w > H && w >= 600));
     root.dataset.layout = wide ? (line && w / rem >= 61 ? 'xwide' : 'wide') : 'narrow'; root.dataset.big = rem >= 22 ? 'yes' : 'no'; root.dataset.short = H < 560 ? 'yes' : 'no';
     root.dataset.stick = H >= 480 && rem < 22 && w >= 340 && w / rem >= 19 ? 'yes' : 'no';
   }
@@ -317,7 +318,7 @@
       if (inPlay) {
         const again = () => { const pid = run.P && run.P.id, restart = run.restart; leave(d, () => (restart ? restart() : startPlanet(pid))); };
         const resume = button('play', t('resume'), () => d.close(), '.next.wide'); resume.setAttribute('autofocus', '');
-        parts.push(resume, h('div.btn-row', null, button('restart', t('restart'), again),
+        parts.push(resume, h('div.btn-row', null, button('restart', t(run.restart ? 'startOver' : 'restart'), again),
           run && run.leaveTo ? button('back', t('goUnit'), () => leave(d, run.leaveTo)) : null, button('map', t('map'), () => leave(d, goMap))), h('p.note', null, t('restartNote')));
       }
       parts.push(h('div.lang-row', null, h('span', null, t('language')), RR.languageSwitch(lang => {
@@ -428,6 +429,7 @@
   // What the lesson planet (lesson-planet.js, lesson-flight.js) shares with the other planets
   RR.game = {
     show, goMap, goBase, dialog, leave, settingsDialog, layoutMode, setBars, soundBtn, changeLanguage,
+    get untested() { return C.triedWithStudents !== true; },
     planet: id => planetOf(id), planetIndex: id => C.planets.findIndex(p => p.id === id),
     setPlay(v) { play = v; }, setRun(v) { run = v; }
   };
