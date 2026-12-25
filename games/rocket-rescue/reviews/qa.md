@@ -1,6 +1,68 @@
 FAIL
 
-# QA recheck 4: comparing angles and drawing angles (Unit 2, Lessons 1 and 3)
+# QA recheck 5: merge room, alien album, evolved aliens; closing QA-23 to QA-25 and A11Y-B28 to B34
+Reviewer: qa-tester. Date: 2026-12-25. Scope: frozen build, no deployment. Earlier reviews are kept below, unchanged.
+Build fingerprint: `3d28a9652eb3c8634578ad49b5dff9e9b1e805fccf260c92b411028f7120c736` (MATCH before and after testing).
+Inputs (SHA-256): design-evolve.md `e9bdf01480dd4fef076db02b4854aace6f4d45d469b2b0c5e32570e03085bbe7`; content.json `33d74aae946e57df41b235e397230b69e92a3c8b3a44b0ccbb64f9f1beb3dff1`; content.ko.json `6b2ca22eff434a3d32bbefd92dea17fb25a749eca749d06d8629cbe115ff73b3`; fixes.md `52257e50022b911ac70d112f5deee31ee49c9c2d214dc0939488fba567726437`; README.md `5c63264fb847a84c4c8fd9919e8da5f349b503f451039e9b5150696216c95468`; dist-preview/rocket-rescue.html `a95638c38122cdf858560bba24a3b07cf7fb9979ced469a297e5eddfe640422d`.
+
+One Major finding is open (QA-26: two tabs), and QA-24 is only partly fixed. Within one tab no alien was lost or doubled in any test. The FAIL also covers required coverage that could not be run here.
+
+## Checks
+Headless Chromium only; phones and touch are emulated. Aliens were counted from the cards on screen (stage n = 2^(n-1) babies), not with the game's own counting. The developer suites were not rerun.
+
+| Check | Result |
+|---|---|
+| `evolve-keep.mjs reload`: reload 0 to 2800 ms after the press, large and small show, 16 cases, normal speed | Merge counted once, 24 babies each time |
+| `evolve-keep.mjs Back`: Back, album, Escape, X and a tap in the show | One merge, right count after a reload, no window left over |
+| `evolve-keep.mjs reset`, `blocked`: progress reset (called in the page, not by the button), saving off, storage blocked, storage full | Cleared; saving off keeps only its own setting; merging goes on without errors |
+| `evolve-keep.mjs old`: flights of 4-1-U1-L1 (3 done) and 4-1-U2-L2 (8 done) begun in the builds of 1f5f7a5 and 52f67ea, finished in this one | 21 rescues become 31 each time, record unchanged by the update, ten aliens in the summary, their families equal the ten that arrive at the base |
+| `evolve-hands.mjs taps`: 40 taps 30 ms apart on one button | 160 babies before and after |
+| `evolve-hands.mjs drags`: dropped outside the page, on another family, another stage, another button; right button | Nothing merges, the alien goes back |
+| `evolve-hands.mjs touch`: swipe up begun on an alien, cancelled touch, two fingers | Page scrolls; put back; one or two whole merges only, never a lost alien |
+| `evolve-hands.mjs hidden`: phone turned and tab changed in the show | Right end, picture whole |
+| `evolve-look.mjs names`, 3 languages | Every button, card, family and album field has a full name; result announced once; Korean particles right in the sentences heard. "Both" shows both names |
+| `evolve-look.mjs sizes`: base, room, new-alien window, album; 3 languages, 5 sizes from 320x568 to 1440x900, 100% and 200% text: 120 screens measured, 15 looked at | No sideways scroll, buttons at least 44 px. See QA-28 and QA-31 |
+| `evolve-look.mjs preview`: single file from disk and in a closed frame without storage | Merge and album work; no network request; its evolve, merge-room, core, base, lesson-flight code, style and sprites equal the build |
+| `evolve-look.mjs network` | No request, no cookie. Saved: only the known fields and `merges` as counts. No names, dates or times |
+
+## Earlier findings
+| ID | State | Evidence on this build |
+|---|---|---|
+| QA-23 | CLOSED | `angles-fit.mjs ko '844x390 740x360' L1-051 L1-001`: all four cards on screen. `angles-play.mjs grow`: stable |
+| QA-24 | **OPEN, partly fixed** | Works for the order questions (081). Missing for most picture questions, see below |
+| QA-25 | CLOSED | `evolve-closed.mjs QA-25`: 001, 041, 070, 087 opened again after two misses: lowest number 49 px or more above the buttons |
+| A11Y-B28 | Fix confirmed | L1-084 and L1-026, 4 phone sizes and 1280x800 with 200% text, four arrow presses each: chosen moon 100% in view |
+| A11Y-B29 | Fix confirmed | All questions, choices and explanations of Lessons 1 to 3, both languages: no ring number or bare sign left in the spoken text |
+| A11Y-B30 to B33 | Fix confirmed | 320x568 with 200% text: "숫자로 쓰기" readable with focus on the number, "정답" above "7시", picture inside its card; star fruit has seeds, no stray text |
+| A11Y-B34 | Fix confirmed | 320x568 with 0.12em letter spacing: numbers keep their normal spacing |
+
+The accessibility reviewer still decides on closing the A11Y findings.
+
+**QA-24, what is left.** 360x640, Korean or Both, L1-025, 028 or 032 (fans); in Both also L1-091 and 096 (counting). Open the question and do not scroll (`evolve-below.mjs`). Expected: "Four moons" button, because every moon is out of sight (the first is 34 to 166 px below the bar's edge). Actual: no button, also after 2 seconds; it comes only after she scrolls, when it is no longer needed. At 390x844 in Both the fans miss it by 1 px, which does not matter. Probable cause: `paintBelow` measures before the picture has loaded and nothing calls it again. Fix: call it on the picture's `load` event.
+
+## New findings
+Owner for all: game-developer.
+
+| ID | Severity | Steps | Expected | Actual | Fix |
+|---|---|---|---|---|---|
+| QA-26 | **Major** | 16 rescues. Open the game in two tabs; tab 2 stands in the merge room. In tab 1 solve a question of 4-1-U2-L1. In tab 2 press "합체!" (`evolve-closed.mjs tabs`) | Both kept: 17 rescues, the lesson record, the merge | Tab 2 writes its old copy over everything: rescues 17 to 16, lesson record gone. With ten more rescues in tab 1 all ten are lost. Two merges in two tabs: only the last is kept (those aliens are two again, none lost). Any older saving moment (sound, visiting the base) has the same fault; merging adds one more. A game link opened again on a tablet leaves such an old tab behind | Read the saved data again before a change when it was written by another tab: listen for `storage`, and on becoming visible load anew and draw the screen again |
+| QA-27 | Minor | Merge room, new stage, keyboard: hold Enter (`evolve-hands.mjs Enter`) | The large window stays until a new press | It is skipped and closed after 0.7 seconds, so the new alien is not seen. Only one merge, nothing lost | Ignore `keydown` with `repeat` in the window too |
+| QA-28 | Minor | English, 320 px wide, merge room (100% and 200% text) | "Merge!" button inside its card | It sticks out 10 px on the right and touches the next card. Fine from 340 px and in Korean | Smaller picture or gap in the button at that width |
+| QA-29 | Minor | Hold an alien over its twin with the mouse, press Back by keyboard, let go (`evolve-hands.mjs drags`) | Drag ends with the room | The pair merges unseen, on the base screen. No alien lost | End the drag in `destroy()` |
+| QA-30 | Polish | From 0 rescues: 3 questions of 4-1-U1-L1, 6 of L2, then finish L1 (`evolve-keep.mjs interrupted`) | Summary shows the ten she freed: families 1232341234 | It shows 3412341234. The base is right; three of the ten differ from the ones she saw | Take the families from the flight, or accept |
+| QA-31 | Polish | 320x568, 200% text, first merge of a stage | The new alien in view | English: 0% of its picture is in view at the end, 48% in Both; she can scroll up. At the base the buttons and the text cover most buildings at this size | Scroll to the picture when the show starts |
+| QA-32 | Polish | Tap the aliens while the small show (known stage) runs | Ends early, as design-evolve.md says | Goes on for its 1.7 seconds; only a press on a button or another alien ends it. A quick double tap on "Merge!" with four or more makes two merges | Let a tap on the card end it, or change the design text |
+
+## Untested coverage and limitations
+Release blockers unless tested or accepted by the owner in writing: **Safari/WebKit and Firefox** (not installed); **real phones and tablets**; **ten minutes at normal speed**.
+Also untested: a real screen reader, the sounds by ear, slow devices, forced colours in the new screens, an old build's flight with the sling half shot, the reset button itself, a child, a Korean speaker's reading of the new text.
+
+## Next
+Fix QA-26 first, then QA-24. Rerun `evolve-closed.mjs`, `evolve-below.mjs`, `evolve-keep.mjs` and `evolve-hands.mjs` on the new fingerprint. `evolve-keep.mjs old` needs the two old builds unpacked in `/tmp/qa/old/a/build` (1f5f7a5) and `/tmp/qa/old/b/build` (52f67ea).
+
+---
+
+# QA recheck 4: comparing angles and drawing angles (Unit 2, Lessons 1 and 3) (verdict at that time: FAIL)
 Reviewer: qa-tester. Date: 2026-12-25. Scope: frozen build, no deployment. Earlier reviews are kept below, unchanged.
 Build fingerprint: `40739fa92f197e2193128abb0f3a6a2d80b4e7b1cc11e9521ea286a36b91400e` (MATCH before and after testing).
 Inputs (SHA-256): design-angles-1-3.md `1b9a551013d5f4c98aea8ba709ebbae12ca53531f51d55994f74e00878a6b1bd`; design-slingshot.md `5774fb5b4925653eb019a8a893473e46c017fec012019a4a52f14f6a229d2ab9`; content.json `4ec512e015e99b36812c49a695517693d58bf0ec26e513681dd1f801eb79f834`; content.ko.json `5e0abe75f82ad8a5ba58826fdb0e5fac3e8bf6c15503c908d2b79f1cdcf9fb8a`; lessons/4-1-U2.json `f6688683b527d5ebcc1294e9045558dab3ebf4988df4251c42b45cb59e99a438`; README.md `73c8e93fc7f906c998b60a155e391b06dedf4e28361d067dfa2cb462e040c804`; fixes.md `a3099c0480214ae7e11684fa55c5f2b6d4489e1f3be98d0132292b4ffe9cd80d`; source file `99a1d03a602bff7ccf4f09c21b8032e120aff3486b6e46c70b379041348cd96e`.
