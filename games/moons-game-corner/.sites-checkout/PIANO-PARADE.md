@@ -1,4 +1,6 @@
-# Piano Parade
+# Piano Parade (first version)
+The homepage now opens the newer game at `/piano-band/`; see `games/piano-parade/`. This first version stays at `/piano/` so old links work.
+
 Touchscreen rhythm game at `/piano/`, with an explicit `/piano/index.html` homepage link. Buildless, no third-party assets or runtime requests. 60 newly entered teaching arrangements, including original exercises, traditional children's melodies, and simplified public-domain classical excerpts. The keyboard covers C4–C5, including all five black keys. The classical excerpts are simplified teaching arrangements rather than full scores.
 
 Practice stops the song clock at each unplayed chord. Rhythm advances continuously and records missed notes. Tempo 40–120%; note preview 2–4 real seconds. Pointer IDs handle simultaneous touches, capture and cancellation. Physical QWERTY codes A/S/D/F/G/H/J/K play white keys; W/E/T/Y/U play black keys. Keyboard and touch share an input path with independent IDs, repeat suppression and input-time clock synchronization. Space pauses/resumes, Escape pauses, typing controls and settings suppress piano shortcuts. Long notes award an additional hold bonus. Backgrounding or opening settings pauses play. Sound uses gesture-unlocked Web Audio synthesis (not a recorded acoustic piano); no microphone, account or external service. Song score, settings and filters use an isolated localStorage key, `moon-piano-parade-v1`. Other games and their storage remain untouched.

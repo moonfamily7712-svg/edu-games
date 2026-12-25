@@ -1,8 +1,8 @@
-# Piano game handoff for ChatGPT, 2026-12-24
+# Piano game handoff for ChatGPT, updated 2026-12-25
 
 Paste this to ChatGPT with the repository `moonfamily7712-svg/edu-games` connected (or the zip uploaded): **"Read games/piano-parade/CHATGPT_HANDOFF.md, AGENTS.md and studio/POLICY.md, then continue the piano game from the next steps."**
 
-The work is on branch `claude/project-thread-li249z`. Start from `main` instead once its pull request is merged. **Nothing has been published to the live sites.**
+Start from the newest `main`. **Claude has not published anything to the live sites.** The steps for publishing are in the main `CHATGPT_HANDOFF.md` at the top of the repository.
 
 ## What the owner asked for
 - "similar to guitar hero", with falling notes and background music "so that the music sounds like the original song".
@@ -23,7 +23,7 @@ The work is on branch `claude/project-thread-li249z`. Start from `main` instead 
 | All English and Korean wording, song titles and composers | `text.js` |
 | Rules and scoring (no page or sound code) | `engine.js` |
 | Sound, screen, computer keys | `audio.js`, `app.js`, `keys.js` |
-| First piano game, unchanged and still the one linked from the homepage | `dist/piano/` |
+| First piano game, unchanged and no longer linked from the homepage. Keep it so old links work | `dist/piano/` |
 | Brief, design, status | `games/piano-parade/` |
 | Automatic tests | `.sites-checkout/tests/piano-band.test.cjs` |
 | Browser test (needs Playwright) | `games/piano-parade/tests/browser.cjs` |
@@ -36,7 +36,7 @@ The work is on branch `claude/project-thread-li249z`. Start from `main` instead 
 python3 studio/check_games.py --output implementation/chatgpt-piano-checks.json
 python3 -m http.server 8000 --directory games/moons-game-corner/.sites-checkout/dist
 ```
-Then open http://localhost:8000/piano-band/. The expected check result is **131/131 PASS**.
+Then open http://localhost:8000/piano-band/. The expected check result is **132/132 PASS**.
 
 ## To correct a tune
 Edit its line in `tunes.js`. `C` is middle C, `C'` is an octave up, `C,` is an octave down, `:2` is two beats and `|` ends a bar. Give one chord per bar, or `C/G` to change halfway. The game refuses to load a song whose bars do not add up or whose chord count is wrong.
@@ -56,7 +56,6 @@ Edit its line in `tunes.js`. `C` is middle C, `C'` is an octave up, `C,` is an o
 2. Check every tune against a public-domain score, the least certain first, and record the source.
 3. Play on a real Android phone and an iPhone or iPad.
 4. Run the four reviews on one unchanged build, then fix and recheck.
-5. Ask the owner whether to replace the first piano game on the homepage. If yes, change the piano card's link in `dist/index.html`.
-6. Ask before publishing.
+5. Ask before publishing. The homepage card already opens this game (owner said yes on 2026-12-25).
 
 Before switching back to Claude, commit to a branch, open a pull request and update `games/piano-parade/status.md`.
