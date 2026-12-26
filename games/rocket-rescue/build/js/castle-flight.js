@@ -377,7 +377,7 @@
       paintCard();
       paintButtons();
       scene.layout();
-      control.ones().focus({ preventScroll: true });
+      control.first().focus({ preventScroll: true });
       tell(`${halfWords().replace(t('castleNowLeft'), someLeft())} ${t('castleNowLeft')}`);
       showReport();
     }

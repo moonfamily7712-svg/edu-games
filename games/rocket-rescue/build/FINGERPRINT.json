@@ -1,7 +1,7 @@
 {
   "game": "rocket-rescue",
   "method": "SHA-256 of lines \"<file sha256>  <path>\\n\" sorted by path; this manifest is excluded",
-  "fingerprint": "d66ef64a3a976d196b4a601a5df77dff758520ee99259181497f48f120f59f6a",
+  "fingerprint": "b19cdacd72a71554f7ce048a90d96c5b224e859f783f13c60c3d98e83e061b9a",
   "files": {
     "content.json": "75850a172cb49d31e0f18d5067346b2fbeae2b495dafdc74c235c52b02f15f3d",
     "content.ko.json": "65e4af697164de553e7ab949d59dc993216f2481f7ec6388f9d0ca916e06e866",
@@ -21,9 +21,9 @@
     "js/base.js": "0c83a5ef39736ea8bc8f895521b131fa983c1ca268a442c17779dbe141b1b11e",
     "js/boss.js": "7749dda99d80f517a5fbeae6377db2ea312906d80be0dd4a71e6925bf5fbc3c0",
     "js/castle-art.js": "11505f1c4cd59ed99ee836d70274d9782185e017042ba297059f085949060e8c",
-    "js/castle-dials.js": "f06171ca3536c45d65110a725bad30b033755314d34fd30ac81f8dc5a86f09e3",
-    "js/castle-figures.js": "6945d8f91168b39d308806dba8f139277102ecf0fa23ab8a8ba46786853f0553",
-    "js/castle-flight.js": "b1b1b4c35f926ea2a6204f941cbe525967f00bc212993918c228286fec32c628",
+    "js/castle-dials.js": "f6c7ee7df5809971f45b9ce8d87f853362f1e334158c78cf2e71273e2201749a",
+    "js/castle-figures.js": "d89621ee7e39ed4e16498863795b263cfc7f7f4bb99e632269270681e416c10d",
+    "js/castle-flight.js": "864431126e515d479d7ce01dc3a9e8016c4162ecf0248250846343666cd7b6ef",
     "js/castle-rules.js": "2f88411c447c0fc145e1a8718ecf86cea3baa068735c659d342357e8c0a5d0f8",
     "js/core.js": "16b200ad745c2db9eb09008d531df3b97f5f5a376216d71cf3db501bef240f31",
     "js/crystal-art.js": "f5d668a05f3f39f5dde1a8b5b908e38f89c8475f2656ca9095c3bdbfe1372422",
@@ -81,6 +81,6 @@
     "reviews/accessibility-design.md": "1e0f3a0102e41156b30926f2a97a4c7739ca7618e168d9efd45f8cec838c5d81"
   },
   "preview": {
-    "dist-preview/rocket-rescue.html": "0c0a5f6c7fb48db5bdc33106251b170715b51800f1a5dc72532960d70d82036c"
+    "dist-preview/rocket-rescue.html": "54895a5e5edbce70312aa0f7c395ea49c87546cf07f0c8a3123d68f3aee0b4dd"
   }
 }

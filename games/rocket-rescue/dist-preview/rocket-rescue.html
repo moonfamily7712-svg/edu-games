@@ -8614,7 +8614,8 @@ svg.cs-castle { pointer-events: none; }
     row('.end', '', String(left), left ? 'rest' : '', upTo > 1 ? t('castleMarkR') : t('castleStillLeft'));
     return h('div.cs-long', null, rows);
   }
-  const fill = (m, rest = true) => line('cs-fill', `${n(m.a)} ÷ ${m.b} = `, h('mark', null, String(m.q)), ...(rest && m.r ? [' … ', h('mark', null, String(m.r))] : []));
+  // asked: the remainder was asked for too. If not, it is written without a mark, so that the line stays true
+  const fill = (m, asked = true) => line('cs-fill', `${n(m.a)} ÷ ${m.b} = `, h('mark', null, String(m.q)), ...(m.r ? asked ? [' … ', h('mark', null, String(m.r))] : [` … ${m.r}`] : []));
 
   /* ---------- trees and benches ---------- */
   const PLANT = {
@@ -10818,7 +10819,8 @@ svg.cs-castle { pointer-events: none; }
       el: h('div.cs-control.throws' + (left ? '.left' : ''), null, cols, box, pad), press, erase,
       // null: not ready. half: the tens are set, the ones are not
       get value() { return ones.v === null ? null : (tens.v || 0) * 10 + ones.v; }, get half() { return ones.v === null && tens.v !== null; },
-      first: () => { whole = !open; return open ? pad.firstChild : ones.v === null && tens.v !== null ? ones.spin : tens.spin; }, ones: () => { whole = !open; return open ? pad.firstChild : ones.spin; },
+      // where the game puts the focus: always the ones, where a whole number is typed from the right (QA-59)
+      first: () => { whole = !open; return open ? pad.firstChild : ones.spin; },
       tries(n) { tries.textContent = t(n > 1 ? 'castleTries2' : 'castleTries1'); },
       show(v) { tens.v = v > 9 ? Math.floor(v / 10) : null; ones.v = v % 10; paint(); },
       tried(v) { if (Number(digits() || -1) !== v) { tens.v = v > 9 ? Math.floor(v / 10) : null; ones.v = v % 10; } fresh = true; paint(); },
@@ -11207,7 +11209,7 @@ svg.cs-castle { pointer-events: none; }
       paintCard();
       paintButtons();
       scene.layout();
-      control.ones().focus({ preventScroll: true });
+      control.first().focus({ preventScroll: true });
       tell(`${halfWords().replace(t('castleNowLeft'), someLeft())} ${t('castleNowLeft')}`);
       showReport();
     }

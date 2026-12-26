@@ -120,7 +120,8 @@
       el: h('div.cs-control.throws' + (left ? '.left' : ''), null, cols, box, pad), press, erase,
       // null: not ready. half: the tens are set, the ones are not
       get value() { return ones.v === null ? null : (tens.v || 0) * 10 + ones.v; }, get half() { return ones.v === null && tens.v !== null; },
-      first: () => { whole = !open; return open ? pad.firstChild : ones.v === null && tens.v !== null ? ones.spin : tens.spin; }, ones: () => { whole = !open; return open ? pad.firstChild : ones.spin; },
+      // where the game puts the focus: always the ones, where a whole number is typed from the right (QA-59)
+      first: () => { whole = !open; return open ? pad.firstChild : ones.spin; },
       tries(n) { tries.textContent = t(n > 1 ? 'castleTries2' : 'castleTries1'); },
       show(v) { tens.v = v > 9 ? Math.floor(v / 10) : null; ones.v = v % 10; paint(); },
       tried(v) { if (Number(digits() || -1) !== v) { tens.v = v > 9 ? Math.floor(v / 10) : null; ones.v = v % 10; } fresh = true; paint(); },

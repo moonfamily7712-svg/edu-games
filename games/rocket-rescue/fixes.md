@@ -3,6 +3,13 @@ Status: FIXED after the first review round, waiting for rechecks. Closing an iss
 Inputs: hashes are in `build/FINGERPRINT.json`. Fingerprint: see the same file.
 
 
+## 2026-12-26, QA-58 and QA-59
+Status: FIXED, waiting for recheck. Input: `reviews/qa.md`, review of Lessons 5 and 6. Fingerprint: see `build/FINGERPRINT.json`.
+| ID | Change |
+|---|---|
+| QA-58 | `castle-figures.js`: where only the quotient is asked, the line under the written division names the remainder too, "576 ÷ 14 = 41 … 2", with only 41 marked. New check: every such line is true |
+| QA-59 | After a Throw with nothing set the focus goes to the ones dial, where typing writes the whole number |
+
 ## 2026-12-26, QA-53 to QA-57
 Status: FIXED, waiting for recheck. Input: `reviews/qa.md`, review of Lessons 3 and 4. Fingerprint: see `build/FINGERPRINT.json`.
 | ID | Change |
