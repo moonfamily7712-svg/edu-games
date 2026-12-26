@@ -1,0 +1,67 @@
+/* Star Dock, patterns (Unit 4, Lesson 5): the row of dock lights. The page, the pads and the figures are in dock.css. */
+.dp-art { overflow: hidden; }
+.dp-art :is(path, rect, circle) { vector-effect: non-scaling-stroke; }
+.dp-runway { fill: #2A2168; }
+.dp-edge { stroke: #8E83D6; stroke-width: 2.5; stroke-dasharray: 16 10; }
+.dp-plate { fill: #F3F6FF; stroke: #1B1440; stroke-width: 2; }
+.dp-tile.hole > .dp-plate { fill: #4B429C; stroke: #FFD977; stroke-width: 3; stroke-dasharray: 7 6; }
+.dk-stage .dp-ask { fill: #FFD977; }
+.dp-tile.empty > .dp-plate { fill: none; stroke: #8E83D6; stroke-dasharray: 4 6; }
+.dp-tile.hers > .dp-plate { fill: #FFF6E2; stroke: #FF9A7F; stroke-width: 3.5; stroke-dasharray: 8 5; }
+.dp-lamp circle { fill: #1B1440; stroke: #C9BEF5; stroke-width: 2; }
+.dk-stage .dp-lamp text { fill: #fff; font-variant-numeric: tabular-nums; }
+.dp-lamp.goal circle { stroke: #FFD977; stroke-width: 3; stroke-dasharray: 5 4; }
+.dk-stage .dp-lamp.goal text { fill: #FFD977; }
+.lit > .dp-lamp circle { fill: #FFD977; stroke: #fff; filter: drop-shadow(0 0 5px #FFD977); }
+.dk-stage .lit > .dp-lamp text { fill: #1B1440; }
+.dp-ring { fill: none; stroke: none; }
+.ring > .dp-ring { stroke: #FFC94A; stroke-width: 5; }
+.dk-stage .dp-nth { fill: #1B1440; stroke: #FFC94A; stroke-width: 5px; paint-order: stroke; stroke-linejoin: round; }
+.dp-on { fill: none; stroke: #C9BEF5; stroke-width: 4; stroke-linecap: round; stroke-dasharray: .1 11; }
+.dp-wagon rect { fill: #7FE3D0; stroke: #1B1440; stroke-width: 2; }
+.dp-wagon circle { fill: #1B1440; stroke: #C9BEF5; stroke-width: 1.5; }
+.dk-stage .dp-wagon text { fill: #1B1440; }
+.dp-stage .dk-alien .art { display: block; width: 100%; height: auto; }
+.dp-alien { transform-origin: 50% 80%; }
+.dp-stage .dm-cap { z-index: 6; display: block; }
+.dp-stage .dm-cap[hidden] { display: none; }
+[data-motion=full] .play-grid .dp-stage .dk-alien .art:not(.is-happy), [data-motion=full] .play-grid .dp-stage .dk-alien .art:not(.is-happy) * { animation-play-state: paused; } /* nothing moves while she thinks */
+/* the row stands above the pads. Its height is set in dock-pattern.js */
+.dp-seat { width: 100%; min-height: 110px; }
+.dk-pads.patterned { width: 100%; grid-template-columns: minmax(0, 1fr); align-content: start; padding-top: 4px; }
+.dp-pic { width: 2.6em; }
+.t-dock .cs-card.signed .dp-pic { grid-row: 1 / span 2; }
+/* an alien that wonders */
+.dk-huh { position: absolute; right: -.55em; top: -.6em; display: grid; place-items: center; width: 1.45em; height: 1.45em; border: 2.5px solid #1B1440; border-radius: 50% 50% 50% 12%; background: #fff; color: #1B1440; font-size: clamp(16px, 1.15rem, 30px); font-weight: 900; line-height: 1; }
+.dk-alien { transform-origin: 50% 80%; }
+
+/* ---------- sizes ---------- */
+[data-layout=narrow] .play-grid.t-castle.t-dock.pattern:not(.pads):not([data-phase=done]) { grid-template-rows: auto auto minmax(var(--dp), 1fr) auto; }
+[data-layout=narrow] .t-dock.pattern:not(.pads)[data-phase=done] { grid-template-rows: auto calc(var(--dp) + 30px) 1fr auto; }
+.t-dock.pattern { --dp: min(56vw, 330px); }
+.t-dock.pattern:is(.k-near, .k-far) { --dp: clamp(240px, 66vw, 420px); }
+.t-dock.pattern.k-says { --dp: min(46vw, 300px); }
+.t-dock.pattern.k-tally { --dp: min(52vw, 320px); }
+[data-layout=narrow] .t-dock.pattern:is(.k-near, .k-far, .k-tally)[data-phase=done] { --dp: clamp(270px, 74vw, 460px); }
+.t-dock.pattern.boss { --boss: 58px; }
+[data-layout=narrow] .play-grid.t-castle.t-dock.pattern.boss:not(.pads):not([data-phase=done]) { grid-template-rows: auto auto minmax(calc(var(--dp) + 58px), 1fr) auto; }
+[data-layout=narrow] .t-dock.pattern.boss:not(.pads)[data-phase=done] { grid-template-rows: auto calc(var(--dp) + 80px) 1fr auto; }
+[data-layout*=wide] .dk-pads.patterned { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 8px; }
+[data-short=yes][data-layout*=wide] .dk-pads.patterned .dk-four { grid-template-columns: repeat(4, auto); }
+[data-short=yes][data-layout*=wide] .dk-pads.patterned { --cell: clamp(11px, 1.750vw, 20px); gap: 6px; }
+[data-short=yes][data-layout*=wide] .dk-pads.patterned .dk-four { gap: 6px; }
+[data-short=yes][data-layout*=wide] .dk-pads.patterned .dk-pad { gap: 3px; padding: 4px; }
+[data-short=yes][data-layout*=wide] .dk-pads.patterned .dk-pad > b { font-size: 1rem; min-width: 1.4em; height: 1.4em; }
+@media (max-width: 719px) { [data-short=yes][data-layout*=wide] .dk-pads.patterned { --cell: 10px; } [data-short=yes][data-layout*=wide] .dk-pads.patterned .dk-four { gap: 3px; } [data-short=yes][data-layout*=wide] .dk-pads.patterned .dk-pad { flex-direction: column; padding: 2px; } }
+[data-layout*=wide][data-short=no] .dk-pads.patterned { --cell: clamp(16px, min(2.400vw, 4.600vh), 38px); }
+[data-layout*=wide][data-short=no] .dp-stage .dm-cap { font-size: min(1.6rem, 34px); }
+@media (max-width: 479px) { [data-big=no] .t-dock.pattern:is(.k-near, .k-far) .cs-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* short answers: two beside each other leave more room for the row */
+[data-layout*=wide][data-short=no][data-big=no] .t-dock .cs-card.signed { padding-inline: .3rem; gap: 0 .3em; font-size: 1.08rem; }
+.t-dock .lr-lead span, .t-dock .lr-tip p { min-width: 0; overflow-wrap: anywhere; }
+[data-big=yes] .dp-pic { width: 1.5em; }
+[data-big=yes] .t-dock .cs-card.signed { gap: 0 .25em; padding-inline: .2rem; }
+
+/* a figure on the way from light to light: thin pale edges and no dots (QA-73) */
+:is(.dp-runner, .dp-flyer) .dk-rivet { display: none; }
+.dp-stage :is(.dp-runner, .dp-flyer) .dk-figure.ship :is(.dk-block, .dk-edge) { stroke: #7FA3F5; stroke-width: 1.5; }
+.dp-stage :is(.dp-runner, .dp-flyer) .dk-figure.goal :is(.dk-block, .dk-edge) { stroke: #E3B75E; stroke-width: 1.5; }

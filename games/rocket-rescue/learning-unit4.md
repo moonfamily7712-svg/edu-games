@@ -213,7 +213,11 @@ N4 and N5 follow the left side, whichever way the rectangle slid. Test C2 before
 | P6 | Missing shape | the same as the shape on the right | 4 | 바로 오른쪽 모양과 똑같아요. 왼쪽과 오른쪽을 모두 살펴봐요. | It is the same as the shape on its right. Check both sides. |
 | P7 | Next and missing shape, else and hint | | 76 | 이웃한 두 모양을 보고 움직임을 말해요. 그 움직임을 빈칸까지 이어 가요. | Look at two neighbors and name the move. Carry that move on to the gap. |
 | P8 | Shapes that repeat; Predicting | the number divides evenly, and she picked the 1st | 10 | 남는 모양이 없어요. 한 묶음은 어떤 모양으로 끝나나요? | No shapes are left over. Which shape ends each group? |
-| P9 | Shapes that repeat; Predicting, else and hint | | 56 | 첫째 모양이 다시 나올 때까지를 한 묶음으로 봐요. 묶음을 빼고 몇째인지 세어요. | One group ends just before the 1st shape comes back. Take away full groups, then count on. |
+| P9 | Shapes that repeat; Predicting, else and hint | | 56 | 첫째 모양이 다시 나오기 바로 전까지가 한 묶음이에요. 꽉 찬 묶음은 몇 개인가요? 마지막 묶음은 몇째에서 끝나나요? | One group ends just before the 1st shape comes back. How many full groups fit? Where does the last one end? (changed 2026-12-26, QA-80: it must also help when nothing is left over) |
+
+Corrected 2026-12-26 (QA-72, QA-76):
+- F1 and T1 are not used in "Before the flip" and "Before the turn". There the picture in the question is the figure after the move, and a pad that looks like it gets **B1**: "지금 도형과 똑같아요. 움직이기 전에는 어떤 모양이었을까요?" / "This is how it looks now. What did it look like before?" Seen: B1 16 (6 flips, 10 turns), F1 14, T1 19.
+- C3 is used only where something is carried or borrowed. Everywhere else "off by 10" gets **C9**: "새로 만든 수를 다시 확인해요. 숫자를 하나씩 살펴봐요." / "Check your new number. Look at each digit once more." Seen: C3 9, C9 13.
 
 In a sliding pattern P5 would be wrong, because there the shape on the left is right. No question asks for the next or missing shape of a sliding pattern. The importer should check this.
 

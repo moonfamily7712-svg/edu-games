@@ -60,7 +60,7 @@
 
     function item(i) {
       if (!run.items[i]) {
-        const level = RR.FLIGHT_LEVELS[i], { q } = RR.nextQuestion(questions, level, record(), flight);
+        const level = RR.FLIGHT_LEVELS[i], { q } = RR.nextQuestion(questions, level, record(), flight, Math.random, lesson);
         run.items[i] = { q, order: RR.choiceOrder(q), visited: [], hint: 0, phase: 'pick', tries: 0, firstTry: false, misses: [] };
       }
       return run.items[i];

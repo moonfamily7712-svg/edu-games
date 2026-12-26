@@ -1,22 +1,29 @@
 /* One question played at the Star Dock: the marker, the move panel, the number pad, the four pads or the four sentences, the flight, tips, and what a hit or a miss means.
-   What is flown and said is decided in dock-rules.js, drawn in dock-art.js; the entry is in dock-panel.js. The flight of ten around it is in lesson-flight.js.
+   What is flown and said is decided in dock-rules.js, drawn in dock-art.js, for flips and turns in dock-moves.js and for patterns in dock-pattern.js; the entry is in dock-panel.js. The flight of ten around it is in lesson-flight.js.
    A question ends with the right answer or with the second miss. After the first miss only her own answer is shown and spoken of, never the right one. */
 (function (g) {
   'use strict';
   const RR = g.RR, h = RR.h, t = RR.t, D = RR.dock, root = document.documentElement;
-  const COACH = { P: 'dockCoachP', M: 'dockCoachM', N: 'dockCoachN', D: 'dockCoachD', B: 'dockCoachB' };
+  const COACH = { P: 'dockCoachP', M: 'dockCoachM', N: 'dockCoachN', D: 'dockCoachD', B: 'dockCoachB', E: 'dockCoachE' };
 
   /* ---------- the owner's four figures as pads. The whole pad is the button; they stand in the scene, all at one scale ---------- */
   function padsOf({ q, order, visited, onChange }) {
     const c = q.dock, BLOCK = 24, lang = RR.pageLang();
     let at = -1, locked = false;
-    const cards = order.map((choice, i) => {
-      const ring = D.RINGS.indexOf(q.choices.ko[choice].trim()), state = h('span.cs-state', { hidden: true }, t('pickTried')), rows = D.rows(c.pads[ring]);
-      const button = h('button.dk-pad', { type: 'button', role: 'radio', 'aria-checked': 'false', 'data-ring': String(ring) }, h('b', { 'aria-hidden': 'true' }, String(ring + 1)), RR.dockArt.field(c.pads[ring], BLOCK, 'goal pad'), h('span.sr', null, `${ring + 1}. ${rows[lang]}`), state);
-      button.addEventListener('click', () => pick(i));
-      return { button, state, choice, ring, rows, used: false };
-    }).sort((a, b) => a.ring - b.ring);
-    const el = h('div.dk-pads', null, h('div.dk-home', { role: 'img', 'aria-label': `${t('dockHome')}: ${D.rows(c.a)[lang]}` }, h('b', { 'aria-hidden': 'true' }, t('dockHome')), RR.dockArt.field([], BLOCK, 'home')), h('div.dk-four', { role: 'radiogroup', 'aria-label': t('dockPads') }, cards.map(p => p.button)));
+    const digits = c.kind === 'digits', turned = D.moves(c), pattern = D.row(c), before = D.before(c), homeName = t(before ? 'dockNow' : 'dockHome');
+    const said = p => l => (digits ? `${l === 'ko' ? '숫자' : 'Digit'} ${c.list[p.ring]}. ${p.rows[l]}.` : `${p.ring + 1}. ${p.rows[l]}`);
+    const cards = order.map(choice => {
+      // the place of the pad: the owner's number, or for a digit its place in his choices
+      const ring = digits ? choice : D.RINGS.indexOf(q.choices.ko[choice].trim()), state = h('span.cs-state', { hidden: true }, t('pickTried')), rows = digits ? D.strokes(c.list[choice]) : D.rows(c.pads[ring]);
+      const button = h('button.dk-pad' + (digits ? '.digit' : ''), { type: 'button', role: 'radio', 'aria-checked': 'false', 'data-ring': String(ring) }, digits ? null : h('b', { 'aria-hidden': 'true' }, String(ring + 1)), digits ? RR.dockMoves.digitField(c.list[choice]) : RR.dockArt.field(c.pads[ring], BLOCK, before ? 'ship' : 'goal pad'), h('span.sr', null, said({ ring, rows })(lang)), state);
+      const card = { button, state, choice, ring, rows, used: false };
+      button.addEventListener('click', () => pick(cards.indexOf(card))); // its place after the sorting below
+      return card;
+    });
+    if (!digits) cards.sort((a, b) => a.ring - b.ring);
+    // beside the start figure there is a place for the alien, when it is not in its ship
+    const home = pattern ? h('div.dk-home.dp-seat') : digits ? h('div.dk-home.only', null, h('i.dm-seat')) : h('div.dk-home', { role: 'img', 'aria-label': `${homeName}: ${D.rows(c.a)[lang]}` }, h('b', { 'aria-hidden': 'true' }, homeName), RR.dockArt.field(before ? c.a : [], BLOCK, before ? 'goal' : 'home'), turned ? h('i.dm-seat') : null);
+    const el = h('div.dk-pads' + (turned ? '.turned' : '') + (pattern ? '.patterned' : ''), null, home, h('div.dk-four', { role: 'radiogroup', 'aria-label': t(digits ? 'dockDigits' : pattern ? 'dockShapes' : 'dockPads') }, cards.map(p => p.button)));
     const place = choice => cards.findIndex(p => p.choice === choice), use = i => { const p = cards[i]; p.used = true; p.state.hidden = false; p.button.setAttribute('aria-disabled', 'true'); p.button.classList.add('used'); };
     function paint() {
       const first = cards.findIndex(p => !p.used);
@@ -40,11 +47,10 @@
     visited.forEach(v => use(place(order[v])));
     paint();
     return {
-      el, get value() { return at < 0 ? null : order.indexOf(cards[at].choice); }, first: () => cards.find(p => p.button.tabIndex === 0).button, missing: () => (at < 0 ? t('dockNeedD') : ''), press() {}, erase() {}, set() {}, tries() {},
+      el, get value() { return at < 0 ? null : order.indexOf(cards[at].choice); }, first: () => cards.find(p => p.button.tabIndex === 0).button, missing: () => (at < 0 ? t(digits ? 'dockNeedPick' : pattern ? 'dockNeedGap' : 'dockNeedD') : ''), press() {}, erase() {}, set(v) { at = place(order[v]); paint(); }, tries() {},
       number(n) { if (pick(n - 1)) cards[n - 1].button.focus({ preventScroll: true }); },
       tried(v) { use(place(order[v])); at = -1; paint(); },
       right() { cards.find(p => p.choice === q.answer).button.classList.add('right'); },
-      texts: l => [`${t('dockHome')}: ${D.rows(c.a)[l]}`].concat(cards.map(p => `${p.ring + 1}. ${p.rows[l]}`)),
       lock(on) { locked = on; el.classList.toggle('locked', on); }
     };
   }
@@ -61,40 +67,46 @@
     let busy = false, readyAt = 0, open = !!run.wordsOpen;
     const bar = flight.makeBar({ boss, read: readAloud, coach }), { head, h1, combo, lamps, paintCombo } = bar;
 
-    const doneKey = twice => (twice ? 'dockTwice' : missed() ? 'dockHitLate' : st.hint ? 'dockHitHint' : 'dockHit');
+    const turned = D.moves(c), pattern = D.row(c), like = c.kind === 'near' || c.kind === 'far', docks = !pattern && (!turned || !!c.pads || way === 'E'); // a clock, a card, an arrow or a pattern does not dock: the lights go on
+    const doneKey = twice => (docks ? (twice ? 'dockTwice' : missed() ? 'dockHitLate' : st.hint ? 'dockHitHint' : 'dockHit') : twice ? 'dockDoneTwice' : missed() ? 'dockDoneLate' : st.hint ? 'dockDoneHint' : 'dockDone');
+    const coachKey = pattern && way === 'D' ? 'dockCoachGap' : like ? 'dockCoachPick' : !turned || way === 'E' ? COACH[way] : D.before(c) ? 'dockCoachBack' : c.kind === 'digits' ? 'dockCoachDigit' : c.at ? 'dockCoachArrow' : way === 'B' ? 'dockCoachPick' : COACH[way];
     const tipText = () => t(D.tip(q, firstMiss())); // the hint button gives this tip too, once she has missed
     const missWords = () => [t('dockMiss')].concat(D.told(q, lastMiss(), RR.pageLang()).map(([key, vals]) => t(key, vals))).join(' ');
 
     /* question, scene, buttons */
-    const looks = h('p.sr'), task = h('p.cs-task'), words = D.words(c), asText = words ? h('p.dk-words', { id: 'dk-words', hidden: !open }) : null;
+    const looks = h('p.sr'), task = h('p.cs-task'), words = !!D.words(c), asText = words ? h('p.dk-words', { id: 'dk-words', hidden: !open }) : null;
     const wordsBtn = words ? h('button.dk-words-btn', { type: 'button', 'aria-expanded': String(open), 'aria-controls': 'dk-words', on: { click: () => { open = run.wordsOpen = !open; asText.hidden = !open; wordsBtn.setAttribute('aria-expanded', String(open)); scene.layout(); } } }, RR.icon('read'), h('span', null, t('dockWordsOpen'))) : null;
     const question = h('div.lq', { id: 'question' }, h('div.lq-text', null, RR.inLanguages(q.question, 'lines')), h('div.cs-do', null, task, wordsBtn), asText, looks);
-    const report = h('div.report.lr', { id: 'report' }), stage = h('div.stage.cs-stage.dk-stage.way-' + way.toLowerCase() + (D.grid(c) || way === 'D' ? '' : '.dk-open'));
+    const report = h('div.report.lr', { id: 'report' }), stage = h('div.stage.cs-stage.dk-stage.way-' + way.toLowerCase() + (D.grid(c) || way === 'D' || pattern ? '' : '.dk-open') + (turned ? '.dm-stage' : pattern ? '.dp-stage' : ''));
     const tip = h('p.lever-tip', { id: 'levertip', hidden: true });
     const leverText = h('span', null, t(way === 'N' || way === 'B' ? 'dockCheck' : 'dockGo')), lever = h('button.lever.cs-throw.dk-go', { type: 'button', 'aria-disabled': 'true', 'aria-describedby': 'levertip' }, RR.icon(way === 'N' || way === 'B' ? 'check' : 'launch'), leverText);
     const next = h('button.btn.next', { type: 'button', hidden: true, 'aria-describedby': 'report' }, h('span', null, t('next')), RR.icon('next'));
     const hintBtn = h('button.hint-btn', { type: 'button', 'aria-label': t('hint') }, RR.icon('hint'), h('span', null, t('hint')));
-    const changed = () => { hideTip(); paintLever(); };
+    const changed = () => { st.draft = control.draft === undefined ? control.value : control.draft; hideTip(); paintLever(); }; // draft: her unsent entry, kept in memory when the page is built again in another language (QA-63)
     let scene = null;
-    const control = way === 'P' ? RR.dockMarker({ c, onChange: changed, onMove: p => scene && scene.mark(p) })
+    const control = way === 'P' ? RR.dockMarker({ c, onChange: changed, onMove: p => scene && scene.mark(p), onSend: () => fire() })
       : way === 'M' ? RR.dockPanel({ c, onChange: changed, onRefuse: () => showTip(t('dockTwoDigits')) })
-        : way === 'N' ? wrap(RR.castleParts.numberPad({ unit: 'cm', digits: 3, onChange: changed, onRefuse: () => showTip(t('dockThreeDigits')) }), 'dockNeedN')
+        : way === 'N' ? wrap(RR.castleParts.numberPad({ unit: c.unit === 'cm' ? 'cm' : '', digits: D.digits(c), onChange: changed, onRefuse: () => showTip(turned || pattern ? t('dockManyDigits', { count: D.digits(c) }) : t('dockThreeDigits')) }), 'dockNeedN')
           : way === 'D' ? padsOf({ q, order: st.order, visited: st.visited, onChange: changed })
-            : wrap(RR.castleParts.fourAnswers({ q, order: st.order, visited: st.visited, onChange: changed, name: t('dockSentences') }), 'dockNeedB');
+            : wrap(RR.castleParts.fourAnswers({ q, order: st.order, visited: st.visited, onChange: changed, name: t(way === 'E' ? 'dockEngines' : turned || like ? 'dockAnswers' : 'dockSentences') }), way === 'E' ? 'dockNeedE' : turned || like ? 'dockNeedPick' : 'dockNeedB');
+    // moves and directions as small pictures beside the words
+    if (way === 'E' || c.kind === 'match' || c.at || like) st.order.forEach((n, k) => { const b = control.el.children[k]; b.classList.add('signed'); b.prepend(like ? RR.dockRow.tile(c.row[c.list[n] - 1]) : c.at ? RR.dockMoves.arrowSign(c.list[n]) : RR.dockMoves.sign(c.list[n])); });
     // the number pad and the four sentences of the ice castle, with what the dock asks of a control
-    function wrap(part, need) { return Object.assign(Object.create(null, Object.getOwnPropertyDescriptors(part)), { missing() { return this.value === null ? t(need) : ''; }, tries() {} }); }
+    function wrap(part, need) { return Object.assign(Object.create(null, Object.getOwnPropertyDescriptors(part)), { missing() { return this.value === null || (way === 'N' && this.value === 0) ? t(need) : c.kind === 'clock' && !D.fits(c, this.value) ? t('dockNeedClock') : ''; }, tries() {} }); }
     const inScene = way === 'D';
     if (!picks && missed() && st.phase === 'pick') control.tried(lastMiss());
+    if (st.draft !== undefined && st.draft !== null && st.phase === 'pick') control.set(st.draft);
     control.tries(2 - missed());
     const foot = h('div.foot', null, inScene ? null : control.el, tip, hintBtn, lever, next);
-    const grid = h('div.play-grid.t-castle.t-dock.' + { P: 'marks', M: 'moves', N: 'write', D: 'pads', B: 'choose' }[way] + (way === 'M' && D.lines(c).length > 1 ? '.two' : '') + (D.grid(c) ? '.grid' : '') + (boss ? '.boss' : ''), null, question, stage, report, foot);
+    const grid = h('div.play-grid.t-castle.t-dock.' + { P: 'marks', M: 'moves', N: 'write', D: 'pads', B: 'choose', E: 'choose' }[way] + (way === 'B' && !like && !c.at && c.kind !== 'match' ? '.long' : '') + (turned || pattern ? (turned ? '.turns' : '.pattern') + '.k-' + c.kind + (way === 'E' ? '.engines' : '') : '') + (way === 'M' && D.lines(c).length > 1 ? '.two' : '') + (D.grid(c) ? '.grid' : '') + (boss ? '.boss' : ''), null, question, stage, report, foot);
     host.append(h('section.screen.play', null, head, grid));
     game.layoutMode();
     paintReport();
     fitFoot();
-    scene = RR.dockArt.scene(stage, {
+    const own = st.phase === 'pick' && missed() ? D.flight(q, lastMiss()) : null;
+    scene = (pattern ? RR.dockRow : turned ? RR.dockMoves : RR.dockArt).scene(stage, {
       q, alien: flight.alienOf(i), boss: boss ? (flight.bossName === 'captain' ? 'captain' : 'hugsby') : null, freed: run.freed, trio: flight.bossTrio(), crew: run.rescued.slice(0, i),
-      done: st.phase === 'done', miss: missed() && st.phase === 'pick' ? D.flight(q, lastMiss()) : null, mark: way === 'P' ? (missed() && st.phase === 'pick' ? lastMiss() : st.phase === 'done' ? answer : c.a) : null, pads: inScene ? control.el : null,
+      done: st.phase === 'done', miss: own, huh: st.phase === 'pick' && !!missed() && !own, mark: way === 'P' ? (st.phase === 'done' ? answer : control.at) : null, pads: inScene ? control.el : null,
       onPoint: way === 'P' ? p => { if (!busy && st.phase === 'pick') control.put(p); } : null
     });
     if (st.phase === 'done' && inScene) control.right();
@@ -135,8 +147,9 @@
         const say = st.firstTry ? h('span.combo-say', null, RR.art('star-link'), t('combo' + Math.max(1, Math.min(3, run.combo)))) : null;
         const order = way === 'P' || way === 'D' ? null : st.order;
         parts.push(h('div.rep-line', null, h('span.tick', null, RR.icon('check')), h('b', null, t(doneKey(twice))), say),
-          h('p.cs-right', null, way === 'B' ? t('dockRightIs', { answer: right() }) : RR.marked(t('castleRight', { answer: right() }))),
+          h('p.cs-right', null, way === 'B' || way === 'E' ? t('dockRightIs', { answer: right() }) : RR.marked(t('castleRight', { answer: right() }))),
           h('div.lr-why', null, h('b.sr', null, t('whyTitle')), h('p', null, RR.inLanguages(q.explanation, 'lines'))));
+        if (turned) parts.push(...afterTurns());
         // her own way of answering hides the owner's four choices, so they come with the explanation
         if (order) {
           parts.push(h('div.dk-choices', null, h('b', null, t('dockChoices')), h('ul', { role: 'list' }, order.map(n => h('li' + (n === q.answer ? '.right' : ''), null,
@@ -144,18 +157,32 @@
         }
         if (boss) parts.push(h('p.boss-line', null, t((flight.bossName === 'captain' ? 'dockGateHit' : 'bossHit') + run.freed)));
       } else if (missed() || st.hint) {
-        if (missed()) { kind = 'miss'; parts.push(h('p.lr-lead', null, RR.icon('close'), h('span', null, missWords()))); }
+        if (missed()) { kind = 'miss'; parts.push(h('p.lr-lead', null, RR.icon('close'), h('span', null, missWords()))); if (way === 'E' && RR.reduced()) parts.push(RR.dockMoves.strip(q, lastMiss())); }
         parts.push(h('div.lr-tip', null, RR.icon('hint'), h('p', null, h('b.sr', null, t('tipTitle') + ': '), tipText())));
       }
       report.className = 'report lr ' + kind;
-      report.replaceChildren(...parts);
+      report.replaceChildren(...parts.filter(Boolean));
       report.hidden = !parts.length;
       grid.dataset.phase = st.phase;
       grid.dataset.tight = done || !parts.length ? 'no' : 'yes';
       task.hidden = done;
-      task.textContent = t(COACH[way]) + (way === 'M' && D.lines(c).length > 1 ? ' ' + t('dockCoachRest') : '');
-      if (asText) asText.textContent = D.words(c, done)[RR.pageLang()];
-      looks.textContent = t(done ? 'dockSceneDone' : 'dockSceneShut');
+      task.textContent = t(coachKey) + (way === 'M' && D.lines(c).length > 1 ? ' ' + t('dockCoachRest') : '');
+      if (asText) asText.textContent = inWords();
+      looks.textContent = t(done ? (docks ? 'dockSceneDone' : 'dockSceneLit') : pattern ? 'dockSceneRow' : 'dockSceneShut');
+    }
+    // the picture in words, with what her miss has put into it
+    function inWords(lang = RR.pageLang()) {
+      const f = pattern && st.phase !== 'done' && missed() ? D.flight(q, lastMiss()) : null;
+      return D.words(c, st.phase === 'done', f ? f.pad ?? lastMiss() : null)[lang];
+    }
+    // after a flip or a turn: how the groups go, what is left of them, and the steps as still pictures
+    function afterTurns() {
+      const by = D.flight(q).list[0].by, lang = RR.pageLang(), figures = c.pads || way === 'E', sum = D.groups(by, lang), says = [];
+      if (figures && sum) says.push(t('dockGroups', { sum }));
+      if (figures && by.k > 1 && D.net(by) === 'same') says.push(t('dockLikeStart'));
+      if (c.kind === 'turned') says.push(t('dockOtherWay', { a: D.actWords(by, lang), b: D.actWords({ way: by.way === 'cw' ? 'ccw' : 'cw', deg: 360 - by.deg, k: 1 }, lang) }));
+      if (c.pads) says.push(t('dockLook'));
+      return [RR.dockMoves.strip(q), says.length ? h('div.dm-note', null, says.map(text => h('p', null, text))) : null];
     }
     function paintButtons() {
       const done = st.phase === 'done';
@@ -174,7 +201,9 @@
     function showReport() {
       const r = report.getBoundingClientRect(), under = root.dataset.stick === 'yes' ? head.offsetHeight : 0, free = g.innerHeight - (getComputedStyle(foot).position === 'sticky' ? foot.offsetHeight : 0);
       // after a miss on a phone the picture of her flight belongs to the words above it
-      const last = narrow() && st.phase === 'pick' && missed() ? Math.max(r.bottom, stage.getBoundingClientRect().bottom) : r.bottom;
+      const scenery = narrow() && st.phase === 'pick' && missed() ? stage.getBoundingClientRect() : null, last = scenery ? Math.max(r.bottom, scenery.bottom) : r.bottom;
+      // too much for a low phone: her flight is seen whole, with as much of the words above it as there is room for (QA-64)
+      if (scenery && last - r.top > free - under - 16 && D.flight(q, lastMiss())) { toTop(Math.min(last + g.scrollY - free + 8, scenery.top + g.scrollY - under - 6)); return; }
       if (last > free || r.top < under) toTop(Math.min(last + g.scrollY - free + 8, r.top + g.scrollY - under - 8));
     }
 
@@ -204,6 +233,7 @@
       }
       const { value } = control, given = picks ? st.order[value] : value, hit = D.right(q, given), first = st.tries === 0;
       busy = true;
+      st.draft = null;
       st.tries++;
       run.welcome = false;
       RR.speech.stop();
@@ -249,7 +279,7 @@
       readyAt = performance.now() + 350;
       next.focus({ preventScroll: true }); // its description is the report
       scene.layout();
-      if (!hit) tell(`${t(doneKey(true))} ${t(way === 'B' ? 'dockRightIs' : 'castleRight', { answer: right() })} ${RR.pick(q.explanation)}`);
+      if (!hit) tell(`${t(doneKey(true))} ${t(way === 'B' || way === 'E' ? 'dockRightIs' : 'castleRight', { answer: right() })} ${RR.pick(q.explanation)}`);
       showReport();
     }
     function miss(value, given) {
@@ -266,6 +296,8 @@
     }
 
     /* ---------- help ---------- */
+    // the owner's worked example of Lesson 3 is one of his questions too: there the tip comes once more, not the answer
+    const sameAsExample = ['ko', 'en'].some(lang => flight.lesson.example.problem[lang].trim() === q.question[lang].trim());
     function hint() {
       if (busy || st.phase !== 'pick') return undefined;
       const seen = st.hint || missed();
@@ -273,7 +305,7 @@
       st.hint = seen ? 2 : 1;
       flight.keep();
       RR.event('hint_opened', { puzzleId: q.id, level: st.hint });
-      if (seen) return flight.exampleDialog();
+      if (seen && !sameAsExample) return flight.exampleDialog();
       paintReport();
       tell(tipText());
       fitFoot();
@@ -290,8 +322,8 @@
       if (RR.speech.active) return RR.speech.stop();
       const lang = flight.readingLanguage(), bits = flight.wordsOf(question.querySelector('.lq-text'), lang), page = lang === RR.pageLang();
       if (page && !task.hidden) bits.push(task.textContent);
-      if (words) bits.push(D.words(c, st.phase === 'done')[lang]);
-      if (way === 'B' && st.phase === 'pick') bits.push(...control.texts(lang));
+      if (words) bits.push(inWords(lang));
+      if ((way === 'B' || way === 'E') && st.phase === 'pick') bits.push(...control.texts(lang));
       if (page) {
         if (st.phase === 'pick' && control.text) bits.push(control.text());
         report.querySelectorAll('.lr-lead, .lr-tip p, .rep-line > b, .cs-right, .boss-line').forEach(e => bits.push(e.textContent));
@@ -308,7 +340,7 @@
     paintButtons();
     const relayout = () => { game.layoutMode(); game.setBars(head, foot); fitFoot(); scene.layout(); };
     game.setPlay({
-      launch: fire, askHint: hint, handle: { getSetting: () => ({ answer: control.value }), number: picks ? n => control.number(n) : null, digit: picks || way === 'P' ? null : d => control.press(d), erase: picks || way === 'P' ? null : () => control.erase(), enter: true },
+      launch: fire, askHint: hint, handle: { getSetting: () => ({ answer: control.value }), number: picks ? n => control.number(n) : null, digit: picks || way === 'P' ? null : d => { control.press(d); if (control.toNumber) control.toNumber(); }, erase: picks || way === 'P' ? null : () => control.erase(), enter: true },
       read: () => { if (bar.canRead()) readAloud(); }, relayout,
       get flying() { return busy; }, get done() { return st.phase === 'done' && !busy; }, get attempt() { return st.tries; },
       test: () => ({ id: q.id, type: 'dock', way, level: q.level, isBoss: boss, phase: st.phase, question: q, order: st.order.slice(), length: scene.length, showing: scene.showing, answer: picks ? st.order.indexOf(q.answer) : answer, points: way === 'P' ? scene.where : null })

@@ -13,10 +13,12 @@ import { dockFor, isDock } from './dock-scenes.mjs';
 import { anglesFor, doorFor, drawingFor, describeAngles, describeClock, strongerFans } from './angle-scenes.mjs';
 
 // Units that are being built lesson by lesson: the lesson numbers whose questions are in the game
-const READY = { '4-1-U2': [1, 2, 3, 4, 5, 6, 7, 8], '4-1-U3': [1, 2, 3, 4, 5, 6], '4-1-U4': [1, 2] };
+const READY = { '4-1-U2': [1, 2, 3, 4, 5, 6, 7, 8], '4-1-U3': [1, 2, 3, 4, 5, 6], '4-1-U4': [1, 2, 3, 4, 5] };
 
 // Written for the adult panel, not taken from the lesson plan. ask: the question to ask after playing, where the words in the plan
 // only make sense in front of a picture. paper: something to do away from the screen. opening: the skill of the very first question.
+// gate: the skill of the first of the last three questions, taken when it has come up as rarely in the flight as the other skills of its level.
+// after: { skill: another } the skill never opens a flight, and waits until she has met the other one.
 // boss: who waits for the last three questions, when it is not the boss of the planet: hungry (Hugsby wants star fruit) or hugsby.
 const EXTRAS = {
   '4-1-U2-L1': { ask: { ko: '변을 더 길게 그리면 각이 커질까? 왜?', en: 'If you draw the sides longer, does the angle get bigger? Why?' }, boss: 'hungry' },
@@ -103,6 +105,7 @@ const EXTRAS = {
       en: 'Put a small counter on a point of grid paper and move it only the way your child tells you. If the direction is missing, move the wrong way on purpose. Also watch that your child does not count the starting point as 1.'
     },
     opening: 'Finding where the point lands',
+    gate: 'Finding the starting point',
     boss: 'hugsby'
   },
   '4-1-U4-L2': {
@@ -111,7 +114,38 @@ const EXTRAS = {
       ko: '모눈종이에 맞는 조각을 오리고 한 꼭짓점에 스티커를 붙여 주세요. 조각을 밀고, 스티커가 몇 칸 갔는지와 두 자리 사이의 빈칸이 몇 칸인지 따로 세어 보게 해 주세요.',
       en: 'Cut out a piece that fits the grid paper and put a sticker on one corner. Slide the piece. Let your child count how far the sticker went, then count the empty spaces in between, and compare the two numbers.'
     },
-    opening: 'Finding the figure after a slide'
+    opening: 'Finding the figure after a slide',
+    gate: 'How far a corner moves'
+  },
+  '4-1-U4-L3': {
+    ask: { ko: '오른쪽으로 뒤집은 것과 왼쪽으로 뒤집은 것은 왜 모양이 같을까?', en: 'Why does a flip to the right look the same as a flip to the left?' },
+    paper: {
+      ko: '투명 종이에 모양을 따라 그리게 해 주세요. 뒤집기 전에 어떤 모양이 될지 먼저 말하게 하고, 책장을 넘기듯 오른쪽으로, 다시 처음부터 위쪽으로 넘겨 확인해 봐 주세요. 어느 쪽과 어느 쪽이 바뀌었는지도 말해 보게 해 주세요.',
+      en: 'Let your child trace a figure on tracing paper. Before each flip, let your child say what it will look like. Then turn the paper over like a page: to the right, and from the start again, up. Ask which two sides swapped.'
+    },
+    opening: 'Finding the flipped figure',
+    gate: 'Flipping several times',
+    boss: 'hugsby'
+  },
+  '4-1-U4-L4': {
+    ask: { ko: '시계 방향으로 90° 돌린 것과 시계 반대 방향으로 270° 돌린 것은 왜 모양이 같을까?', en: 'Why does a 90° turn clockwise look the same as a 270° turn counterclockwise?' },
+    paper: {
+      ko: '투명 종이에 모양을 따라 그리고 위쪽에 점을 하나 찍게 해 주세요. 연필 끝으로 가운데를 누르고 종이를 90°씩 돌리면서, 점이 어디로 가는지 멈출 때마다 말해 보게 해 주세요.',
+      en: 'Let your child trace a figure on tracing paper and put a dot at the top. Hold the middle down with the tip of a pencil and turn the paper 90° at a time. At each stop, ask where the dot is now.'
+    },
+    opening: 'Finding the turned figure',
+    gate: 'Finding the figure before the turn'
+  },
+  '4-1-U4-L5': {
+    ask: { ko: '90°씩 돌려 만든 무늬에서 30번째 모양을 다 그리지 않고 어떻게 알 수 있을까?', en: 'In a pattern of 90° turns, how can you find the 30th shape without drawing them all?' },
+    paper: {
+      ko: '색종이로 튀어나온 데가 있는 모양을 하나 오려 주세요. 아이가 그 모양을 밀거나 뒤집거나 돌리면서 한 줄로 따라 그려 무늬를 만들게 해 주세요. 어떻게 움직였는지 말하게 하고, 첫째 모양이 몇째에 다시 나오는지 함께 찾아봐 주세요.',
+      en: 'Cut a paper shape with a part that sticks out. Let your child make a pattern by tracing it in a row, with one kind of move each time: slide, flip or turn. Ask which move it was, and look together for the place where the first shape comes back.'
+    },
+    opening: 'How the pattern was made',
+    gate: 'Finding the missing shape',
+    after: { 'Finding the next shape': 'How the pattern was made', 'Predicting a shape far along': 'Shapes that repeat' },
+    boss: 'hugsby'
   }
 };
 

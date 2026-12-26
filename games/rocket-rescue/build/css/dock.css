@@ -209,6 +209,25 @@
   [data-layout=narrow] .t-dock.boss .dk-pads { padding-top: 100px; }
 }
 
+/* low phones: both lines of the panel beside each other, and a lower strip for the boss (QA-64) */
+@media (min-width: 340px) and (max-width: 479px) and (max-height: 700px) {
+  [data-layout=narrow][data-big=no] .t-dock.two .dk-panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5px; }
+  [data-layout=narrow][data-big=no] .t-dock.two .dk-panel :is(.dk-strip, .cs-pad) { grid-column: 1 / -1; }
+  [data-layout=narrow][data-big=no] .t-dock.two .dk-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px; padding: 1px; border-width: 2px; }
+  [data-layout=narrow][data-big=no] .t-dock.two .dk-arrows { grid-template-columns: repeat(2, minmax(48px, 1fr)); gap: 4px; }
+  [data-layout=narrow][data-big=no] .t-dock.two .dk-arrow { flex-direction: column; gap: 0; padding: 0; font-size: .82rem; }
+  [data-layout=narrow][data-big=no] .t-dock.two .dk-arrow .ic { width: 1.2rem; height: 1.2rem; }
+  [data-layout=narrow][data-big=no] .t-dock.two .dk-arrow::after { display: none; }
+  [data-layout=narrow][data-big=no] .t-dock.two .dk-box { flex-direction: column; gap: 0; min-width: 48px; padding: 0 .1rem; font-size: .75rem; line-height: 1; }
+  [data-layout=narrow][data-big=no] .t-dock.two .dk-input { min-height: 0; font-size: 1.3rem; }
+  [data-layout=narrow][data-big=no] .t-dock .cs-key { min-height: 48px; }
+  [data-big=no] .dk-boss { height: 44px; }
+  [data-big=no] .dk-who { height: 42px; }
+  [data-big=no] .dk-lock { height: 38px; min-width: 32px; }
+  [data-big=no] .t-dock.boss .dk-pads { padding-top: 50px; }
+  [data-layout=narrow][data-big=no] .play-grid.t-castle.t-dock.grid.boss:not([data-phase=done]) { grid-template-rows: auto auto minmax(calc(min(62vw, 420px) + 44px), 1fr) auto; }
+}
+
 /* ---------- side by side ---------- */
 [data-layout*=wide] .dk-stage { --cell: clamp(20px, min(3.300vw, 7.400vh), 56px); border-color: #7A6FD0; }
 [data-layout*=wide] .dk-pads { position: absolute; inset: 0; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: clamp(8px, 2vw, 26px); }
@@ -249,10 +268,27 @@
 [data-short=yes][data-layout*=wide][data-big=no] .dk-row.one .dk-arrow { flex-direction: column; gap: 0; font-size: .85rem; padding: 0; }
 [data-short=yes][data-layout*=wide][data-big=no] .dk-row.one { grid-template-columns: minmax(0, 1fr) auto; gap: 6px; padding: 1px; }
 
+@media (max-width: 719px) { [data-short=yes][data-layout*=wide] .dk-boss { height: 44px; gap: 2px; } [data-short=yes][data-layout*=wide] .dk-who { height: 42px; } [data-short=yes][data-layout*=wide] .dk-lock { height: 38px; min-width: 32px; } }
+/* four long answers in two languages: they go along with the page, so that question, message and tip are free (QA-66) */
+[data-short=yes][data-layout*=wide][data-lang=both] .t-castle.t-dock.choose:not([data-phase=done]) { grid-template-rows: auto auto auto; }
+[data-short=yes][data-layout*=wide][data-lang=both] .t-castle.t-dock.choose:not([data-phase=done]) .foot { position: static; grid-area: foot; }
+[data-short=yes][data-layout*=wide][data-lang=both] .t-castle.t-dock.choose:not([data-phase=done]) .foot::before { display: none; }
+@media (max-width: 719px) { /* and on the smallest phones in one language */
+  [data-short=yes][data-layout*=wide] .t-castle.t-dock.choose.long:not([data-phase=done]) { grid-template-rows: auto auto auto; }
+  [data-short=yes][data-layout*=wide] .t-castle.t-dock.choose.long:not([data-phase=done]) .foot { position: static; grid-area: foot; }
+  [data-short=yes][data-layout*=wide] .t-castle.t-dock.choose.long:not([data-phase=done]) .foot::before { display: none; }
+  [data-short=yes][data-layout*=wide] .t-dock.choose.long:not([data-phase=done]) :is(.lr-resume .btn, .dk-words-btn) { scroll-margin-bottom: 8px; }
+}
+/* what gets the focus stays clear of the bar and of the buttons that stand over the page (QA-62) */
+.t-dock :is(.lr-resume .btn, .dk-words-btn) { scroll-margin: 8px 0; }
+[data-layout*=wide] .t-dock :is(.lr-resume .btn, .dk-words-btn) { scroll-margin-bottom: calc(var(--foot, 200px) + 8px); }
+[data-short=yes][data-layout*=wide][data-lang=both] .t-dock.choose:not([data-phase=done]) :is(.lr-resume .btn, .dk-words-btn) { scroll-margin-bottom: 8px; }
+
 /* ---------- large text: the scene gives way first ---------- */
 [data-big=yes] .dk-row, [data-big=yes] .dk-row.one { grid-template-columns: minmax(0, 1fr); }
 [data-big=yes][data-short=yes][data-layout*=wide] .dk-stage { min-height: 380px; max-height: none; }
 [data-big=yes][data-layout=narrow] .dk-stage:not(.way-d) { min-height: 310px; }
+[data-big=yes][data-layout=narrow] .t-dock.pattern[data-phase=done] .dk-stage { min-height: 0; } /* its row has the height of the lights; a taller scene would lie under the answer (QA-79) */
 [data-big=yes] .dk-pad > b { font-size: 24px; }
 @media (max-width: 359px) { .dk-pads { padding-inline: 2px; } .dk-four { gap: 6px; } .dk-pad { gap: 4px; padding: 6px 4px; } }
 [data-big=yes] .dk-choices li > span { min-width: 0; overflow-wrap: anywhere; }
@@ -302,3 +338,6 @@
   .map-ship { left: 66%; top: 23%; width: 40px; }
 }
 @media (max-height: 480px) and (min-width: 800px) and (orientation: landscape) { .map-ship { left: 65.5%; top: 21%; } }
+/* at 200% text its name grows like the other three (QA-67) */
+[data-big=yes] .galaxy .b-elementary .fourth .pl-sub { font-size: .78rem; letter-spacing: 0; white-space: normal; }
+[data-big=yes] .galaxy .b-elementary .fourth .pl-btn { flex-wrap: wrap; justify-content: center; }

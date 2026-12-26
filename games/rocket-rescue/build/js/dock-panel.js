@@ -82,9 +82,18 @@
       lines.forEach((line, i) => { const n = two ? v[i] : v[0] || v[1]; line.way = !n ? null : two ? ways[i][n < 0 ? 0 : 1] : v[0] ? (n < 0 ? 'left' : 'right') : n < 0 ? 'up' : 'down'; line.digits = n ? String(Math.abs(n)) : ''; });
       show();
     }
+    // after a click with a mouse the number box has the focus, so that Enter sends. Not after a tap, and not for a key pressed on the keyboard (QA-74)
+    RR.mouseTo(pad, () => lines[active].input);
     show();
     return {
       el: h('div.dk-panel', { role: 'group', 'aria-label': t('dockPanel') }, h('p.dk-strip', null, now, tries), ...lines.map(l => l.el), pad), press, erase,
+      // a digit typed while an arrow has the focus: go on in the number box, where Enter sends and does not take the arrow away again (QA-61)
+      toNumber() {
+        const line = lines[active], { input } = line;
+        if (locked || !line.arrows.includes(document.activeElement)) return;
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      },
       get value() { return value(); },
       // what is missing, by name; '' when it can be sent
       missing() {
@@ -93,15 +102,16 @@
         return value() ? '' : t('dockNeedMove');
       },
       first() { const i = Math.max(0, lines.findIndex(half)), line = lines[i]; return line.way && !count(line) ? line.input : line.arrows.find(b => b.dataset.way === line.way) || line.arrows[0]; },
-      text, set, tries(n) { tries.textContent = t(n > 1 ? 'dockTries2' : 'dockTries1'); },
+      text, get draft() { return lines.map(l => [l.way, l.digits]); }, tries(n) { tries.textContent = t(n > 1 ? 'dockTries2' : 'dockTries1'); },
+      set(list) { lines.forEach((line, i) => { [line.way, line.digits] = list[i]; }); show(); },
       tried(v) { set(v); lines.forEach(line => { line.fresh = true; }); },
       lock(on) { locked = on; show(); lines.forEach(line => { line.input.readOnly = on; }); [...pad.children, ...lines.flatMap(l => l.arrows)].forEach(b => (on ? b.setAttribute('aria-disabled', 'true') : b.removeAttribute('aria-disabled'))); }
     };
   };
 
   /* ---------- the marker: value is a point of the grid, or null while it still stands on ㉠ ---------- */
-  RR.dockMarker = ({ c, onChange, onMove }) => {
-    let at = c.a.slice(), locked = false;
+  RR.dockMarker = ({ c, onChange, onMove, onSend }) => {
+    let at = c.a.slice(), locked = false, keyed = false; // keyed: the last step was made with an arrow key, so Enter sends and does not work the button that has the focus (QA-61)
     const now = h('b.dk-now'), tries = triesText(), spot = () => t('dockMarkerNow', { spot: RR.pick(D.spot(at)) });
     const el = h('div.dk-panel.marker', { role: 'group', 'aria-label': t('dockMarker') }, h('p.dk-strip', null, now, tries));
     const buttons = ['left', 'right', 'up', 'down'].map(way => h('button.dk-arrow', { type: 'button', 'aria-label': t('dockMarkerWay', { way: t(WORD[way]) }), on: { click: () => step(way) } }, RR.icon(way), h('span', { 'aria-hidden': 'true' }, t(WORD[way]))));
@@ -120,16 +130,19 @@
       return true;
     }
     const step = way => put(D.add(at, D.toward(way)));
+    ['focusin', 'pointerdown'].forEach(name => el.addEventListener(name, () => { keyed = false; }));
     el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && keyed) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) onSend(); return; }
       const way = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[e.key];
       if (!way || e.ctrlKey || e.altKey || e.metaKey) return;
       e.preventDefault();
       e.stopPropagation();
+      keyed = true;
       step(way);
     });
     show();
     return {
-      el, put, step, press() {}, erase() {}, get value() { return D.same(at, c.a) ? null : at.slice(); }, get at() { return at.slice(); },
+      el, put, step, press() {}, erase() {}, get value() { return D.same(at, c.a) ? null : at.slice(); }, get at() { return at.slice(); }, get draft() { return at.slice(); },
       missing: () => (D.same(at, c.a) ? t('dockNeedMark') : ''), first: () => buttons[1], text: spot,
       set(v) { at = v.slice(); show(); onMove(at); }, tried(v) { this.set(v); },
       tries(n) { tries.textContent = t(n > 1 ? 'dockTries2' : 'dockTries1'); },

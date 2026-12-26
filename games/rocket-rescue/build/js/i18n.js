@@ -8,6 +8,8 @@
   // '' = ends in a vowel, 'l' = ends in ㄹ, 'n' = ends in another consonant
   function ending(text) {
     if (/\dcm$|\d cm$/.test(text)) return ''; // read as 센티미터
+    const ring = '①②③④'.indexOf(text.slice(-1)); // read 일, 이, 삼, 사 (QA-69)
+    if (ring >= 0) return DIGIT_ENDS[ring + 1];
     const last = text.replace(/[^가-힣0-9]+$/, '').slice(-1);
     if (/\d/.test(last)) return DIGIT_ENDS[last];
     const code = last.charCodeAt(0) - 0xAC00;
@@ -111,7 +113,7 @@
   const line = (text, lang) => {
     const whole = part => {
       const some = document.createDocumentFragment();
-      part.split(/((?<![\d,])\d[\d,]{0,6} [×÷] \d{1,3}(?: \+ \d{1,3})?(?![\d,]*\d)|\b\d{1,3} … \d{1,3}(?!\d)|\b\d{1,2} [<>] \d{1,2}(?!\d)|\b\d{1,3}(?: [-+] \d{1,3}){1,2} = \d{1,3}(?![\d,]*\d)(?:[가-힣]+)?[.,]?|(?:\d+°|[㉠-㉭])[가-힣]+[.,?]*)/).forEach((piece, i, all) => { if (piece) some.append(i % 2 && !/[\d,.]$/.test(all[i - 1]) ? h(/^\S+[가-힣]/.test(piece) ? 'span.tie' : 'span.keep', null, piece) : RR.marked(piece, lang)); });
+      part.split(/((?<![\d,])\d[\d,]{0,6} [×÷] \d{1,3}(?: \+ \d{1,3})?(?![\d,]*\d)|\b\d{1,3} … \d{1,3}(?!\d)|\b\d{1,2} [<>] \d{1,2}(?!\d)|\b\d{1,3}(?: [-+] \d{1,3}){1,2} = \d{1,3}(?![\d,]*\d)(?:[가-힣]+)?[.,]?|(?:\d+°|[㉠-㉭]|(?<=\s|^)\?)[가-힣]+[.,?]*)/).forEach((piece, i, all) => { if (piece) some.append(i % 2 && !/[\d,.]$/.test(all[i - 1]) ? h(/^\S+[가-힣]/.test(piece) ? 'span.tie' : 'span.keep', null, RR.marked(piece, lang)) : RR.marked(piece, lang)); });
       return some;
     };
     const out = document.createDocumentFragment();

@@ -51,6 +51,8 @@
     const pad = h('div.cs-pad', { role: 'group', 'aria-label': t('padLabel') }, ['1', '2', '3', '4', '5'].map(key),
       h('button.cs-key.del', { type: 'button', 'aria-label': t('padDelete'), on: { click: erase } }, RR.icon('back')), ['6', '7', '8', '9', '0'].map(key));
     pad.addEventListener('keydown', e => { if (/^\d$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); press(e.key); } else if (e.key === 'Backspace') { e.preventDefault(); erase(); } });
+    // after a click with a mouse the number box has the focus, so that Enter sends. Not after a tap, and not for a key pressed on the keyboard (QA-74)
+    RR.mouseTo(pad, () => input);
     return {
       el: h('div.cs-control.write', null, box, pad), get value() { return value; }, press, erase,
       first: () => input,
@@ -96,7 +98,7 @@
     return {
       el, get value() { return at < 0 ? null : at; }, first: () => cards.find(c => c.button.tabIndex === 0).button,
       number(n) { if (pick(n - 1)) cards[n - 1].button.focus({ preventScroll: true }); },
-      tried(i) { use(i); at = -1; paint(); },
+      tried(i) { use(i); at = -1; paint(); }, set(i) { at = i; paint(); },
       texts: lang => cards.map((c, i) => `${i + 1}. ${q.choices[lang][c.choice]}`),
       lock(on) { locked = on; }
     };
