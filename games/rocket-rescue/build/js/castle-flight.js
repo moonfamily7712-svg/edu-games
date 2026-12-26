@@ -105,13 +105,13 @@
   /* ---------- the question ---------- */
   RR.castleQuestion = (host, st, flight) => {
     const game = RR.game, { q } = st, c = q.castle, { run } = flight, i = run.i, boss = i >= flight.bossFrom, write = C.typed(c), dials = C.dials(c), answer = C.answer(c), unit = c.unit ? RR.pick(c.unit) : '';
-    const two = c.way === 'A4', step = () => (st.rests ? 2 : 1), hidden = C.hidden(c), m = dials ? C.math(c) : null, times = n => RR.castleArt.times(n);
+    const two = c.way === 'A4', step = () => (st.rests ? 2 : 1), hidden = C.hidden(c), veiled = C.veiled(c), start = c.kind === 'fix' ? c.x : 0, m = dials ? C.math(c) : null, times = n => RR.castleArt.times(n);
     const wrong = () => (st.rests || (write || dials ? st.misses : st.visited)); // of this step
     const missed = () => wrong().length, spoken = (text, lang = RR.pageLang()) => C.speak(text, lang), tell = text => RR.announce(spoken(text));
     const written = n => C.commas(n) + (unit ? (/^[a-z]/i.test(unit) ? ' ' : '') + unit : ''), right = () => (write || c.way === 'A' || C.onlyRest(c) ? written(answer) : RR.pick({ ko: q.choices.ko[q.answer], en: q.choices.en[q.answer] }));
     const counted = C.hits(c)[0].sum !== null, sum = counted && !c.story; // sum: the question itself says a × b
     flight.keep(); // which question came up is part of what is kept
-    let busy = false, readyAt = 0, hinted = st.hint ? step() : 0, padOpen = !!run.padOpen; // hinted: the step in which she asked for help
+    let busy = false, readyAt = 0, touched = false, hinted = st.hint && !st.rests ? 1 : 0, padOpen = !!run.padOpen; // hinted: the step in which she asked for help
     const bar = flight.makeBar({ boss, read: readAloud, coach }), { head, h1, combo, lamps, paintCombo } = bar;
 
     /* question, scene, buttons */
@@ -125,10 +125,13 @@
     const leverText = h('span', null, t('castleThrow')), lever = h('button.lever.cs-throw', { type: 'button', 'aria-disabled': 'true', 'aria-describedby': 'levertip' }, RR.icon('sling'), leverText);
     const next = h('button.btn.next', { type: 'button', hidden: true, 'aria-describedby': 'report' }, h('span', null, t('next')), RR.icon('next'));
     const hintBtn = h('button.hint-btn', { type: 'button', 'aria-label': t('hint') }, RR.icon('hint'), h('span', null, t('hint')));
-    const changed = () => { hideTip(); paintLever(); if (dials && !st.rests) scene.refreeze(); };
+    const changed = () => { touched = true; hideTip(); paintLever(); if (dials && !st.rests) scene.refreeze(); };
     const makeDials = () => { const d = RR.castleDials({ step: step(), pad: padOpen, onChange: changed, onRefuse: () => showTip(t('castleTwoDigits')), onPad: on => { padOpen = run.padOpen = on; hideTip(); fitFoot(); } }); d.tries(2 - missed()); return d; };
     let control = dials ? makeDials() : write ? numberPad({ unit, onChange: changed, onRefuse: () => showTip(t('castleSix')) }) : fourAnswers({ q, order: st.order, visited: st.visited, onChange: changed });
     if ((write || dials) && missed() && st.phase === 'pick') control.tried(wrong()[missed() - 1]);
+    // the throws somebody else made already: the castle opens with them, and she changes the number
+    const opened = () => !!start && st.phase === 'pick' && !st.rests && !missed();
+    if (opened()) control.tried(start);
     const foot = h('div.foot', null, control.el, tip, hintBtn, lever, next);
     const grid = h('div.play-grid.t-castle' + (C.divides(c) ? '.dividing' : '') + (boss ? '.boss' : '') + (dials ? '.throws' : write ? '.write' : '.choose'), null, question, stage, report, foot);
     host.append(h('section.screen.play', null, head, grid));
@@ -137,13 +140,14 @@
     fitFoot();
     const freed = run.freed - (boss && st.phase === 'done' ? 1 : 0);
     const leftSign = () => [times(m.q), t('castleLeftIce') + ' ?'], known = !hidden || st.phase === 'done' || (!!st.rests && st.misses.length > 1);
-    const plates = dials ? { castle: known ? C.commas(m.a) : '?', throw: `${t('castleEach')} ${m.b}` } : null;
+    const plates = dials ? { castle: known ? C.commas(m.a) : '?', throw: `${t('castleEach')} ${veiled && !known ? '?' : m.b}` } : null;
+    const tiles = veiled ? h('span.cs-tiles', null, c.cards.map(d => h('i', null, String(d)))) : null;
     const parts = () => { const { b, q: k, r } = m; return [`${t('castleMarkQ')} ${k}`, `${t('castleMarkR')} ${r}`, k * b]; };
     const scene = RR.castleArt.scene(stage, {
       alien: flight.alienOf(i), boss: boss ? (flight.bossName === 'captain' ? 'captain' : 'hugsby') : null, left: 3 - freed, freed, trio: flight.bossTrio(), crew: run.rescued.slice(0, i), done: st.phase === 'done',
-      hits: C.hits(c), sign: dials ? [] : sum ? ['', `${c.a} × ${c.b} = ?`] : ['', '?'],
-      plates, cloud: hidden && !st.rests, held: st.rests && st.phase === 'pick' ? m.q * m.b / m.a : 0, heldSign: st.rests ? leftSign() : null,
-      melted: dials ? hit => (hit.sum === null ? [t('castleDials'), times(hit.throws)] : [`${t('castleMelted')} · ${times(hit.throws)}`, C.commas(hit.sum)]) : counted ? hit => [`${t('castleMelted')} · ${t('castleThrows', { n: hit.throws })}`, C.commas(hit.sum)] : null,
+      hits: C.hits(c), sign: veiled ? [tiles, '□□□ ÷ □□'] : dials ? [] : sum ? ['', `${c.a} × ${c.b} = ?`] : ['', '?'],
+      plates, cloud: hidden && (veiled || !st.rests), veil: veiled, held: st.rests && st.phase === 'pick' ? m.q * m.b / m.a : opened() ? start * m.b / m.a : 0, heldSign: st.rests ? leftSign() : null,
+      melted: dials ? hit => (hit.left ? [t('castleLeftIce'), C.commas(hit.left)] : hit.sum === null ? [t('castleDials'), times(hit.throws)] : [`${t('castleMelted')} · ${times(hit.throws)}`, C.commas(hit.sum)]) : counted ? hit => [`${t('castleMelted')} · ${t('castleThrows', { n: hit.throws })}`, C.commas(hit.sum)] : null,
       end: dials ? (two ? parts().slice(0, 2) : [t('castleMarkQ'), String(m.q)]) : counted ? [`${t('castleMelted')} · ${t('castleThrows', { n: c.b })}`, C.commas(answer)] : [t('answerTag'), write && unit ? h('span', null, C.commas(answer), h('span.cs-board-unit', null, written(answer).slice(C.commas(answer).length))) : right()],
       onHit: () => scene.mood('hit')
     });
@@ -161,6 +165,7 @@
     function hideTip() { if (!tip.hidden) { tip.hidden = true; tip.textContent = ''; fitFoot(); } }
     const reason = () => {
       const { value } = control;
+      if (opened() && !touched) return t('castleFixSame'); // sending the same number without a look costs nothing
       if (dials) return value === null ? t(control.half ? 'castleOnesToo' : st.rests ? 'castleFirstLeft' : 'castleFirstA') : value === 0 && !st.rests ? t('castleZero') : wrong().includes(value) ? t(st.rests ? 'castleAgainLeft' : 'castleAgain') : '';
       return value === null ? t(write ? 'castleFirstN' : 'castleFirstB') : write && st.misses.includes(value) ? t('castleAgain') : '';
     };
@@ -188,6 +193,7 @@
         parts.push(h('div.rep-line', null, h('span.tick', null, RR.icon('check')), h('b', null, t(doneKey(twice))), say),
           h('p.cs-right', null, RR.marked(t('castleRight', { answer: right() }))),
           h('div.lr-why', null, h('b.sr', null, t('whyTitle')), h('p', null, RR.inLanguages(q.explanation, 'lines'))), RR.castleArt.after(q));
+        if (c.kind === 'only') parts.splice(-2, 0, h('p.cs-only', null, t('castleOnlyQ', { r: m.r })));
         if (boss) parts.push(h('p.boss-line', null, t((flight.bossName === 'captain' ? 'captainHit' : 'bossHit') + run.freed)));
       } else if (dials && (missed() || st.rests || hinted === step())) {
         if (missed()) {
@@ -201,6 +207,7 @@
         if (missed()) { kind = 'miss'; parts.push(h('p.lr-lead', null, RR.icon('close'), t('castleMiss'))); }
         parts.push(h('div.lr-tip', null, RR.icon('hint'), h('p', null, h('b.sr', null, t('tipTitle') + ': '), t(tipKey()))));
       }
+      if (opened()) parts.unshift(h('p.cs-intro.start', null, RR.icon('sling'), t('castleFixStart', { x: start, y: c.y })));
       if (helped && !missed()) parts.push(h('p.cs-intro', null, RR.icon('help'), t('castleIntro')));
       report.className = 'report lr ' + kind;
       report.replaceChildren(...parts);
@@ -216,7 +223,7 @@
         marks.replaceChildren(...['castleMarkQ', 'castleMarkR'].map((key, i) => h('li' + (i + 1 === at ? '.now' : i + 1 < at ? '.ready' : ''), { 'aria-current': i + 1 === at ? 'step' : null },
           h('i', null, String(i + 1)), ' ' + t(key) + (i + 1 < at ? ' ' + m.q : ''), i + 1 < at ? RR.icon('check') : null)));
       }
-      looks.textContent = done ? t('castleSceneOpen') : st.rests ? someLeft() : t('castleSceneShut') + (dials ? ' ' + (hidden ? t('castleSceneCloud', { b: m.b }) : t('castleSceneNumber', { a: C.commas(m.a), b: m.b })) : sum ? ' ' + t('castleSceneEach', { a: c.a }) : '');
+      looks.textContent = done ? t('castleSceneOpen') : st.rests ? someLeft() : t('castleSceneShut') + (dials ? ' ' + (veiled ? t('castleSceneCards') : hidden ? t('castleSceneCloud', { b: m.b }) : t('castleSceneNumber', { a: C.commas(m.a), b: m.b })) : sum ? ' ' + t('castleSceneEach', { a: c.a }) : '');
     }
 
     /* ---------- the words for the dials ---------- */
@@ -237,13 +244,14 @@
       const x = wrong()[missed() - 1], sum = x * m.b;
       return x < m.q ? t('castleBarsFew', { left: C.commas(m.a - sum), b: m.b }) : t('castleBarsMany', { throws: times(x), p: C.commas(sum), a: C.commas(m.a) });
     }
-    function shownWords() { return (hidden ? t('castleShownFirst', { a: C.commas(m.a) }) + ' ' : '') + t('castleShown', { b: m.b, q: m.q, p: C.commas(m.q * m.b), throws: times(m.q) }); }
+    function shownWords() { return (veiled ? t('castleShownCards', { a: m.a, b: m.b }) + ' ' : hidden ? t('castleShownFirst', { a: C.commas(m.a) }) + ' ' : '') + t('castleShown', { b: m.b, q: m.q, p: C.commas(m.q * m.b), throws: times(m.q) }); }
     function halfWords() { return `${st.misses.length > 1 ? shownWords() : t(st.misses.length ? 'castleQuotientFixed' : 'castleQuotientRight')} ${t('castleNowLeft')}`; }
-    function someLeft() { return t('castleSomeLeft', { throws: times(m.q) }); }
+    function someLeft() { return t(veiled ? 'castleCloudLeft' : 'castleSomeLeft', { throws: times(m.q) }); }
     // the picture beside the castle: the two bars after a miss, or the closer look at what is left
     function paintCard() {
       if (!dials || st.phase === 'done') return;
-      if (st.rests) scene.card(RR.castleArt.closer(c), 'look');
+      if (st.rests) scene.card(veiled ? null : RR.castleArt.closer(c), 'look');
+      else if (opened()) scene.card(RR.castleArt.compare(c, start, true));
       else scene.card(missed() && !hidden ? RR.castleArt.compare(c, wrong()[missed() - 1]) : null);
     }
     function paintButtons() {
@@ -348,12 +356,13 @@
       if (!settled) { miss(value); return; }
       if (now === 1) scene.card(null);
       if (!last) {
-        if (hidden) scene.clear(twice ? C.commas(m.a) : '');
+        if (hidden) scene.clear(twice ? C.commas(m.a) : '', `${t('castleEach')} ${m.b}`);
         await scene.melt();
         if (stage.isConnected) second(hit);
         return;
       }
       if (twice) control.show(C.goals(c)[now - 1]);
+      if (hidden) scene.clear(C.commas(m.a), `${t('castleEach')} ${m.b}`, true);
       await scene.free();
       if (stage.isConnected) finish(hit);
     }
@@ -433,7 +442,7 @@
         bits.push(looks.textContent);
       }
       if (C.picked(c) && st.phase === 'pick') bits.push(...control.texts(lang));
-      if (lang === RR.pageLang()) report.querySelectorAll('.lr-lead, .lr-lead + .sr, .lr-tip p, .cs-intro, .rep-line > b, .cs-right, .boss-line').forEach(e => bits.push(e.textContent));
+      if (lang === RR.pageLang()) report.querySelectorAll('.lr-lead, .lr-lead + .sr, .lr-tip p, .cs-intro, .rep-line > b, .cs-right, .cs-only, .boss-line').forEach(e => bits.push(e.textContent));
       return flight.say(bits.concat(flight.wordsOf(report, lang)).map(text => spoken(text, lang)), lang);
     }
 

@@ -1,5 +1,69 @@
 FAIL
 
+# QA review 9: Unit 3 Lessons 3 and 4 (dividing, ways A and A4); closing QA-43 to QA-52
+Reviewer: qa-tester. Date: 2026-12-25 (machine clock). Scope: frozen copy in /tmp/frozen, design-castle.md, learning-unit3.md sections 3 to 7, C1 to C14, newest section of fixes.md. Earlier reviews are kept below, unchanged.
+Build fingerprint: `187df3262969e16e8789c01721074857fc900f8ab6f5bd992b7d63cef0fde270` (MATCH before and after testing).
+Inputs (SHA-256): design-castle.md `63c0835c273e704244a4b84495cd89b08b0952a2ce9f35ed0d4a9774b8b66f9d`; learning-unit3.md `04b3f1928a30e63b3abe53453ae53b94bfb8a4338ff4fe0cd8e9ed11a2d28b6f`; build/lessons/4-1-U3.json `83c80d11f3fe836fd0f98742079271854bc9b9b62bb9d911948a1792d014f567`; build/content.json `61afd95ae82314043d4028057946bd0c09c5bca225faa2a987646095add9a6de`; build/content.ko.json `24d23f583ba96f75f280a9e533b375de8d2d91b3cf5f8010511ffa3ad52fa7a8`; dist-preview/rocket-rescue.html `04c1ee43978967b12f965924d54110602a0ab7fd37b795253365d37527e6a57f`; Dan's file `99a1d03a602bff7ccf4f09c21b8032e120aff3486b6e46c70b379041348cd96e`.
+
+One Major finding is open (QA-53). No Blocker. The required coverage that could not be run here also stays open (see below). QA-43 to QA-52 are closed.
+
+## Checks
+Headless Chromium only; phones and touch are emulated. The developer suites were not rerun. Expected numbers were worked out from the numbers of each question, not by the game. Most runs used a sped-up clock.
+
+| Check | Result |
+|---|---|
+| `divide-tips.mjs`: text, choices, answers, explanations of all 200 against Dan's file; the tip for every number: 1 to 99 throws, 0 to 99 left, 0 to 1,100 written (77,205 numbers) | Equal. Each tip that names a mistake appears only where that mistake was made. One remark, QA-55 |
+| `divide-pics.mjs`: all 200, Korean at 390x844 and English at 1280x800. Everything written in the page, labels, values and live messages, also during the throws, until the remainder is answered | Remainder, melted amount and hidden first number never early. Where such a number is also in the question, or small enough to be a count of throws, a search proves nothing. Marked answer accepted in all 200 |
+| Same: pictures after the answer | Number of slices, width of slices, rest and bars, limit line, sums and every written equation right in all 200 |
+| The closer look in the second step, measured | See "Judged" |
+| `divide-hands.mjs`: + and digit keys mixed, pad and dials for one number, third digit, delete, held digit, held Enter, two to four quick taps on Throw in each step at normal speed, 0 as the rest | One throw for each burst, no step skipped, no try lost; except QA-53 |
+| `divide-mid.mjs`: arrow or browser Back, reload, language change: after a wrong quotient, in mid-throw, after a wrong rest, in the last throw (L3-092, castle hidden) | Step, number, tries and tip kept, castle still "?". In mid-throw the first tap on the arrow only ends the show, as designed; the second one leaves |
+| Same: flights of Lessons 1 and 2 begun in the build before, then opened here, and back again; two tabs on one question | Same question, number and tip. No error. Two tabs count the question twice, nothing is lost |
+| `divide-rules.mjs`: ten cases of the helped rule | As in learning-unit3.md, section 4: one corrected quotient where only the rest is asked gives no star and no review; a hint, a second miss or a wrong rest goes to the review list |
+| Same: whole flights of both lessons with slips, bosses, summary, adult record | Hugsby and the captain lose one alien or floor each time, list right, quotient and remainder counted apart, picked answers marked as less certain |
+| Same: read-aloud, Korean, six questions at each stage | Nothing early, no signs, natural |
+| `divide-size.mjs`: seven or eight questions at each stage at 320x568, 360x640, 390x844 Both, 844x390 Korean and Both, 1280x800 with less motion, 320x568 and 390x844 with 200% text | No sideways scroll, nothing over another. QA-54, QA-56. About 40 screens looked at |
+
+## Earlier findings
+All with `divide-closed.mjs`.
+
+| ID | State | Evidence |
+|---|---|---|
+| QA-43 | CLOSED | L1-001, no focus: 4001, Backspace, Enter throws 400. Backspace works with focus on Hint |
+| QA-44 | CLOSED | The task line says it from the start; 70 and 229 get the tip about one digit |
+| QA-45 | CLOSED | 320x568, L1-098, L2-063, L2-086 before and after a miss, L1-088 before: Throw fully in view |
+| QA-46 | CLOSED | 844x390 Both, the same four questions: question card clear of the bar of buttons |
+| QA-47 | CLOSED | Enter and space held for over two seconds, normal speed and less motion: stays on the answer |
+| QA-48 | CLOSED | 123,456: Backspace behind the comma gives 12,345, Delete before the next one 1,245 |
+| QA-49, QA-50 | CLOSED | "빈칸은 9예요"; "211 곱하기 70은 14,770이고, 14,810보다 작아요" |
+| QA-51 | CLOSED | 360x640, 200% text: the board says "7,360", the alien is seen |
+| QA-52 | CLOSED | 3900, 5000: tip about the zeros. 182: "that is the wrong result, find the first number" |
+
+## New findings
+Owner for all: game-developer. Wording of QA-55 also learning-designer.
+
+| ID | Severity | Steps | Expected | Actual | Fix |
+|---|---|---|---|---|---|
+| QA-53 | Major | Computer, L3-014 (437 ÷ 80). Type 5, Enter. The second step begins; type 37, Enter (`divide-keys.mjs`, `divide-hands.mjs` a) | 37 left, right, star | The focus was put on the ones dial, so 3 and then 7 both go there. The number is 7, counted as a miss: star lost, question on the review list. 9 of 9 tried; 54 of the 67 remainders have two digits. In the first step, and with the pad open, typing 37 gives 37 | Digits typed on a dial that the game itself focused write the whole number, as the pad does. Simplest: with focus on the ones dial, a second digit moves the first to the tens (as C3 lets each dial take digits, keep that only after she has moved to a dial herself). Add 5, Enter, 37, Enter to the suite |
+| QA-54 | Minor | 360x640 Korean, any A4 question, second step | "확인하기" inside its button | The word ends on the right edge and lies on the dashed border (words 269 to 354 px, button 228 to 354) (`divide-check.mjs`) | Leave out the sling icon on this button below 390 px, as at 320 |
+| QA-55 | Polish | Second step, L3-014, write 38 | A fitting tip | "Check your borrowing", but 437 − 400 has none. So in 43 of the 67 questions; the same fault as QA-52 | Say the last sentence only where something is borrowed |
+| QA-56 | Polish | 360 and 390 px, Korean: end of L3-091, L3-084, and other undoing questions | Expressions whole | Dan's explanation breaks as "268 ÷ / 80", "70 × / 2 + 69", "= 5 / … 25" | Keep each operation, and "…" with its remainder, on one line |
+| QA-57 | Polish | L3-014, press Hint in the first step, 5, Throw, reload in the second step | Tip only if asked for in this step | The tip about subtracting shows unasked, and the first press on Hint opens the worked example at once. The star was already lost | Keep in which step the hint was asked |
+
+**Judged.** The bar "ice left ?" in the second step is exactly to scale, so with a ruler it gives the remainder. By eye, without marks, it gives a rough size, not the number, and two tries are not enough to search. For a small divisor (18, 20) a careful child can come within one or two. I would leave it: it shows that the rest is less than one throw. The learning-analyst should confirm. The width is also in the page's code, which no player sees or hears.
+At 320x568 with "welcome back", Throw is 2 to 7 px below the edge in L3-070, L3-091 and L4-091; still readable and pressable, not a finding. With 200% text the page scrolls a long way, as fixes.md says.
+
+## Untested coverage and limitations
+Release blockers unless tested or accepted by the owner in writing: **Safari/WebKit and Firefox**; **real phones and tablets**; **ten minutes at normal speed**.
+Also untested: a real screen reader, sounds, slow or missing files, blocked storage, forced colours, turning the phone, 768x1024, the preview file opened from disk, English read-aloud, a child, a Korean teacher's reading. The two steps in mid-throw were tried on one question only. Not every picture was looked at by eye; all 200 were measured.
+
+## Next
+Developer: QA-53, then QA-54 and the polish. Then a recheck on a new fingerprint. Learning-analyst: the closer look. Owner: the three blockers above.
+
+---
+
+FAIL
+
 # QA review 8: Unit 3 Lessons 1 and 2 (multiplying, ice castles); closing QA-40 to QA-42
 Reviewer: qa-tester. Date: 2026-12-25 (machine clock). Scope: frozen build, design-castle.md, learning-unit3.md sections 3 to 7, C1 to C14. Earlier reviews are kept below, unchanged.
 Build fingerprint: `bf9e51d24c86dc46a3f9eb2aa82a0983b89ff71666e6bb75f74a8175d3cfdb93` (MATCH before and after testing).

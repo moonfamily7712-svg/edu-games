@@ -18,7 +18,13 @@
      full a, b: full boxes      bus a, b: buses for all    most b: the greatest remainder       cannot b: which cannot be a remainder (B)
      number b, q, r, want ('least', 'most' or 'given'): the number that was divided              guess a, b, a2, b2: a2 ÷ b2 as an estimate of a ÷ b
      check a, b: the equation that checks it (B)           order goal, list: quotients to compare (B)
-   For Lessons 5 and 6: two-digit quotients work already (tens in baskets); hidden castles use `hidden`; cards need a kind of their own. */
+     only a, b: something is left, but only the quotient is asked, way A
+     two n, each, b: n boxes of `each`, shared among b people, way A. How many there are in all is hidden until the question is done
+     fix a, b, x, y: x throws with y left were made already and are wrong, way A4. She starts from them
+     cards cards, want ('least' or 'most'): the least (greatest) three-digit number from five cards, divided by the greatest (least) two-digit number
+       from the other two, way A4. Both numbers are hidden, and the ice that is left too, because nothing may be left
+     digits a list, want (1 or 2): which quotient has that many digits (B)                       step a, b, t: a take away b × t
+     divisor a, q: a ÷ □ = q                               road, lake a, b, thing ('tree' or 'bench'): one every b along a. A road has one at both ends */
 (function (g) {
   'use strict';
   const RR = g.RR = g.RR || {};
@@ -44,9 +50,18 @@
   };
   const carrySlip = (x, y, c) => slip(x, y) && carries(c.a, c.b);
   const factor = v => whole(v, 2, 9999);
+  // Is anything borrowed in the written a - b?
+  const borrows = (a, b) => [1, 10, 100, 1000].some(p => a % (p * 10) < b % (p * 10));
   const over = (a, b) => ({ a, b, q: Math.floor(a / b), r: a % b });
   const division = c => factor(c.a) && whole(c.b, 2, 99) && c.a >= c.b && over(c.a, c.b).q <= 99;
-  const PER = [undefined, 'people', 'piece', 'day', 'bag'];
+  const PER = [undefined, 'people', 'piece', 'day', 'bag', 'box'];
+  // The cards: every way to lay three and then two of them, a 0 never in front
+  function made(c) {
+    const lay = (list, n) => (n ? list.flatMap((d, i) => lay(list.filter((_, k) => k !== i), n - 1).map(rest => [d, ...rest])) : [[]]), least = c.want === 'least';
+    const best = (list, n, low) => lay(list, n).filter(v => v[0] > 0).map(v => [Number(v.join('')), v]).sort((p, q) => (low ? p[0] - q[0] : q[0] - p[0]))[0];
+    const top = best(c.cards, 3, least), under = best(c.cards.filter(d => !top[1].includes(d)), 2, !least);
+    return { a: top[0], b: under[0] };
+  }
 
   /* For each kind: are its numbers sensible, the answer (a number, or the test a choice must pass), the rows of the tip table
      [does it fit her number x, tip], the tip when none fits or two different ones do, and the tip for a hint before any miss */
@@ -116,6 +131,24 @@
       way: 'A4', div: true, hidden: true, ok: c => whole(c.by, 2, 99) && ['+', '-'].includes(c.was) && whole(c.wrong, 1, 9999) && C.first(c) >= c.by && C.first(c) % c.by > 0 && over(C.first(c), c.by).q <= 99,
       answer: c => C.first(c) % c.by, right: (list, c) => pairIs(list, over(C.first(c), c.by))
     },
+    only: { way: 'A', div: true, ok: c => division(c) && c.a % c.b > 0, answer: c => over(c.a, c.b).q },
+    two: { way: 'A', div: true, hidden: true, ok: c => whole(c.n, 2, 99) && factor(c.each) && c.per === 'people' && division({ a: c.n * c.each, b: c.b }) && c.n * c.each % c.b === 0, answer: c => c.n * c.each / c.b },
+    fix: {
+      way: 'A4', div: true, ok: c => division(c) && c.a % c.b > 0 && whole(c.x, 1, 99) && c.b * c.x + c.y === c.a && c.y >= c.b && c.y <= 99, answer: c => c.a % c.b,
+      right: (list, c) => pairIs(list, over(c.a, c.b))
+    },
+    cards: {
+      way: 'A4', div: true, hidden: true, ok: c => Array.isArray(c.cards) && c.cards.length === 5 && c.cards.every(d => whole(d, 0, 9)) && new Set(c.cards).size === 5 && ['least', 'most'].includes(c.want) && division(made(c)),
+      answer: c => { const m = made(c); return m.a % m.b; }, right: (list, c) => { const m = made(c); return pairIs(list, over(m.a, m.b)); }
+    },
+    digits: {
+      way: 'B', div: true, ok: c => [1, 2].includes(c.want) && Array.isArray(c.list) && c.list.length === 4 && c.list.every(p => Array.isArray(p) && p.length === 2 && division({ a: p[0], b: p[1] })), answer: c => c.want,
+      right: (list, c) => list.length === 2 && String(over(...list).q).length === c.want, rows: [], other: 'D28', hint: 'D28', seen: list => list
+    },
+    step: { div: true, ok: c => division(c) && whole(c.t, 10, 90) && c.t % 10 === 0 && c.b * c.t < c.a, answer: c => c.a - c.b * c.t, rows: [[(x, y) => x === Math.floor(y / 10), 'D29']], other: c => borrows(c.a, c.b * c.t) ? 'D30' : 'D30b', hint: c => borrows(c.a, c.b * c.t) ? 'D30' : 'D30b' },
+    divisor: { div: true, ok: c => factor(c.a) && whole(c.q, 2, 99) && c.a % c.q === 0, answer: c => c.a / c.q, rows: [], other: 'D31', hint: 'D31' },
+    road: { div: true, ok: c => division(c) && c.a % c.b === 0 && ['tree', 'bench'].includes(c.thing), answer: c => c.a / c.b + 1, rows: [[(x, y) => x === y - 1, 'D32']], other: 'D34', hint: 'D34' },
+    lake: { div: true, ok: c => division(c) && c.a % c.b === 0 && ['tree', 'bench'].includes(c.thing), answer: c => c.a / c.b, rows: [[(x, y) => x === y + 1, 'D33']], other: 'D34', hint: 'D34' },
     full: { div: true, ok: c => division(c) && c.a % c.b > 0, answer: c => over(c.a, c.b).q, rows: [[(x, y, c) => x === c.a % c.b, 'D13'], [(x, y) => x === y + 1, 'D14']], other: 'D17', hint: 'D17' },
     bus: { div: true, ok: c => division(c) && c.a % c.b > 0, answer: c => over(c.a, c.b).q + 1, rows: [[(x, y) => x === y - 1, 'D15'], [(x, y, c) => x === c.a % c.b, 'D16']], other: 'D17', hint: 'D17' },
     most: { div: true, ok: c => whole(c.b, 2, 99), answer: c => c.b - 1, rows: [], other: 'D12', hint: 'D12' },
@@ -147,14 +180,19 @@
   /* The dials, learning-unit3.md, section 5: the first rule that fits. null: the hint before any miss */
   function throwTip(c, x) {
     const { q, r, b } = C.math(c), none = x === null || x === undefined;
+    if (c.kind === 'two') return 'D35';
+    if (c.kind === 'cards') return 'D38';
+    if (c.kind === 'fix' && (none || x === c.x)) return 'D36';
     if (C.hidden(c)) return none || x === Math.floor((c.was === '+' ? c.wrong + c.by : c.wrong - c.by) / b) ? 26 : 'D24'; // r is the same either way
     return none || x === q * 10 ? 'D1' : x * 10 === q ? 'D2' : x < q ? 'D3' : 'D4';
   }
   // what is left: when two mistakes give the same number, nobody knows which it was
-  function restTip({ q, r, b }, x) {
-    if (x === null || x === undefined) return 'D8';
-    if (x === q) return q < b && x !== b - r ? 'D5' : 'D8';
-    return x >= b ? 'D6' : x === b - r ? 'D7' : 'D8';
+  function restTip({ a, q, r, b }, x, c) {
+    const D8 = borrows(a, b * q) ? 'D8' : 'D8b'; // the borrowing is named only where there is some
+    if (x === null || x === undefined) return D8;
+    if (c.kind === 'fix' && x === c.y) return 'D37';
+    if (x === q) return q < b && x !== b - r ? 'D5' : D8;
+    return x >= b ? 'D6' : x === b - r ? 'D7' : D8;
   }
   // the digits that make "22□ × 49 = 11221" true
   const fitting = c => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(d => Number(c.left.replace('□', d)) * c.by === c.to);
@@ -173,7 +211,8 @@
     divides: c => !!KINDS[c.kind].div,
     hidden: c => !!KINDS[c.kind].hidden, // she has to find the castle's number first: it is "?" until then
     /* The dials: a blocks, b go with each throw, q throws, r left. goals: what has to be set, step by step */
-    math: c => (c.kind === 'back' ? over(C.first(c), c.by) : over(c.a, c.b)),
+    math: c => { const m = c.kind === 'cards' ? made(c) : c; return c.kind === 'back' ? over(C.first(c), c.by) : c.kind === 'two' ? over(c.n * c.each, c.b) : over(m.a, m.b); },
+    veiled: c => c.kind === 'cards', // the number for one throw and what is left are in the clouds too
     goals: c => { const m = C.math(c); return c.way === 'A4' ? [m.q, m.r] : [m.q]; },
     onlyRest: c => c.way === 'A4' && c.ask === 'rest',
     /* Is this a miss for the record? misses: wrong numbers of throws, rests: wrong remainders. Where only the remainder is asked, one corrected quotient is help, not a miss */
@@ -192,7 +231,7 @@
        The first row that fits; when two rows with different tips fit, nobody knows which mistake it was, so the general tip of the skill is used */
     tip(c, given, step = 1) {
       const kind = KINDS[c.kind], name = id => 'castle' + (typeof id === 'number' ? 'M' + id : id), none = given === null || given === undefined;
-      if (C.dials(c)) return name(step === 2 ? restTip(C.math(c), given) : throwTip(c, given));
+      if (C.dials(c)) return name(step === 2 ? restTip(C.math(c), given, c) : throwTip(c, given));
       if (none) return name(pick(kind.hint, c));
       const x = typeof given === 'number' ? given : kind.seen(numbers(given)), y = kind.answer(c);
       const fits = new Set(kind.rows.filter(([test]) => test(x, y, c, given)).map(row => row[1]));
@@ -205,7 +244,9 @@
     hits(c) {
       if (C.dials(c)) {
         const { a, b, q } = C.math(c);
-        return volley(q).map(hit => ({ ...hit, sum: c.kind === 'quot' ? hit.throws * b : null, part: hit.throws * b / a }));
+        const out = volley(q).map(hit => ({ ...hit, sum: c.way === 'A' ? hit.throws * b : null, part: hit.throws * b / a }));
+        // only the quotient is asked: what is left melts by itself at the end, with its number
+        return c.kind === 'only' ? [...out, { throws: q, count: 0, sum: q * b, left: a - q * b, part: 1 }] : out;
       }
       if (!['tens', 'ten', 'product', 'mistake'].includes(c.kind)) return [{ throws: 1, count: 1, sum: null, part: 1 }];
       return volley(c.b).map(hit => ({ ...hit, sum: hit.throws * c.a, part: hit.throws / c.b }));
@@ -245,6 +286,14 @@
       case 'quot': { const { a, b, q } = C.math(c); return each('castleSayExact', { a: n(a), b, q }); }
       case 'rest': { const { a, b, q, r } = C.math(c); return each('castleSayRest', { a: n(a), b, q, p: n(b * q), r }); }
       case 'back': { const { a, b, q, r } = C.math(c); return both(each(c.was === '+' ? 'castleSayBackAdd' : 'castleSayBackTake', { wrong: c.wrong, by: c.by, first: a }), each('castleSayRest', { a: n(a), b, q, p: n(b * q), r })); }
+      case 'only': { const { a, b, q, r } = C.math(c); return each('castleSayRest', { a: n(a), b, q, p: n(b * q), r }); }
+      case 'two': { const { a, b, q } = C.math(c); return each('castleSayTwo', { n: c.n, each: c.each, a: n(a), b, q }, { ko: { unit: unit.ko }, en: { unit: en } }); }
+      case 'fix': { const { a, b, q, r } = C.math(c); return both(each('castleSayFixMore', { y: c.y, b, x: c.x }), each('castleSayRest', { a: n(a), b, q, p: n(b * q), r })); }
+      case 'cards': { const { a, b, q, r } = C.math(c); return both(each(c.want === 'least' ? 'castleSayCardsLeast' : 'castleSayCardsMost', { a, b }), each('castleSayRest', { a, b, q, p: n(b * q), r })); }
+      case 'digits': { const [a, b] = numbers(q.choices.ko[q.answer]); return each(c.want === 2 ? 'castleSayTwoDigits' : 'castleSayOneDigit', { a, b, p: b * 10 }); }
+      case 'step': return each('castleSayStep', { a: n(c.a), b: c.b, t: c.t, p: n(c.b * c.t), y });
+      case 'divisor': return each('castleSayDivisor', { a: n(c.a), q: c.q, y });
+      case 'road': case 'lake': return each(c.kind === 'road' ? 'castleSayRoad' : 'castleSayLake', { a: n(c.a), b: c.b, g: c.a / c.b, y }, { ko: { unit: unit.ko }, en: { unit: en } });
       case 'full': case 'bus': { const { a, b, q, r } = C.math(c); return each(c.kind === 'full' ? 'castleSayFull' : 'castleSayBus', { a: n(a), b, q, p: n(b * q), r, y }); }
       case 'most': return each('castleSayMostRest', { b: c.b, y });
       case 'cannot': return each('castleSayCannot', { b: c.b, x: numbers(q.choices.ko[q.answer])[0] });

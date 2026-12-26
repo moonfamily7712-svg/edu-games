@@ -1,5 +1,6 @@
 // node tests/developer/divide-play.mjs
 // Plays Unit 3 Lessons 3 and 4 (dividing, the ice castle with the throw dials) with real clicks and keys.
+// long-play.mjs runs the same checks, and some more, on Lessons 5 and 6 (LESSONS=5,6).
 // ONLY=regex runs some checks; PART=1/12 runs every twelfth check. SHOTS=folder takes pictures.
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -9,7 +10,7 @@ import { serve, playwright, root, loadGame, content } from './lib.mjs';
 const { chromium } = playwright(), server = await serve(), browser = await chromium.launch();
 const [part, parts] = (process.env.PART || '1/1').split('/').map(Number), SHOTS = process.env.SHOTS;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
-const C = loadGame().castle, L3 = '4-1-U3-L3', L4 = '4-1-U3-L4', unit = JSON.parse(readFileSync(join(root, 'lessons/4-1-U3.json'), 'utf8'));
+const C = loadGame().castle, LONG = process.env.LESSONS === '5,6', LS = LONG ? ['4-1-U3-L5', '4-1-U3-L6'] : ['4-1-U3-L3', '4-1-U3-L4'], unit = JSON.parse(readFileSync(join(root, 'lessons/4-1-U3.json'), 'utf8'));
 const words = { en: content().ui, ko: JSON.parse(readFileSync(join(root, 'content.ko.json'), 'utf8')).ui };
 const lessonOf = l => unit.questions.filter(q => q.lesson === l), byId = id => unit.questions.find(x => x.id === id), bare = text => text.replace(/\s+/g, '');
 const BIG = 'html{font-size:200%!important}';
@@ -54,7 +55,8 @@ async function show(p, id, known = true) {
     for (let n = 0; n < i; n++) { const z = all.find(x => x.level === RR.FLIGHT_LEVELS[n] && !used.has(x.id) && (known || !RR.castle.dials(x.castle))); used.add(z.id); items.push([z.id, '0123', '', 'done', 0, ...more(z.castle)]); }
     items.push([id, RR.choiceOrder(q, () => .999).join(''), '', 'pick', 0]);
     const r = RR.newLessonRecord();
-    if (known) r.q[all.find(x => RR.castle.dials(x.castle) && x.id !== id).id] = [1, 1, 0];
+    const before = known && all.find(x => RR.castle.dials(x.castle) && x.id !== id);
+    if (before) r.q[before.id] = [1, 1, 0];
     r.now = { i, items, missed: [], plan: null, review: [], left: 2, counted: true };
     RR.store.data.lessons[lesson] = r;
     __told.length = 0;
@@ -81,6 +83,10 @@ function mistakes(q) {
 const total = p => p.evaluate(() => document.querySelector('.cs-total').textContent);
 // Sets a number: with the + and - buttons, with the arrow and digit keys on the dials, or on the pad
 async function set(p, v, how = 'dials') {
+  if (how !== 'pad' && C.numbers(await total(p))[0] === v) { // it stands there already: touch it and put it back
+    if (await p.locator('#cs-dial-pad').isVisible()) await p.locator('.cs-type').click();
+    if (how !== 'keys') { const up = v % 10 < 9; await p.locator('.cs-turn').nth(up ? 2 : 3).click(); await p.locator('.cs-turn').nth(up ? 3 : 2).click(); return; }
+  }
   const digits = String(v), T = Math.floor(v / 10), one = v % 10, spins = p.locator('.cs-dial');
   if (how !== 'pad' && await p.locator('#cs-dial-pad').isVisible()) await p.locator('.cs-type').click();
   if (how === 'pad') {
@@ -117,9 +123,9 @@ async function answer(p, q, i) {
   await send(p);
 }
 const at = n => `4-1-U3-${n}`;
-const DIALS = { exact: at('L3-001'), rest: at('L3-014'), only: at('L3-028'), people: at('L3-059'), piece: at('L3-061'), day: at('L3-062'), bag: at('L3-070'), 'back plus': at('L3-091'), 'back minus': at('L4-100'), 'exact 4': at('L4-001'), 'rest 4': at('L4-014') };
-const OTHER = { check: at('L3-041'), most: at('L3-051'), cannot: at('L3-052'), full: at('L3-071'), bus: at('L3-075'), least: at('L3-081'), greatest: at('L3-084'), given: at('L3-085'), guess: at('L4-028'), max: at('L4-071'), min: at('L4-073') };
-const thin = unit.questions.filter(q => q.castle.way === 'A4').map(q => [C.math(q.castle), q.id]).sort((x, y) => x[0].r / x[0].a - y[0].r / y[0].a)[0][1], nine = unit.questions.filter(q => q.castle.way === 'A' && C.math(q.castle).q === 9)[0].id;
+const DIALS = LONG ? { exact: at('L5-001'), rest: at('L6-001'), only: at('L6-021'), round: at('L5-007'), people: at('L5-043'), piece: at('L5-041'), day: at('L5-042'), box: at('L5-063'), two: at('L5-091'), 'just the quotient': at('L6-059'), bag: at('L6-042'), fix: at('L6-069'), cards: at('L6-091'), 'cards 63': at('L6-096'), 'cards zero': at('L6-098') } : { exact: at('L3-001'), rest: at('L3-014'), only: at('L3-028'), people: at('L3-059'), piece: at('L3-061'), day: at('L3-062'), bag: at('L3-070'), 'back plus': at('L3-091'), 'back minus': at('L4-100'), 'exact 4': at('L4-001'), 'rest 4': at('L4-014') };
+const OTHER = LONG ? { digits2: at('L5-021'), digits1: at('L5-023'), min: at('L5-055'), max: at('L5-060'), step: at('L5-031'), divisor: at('L5-072'), road: at('L5-081'), lake: at('L5-083'), check: at('L6-031'), bus: at('L6-041'), full: at('L6-046'), least: at('L6-081'), given: at('L6-082'), greatest: at('L6-085') } : { check: at('L3-041'), most: at('L3-051'), cannot: at('L3-052'), full: at('L3-071'), bus: at('L3-075'), least: at('L3-081'), greatest: at('L3-084'), given: at('L3-085'), guess: at('L4-028'), max: at('L4-071'), min: at('L4-073') };
+const thin = unit.questions.filter(q => q.castle.way === 'A4' && LS.includes(q.lesson) && C.math(q.castle).r).map(q => [C.math(q.castle), q.id]).sort((x, y) => x[0].r / x[0].a - y[0].r / y[0].a)[0][1], nine = unit.questions.filter(q => q.castle.way === 'A' && LS.includes(q.lesson) && C.math(q.castle).q % 10 === 9)[0].id;
 
 /* ---------- measuring ---------- */
 const fits = p => p.evaluate(async () => {
@@ -143,10 +149,13 @@ const fits = p => p.evaluate(async () => {
 
 /* What she could see, hear or read in the page before it is known: what is left, the right number of throws, and the first number of a hidden castle.
    Left out are only the owner's words, numbers she set herself, the numbers of the question, and the small numbers of the buttons, marks and tries (1, 2, 3 and 10) */
+// No page may show an object, a missing word or number, or a place that was not filled in
+const whole = async (p, id) => { const bad = await p.evaluate(() => { const list = []; document.querySelectorAll('body *').forEach(e => { if (/^(SCRIPT|STYLE|symbol|defs)$/.test(e.tagName) || e.closest('symbol')) return; [...e.childNodes].forEach(n => n.nodeType === 3 && list.push(n.data)); [...e.attributes].forEach(a => { if (!/^(style|class|d|id)$/.test(a.name)) list.push(a.value); }); }); return [...list, ...__told, document.title].filter(s => /\[object|undefined|\bNaN\b|\bnull\b|\{\w+\}|\[[가-힣]+\/[가-힣]+\]/.test(s)); }); assert.deepEqual(bad, [], id); };
 let looked = 0, coincided = 0;
 async function quiet(p, q, own = []) {
+  await whole(p, q.id);
   const c = q.castle, m = C.math(c), now = await puzzle(p), second = now.step === 2, known = new Set([...C.numbers(q.question.ko), ...own, ...own.flatMap(v => [v % 10, Math.floor(v / 10), Math.floor(v / 10) * 10]), 1, 2, 3, 10, ...(second ? [m.q] : [])]);
-  if (second && own.shown) [m.a, m.q * m.b].forEach(v => known.add(v));
+  if (second && own.shown) [m.a, m.b, m.q * m.b].forEach(v => known.add(v));
   assert.equal(await p.locator('.cs-fig, .cs-right, .lr-why').count(), 0, q.id + ' nothing is shown yet');
   const seen = await p.evaluate(() => {
     const copy = document.querySelector('.play-grid').cloneNode(true), out = [];
@@ -157,7 +166,7 @@ async function quiet(p, q, own = []) {
     copy.querySelectorAll('*').forEach(e => [...e.attributes].forEach(v => { if (!/^aria-value(min|max)$/.test(v.name) && /^(aria-|title|alt|data-|value|placeholder)/.test(v.name)) out.push(v.value); }));
     return out;
   });
-  const secret = [m.r, ...(second ? [] : [m.q]), ...(c.kind === 'back' ? [m.a, m.q * m.b] : [m.q * m.b])].filter(v => v > 0), numbers = C.numbers(seen.join(' | '));
+  const secret = [m.r, ...(second ? [] : [m.q]), ...(C.hidden(c) ? [m.a] : []), ...(C.veiled(c) ? [m.b] : []), m.q * m.b].filter(v => v > 0), numbers = C.numbers(seen.join(' | '));
   for (const v of secret) {
     if (known.has(v)) { coincided++; continue; }
     looked++;
@@ -168,6 +177,7 @@ const report = p => p.locator('.report').innerText(), has = async (p, text, id) 
 const picture = p => p.evaluate(() => { const s = document.querySelector('.cs-stage'); return [s.dataset.open || 'no', s.dataset.part]; });
 async function solved(p, q, lang, focus = true) {
   assert.equal((await puzzle(p)).phase, 'done', q.id);
+  await whole(p, q.id);
   const text = bare(await report(p));
   assert.ok(text.includes(bare(q.explanation[lang])), q.id + ' explanation');
   assert.ok(C.numbers(q.choices[lang][q.answer]).every(v => C.numbers(text.replace(/[^\d,]/g, ' ')).includes(v)), `${q.id} the answer: ${text}`);
@@ -178,7 +188,7 @@ const snap = async (p, name) => { if (SHOTS) { await p.waitForTimeout(250); awai
 
 /* ---------- all 200 questions: every wrong choice with its tip, then the answer ---------- */
 for (const [size, lang] of [[[360, 640], 'ko'], [[1280, 800], 'en']])
-  for (const lesson of [L3, L4]) for (let block = 0; block < 5; block++) await check(`all 200 and 600 wrong choices at ${size.join('x')} ${lang}, ${lesson.slice(-2)} ${block * 20 + 1} to ${block * 20 + 20}`, async () => {
+  for (const lesson of LS) for (let block = 0; block < 5; block++) await check(`all 200 and 600 wrong choices at ${size.join('x')} ${lang}, ${lesson.slice(-2)} ${block * 20 + 1} to ${block * 20 + 20}`, async () => {
     const p = await open({ size, lang, reduced: block % 2 === 1 }), before = [looked, coincided], how = ['pad', 'dials'];
     for (const q of lessonOf(lesson).slice(block * 20, block * 20 + 20)) {
       if (!C.dials(q.castle)) {
@@ -207,11 +217,11 @@ for (const [size, lang] of [[[360, 640], 'ko'], [[1280, 800], 'en']])
               await set(p, x[1], how[s % 2]);
               await send(p);
               await has(p, words[lang][C.tip(q.castle, x[1], s)], `${q.id} step ${s} ${x[1]}`);
-              const m = C.math(q.castle), c = q.castle, extra = s === 1 && c.kind !== 'back' ? [x[1] * m.b, m.a - x[1] * m.b] : [];
+              const m = C.math(q.castle), c = q.castle, extra = s === 1 && !C.hidden(c) ? [x[1] * m.b, m.a - x[1] * m.b] : [];
               await quiet(p, q, own.concat(extra));
-              if (s === 1 && c.kind === 'back') assert.equal(await p.locator('.cs-compare').count(), 0, q.id + ' no bars while the first number is hidden');
-              if (s === 1 && c.kind !== 'back') assert.equal(await p.locator('.cs-compare').count(), 1, q.id);
-              if (s === 1) assert.deepEqual(await picture(p), ['no', c.kind !== 'back' && x[1] < m.q ? 'some' : '0'], q.id + ' too few: some ice is gone, else none');
+              if (s === 1 && C.hidden(c)) assert.equal(await p.locator('.cs-compare').count(), 0, q.id + ' no bars while the first number is hidden');
+              if (s === 1 && !C.hidden(c)) assert.equal(await p.locator('.cs-compare').count(), 1, q.id);
+              if (s === 1) assert.deepEqual(await picture(p), ['no', !C.hidden(c) && x[1] < m.q ? 'some' : '0'], q.id + ' too few: some ice is gone, else none');
             }
             await p.evaluate(() => { __told.length = 0; });
             await right(p, how[s % 2]);
@@ -245,7 +255,7 @@ for (const [size, css, lang] of [[[320, 568], '', 'ko'], [[320, 568], BIG, 'en']
       for (const [n, x] of [m.q - 1 || m.q + 2, m.q + 1].entries()) { await set(p, x, n ? 'pad' : 'dials'); assert.deepEqual(await fits(p), [], kind + ' set'); await send(p); assert.deepEqual(await fits(p), [], `${kind} wrong throws ${n + 1}`); await shot(n + 1); }
       if (two) {
         await has(p, words[said].castleNowLeft, id);
-        for (const [n, x] of [m.r === 1 ? 2 : m.r - 1, m.b].entries()) { await set(p, x, n ? 'dials' : 'pad'); await send(p); assert.deepEqual(await fits(p), [], `${kind} wrong rest ${n + 1}`); await shot(n + 3); }
+        for (const [n, x] of [m.r < 2 ? 2 : m.r - 1, m.b].entries()) { await set(p, x, n ? 'dials' : 'pad'); await send(p); assert.deepEqual(await fits(p), [], `${kind} wrong rest ${n + 1}`); await shot(n + 3); }
       }
       await has(p, words[said][two ? 'castleTwiceLeft' : 'castleTwiceA'], id);
       await solved(p, q, said);
@@ -281,7 +291,7 @@ await check('misses, help and stars: what goes to the record, the review list an
     const o = await out(id);
     return [o[0].join(), o[2], o[3]?.join() ?? null, await p.evaluate(() => document.querySelector('.combo')?.textContent) !== stars];
   };
-  const only = DIALS.only, both = DIALS.rest; // 147 ÷ 70 = 2 … 7 and 437 ÷ 80 = 5 … 37
+  const only = DIALS.only, both = DIALS.rest; // 147 ÷ 70 = 2 … 7 and 437 ÷ 80 = 5 … 37; 936 ÷ 66 = 14 … 12 and 689 ÷ 21 = 32 … 17
   const none = null;
   for (const [id, a, b, hint, want] of [
     [both, [], [], 0, ['1,1,0', none, '1,1,1', true]], [both, [4], [], 0, ['1,0,0', 0, '1,0,1', false]], [both, [], [30], 0, ['1,0,0', 0, '1,1,0', false]], [both, [4, 6], [36, 38], 0, ['1,0,0', 0, '1,0,0', false]],
@@ -358,6 +368,25 @@ await check('keys only: every dial question with a miss in each step, the focus 
   await p.context().close();
 });
 
+await check('QA-53 typed straight through: 5, Enter, 37, Enter is right; after a Tab a digit sets one dial only', async () => {
+  const p = await open({ size: [1280, 800] });
+  await show(p, '4-1-U3-L3-014');
+  await p.keyboard.type('5'); await send(p, 'key');
+  await p.waitForTimeout(500);
+  await p.keyboard.type('37');
+  assert.equal(await total(p), '37');
+  await p.keyboard.press('Backspace');
+  assert.equal(await total(p), '3');
+  await p.keyboard.type('7'); await send(p, 'key');
+  assert.equal((await puzzle(p)).phase, 'done');
+  await show(p, '4-1-U3-L3-014');
+  await p.locator('.cs-dial').nth(1).click();
+  await p.keyboard.type('37');
+  assert.equal(await total(p), '7번');
+  assert.deepEqual(p.errors, []);
+  await p.context().close();
+});
+
 await check('hint: the tip of the step, then the worked example; neither gives a number away', async () => {
   for (const lang of ['ko', 'en']) {
     const p = await open({ lang });
@@ -393,7 +422,7 @@ await check('the show: hits a third of a second or more apart, three seconds at 
     await send(p);
     const see = await p.evaluate(() => __see), length = see.at(-1)[0], ice = see.map(v => v[1]).filter(v => !Number.isNaN(v));
     assert.ok(ice.every((v, i) => !i || v >= ice[i - 1]), kind + ' the ice only melts');
-    if (m.r) assert.ok(Math.max(...ice) <= stop + 1e-9 && Math.max(...ice) < 1, `${kind} some ice stays ${Math.max(...ice)}`);
+    if (m.r && q.castle.kind !== 'only') assert.ok(Math.max(...ice) <= stop + 1e-9 && Math.max(...ice) < 1, `${kind} some ice stays ${Math.max(...ice)}`);
     assert.ok(length > 600 && length < 3150, `${kind} ${length}`);
     const counts = see.filter((v, i) => i && v[2] !== see[i - 1][2] && /\d/.test(v[2])).map(v => v[0]);
     counts.slice(1, -1).forEach((v, i) => assert.ok(v - counts[i] > 300, `${kind} ${counts}`));
@@ -402,7 +431,7 @@ await check('the show: hits a third of a second or more apart, three seconds at 
   // too few, too many: the castle is whole again
   for (const x of [4, 6]) { await show(p, DIALS.rest); await set(p, x); const t = Date.now(); await send(p); assert.ok(Date.now() - t < 3400, `${x} throws ${Date.now() - t}`); assert.equal((await puzzle(p)).step, 1); }
   for (const how of ['Enter', '3']) {
-    await show(p, DIALS.rest); await set(p, 5); await p.locator('button.lever').click(); await p.waitForTimeout(250);
+    await show(p, DIALS.rest); await set(p, C.math(byId(DIALS.rest).castle).q); await p.locator('button.lever').click(); await p.waitForTimeout(250);
     const t = Date.now(); await p.keyboard.press(how); await landed(p, 1); assert.ok(Date.now() - t < 400);
     await p.waitForTimeout(300);
     assert.deepEqual([(await puzzle(p)).step, (await state(p)).attempt, await total(p)], [2, 1, '?'], how + ' only ends the show');
@@ -414,7 +443,7 @@ await check('the show: hits a third of a second or more apart, three seconds at 
 
 await check('flicker: what turns light and dark more than three times in a second stays under the WCAG limit', async () => {
   const notes = [];
-  for (const [size, name, id, x] of [[[390, 844], 'nine', nine, 9], [[1280, 800], 'nine', nine, 9], [[390, 844], 'few', at('L4-014'), 'few'], [[1280, 800], 'captain', at('L4-100'), 'q'], [[390, 844], 'many', nine, 99]]) {
+  for (const [size, name, id, x] of [[[390, 844], 'nine', nine, 9], [[1280, 800], 'nine', nine, 9], [[390, 844], 'few', at(LONG ? 'L6-001' : 'L4-014'), 'few'], [[1280, 800], 'captain', at(LONG ? 'L6-096' : 'L4-100'), 'q'], ...(LONG ? [[[390, 844], 'baskets', at('L5-049'), 'q']] : []), [[390, 844], 'many', nine, 99]]) {
     const p = await open({ size, speed: .1, lang: 'en' }), m = C.math(byId(id).castle);
     await show(p, id);
     await set(p, x === 'few' ? Math.max(1, m.q - 1) : x === 'q' ? m.q : x, 'pad');
@@ -466,13 +495,13 @@ for (const lang of ['ko', 'en']) await check(`read aloud ${lang}: before, after 
   const hear = async () => { await p.evaluate(() => { __spoke.length = 0; }); await p.locator('.read-btn').click(); await p.waitForTimeout(60); const said = await p.evaluate(() => __spoke.join(' ')); assert.ok(said.length > 8, 'said: ' + said + JSON.stringify(await p.evaluate(() => [RR.speech.active, __rr.puzzle.id, __rr.puzzle.step])) + p.errors); assert.doesNotMatch(said, /[□…/{}<>=+×÷\u2212?]{2}|[□…/{}<>=+×÷\u2212]|undefined|null|\d\[/, said); return said; };
   for (const [kind, id] of Object.entries(DIALS)) {
     const q = byId(id), m = C.math(q.castle), own = new Set([...C.numbers(q.question.ko), 1, 2, 3, 10]);
-    const early = (said, ...more) => [m.r, m.q, ...(q.castle.kind === 'back' ? [m.a] : [])].filter(v => v && !own.has(v) && !more.includes(v)).forEach(v => assert.ok(!C.numbers(said).includes(v), `${kind} ${v}: ${said}`));
+    const early = (said, ...more) => [m.r, m.q, ...(C.hidden(q.castle) ? [m.a] : []), ...(C.veiled(q.castle) ? [m.b] : [])].filter(v => v && !own.has(v) && !more.includes(v)).forEach(v => assert.ok(!C.numbers(said).includes(v), `${kind} ${v}: ${said}`));
     await show(p, id);
     early(await hear());
     await set(p, m.q + 1); await send(p);
-    early(await hear(), m.q + 1, (m.q + 1) * m.b);
+    early(await hear(), m.q + 1, ...(C.hidden(q.castle) ? [] : [(m.q + 1) * m.b]));
     await right(p);
-    if (m.r) {
+    if (q.castle.way === 'A4') {
       early(await hear(), m.q);
       const x = m.r === m.q + 1 ? m.r + 1 : m.r + 1;
       await set(p, x); await send(p);
@@ -489,7 +518,7 @@ for (const lang of ['ko', 'en']) await check(`read aloud ${lang}: before, after 
 
 /* ---------- coming back ---------- */
 await check('coming back: a reload keeps the step, what was tried and the tip; what is left stays secret', async () => {
-  for (const id of [DIALS.rest, DIALS.only, DIALS['back plus'], DIALS['exact 4']]) {
+  for (const id of [DIALS.rest, DIALS.only, ...(LONG ? [DIALS.fix, DIALS.cards, DIALS['cards zero'], DIALS.two] : [DIALS['back plus'], DIALS['exact 4']])]) {
     const q = byId(id), m = C.math(q.castle), two = q.castle.way === 'A4';
     for (const plan of two ? [[], [m.q + 1], [m.q], [m.q + 1, m.q], [m.q + 1, m.q + 2], [m.q, m.r + 1], [m.q + 1, m.q + 2, m.r + 1], [m.q, m.r]] : [[], [m.q + 1], [m.q]]) {
       const p = await open();
@@ -502,7 +531,7 @@ await check('coming back: a reload keeps the step, what was tried and the tip; w
       assert.deepEqual((await saved(p)).lessons, kept, `${id} ${plan}`);
       assert.deepEqual(await fits(p), [], id);
       if (now.phase !== 'done') {
-        const own = plan.flatMap(x => [x, x * m.b, m.a - x * m.b]).filter(v => q.castle.kind !== 'back' || v !== m.a);
+        const own = plan.flatMap(x => [x, x * m.b, m.a - x * m.b]).filter(v => !C.hidden(q.castle) || v !== m.a);
         if (now.step === 2 && !(plan[0] === m.q || plan[1] === m.q)) own.shown = true;
         await quiet(p, q, own);
         const last = plan.at(-1), missed = now.step === 2 ? last === m.r + 1 && plan.length > 1 : plan.length;
@@ -530,7 +559,7 @@ await check('closed in mid-air: the quotient, the first miss and the last throw 
     await p.waitForTimeout(150);
     await reload(p, DIALS.rest);
     const now = await puzzle(p);
-    assert.deepEqual([now.step, now.phase, (await saved(p)).lessons[L3].q[DIALS.rest]], [step, phase, row], String(plan));
+    assert.deepEqual([now.step, now.phase, (await saved(p)).lessons[DIALS.rest.slice(0, 9)].q[DIALS.rest]], [step, phase, row], String(plan));
     await p.context().close();
   }
 });
@@ -553,18 +582,18 @@ await check('the language changes in the second step: the step, the miss and the
 });
 
 /* ---------- from the map to the end ---------- */
-for (const [size, lang, L] of [[[390, 844], 'ko', L3], [[1280, 800], 'en', L4], [[844, 390], 'both', L4]]) await check(`a whole flight from the map to the end ${size.join('x')} ${lang}`, async () => {
+for (const [size, lang, L] of [[[390, 844], 'ko', LS[0]], [[1280, 800], 'en', LS[1]], [[844, 390], 'both', LS[1]]]) await check(`a whole flight from the map to the end ${size.join('x')} ${lang}`, async () => {
   const p = await open({ size, lang });
   await p.locator('.third button').click();
   await p.waitForFunction(() => __rr.screen === 'unit');
-  assert.equal(await p.locator('.stop.soon').count(), 2, 'Lessons 5 and 6 are coming soon');
-  await p.locator('.stop').nth(L === L3 ? 2 : 3).click();
+  assert.equal(await p.locator('.stop.soon').count(), 0, 'every lesson is open');
+  await p.locator('.stop').nth(Number(L.slice(-1)) - 1).click();
   let moments = 0;
   for (let i = 0; i < 10; i++) {
     await p.waitForFunction(i => __rr.screen === 'moment' || (__rr.screen === 'play' && __rr.state.index === i && __rr.puzzle?.phase === 'pick'), i);
     if (await p.evaluate(() => __rr.screen) === 'moment') {
       moments++;
-      assert.match(await p.locator('.moment').innerText(), L === L4 ? /선장|[Cc]aptain/ : /허그|Hugsby/i);
+      assert.match(await p.locator('.moment').innerText(), L === LS[1] ? /선장|[Cc]aptain/ : /허그|Hugsby/i);
       await snap(p, `d-flight-${size[0]}-moment`);
       await p.locator('.moment .next').click();
       await p.waitForFunction(i => __rr.screen === 'play' && __rr.state.index === i && __rr.puzzle?.phase === 'pick', i);
@@ -609,6 +638,8 @@ await check('touch: both steps with taps', async () => {
   await solved(p, byId(DIALS.exact), 'ko');
   await p.context().close();
 });
+
+if (LONG) await (await import('./long-checks.mjs')).default({ check, open, show, set, send, right, puzzle, state, saved, total, byId, solved, quiet, whole, fits, report, has, snap, reload, answer, assert, words, C, unit, at, serve });
 
 console.log(`\n${passed}/${ran} passed`);
 await browser.close();

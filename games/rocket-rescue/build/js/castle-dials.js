@@ -7,7 +7,8 @@
   /* step: 1 the throws, 2 what is left. pad: the pad is open from the start. onPad: she opened or closed it */
   RR.castleDials = ({ step, pad: open, onChange, onRefuse, onPad }) => {
     const left = step === 2, group = t(left ? 'castleHowMany' : 'castleDials');
-    let fresh = false, locked = false; // fresh: this number was sent already, so the next digit of the pad starts a new one
+    let fresh = false, locked = false, whole = false; // fresh: this number was sent already, so the next digit of the pad starts a new one
+    // whole: the game itself put the focus on a dial, so digits write the whole number until she moves (QA-53)
     const total = h('b.cs-total', null, ''), tries = h('span.cs-tries'), box = h('div.cs-strip');
     const words = v => (left ? RR.commas(v) : RR.castleArt.times(v));
 
@@ -55,8 +56,10 @@
       }
       spin.addEventListener('keydown', e => {
         if (e.ctrlKey || e.altKey || e.metaKey) return;
+        if (whole && !locked && /^\d$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) press(e.key); return; }
+        if (whole && (e.key === 'Backspace' || e.key === 'Delete')) { e.preventDefault(); e.stopPropagation(); erase(); return; }
         const way = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
-        if (way) nudge(way, e.repeat);
+        if (way) { whole = false; nudge(way, e.repeat); }
         else if (/^\d$/.test(e.key)) { if (!locked && !e.repeat) { RR.sound.play('step'); v = Number(e.key); changed(); } }
         else if (e.key === 'Home' || e.key === 'End') { if (!locked) { v = e.key === 'Home' ? 0 : 9; changed(); } }
         else if (e.key === 'Backspace' || e.key === 'Delete') { if (!locked) { v = null; changed(); } }
@@ -64,6 +67,7 @@
         e.preventDefault();
         e.stopPropagation(); // a digit typed here sets this dial only
       });
+      ['blur', 'pointerdown'].forEach(type => spin.addEventListener(type, () => { whole = false; }));
       return { el: h('div.cs-dial-col', { role: 'none' }, up, spin, down), spin, paint, get v() { return v; }, set v(to) { v = to; } };
     }
     const tens = dial(10, 'castleDialTens'), ones = dial(1, 'castleDialOnes');
@@ -116,7 +120,7 @@
       el: h('div.cs-control.throws' + (left ? '.left' : ''), null, cols, box, pad), press, erase,
       // null: not ready. half: the tens are set, the ones are not
       get value() { return ones.v === null ? null : (tens.v || 0) * 10 + ones.v; }, get half() { return ones.v === null && tens.v !== null; },
-      first: () => (open ? pad.firstChild : ones.v === null && tens.v !== null ? ones.spin : tens.spin), ones: () => (open ? pad.firstChild : ones.spin),
+      first: () => { whole = !open; return open ? pad.firstChild : ones.v === null && tens.v !== null ? ones.spin : tens.spin; }, ones: () => { whole = !open; return open ? pad.firstChild : ones.spin; },
       tries(n) { tries.textContent = t(n > 1 ? 'castleTries2' : 'castleTries1'); },
       show(v) { tens.v = v > 9 ? Math.floor(v / 10) : null; ones.v = v % 10; paint(); },
       tried(v) { if (Number(digits() || -1) !== v) { tens.v = v > 9 ? Math.floor(v / 10) : null; ones.v = v % 10; } fresh = true; paint(); },
