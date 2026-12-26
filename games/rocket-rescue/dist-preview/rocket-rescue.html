@@ -5651,7 +5651,7 @@ svg.cs-castle { pointer-events: none; }
       switch (D.way(c)) {
         case 'P': return isPoint(v) && !same(v, c.a);
         case 'M': return isMove(v) && (D.lines(c).length === 2 || straight(v));
-        case 'N': return c.kind === 'clock' ? whole(v, 1, 12) : whole(v, 1, 10 ** D.digits(c) - 1);
+        case 'N': return c.kind === 'clock' ? whole(v, 1, 12) : whole(v, 0, 10 ** D.digits(c) - 1); // 0 can no longer be sent, but flights kept before that hold it (QA-60)
         default: return whole(v, 0, 3);
       }
     },
@@ -13094,6 +13094,13 @@ svg.cs-castle { pointer-events: none; }
     show();
     return {
       el: h('div.dk-panel', { role: 'group', 'aria-label': t('dockPanel') }, h('p.dk-strip', null, now, tries), ...lines.map(l => l.el), pad), press, erase,
+      // a digit typed while an arrow has the focus: go on in the number box, where Enter sends and does not take the arrow away again (QA-61)
+      toNumber() {
+        const line = lines[active], { input } = line;
+        if (locked || !line.arrows.includes(document.activeElement)) return;
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      },
       get value() { return value(); },
       // what is missing, by name; '' when it can be sent
       missing() {
@@ -13109,8 +13116,8 @@ svg.cs-castle { pointer-events: none; }
   };
 
   /* ---------- the marker: value is a point of the grid, or null while it still stands on ㉠ ---------- */
-  RR.dockMarker = ({ c, onChange, onMove }) => {
-    let at = c.a.slice(), locked = false;
+  RR.dockMarker = ({ c, onChange, onMove, onSend }) => {
+    let at = c.a.slice(), locked = false, keyed = false; // keyed: the last step was made with an arrow key, so Enter sends and does not work the button that has the focus (QA-61)
     const now = h('b.dk-now'), tries = triesText(), spot = () => t('dockMarkerNow', { spot: RR.pick(D.spot(at)) });
     const el = h('div.dk-panel.marker', { role: 'group', 'aria-label': t('dockMarker') }, h('p.dk-strip', null, now, tries));
     const buttons = ['left', 'right', 'up', 'down'].map(way => h('button.dk-arrow', { type: 'button', 'aria-label': t('dockMarkerWay', { way: t(WORD[way]) }), on: { click: () => step(way) } }, RR.icon(way), h('span', { 'aria-hidden': 'true' }, t(WORD[way]))));
@@ -13129,11 +13136,14 @@ svg.cs-castle { pointer-events: none; }
       return true;
     }
     const step = way => put(D.add(at, D.toward(way)));
+    ['focusin', 'pointerdown'].forEach(name => el.addEventListener(name, () => { keyed = false; }));
     el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && keyed) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) onSend(); return; }
       const way = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[e.key];
       if (!way || e.ctrlKey || e.altKey || e.metaKey) return;
       e.preventDefault();
       e.stopPropagation();
+      keyed = true;
       step(way);
     });
     show();
@@ -13233,7 +13243,7 @@ svg.cs-castle { pointer-events: none; }
     const hintBtn = h('button.hint-btn', { type: 'button', 'aria-label': t('hint') }, RR.icon('hint'), h('span', null, t('hint')));
     const changed = () => { hideTip(); paintLever(); };
     let scene = null;
-    const control = way === 'P' ? RR.dockMarker({ c, onChange: changed, onMove: p => scene && scene.mark(p) })
+    const control = way === 'P' ? RR.dockMarker({ c, onChange: changed, onMove: p => scene && scene.mark(p), onSend: () => fire() })
       : way === 'M' ? RR.dockPanel({ c, onChange: changed, onRefuse: () => showTip(t('dockTwoDigits')) })
         : way === 'N' ? wrap(RR.castleParts.numberPad({ unit: c.unit === 'cm' ? 'cm' : '', digits: D.digits(c), onChange: changed, onRefuse: () => showTip(turned ? t('dockManyDigits', { count: D.digits(c) }) : t('dockThreeDigits')) }), 'dockNeedN')
           : way === 'D' ? padsOf({ q, order: st.order, visited: st.visited, onChange: changed })
@@ -13241,7 +13251,7 @@ svg.cs-castle { pointer-events: none; }
     // moves and directions as small pictures beside the words
     if (way === 'E' || c.kind === 'match' || c.at) st.order.forEach((n, k) => { const b = control.el.children[k]; b.classList.add('signed'); b.prepend(c.at ? RR.dockMoves.arrowSign(c.list[n]) : RR.dockMoves.sign(c.list[n])); });
     // the number pad and the four sentences of the ice castle, with what the dock asks of a control
-    function wrap(part, need) { return Object.assign(Object.create(null, Object.getOwnPropertyDescriptors(part)), { missing() { return this.value === null ? t(need) : c.kind === 'clock' && !D.fits(c, this.value) ? t('dockNeedClock') : ''; }, tries() {} }); }
+    function wrap(part, need) { return Object.assign(Object.create(null, Object.getOwnPropertyDescriptors(part)), { missing() { return this.value === null || (way === 'N' && this.value === 0) ? t(need) : c.kind === 'clock' && !D.fits(c, this.value) ? t('dockNeedClock') : ''; }, tries() {} }); }
     const inScene = way === 'D';
     if (!picks && missed() && st.phase === 'pick') control.tried(lastMiss());
     control.tries(2 - missed());
@@ -13479,7 +13489,7 @@ svg.cs-castle { pointer-events: none; }
     paintButtons();
     const relayout = () => { game.layoutMode(); game.setBars(head, foot); fitFoot(); scene.layout(); };
     game.setPlay({
-      launch: fire, askHint: hint, handle: { getSetting: () => ({ answer: control.value }), number: picks ? n => control.number(n) : null, digit: picks || way === 'P' ? null : d => control.press(d), erase: picks || way === 'P' ? null : () => control.erase(), enter: true },
+      launch: fire, askHint: hint, handle: { getSetting: () => ({ answer: control.value }), number: picks ? n => control.number(n) : null, digit: picks || way === 'P' ? null : d => { control.press(d); if (control.toNumber) control.toNumber(); }, erase: picks || way === 'P' ? null : () => control.erase(), enter: true },
       read: () => { if (bar.canRead()) readAloud(); }, relayout,
       get flying() { return busy; }, get done() { return st.phase === 'done' && !busy; }, get attempt() { return st.tries; },
       test: () => ({ id: q.id, type: 'dock', way, level: q.level, isBoss: boss, phase: st.phase, question: q, order: st.order.slice(), length: scene.length, showing: scene.showing, answer: picks ? st.order.indexOf(q.answer) : answer, points: way === 'P' ? scene.where : null })

@@ -1,7 +1,7 @@
 {
   "game": "rocket-rescue",
   "method": "SHA-256 of lines \"<file sha256>  <path>\\n\" sorted by path; this manifest is excluded",
-  "fingerprint": "fd60ab123527db97a8e32a6113993d4ecfca6ddd9ef7ebcd1c4f70fd302940d6",
+  "fingerprint": "c6ae77baa321f9b46bf8bcb7bbbf578bc9cb48c5bce1bfff2115b7cb288512bd",
   "files": {
     "content.json": "66246d855ebdc340c28c8a6775861ba6af5dc1759a73b9a05fbdca0a50354531",
     "content.ko.json": "6fd6951c8bddc4ac2ab440040ca5ecc60bd6fbf985f0553ae2d13f0c12289251",
@@ -31,10 +31,10 @@
     "js/crystal-art.js": "f5d668a05f3f39f5dde1a8b5b908e38f89c8475f2656ca9095c3bdbfe1372422",
     "js/crystal-rules.js": "d172136d8558abc230e08f3beb945700c34046e5259f4ac76b77ef41de7f46b6",
     "js/dock-art.js": "d21d469853d240ea578cef349e5ba41a1c70e2a8e3c32ca96d20764e29e850b5",
-    "js/dock-flight.js": "449e2cd87d5e2c49fe0d581bb0b5ecdcf1a338f147b58b42c6e8416f3f116a57",
+    "js/dock-flight.js": "63341edea4c329baa2c5cfb478eeb481e597e172ac3d93adafb04a0f730c07fc",
     "js/dock-moves.js": "5f699f9b094cc1b5333aff95052cbdee756fdae09d2fcfce238e8bee8d54948c",
-    "js/dock-panel.js": "fb69c318d067e80423fd1f40b4b028fff7cb7a627dcdcad67a9b386d5880de00",
-    "js/dock-rules.js": "8a3fe554d468514cc67001ced1824f00f5a179399d36c1fcdaff6133affe0f32",
+    "js/dock-panel.js": "3c502f5211cb012aef3cea4259e5c4e5bf09f170bead4408e7bb33066efe1b9f",
+    "js/dock-rules.js": "a2a216c93a9295a78d824fee7aa8df7d1abe1e555b86b866967aa1e384961f6f",
     "js/engine.js": "1e655f9a95c621a40712c94e150800a6860facaa84872805a6c23818cd0e3cf0",
     "js/evolve.js": "62a34d930186c49c854c6e257cae8aaeb671e4179e2f384cf10426061112cc30",
     "js/i18n.js": "9fe3ceb1c2c72a95bbff5c5289ab6f429efb7a4edac0f04947b3a2759361995c",
@@ -93,6 +93,6 @@
     "reviews/accessibility-design.md": "1e0f3a0102e41156b30926f2a97a4c7739ca7618e168d9efd45f8cec838c5d81"
   },
   "preview": {
-    "dist-preview/rocket-rescue.html": "fd73c75d74953a5f0a5cfb675f5c6af7768a708356ce5e847389ae18a9d42b53"
+    "dist-preview/rocket-rescue.html": "05235bc900486a60471f33904953a5ef52cfdb5999bfb6cdb4c40a76d3461cce"
   }
 }

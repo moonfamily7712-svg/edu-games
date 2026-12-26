@@ -85,6 +85,13 @@
     show();
     return {
       el: h('div.dk-panel', { role: 'group', 'aria-label': t('dockPanel') }, h('p.dk-strip', null, now, tries), ...lines.map(l => l.el), pad), press, erase,
+      // a digit typed while an arrow has the focus: go on in the number box, where Enter sends and does not take the arrow away again (QA-61)
+      toNumber() {
+        const line = lines[active], { input } = line;
+        if (locked || !line.arrows.includes(document.activeElement)) return;
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      },
       get value() { return value(); },
       // what is missing, by name; '' when it can be sent
       missing() {
@@ -100,8 +107,8 @@
   };
 
   /* ---------- the marker: value is a point of the grid, or null while it still stands on ㉠ ---------- */
-  RR.dockMarker = ({ c, onChange, onMove }) => {
-    let at = c.a.slice(), locked = false;
+  RR.dockMarker = ({ c, onChange, onMove, onSend }) => {
+    let at = c.a.slice(), locked = false, keyed = false; // keyed: the last step was made with an arrow key, so Enter sends and does not work the button that has the focus (QA-61)
     const now = h('b.dk-now'), tries = triesText(), spot = () => t('dockMarkerNow', { spot: RR.pick(D.spot(at)) });
     const el = h('div.dk-panel.marker', { role: 'group', 'aria-label': t('dockMarker') }, h('p.dk-strip', null, now, tries));
     const buttons = ['left', 'right', 'up', 'down'].map(way => h('button.dk-arrow', { type: 'button', 'aria-label': t('dockMarkerWay', { way: t(WORD[way]) }), on: { click: () => step(way) } }, RR.icon(way), h('span', { 'aria-hidden': 'true' }, t(WORD[way]))));
@@ -120,11 +127,14 @@
       return true;
     }
     const step = way => put(D.add(at, D.toward(way)));
+    ['focusin', 'pointerdown'].forEach(name => el.addEventListener(name, () => { keyed = false; }));
     el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && keyed) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) onSend(); return; }
       const way = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[e.key];
       if (!way || e.ctrlKey || e.altKey || e.metaKey) return;
       e.preventDefault();
       e.stopPropagation();
+      keyed = true;
       step(way);
     });
     show();

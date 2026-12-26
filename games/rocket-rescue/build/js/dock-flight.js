@@ -83,7 +83,7 @@
     const hintBtn = h('button.hint-btn', { type: 'button', 'aria-label': t('hint') }, RR.icon('hint'), h('span', null, t('hint')));
     const changed = () => { hideTip(); paintLever(); };
     let scene = null;
-    const control = way === 'P' ? RR.dockMarker({ c, onChange: changed, onMove: p => scene && scene.mark(p) })
+    const control = way === 'P' ? RR.dockMarker({ c, onChange: changed, onMove: p => scene && scene.mark(p), onSend: () => fire() })
       : way === 'M' ? RR.dockPanel({ c, onChange: changed, onRefuse: () => showTip(t('dockTwoDigits')) })
         : way === 'N' ? wrap(RR.castleParts.numberPad({ unit: c.unit === 'cm' ? 'cm' : '', digits: D.digits(c), onChange: changed, onRefuse: () => showTip(turned ? t('dockManyDigits', { count: D.digits(c) }) : t('dockThreeDigits')) }), 'dockNeedN')
           : way === 'D' ? padsOf({ q, order: st.order, visited: st.visited, onChange: changed })
@@ -91,7 +91,7 @@
     // moves and directions as small pictures beside the words
     if (way === 'E' || c.kind === 'match' || c.at) st.order.forEach((n, k) => { const b = control.el.children[k]; b.classList.add('signed'); b.prepend(c.at ? RR.dockMoves.arrowSign(c.list[n]) : RR.dockMoves.sign(c.list[n])); });
     // the number pad and the four sentences of the ice castle, with what the dock asks of a control
-    function wrap(part, need) { return Object.assign(Object.create(null, Object.getOwnPropertyDescriptors(part)), { missing() { return this.value === null ? t(need) : c.kind === 'clock' && !D.fits(c, this.value) ? t('dockNeedClock') : ''; }, tries() {} }); }
+    function wrap(part, need) { return Object.assign(Object.create(null, Object.getOwnPropertyDescriptors(part)), { missing() { return this.value === null || (way === 'N' && this.value === 0) ? t(need) : c.kind === 'clock' && !D.fits(c, this.value) ? t('dockNeedClock') : ''; }, tries() {} }); }
     const inScene = way === 'D';
     if (!picks && missed() && st.phase === 'pick') control.tried(lastMiss());
     control.tries(2 - missed());
@@ -329,7 +329,7 @@
     paintButtons();
     const relayout = () => { game.layoutMode(); game.setBars(head, foot); fitFoot(); scene.layout(); };
     game.setPlay({
-      launch: fire, askHint: hint, handle: { getSetting: () => ({ answer: control.value }), number: picks ? n => control.number(n) : null, digit: picks || way === 'P' ? null : d => control.press(d), erase: picks || way === 'P' ? null : () => control.erase(), enter: true },
+      launch: fire, askHint: hint, handle: { getSetting: () => ({ answer: control.value }), number: picks ? n => control.number(n) : null, digit: picks || way === 'P' ? null : d => { control.press(d); if (control.toNumber) control.toNumber(); }, erase: picks || way === 'P' ? null : () => control.erase(), enter: true },
       read: () => { if (bar.canRead()) readAloud(); }, relayout,
       get flying() { return busy; }, get done() { return st.phase === 'done' && !busy; }, get attempt() { return st.tries; },
       test: () => ({ id: q.id, type: 'dock', way, level: q.level, isBoss: boss, phase: st.phase, question: q, order: st.order.slice(), length: scene.length, showing: scene.showing, answer: picks ? st.order.indexOf(q.answer) : answer, points: way === 'P' ? scene.where : null })

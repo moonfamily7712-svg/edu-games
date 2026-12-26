@@ -209,7 +209,7 @@
       switch (D.way(c)) {
         case 'P': return isPoint(v) && !same(v, c.a);
         case 'M': return isMove(v) && (D.lines(c).length === 2 || straight(v));
-        case 'N': return c.kind === 'clock' ? whole(v, 1, 12) : whole(v, 1, 10 ** D.digits(c) - 1);
+        case 'N': return c.kind === 'clock' ? whole(v, 1, 12) : whole(v, 0, 10 ** D.digits(c) - 1); // 0 can no longer be sent, but flights kept before that hold it (QA-60)
         default: return whole(v, 0, 3);
       }
     },

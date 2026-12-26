@@ -339,6 +339,46 @@ await check('the marker: tap, buttons and keys reach any point, it starts on the
     await p.context().close();
   }
 });
+await check('computer: click an arrow, type the number, Enter flies; marker by arrow keys, Enter flies (QA-61); 0 is no answer and costs no try, an old 0 opens (QA-60)', async () => {
+  const p = await open({ size: [1280, 800], lang: 'en' });
+  for (const id of ['4-1-U4-L2-013', '4-1-U4-L1-015']) {
+    await show(p, id);
+    const v = (await puzzle(p)).answer, two = await p.locator('.dk-row').count() > 1;
+    for (const [n, less, more] of [[v[0], 'left', 'right'], [v[1], 'up', 'down']]) if (n) {
+      await p.locator(`.dk-arrow[data-way=${n < 0 ? less : more}]`).click();
+      await p.keyboard.type(String(Math.abs(n)));
+      assert.equal(await p.evaluate(() => document.activeElement.className), 'dk-input', `${id} ${two}`);
+    }
+    await p.keyboard.press('Enter');
+    await landed(p, 1);
+    assert.equal((await puzzle(p)).phase, 'done', id);
+  }
+  await show(p, '4-1-U4-L1-001');
+  const from = byId('4-1-U4-L1-001').dock.a, to = (await puzzle(p)).answer;
+  await p.locator('.dk-arrow').first().focus();
+  for (let n = from[0]; n < to[0]; n++) await p.keyboard.press('ArrowRight');
+  for (let n = from[1]; n < to[1]; n++) await p.keyboard.press('ArrowDown');
+  await p.keyboard.press('Enter');
+  await landed(p, 1);
+  assert.equal((await puzzle(p)).phase, 'done', 'marker');
+  await show(p, '4-1-U4-L1-001');
+  await p.locator('.dk-arrow').nth(1).focus();
+  await p.keyboard.press('Enter');
+  assert.equal((await state(p)).attempt, 0, 'Enter on a button without arrow keys moves one step');
+  await show(p, '4-1-U4-L1-068');
+  await p.locator('#cs-input').focus();
+  await p.keyboard.type('0');
+  await p.keyboard.press('Enter');
+  assert.equal((await state(p)).attempt, 0, 'a 0 costs no try');
+  assert.match(await p.locator('#levertip').innerText(), /\S/);
+  // a flight kept by the build before, with a 0 in it
+  await p.evaluate(() => { const r = __rr.puzzle.question; const d = JSON.parse(localStorage.getItem('rocketRescue.v1')); d.lessons[r.lesson].now.items.at(-1)[5] = [0]; d.lessons[r.lesson].now.items.at(-1)[3] = 'pick'; localStorage.setItem('rocketRescue.v1', JSON.stringify(d)); });
+  const kept = await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('rocketRescue.v1')); return !!RR.unpackFlight(RR.questionsOf('4-1-U4', '4-1-U4-L1'), d.lessons['4-1-U4-L1'].now); });
+  assert.equal(kept, true, String(kept));
+  assert.deepEqual(p.errors, []);
+  await p.context().close();
+});
+
 await check('hint: the tip of the skill, then the worked example; neither gives the answer away; no star, not on the review list', async () => {
   for (const lang of ['ko', 'en']) {
     const p = await open({ lang });
