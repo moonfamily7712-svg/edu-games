@@ -57,6 +57,11 @@
 [data-layout*=wide][data-short=no] .dp-stage .dm-cap { font-size: min(1.6rem, 34px); }
 @media (max-width: 479px) { [data-big=no] .t-dock.pattern:is(.k-near, .k-far) .cs-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* short answers: two beside each other leave more room for the row */
 [data-layout*=wide][data-short=no][data-big=no] .t-dock .cs-card.signed { padding-inline: .3rem; gap: 0 .3em; font-size: 1.08rem; }
-.t-dock .lr-lead span { min-width: 0; overflow-wrap: anywhere; }
+.t-dock .lr-lead span, .t-dock .lr-tip p { min-width: 0; overflow-wrap: anywhere; }
 [data-big=yes] .dp-pic { width: 1.5em; }
 [data-big=yes] .t-dock .cs-card.signed { gap: 0 .25em; padding-inline: .2rem; }
+
+/* a figure on the way from light to light: thin pale edges and no dots (QA-73) */
+:is(.dp-runner, .dp-flyer) .dk-rivet { display: none; }
+.dp-stage :is(.dp-runner, .dp-flyer) .dk-figure.ship :is(.dk-block, .dk-edge) { stroke: #7FA3F5; stroke-width: 1.5; }
+.dp-stage :is(.dp-runner, .dp-flyer) .dk-figure.goal :is(.dk-block, .dk-edge) { stroke: #E3B75E; stroke-width: 1.5; }

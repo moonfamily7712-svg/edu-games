@@ -734,6 +734,195 @@ for (const [lesson, lang, size, touch] of [[L1, 'ko', [390, 844], true], [L2, 'e
   await p.context().close();
   return first.join(', ');
 });
+// every picture of one show at normal speed: which chip is lit, the words beside it, how the ship lies, and how it is drawn
+const watch = p => p.evaluate(() => {
+  window.__seen = [];
+  (function look() {
+    const cap = document.querySelector('.dm-cap'), ship = document.querySelector('.dm-actor');
+    if (__rr.puzzle?.showing && ship && !cap.hidden) __seen.push([[...cap.querySelectorAll('.dm-terms b')].findIndex(e => e.classList.contains('now')), cap.firstChild.textContent, ship.getAttribute('transform'), getComputedStyle(ship.querySelector('.dk-rivet') || ship).display, cap.querySelector('.dm-terms')?.textContent || '']);
+    if (!__seen.length || __rr.puzzle?.showing) requestAnimationFrame(look);
+  })();
+});
+await check('several flips and turns: a full group rests and lights up in the counter, only the rest is moved, every number is what is seen (QA-73)', async () => {
+  const p = await open({ size: [390, 844], speed: .6, lang: 'en' });
+  // the counter, how many flips are seen, how many degrees, and the parts in which the ship rests
+  for (const [id, terms, folds, turned, calm] of [['L3-043', '7 = 6 + 1', 1, 0, [0]], ['L3-047', '6 = 2 + 2 + 2', 2, 0, [1, 2]], ['L3-042', '4 = 2 + 2', 2, 0, [1]], ['L3-050', '3 = 2 + 1', 1, 0, [0]], ['L4-041', '9 = 4 + 4 + 1', 0, 90, [0, 1]], ['L4-050', '8 = 4 + 4', 0, 360, [1]], ['L4-051', '6 = 4 + 2', 0, 180, [0]], ['L4-045', '1234', 0, 360, []]]) {
+    const q = byId('4-1-U4-' + id);
+    await show(p, q.id);
+    await choose(p, q);
+    await watch(p);
+    await send(p);
+    const seen = await p.evaluate(() => __seen), m = seen.map(z => z[2].match(/-?[\d.]+/g).map(Number)), sign = m.map(v => Math.sign(v[0] * v[3] - v[1] * v[2]));
+    assert.ok(seen.length > 20, `${id} ${seen.length}`);
+    assert.equal(seen[0][4], terms, id);
+    assert.equal(sign.filter((v, i) => i && v !== sign[i - 1]).length, folds, id + ' flips');
+    let sum = 0;
+    m.forEach((v, i) => { if (i && !folds) { const a = Math.atan2(v[1], v[0]) - Math.atan2(m[i - 1][1], m[i - 1][0]); sum += Math.atan2(Math.sin(a), Math.cos(a)); } });
+    assert.ok(Math.abs(Math.abs(sum * 180 / Math.PI) - turned) < 3, `${id} turned ${sum * 180 / Math.PI}`);
+    for (const k of calm) {
+      const at = seen.filter(z => z[0] === k);
+      assert.ok(at.length > 3 && at.every(z => z[1] === words.en.dockGroupSame), `${id} part ${k} ${at[0]}`);
+      assert.equal(new Set(at.slice(k ? 0 : Math.ceil(at.length * .5)).map(z => z[2])).size, 1, `${id} the ship stays in part ${k}`); // the first part begins on the way to the sheet
+    }
+    assert.equal(seen.some(z => z[1] === words.en.dockGroupSame && !calm.includes(z[0])), false, id);
+    assert.ok(seen.slice(2).every(z => z[3] === 'none'), id + ' no dots on the way');
+  }
+  await p.context().close();
+});
+await check('computer: Enter on a picked pad or answer sends it, Space and a held key do not; a click on a number key leaves the focus in the box; a tap does not (QA-74)', async () => {
+  const p = await open({ size: [1280, 800], lang: 'en' }), tries = async () => (await state(p)).attempt;
+  for (const id of ['L3-001', 'L3-092', 'L2-030', 'L4-033', 'L5-041', 'L5-057', 'L3-067']) for (const how of ['number', 'click', 'arrows']) {
+    const q = byId('4-1-U4-' + id), box = way(q) === 'D' ? '.dk-pad' : '.cs-card';
+    await show(p, q.id);
+    if (how === 'number') await p.keyboard.press('2'); else if (how === 'click') await p.locator(box).nth(1).click(); else { await p.locator(box).first().focus(); await p.keyboard.press('ArrowRight'); }
+    assert.equal(await p.locator(box).nth(1).getAttribute('aria-checked'), 'true', id);
+    await p.keyboard.press('Space');
+    assert.equal(await tries(), 0, `${id} Space only picks`);
+    await p.keyboard.press('Enter');
+    await landed(p, 1);
+  }
+  await show(p, '4-1-U4-L3-001');
+  await p.locator('.dk-pad').first().focus();
+  await p.keyboard.down('Enter'); await p.keyboard.down('Enter'); await p.keyboard.down('Enter'); await p.keyboard.up('Enter');
+  assert.equal(await tries(), 0, 'the first Enter picks, and holding it does not send');
+  assert.equal(await p.locator('.dk-pad').first().getAttribute('aria-checked'), 'true');
+  await p.keyboard.press('Enter');
+  await landed(p, 1);
+  for (const id of ['L3-081', 'L4-095', 'L5-091', 'L1-068']) {
+    const q = byId('4-1-U4-' + id);
+    await show(p, q.id);
+    await choose(p, q);
+    assert.equal(await p.evaluate(() => document.activeElement.id), 'cs-input', id);
+    await p.keyboard.press('Enter');
+    await landed(p, 1);
+    assert.equal((await puzzle(p)).phase, 'done', id);
+  }
+  const m = byId('4-1-U4-L2-013'), v = (await show(p, m.id), (await puzzle(p)).answer), name = D.parts(v)[0];
+  await p.locator(`.dk-arrow[data-way=${name[0]}]`).click();
+  for (const d of String(name[1])) await p.locator('.dk-panel .cs-key:not(.del)', { hasText: d }).click();
+  assert.equal(await p.evaluate(() => document.activeElement.className), 'dk-input');
+  await p.keyboard.press('Enter');
+  await landed(p, 1);
+  // a key that is worked with the keyboard keeps the focus
+  await show(p, '4-1-U4-L3-081');
+  await p.locator('.cs-key', { hasText: '5' }).focus();
+  await p.keyboard.press('Space');
+  assert.equal(await p.evaluate(() => document.activeElement.textContent), '5');
+  assert.equal(await p.locator('#cs-input').inputValue(), '5');
+  assert.deepEqual(p.errors, []);
+  await p.context().close();
+  const f = await open({ size: [390, 844], touch: true });
+  await show(f, '4-1-U4-L3-081');
+  await f.locator('.cs-key', { hasText: '5' }).tap();
+  assert.equal(await f.locator('#cs-input').inputValue(), '5');
+  assert.notEqual(await f.evaluate(() => document.activeElement.id), 'cs-input', 'a tap leaves the box alone');
+  assert.equal(await f.locator('#cs-input').getAttribute('inputmode'), 'none');
+  await f.context().close();
+});
+await check('Units 1 to 3 on a computer: in every skill with choices Enter on the picked one sends it once, Space does not (QA-74)', async () => {
+  const p = await open({ size: [1280, 800], lang: 'en' }), notes = {};
+  const list = await p.evaluate(() => RR.game.planets().filter(z => z.status === 'lessons' && z.unit !== '4-1-U4').flatMap(z => { const seen = new Set(); return RR.units[z.unit].file.questions.filter(q => !seen.has(q.lesson + q.skill.en) && seen.add(q.lesson + q.skill.en)).map(q => [z.id, z.unit, q.lesson, q.id]); }));
+  assert.ok(list.length > 40, String(list.length));
+  for (const [planet, name, lesson, id] of list) {
+    await p.evaluate(([planet, name, lesson, id]) => {
+      const all = RR.questionsOf(name, lesson), q = all.find(x => x.id === id), i = RR.FLIGHT_LEVELS.lastIndexOf(q.level), used = new Set([id]), items = [];
+      for (let n = 0; n < i; n++) { const z = all.find(x => x.level === RR.FLIGHT_LEVELS[n] && !used.has(x.id)); used.add(z.id); items.push([z.id, '0123', '', 'done', 0, ...(!z.castle || z.castle.way === 'B' ? [] : z.castle.way === 'A4' ? [[], []] : [[]])]); }
+      items.push([id, '0123', '', 'pick', 0]);
+      const r = RR.newLessonRecord();
+      r.now = { i, items, missed: [], plan: null, review: [], left: 2, counted: true };
+      RR.store.data.lessons[lesson] = r;
+      document.querySelectorAll('.screen').forEach(e => { e.dataset.old = '1'; });
+      RR.openLesson(RR.game.planet(planet), lesson);
+    }, [planet, name, lesson, id]);
+    await p.waitForFunction(() => !document.querySelector('.screen[data-old]'));
+    await into(p, id).catch(async e => { throw new Error(`${id} did not open: ${await p.evaluate(() => __rr.screen + ' ' + __rr.puzzle?.id)}`, { cause: e }); });
+    const radio = p.locator('.play [role=radio]');
+    if (!(await radio.count())) continue;
+    await radio.nth(1).focus();
+    await p.keyboard.press('Enter');
+    assert.equal(await radio.nth(1).getAttribute('aria-checked'), 'true', id + ' the first Enter picks');
+    await p.keyboard.press('Space');
+    assert.equal((await state(p)).attempt, 0, id + ' nothing is sent yet');
+    await p.keyboard.press('Enter');
+    await landed(p, 1).catch(() => { throw new Error(id + ' was not sent'); });
+    const sort = await p.evaluate(() => __rr.puzzle.type || 'moon');
+    notes[name + ' ' + sort] = (notes[name + ' ' + sort] || 0) + 1;
+  }
+  assert.deepEqual(p.errors, []);
+  await p.context().close();
+  return JSON.stringify(notes);
+});
+await check('held sideways in two languages: question, tip and the focused buttons can be seen, and the signs are 20 px or more (QA-75)', async () => {
+  for (const lang of ['both', 'ko']) {
+    const p = await open({ size: [844, 390], lang });
+    for (const n of ['L3-092', 'L4-034', 'L4-056', 'L3-029', 'L4-025']) {
+      const q = byId('4-1-U4-' + n), over = () => p.evaluate(() => { const f = document.querySelector('.foot').getBoundingClientRect(); return ['.lq-text', '.lr-lead', '.lr-tip'].map(s => document.querySelector(s)).filter(Boolean).filter(e => { const r = e.getBoundingClientRect(); return r.bottom > f.top + 1 && r.right > f.left; }).length; });
+      await show(p, q.id);
+      if (lang === 'both') assert.equal(await over(), 0, n);
+      const signs = await p.evaluate(() => [...document.querySelectorAll('.cs-card .dm-sign')].map(e => { const r = e.getBoundingClientRect(); return Math.min(r.width, r.height); }));
+      assert.ok(signs.length === 4 && signs.every(v => v >= 20), `${lang} ${n} ${signs}`);
+      const found = new Set();
+      for (let i = 0; i < 20 && found.size < (n === 'L4-034' || /025|029/.test(n) ? 1 : 2); i++) {
+        await p.keyboard.press('Tab');
+        const [name, seen] = await p.evaluate(() => { const e = document.activeElement, r = e.getBoundingClientRect(), at = y => { const x = document.elementFromPoint(r.x + r.width / 2, y); return !!x && e.contains(x); }; return [e.matches('.lr-resume .btn, .dk-words-btn') && e.className, at(r.top + 4) && at(r.bottom - 4)]; });
+        if (name) { found.add(name); assert.ok(seen, `${lang} ${n} ${name} is covered`); }
+      }
+      assert.ok(found.size, n);
+      await choose(p, q, 1);
+      await send(p);
+      if (lang === 'both') assert.equal(await over(), 0, n + ' after a miss');
+    }
+    await p.context().close();
+  }
+});
+await check('the clock after a miss: a short arrow that starts at the hand and stops before the right number (QA-77)', async () => {
+  const p = await open({ size: [390, 844] });
+  for (const q of unit.questions.filter(z => z.dock.kind === 'clock')) {
+    await show(p, q.id);
+    await choose(p, q, 1);
+    await send(p);
+    const [at, d] = await p.evaluate(() => [['cx', 'cy'].map(k => +document.querySelector('.dm-dial').getAttribute(k)), document.querySelector('.dm-turn.small').getAttribute('d')]);
+    const pts = d.match(/-?[\d.]+/g).map(Number), angle = i => (Math.atan2(pts[i + 1] - at[1], pts[i] - at[0]) * 180 / Math.PI + 450) % 360, [from, to] = [angle(0), angle(pts.length - 2)], turn = way0 => ((way0 * (to - from)) % 360 + 360) % 360, s = q.dock.by.way === 'cw' ? 1 : -1;
+    assert.ok(Math.abs(turn(s) - 45) < 2, `${q.id} ${turn(s)}`);
+    const off = (a, b) => Math.abs((a - b + 540) % 360 - 180);
+    assert.ok(off(from, q.dock.from * 30) < 12, `${q.id} starts at the hand`);
+    assert.ok(off(to, D.answer(q.dock) * 30) > 25, `${q.id} does not point at the answer`);
+  }
+  await p.context().close();
+});
+await check('patterns at the end: large text keeps the lights clear of the answer (QA-79), a count tells the whole row in words (QA-81), a question mark keeps its ending (QA-82)', async () => {
+  for (const [size, lang] of [[[390, 844], 'en'], [[320, 568], 'ko'], [[360, 640], 'ko']]) for (const id of ['4-1-U4-L5-003', '4-1-U4-L5-071']) {
+    const p = await open({ size, lang, css: BIG }), q = byId(id);
+    await show(p, id);
+    await choose(p, q); await send(p);
+    const over = await p.evaluate(() => { const top = document.querySelector('.report').getBoundingClientRect().top; return Math.max(...[...document.querySelectorAll('.dk-stage .dp-tile')].map(e => e.getBoundingClientRect().bottom)) - top; });
+    assert.ok(over <= 1, `${id} ${size.join('x')}: ${over} px of the lights lie under the answer`);
+    await p.context().close();
+  }
+  const p = await open({ size: [390, 844], lang: 'ko' }), q = byId('4-1-U4-L5-092');
+  await show(p, q.id);
+  await choose(p, q); await send(p);
+  assert.ok((await p.locator('#dk-words').textContent()).includes(`한 줄에 모양 ${q.dock.n}개`), 'the words count the whole row');
+  await show(p, '4-1-U4-L5-041');
+  assert.ok((await p.locator('.lq-text .tie').allTextContents()).some(x => x.startsWith('?에')), 'the question mark is tied to its ending');
+  assert.deepEqual(p.errors, []);
+  await p.context().close();
+});
+await check('the row of stills: an arrow stays beside its picture, and on a phone of 360 px or more five stand in one line (QA-78)', async () => {
+  for (const [size, lang, css] of [[[390, 844], 'ko'], [[360, 640], 'en'], [[320, 568], 'ko'], [[390, 844], 'en', BIG]]) {
+    const p = await open({ size, lang, css });
+    for (const n of ['L3-042', 'L4-042', 'L4-045', 'L3-046', 'L4-003']) {
+      const q = byId('4-1-U4-' + n);
+      await show(p, q.id);
+      await choose(p, q);
+      await send(p);
+      const [pairs, rows] = await p.evaluate(() => { const mid = e => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; }; return [[...document.querySelectorAll('.dm-pair')].map(e => mid(e.firstChild) - mid(e.lastChild)), new Set([...document.querySelectorAll('.dm-shot')].map(e => Math.round(e.getBoundingClientRect().top))).size]; });
+      if (pairs.length) assert.ok(pairs.every(v => Math.abs(v) < 6), `${size} ${n} ${pairs}`);
+      if (size[0] >= 360 && !css) assert.equal(rows, 1, `${size} ${n}`);
+    }
+    await p.context().close();
+  }
+});
 await check('the map: four lesson planets and the sample stand free at every size, large text too', async () => {
   for (const [size, css] of [[[320, 568]], [[360, 640]], [[390, 844]], [[844, 390]], [[667, 375]], [[768, 1024]], [[1024, 768]], [[1280, 800]], [[1920, 1080]], [[390, 844], BIG]]) for (const lang of ['ko', 'en']) {
     const p = await open({ size, css, lang });

@@ -91,6 +91,12 @@
     const s = document.getElementById(id);
     return `<svg x="${x}" y="${y}" width="${w}" height="${ht}" viewBox="${s.getAttribute('viewBox')}" class="${cls || ''}" overflow="visible">${s.innerHTML}</svg>`;
   };
+  // A click with a mouse on a key of a number pad moves the focus to the box that box() names. A tap (it would hide what she looks at) and the keyboard leave it where it is
+  RR.mouseTo = (pad, box) => {
+    let mouse = false;
+    pad.addEventListener('pointerdown', e => { mouse = e.pointerType === 'mouse'; });
+    pad.addEventListener('click', e => { if (!mouse || !e.detail || !e.target.closest('button')) return; const to = box(); to.focus({ preventScroll: true }); to.setSelectionRange(to.value.length, to.value.length); });
+  };
   RR.icon = id => {
     const e = document.createElementNS(NS, 'svg'), u = document.createElementNS(NS, 'use');
     e.setAttribute('viewBox', '0 0 24 24'); e.setAttribute('class', 'ic'); e.setAttribute('aria-hidden', 'true'); e.setAttribute('focusable', 'false');

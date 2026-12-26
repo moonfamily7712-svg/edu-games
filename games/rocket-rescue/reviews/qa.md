@@ -1,5 +1,68 @@
 FAIL
 
+# QA review 13: Unit 4 Lesson 5 (Star Dock, patterns); recheck of QA-62 to QA-71
+Reviewer: qa-tester. Date: 2026-12-26 (machine clock). Scope: frozen copy in /tmp/frozen-u45, design-dock.md (last section wins), learning-unit4.md sections 2 to 6 and 9. Earlier reviews are kept below, unchanged.
+Build fingerprint: `4cb80dd129edb4008d560fe67120a40ccaabae605d8b31bb1dbb0bd4098ff0bd` (worked out again from the files after testing: MATCH).
+Inputs (SHA-256): design-dock.md `bb49c086c331e67f4c452186fe258e4843d573901698e40a29c44492bfcbf7bf`; learning-unit4.md `848d2dbfcb601ae8ccdd2323ecfff9b123fda5ec126ad3a41d2b3c42b973de50`; build/lessons/4-1-U4.json `6fdb0fa443c6b3d4e48b37232f02ac890b9f8d1243bbc30cd2c5b6a44f61b147`; build/content.json `74d7fe3c15269bf221d30c25b3a050ca5d8fb6418e115a8e4447042c4ac36632`; build/content.ko.json `3fcad9920a4d994bdfcc27953d447467cc8ee6154e08fea1db9bef539a222fad`; dist-preview/rocket-rescue.html `87e34ecf0560037b754a3e0ef08171accecc4eaf847dc7a89ef92de918051402`; Dan's file `99a1d03a602bff7ccf4f09c21b8032e120aff3486b6e46c70b379041348cd96e`.
+
+**Lesson 5 has no Blocker and no Major finding.** It has two Minor and two Polish findings (QA-79 to QA-82). All 100 answers, rows, gaps, groups and counts are right, and the answer is never given early. QA-62 to QA-71 are fixed. The verdict is FAIL only because this build still has the two Major findings QA-72 and QA-73 in Lessons 3 and 4, which are being mended elsewhere.
+
+## Checks
+Headless Chromium only; phones are emulated by screen size. The developer suites were not rerun. Scripts are in `/tmp/qa-u45`. Moves, rows, repeats and counts were worked out from Dan's words and SVG pictures, not from the game's data. Most runs used a sped-up clock.
+
+| Check | Result |
+|---|---|
+| `data.mjs`: words, choices, answers, explanations against Dan's file; each row, each repeat, each far number and each count followed step by step | Equal; one right choice each, the marked one. Only one kind of move fits each row with a gap. No figure has a symmetry |
+| `tips.mjs`: the tip for Dan's 300 wrong choices and for every number from 1 to 999 | Tests, order and "Seen" numbers as in section 4. They fit, except QA-80 |
+| `all.mjs`: all 100, Korean at 390x844 and English at 1280x800: right, wrong then right, wrong twice. Figures measured block by block; text, labels, live message, voice after a miss | Before and after a miss only what section 5 allows. At the end: rows, filled gap, wagons of four plus the last lights ("number 69": 17 wagons, light 69 under light 1), all 9 to 36 figures of a count and their rings true. Choices do not differ in their markup. Live message and screen say the same. Records, review list and focus right. The small example fits its sentence in all 12 |
+| `show5.mjs`: every frame of the show and of the first miss, all 100 | Turns go the named way by the named amount, flips fold as often as they should, sums and counts agree with what is seen, no alien leaves the picture. 2.9 s at most |
+| `flick.mjs`, `flickw.mjs`, `win.py`: 16 shows at normal speed, 390x844 and 1280x800, method of the last review | At most about 16,100 px² flicker within 341x256 (limit 21,824). The parade and the lights stay below the limit. The method is rough |
+| `edge.mjs`: empty, 0, 007, letters, four digits, the same answer again | No try lost, the reason is named; a number is cut at three digits |
+| `hands.mjs`, `burst.mjs`, 7 kinds at normal speed: bursts of 3 to 5 taps; reload in mid-show and at the end; three languages after a miss | One try each. Four or five taps over about half a second after a right answer open the next question (known, not a finding). Question, tries, order, tip and the new entry are kept |
+| `misc.mjs`, `misc2.mjs`: hint once and twice, "Picture in words", less motion | A hint costs the star, not a place on the review list. The worked example never holds the answer. Less motion: end picture at once, nothing moves |
+| `flight.mjs`: Lesson 5 with keys only from the map, preview file, normal speed, two misses (English 1280x800, Korean 390x844) | 8 stars, 10 aliens, Hugsby, three locks and the ending right, both missed skills under "Practise next", 41 seconds |
+| `sizes.mjs`, `vis.mjs`, `shots.mjs`, `big.mjs`: 7 kinds before, after a miss, at the end: 320x568, 390x844, 844x390, 1280x800, in one language, Both, with 200% text; also 360x640, 568x320 and other small screens | No sideways scroll, no cut words. Targets 44 px (Next 43 px at 844x390, 40 px at 320 px wide; the number box stands in a larger one). Tiles 55 px at 320 px, 46 px in a row of six. See QA-79 |
+| `a11y.mjs`, `re.mjs`: names, roles, states, focus at six sizes | All named; shapes and answers are radio buttons with state; figures are described by their own rows, without comparing. Focus never covered. See QA-81 |
+| `plan.mjs`: 200 first, second and third flights of each lesson without a miss, by the rules of the game | Boss questions as in section 6 of `learning-unit4.md`; the opening question was right in both real first flights of Lesson 5 (not checked for Lessons 1 to 4). "Next shape" never before "How the pattern was made", "Predicting" never before "Shapes that repeat" |
+| `hid.mjs`, `mash.mjs`: hidden tab, phone turned in the show and at the end; 4 minutes of random taps and keys (13,250); storage blocked | Right; no error, no dead end |
+| `old2.mjs`, `old3.mjs`: whole flight of all five lessons of Unit 4 and of U1 L3, U2 L4, U3 L5; the map at five sizes | 10 stars each, no error, no overlaps |
+
+## Earlier findings
+| ID | State | Evidence |
+|---|---|---|
+| QA-62 | CLOSED | "Start over" and "Picture in words" wholly free in 17 questions of the five lessons at 844x390 (Both and English), 640x400, 568x320 |
+| QA-63 | CLOSED | Entry kept through three languages: 12 kinds of Lessons 1 and 2, 7 kinds of Lesson 5 |
+| QA-64 | CLOSED | 360x640: before the answer 66 px of the grid under the panel (169 before), 4 to 16 px in the others; after a miss the grid and her flight are in view |
+| QA-65 | CLOSED | One line left out in all move questions with two directions: tip V19. The ten answers that equal the gap get V7, which is right |
+| QA-66 | CLOSED | 844x390, Both, L2-030: tip and message in view |
+| QA-67 | CLOSED | All four unit names 25 px at 200%, 18.7 px at 150%, at five sizes |
+| QA-68 | CLOSED | All 130 Korean texts of Units 3 and 4 with "…" between numbers: no bare sign left |
+| QA-69 | CLOSED | All 34 pad questions of Lesson 5: "답은 ②예요", "답은 ③이에요" |
+| QA-70 | CLOSED | L2-083: the 5 stands beside the ship |
+| QA-71 | CLOSED | Question 8 is the planned skill in 600 of 600 flights of each of the five lessons |
+| QA-72 to QA-78 | Not rechecked, being mended elsewhere | In Lesson 5: only **QA-74** is here too (all 90 questions with choices: pick, then Enter, nothing happens; a number key by mouse, then Enter: not sent). QA-72, 73, 75, 76, 77 and 78 are not in Lesson 5 |
+
+## New findings
+Owner for all: game-developer. Wording of QA-80 also learning-designer.
+
+| ID | Severity | Steps | Expected | Actual | Fix |
+|---|---|---|---|---|---|
+| QA-79 | Minor | Phone held upright with text at 150% or 200%, right answer in "How the pattern was made" (L5-003) or "Describing patterns" (L5-071), 34 questions (`big.mjs`, `big2.png`) | The whole row can be seen (WCAG 1.4.4) | The box with the answer lies on the picture. At 390x844 the lights 1 to 5 are half covered in L5-003 and wholly in L5-071; at 320x568 and 360x640 also part of the figures, up to 24 px. Scrolling does not help. At 130% it fits | Measured (L5-071, 390x844, 200%): the picture is 310 px high (`dock.css` line 290, `[data-big=yes]` minimum height) in a row of 209 px (`dock-pattern.css`, finished row `var(--dp) + 30px`). Drop that minimum for finished pattern questions, or let the row be at least 310 px |
+| QA-80 | Minor | L5-057 (number 16) or L5-083 (number 32): press Hint, or pick the 2nd or 3rd shape. All 10 questions without a remainder | A tip that helps when nothing is left over, a mistake that section 1 names | "Take away full groups, then count on." After 16 there is nothing to count on, so the tip ends nowhere. P8 is right but comes only for the 1st shape. Section 4 asks for it this way | P9 with an ending for both cases, which gives nothing away: "One group ends just before the 1st shape comes back. How many full groups fit? Where does the last one end?" Korean by the learning-designer |
+| QA-81 | Polish | "Counting matching shapes", for example L5-092, at the end, open "Picture in words" | Words for the 15 figures shown | "A row of 5 shapes. ... With a ring: 1, 3, 5, 7, 9, 11, 13, 15." Rings on shapes that the row does not have | At the end say "A row of 15 shapes. The first five:" and then the rings |
+| QA-82 | Polish | Korean, 390 px wide, all 34 questions with a gap, for example L5-041 | "?에" on one line | The line ends with "?" and the next starts with "에 알맞은", so it reads as if the first sentence were a question | Keep "?" and the word after it together, as `i18n.js` does for other signs |
+
+## Not tested
+- A real phone or tablet, Safari, Firefox, a real screen reader, sound by ear, a child. iPhone coverage is not claimed. These stay open for release, or Dan accepts them by name.
+- Korean wording by a Korean speaker. 10 minutes without a break (4 minutes of random input, 41 seconds a flight). Slow network, forced colours.
+- Flicker with a certified tool. Other lessons of Units 1 to 3.
+
+Next: game-developer (QA-79 to QA-82 together with QA-72 to QA-78), then a recheck on a new fingerprint.
+
+---
+
+FAIL
+
 # QA review 12: Unit 4 Lessons 3 and 4 (Star Dock, flips and turns); recheck of QA-60 and QA-61
 Reviewer: qa-tester. Date: 2026-12-26 (machine clock). Scope: frozen copy in /tmp/frozen-u434, design-dock.md (last section wins), learning-unit4.md sections 2 to 6 and 9. Earlier reviews are kept below, unchanged.
 Build fingerprint: `c6ae77baa321f9b46bf8bcb7bbbf578bc9cb48c5bce1bfff2115b7cb288512bd` (worked out again from the files after testing: MATCH).

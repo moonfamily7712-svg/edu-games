@@ -6,7 +6,7 @@
   'use strict';
   const RR = g.RR, h = RR.h, t = RR.t, D = RR.dock, root = document.documentElement, U = 24; // U: units of a drawing for one block
   const { svg, blocks, windowOf } = RR.dockArt;
-  const MOST = 2900, ONE = 850, IN = 220, OUT = 400, DOCK = 520, STAY = 280, BACK = 260; // ms: everything, one single move at most, onto the big sheet, onto the pad, the alien hops out, her own ship stands, and is back
+  const MOST = 2900, ONE = 850, IN = 220, OUT = 400, DOCK = 520, STAY = 280, BACK = 260, CALM = 420, HOLD = 600; // ms: everything, one single move at most, onto the big sheet, onto the pad, the alien hops out, her own ship stands, and is back, a full group at most (the ship stays), a digit stands beside its place before
   const f1 = n => Math.round(n * 10) / 10, f3 = n => Math.round(n * 1000) / 1000, clamp = (n, a, b) => Math.max(a, Math.min(b, n)), mix = (a, b, k) => a + (b - a) * k, between = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k)];
   const SHIP = [[0, 0], [0, 1], [1, 1], [2, 1]], SIDE = { h: 'right', v: 'up' }, TO = { right: 0, down: 90, left: 180, up: -90 };
 
@@ -114,50 +114,38 @@
       list.forEach((p, i) => {
         const actor = actorFor(p, i);
         let m = ID, angle = 0;
-        D.steps(p.by).forEach(n => {
-          const from = m, start = angle;
+        D.plays(p.by).forEach(({ part, n, calm, last }) => {
+          const from = m, start = angle, base = { i, part, n, last, calm, spins: !!p.by.deg, actor, from, start, turn: 0, folds: [] };
+          if (calm) { all.push({ ...base, to: m, at: () => from, thin: () => [1, 1] }); return; }
           if (p.by.deg) {
-            const turn = (p.by.way === 'cw' ? 90 : -90) * n;
+            const turn = p.by.way === 'cw' ? 90 : -90;
             m = mul(spin(turn, actor.pivot), from);
             angle += turn;
-            all.push({ i, n, actor, from, to: m, turn, start, weight: n > 1 ? 1.1 : 1, at: u => mul(spin(turn * u, actor.pivot), from), thin: () => [1, 1] });
+            all.push({ ...base, to: m, turn, at: u => mul(spin(turn * u, actor.pivot), from), thin: () => [1, 1] });
             return;
           }
-          // several flips that end as they began are two flips: there and over once more
-          const side = SIDE[p.by.way] || p.by.way, across = side === 'left' || side === 'right', far = side === 'right' || side === 'down', folds = [];
-          for (let k = 0; k < (n > 1 ? 2 : 1); k++) { const b = boxOf(m, actor.box), at = across ? b[far ? 2 : 0] : b[far ? 3 : 1]; folds.push({ m, at }); m = mul(fold(across, at, -1), m); }
-          const part = u => { const k = Math.min(folds.length - 1, Math.floor(u * folds.length)); return [folds[k], u * folds.length - k]; };
-          all.push({ i, n, actor, from, to: m, folds, across, weight: folds.length > 1 ? 1.25 : 1, at: u => { const [z, v] = part(u); return mul(fold(across, z.at, Math.cos(v * Math.PI)), z.m); }, thin: u => { const k = Math.abs(Math.cos(part(u)[1] * Math.PI)); return across ? [k, 1] : [1, k]; }, hinge: u => part(u)[0] });
+          const side = SIDE[p.by.way] || p.by.way, across = side === 'left' || side === 'right', b = boxOf(m, actor.box), at = across ? b[side === 'right' ? 2 : 0] : b[side === 'down' ? 3 : 1];
+          m = mul(fold(across, at, -1), m);
+          all.push({ ...base, to: m, folds: [{ m: from, at }], across, at: u => mul(fold(across, at, Math.cos(u * Math.PI)), from), thin: u => { const k = Math.abs(Math.cos(u * Math.PI)); return across ? [k, 1] : [1, k]; } });
         });
       });
       return all;
     }
     const lights = () => (lamps ? lamps.offsetHeight : 13);
     function work(f, capRoom) {
-      const list = acts(f.list), first = list[0], last = list[list.length - 1], turning = !!first.turn, side = sideSize(), eq = onCard ? clamp((H - top) * .13, 22, 46) * (c.ask === 'new' ? 1 : 2) : 0;
+      const list = acts(f.list), first = list[0], last = list[list.length - 1], turning = first.spins, side = sideSize(), eq = onCard ? clamp((H - top) * .13, 22, 46) * (c.ask === 'new' ? 1 : 2) : 0;
       const big = inPads || two ? [10, top + capRoom + 6, W - 20, H - top - capRoom - 16] : c.kind === 'facts' ? [6, top + capRoom, W - 12, H - top - capRoom - side * 1.12 - 26] : [side + 10, top + capRoom, W - 2 * side - 20, H - top - capRoom - eq - lights() - 8];
-      const boxes = list.flatMap(a => (a.turn ? [boxOf(a.from, a.actor.box)] : a.folds.map(z => boxOf(z.m, a.actor.box)).concat([boxOf(a.to, a.actor.box)])));
-      const long = !turning && list.every(a => a.i === 0) && list.reduce((n, a) => n + a.folds.length, 0) > 2; // too many to stand side by side: the view goes along
+      const boxes = list.flatMap(a => [a.from, a.to].map(m => boxOf(m, a.actor.box)));
       const R = needle ? (c.kind === 'clock' ? 3.75 : 3.1) : onCard ? Math.hypot(...first.actor.pivot) : 3.05;
-      let need, view;
-      if (turning) { need = [R * 2 + .3, R * 2 + .3]; view = () => first.actor.pivot; } else {
-        const b = first.actor.box, w = b[2] - b[0], ht = b[3] - b[1], all = union(boxes);
-        need = long ? (first.across ? [w * 2 + 1, ht + 1] : [w + 1, ht * 2 + 1]) : [all[2] - all[0] + (onCard ? .15 : .8), all[3] - all[1] + (onCard ? .15 : .8)];
-        const cams = long ? list.flatMap(a => a.folds.map(z => { const m = middle(boxOf(z.m, a.actor.box)); return a.across ? [z.at, m[1]] : [m[0], z.at]; })) : null;
-        let from = 0;
-        const place = list.map(a => { const k = from; from += a.folds ? a.folds.length : 0; return k; });
-        view = (i, u) => { // the hinge is in the middle; before each fold the view moves on to the next one
-          if (!long) return middle(all);
-          const a = list[i], z = u * a.folds.length, k = Math.min(a.folds.length - 1, Math.floor(z)), n = place[i] + k;
-          return n ? between(cams[n - 1], cams[n], RR.ease.inOut(clamp((z - k) / .3, 0, 1))) : cams[0];
-        };
-      }
-      const s = Math.min(big[2] / need[0], big[3] / need[1], open ? 90 : 74), mid = [big[0] + big[2] / 2, big[1] + big[3] / 2];
-      const sheet = (i, u) => { const [x, y] = view(i, u); return mul(move(mid[0] - x * s, mid[1] - y * s), size(s)); };
-      const inMs = open ? 160 : IN, away = open ? (c.kind === 'cardturn' ? 260 : 0) : OUT, end = f.hit ? DOCK : STAY + BACK, sum = list.reduce((n, a) => n + a.weight, 0), one = Math.min(ONE, (MOST - inMs - away - end) / sum);
+      const all = union(boxes), pad = onCard ? .15 : .8, need = turning ? [R * 2 + .3, R * 2 + .3] : [all[2] - all[0] + pad, all[3] - all[1] + pad], view = turning ? first.actor.pivot : middle(all);
+      // large and quick would flicker: dark strokes on a white card most of all (QA-73)
+      const s = Math.min(big[2] / need[0], big[3] / need[1], c.kind === 'cardturn' ? 36 : open ? 90 : c.kind === 'digits' ? 44 : turning ? 64 : 74), mid = [big[0] + big[2] / 2, big[1] + big[3] / 2];
+      const sheet = mul(move(mid[0] - view[0] * s, mid[1] - view[1] * s), size(s));
+      const inMs = open ? 160 : IN, away = open ? (c.kind === 'cardturn' ? 260 : 0) : OUT, end = f.hit ? DOCK : STAY + BACK, rest = list.filter(a => a.calm).length, calm = rest > 2 ? CALM * .6 : CALM, one = Math.min(c.kind === 'cardturn' ? 980 : ONE, (MOST - inMs - away - end - rest * calm) / (list.length - rest));
+      const hold = c.kind === 'digits' ? HOLD : 0; // dark strokes: the slide onto the pad comes a second after the fold, not into it
       let ms = inMs;
-      list.forEach(a => { a.t0 = ms; ms += a.weight * one; a.t1 = ms; });
-      return { list, last, turning, R, s, mid, big, sheet, eq, inMs, moved: ms, landed: ms + away, end: ms + away + end, long };
+      list.forEach(a => { a.t0 = ms; ms += a.calm ? calm : one; a.t1 = ms; });
+      return { list, last, turning, R, s, mid, big, sheet, eq, inMs, moved: ms + hold, landed: ms + hold + away, end: ms + hold + away + end };
     }
     // a pose: the matrix from blocks to px, kept as middle, size and shape, so that two of them can be mixed
     const apart = (m, actor) => { const s = Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2])) || 1; return { mid: on(m, middle(actor.box)), s, l: m.slice(0, 4).map(v => v / s) }; };
@@ -209,13 +197,13 @@
       }
       return `<g opacity="${f1(k * 10) / 10}"><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(ht)}" rx="12" class="dk-paper"/><path d="${lines.join('')}" class="dk-lines soft"/></g>`;
     }
-    const hingeLine = (a, u, m) => { const z = a.hinge(u), b = boxOf(z.m, a.actor.box), p = a.across ? [[z.at, b[1] - .3], [z.at, b[3] + .3]] : [[b[0] - .3, z.at], [b[2] + .3, z.at]], [v, w] = p.map(q0 => on(m, q0)); return `<path d="M${v.map(f1).join(' ')}L${w.map(f1).join(' ')}" class="dm-hinge"/>`; };
-    // the clock arrow around what turns: it grows from the top by 90° a time, with a dot at every stop
+    const hingeLine = (a, m) => { const [z] = a.folds, b = boxOf(z.m, a.actor.box), p = a.across ? [[z.at, b[1] - .3], [z.at, b[3] + .3]] : [[b[0] - .3, z.at], [b[2] + .3, z.at]], [v, w] = p.map(q0 => on(m, q0)); return `<path d="M${v.map(f1).join(' ')}L${w.map(f1).join(' ')}" class="dm-hinge"/>`; };
+    // the clock arrow around what turns: it grows from the top by 90° a time, with a dot at every stop. A full group that is not played leaves no mark
     function turnMarks(a, i, u, m) {
-      const mid = on(m, a.actor.pivot), s = plan.s, group = plan.list.filter(z => z.i === a.i), from = needle ? a.actor.deg : -90, r = s * (needle ? (c.kind === 'clock' ? 2.2 : 2.72) - (a.i ? .5 : 0) : plan.R - .16), angle = a.start + a.turn * u, full = Math.abs(a.turn) === 360, shown = full ? a.turn * u : angle % 360 || (angle ? Math.sign(a.turn) * 360 : 0), head = clamp(s * .3, 7, 16);
+      const mid = on(m, a.actor.pivot), s = plan.s, group = plan.list.filter(z => z.i === a.i), from = needle ? a.actor.deg : -90, r = s * (needle ? (c.kind === 'clock' ? 2.2 : 2.72) - (a.i ? .5 : 0) : plan.R - .16), angle = a.start + a.turn * u, head = clamp(s * .3, 7, 16);
       let out0 = needle ? '' : `<circle cx="${f1(mid[0])}" cy="${f1(mid[1])}" r="${f1(r)}" class="dm-ring"/>`;
-      if (Math.abs(shown) > 1) out0 += arc(mid, r, from, from + shown, 'dm-turn' + (a.i ? ' b' : ''), head);
-      if (!full) group.filter((z, k) => !(Math.abs(z.turn) === 360) && (z.t1 <= now + .5 || now === Infinity || plan.list.indexOf(z) < i)).forEach(z => { const p = polar(mid, r, from + z.start + z.turn); out0 += `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(clamp(s * .13, 4, 8))}" class="dm-stop${a.i ? ' b' : ''}"/>`; });
+      if (Math.abs(angle) > 1) out0 += arc(mid, r, from, from + angle, 'dm-turn' + (a.i ? ' b' : ''), head);
+      group.filter(z => !z.calm && (z.t1 <= now + .5 || now === Infinity || plan.list.indexOf(z) < i)).forEach(z => { const p = polar(mid, r, from + z.start + z.turn); out0 += `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(clamp(s * .13, 4, 8))}" class="dm-stop${a.i ? ' b' : ''}"/>`; });
       return out0;
     }
     function equation() {
@@ -228,15 +216,16 @@
       const lang = RR.pageLang(), f = flight, done = i < 0, at0 = done ? f.list.length - 1 : plan.list[i].i, p = f.list[at0], m = p.by, name = z => (!z.deg ? D.actWords(z, lang, false) : f.list.length > 1 ? D.turnWords(z, lang) : z.k > 1 ? D.turnWords(z, lang) + (lang === 'ko' ? '씩' : '') : z.deg > 90 ? D.turnWords(z, lang, false) : D.actWords(z, lang)), key = done ? 'end' : `${i} ${u >= .97}`;
       if (key === said) return;
       said = key;
-      const steps = D.steps(m), all = steps.reduce((x, y) => x + y, 0), own = done ? steps.length : plan.list.slice(0, i).filter(a => a.i === at0).length + (u >= .97 ? 1 : 0), here = done ? -1 : plan.list.slice(0, i).filter(a => a.i === at0).length, deg = m.deg && m.k === 1;
+      // one chip for each move, or for each group and for what is left over: what is counted is what is seen
+      const steps = D.steps(m), all = steps.reduce((x, y) => x + y, 0), grouped = steps.some(n => n > 1), own = done ? steps.length : plan.list.slice(0, i + (u >= .97 ? 1 : 0)).filter(a => a.i === at0 && a.last).length, now0 = done ? null : plan.list[i], here = done ? -1 : now0.part, deg = m.deg && m.k === 1;
       const bits = [];
       if (all > 1 && f.list.length === 1) {
-        const terms = all > 4 ? D.terms(m) : steps.map((n, k) => ({ n, steps: [k] })), word = n => (deg ? '90°' : String(n));
-        if (all > 4) bits.push(`${all} = `);
-        terms.forEach((z, k) => { if (k && (all > 4 || deg)) bits.push(' + '); bits.push(h('b' + (z.steps.includes(here) ? '.now' : '') + (z.steps.every(v => v < own) ? '.done' : ''), null, all > 4 || deg ? word(z.n) : String(k + 1))); });
+        if (grouped) bits.push(`${all} = `);
+        (grouped ? D.terms(m) : steps.map((n, k) => ({ n: deg ? '90°' : k + 1, steps: [k] }))).forEach((z, k) => { if (k && (grouped || deg)) bits.push(' + '); bits.push(h('b' + (z.steps.includes(here) ? '.now' : '') + (z.steps.every(v => v < own) ? '.done' : ''), null, String(z.n))); });
         if (deg) bits.push(` = ${m.deg}°`);
       }
-      cap.replaceChildren(h('span', null, done && f.list.length > 1 ? `${name(f.list[0].by)} = ${name(m)}` : name(m)), bits.length ? h('span.dm-terms', null, bits) : '');
+      const calm = !done && now0.calm;
+      cap.replaceChildren(h('span' + (calm ? '.dm-like' : ''), null, calm ? t('dockGroupSame') : done && f.list.length > 1 ? `${name(f.list[0].by)} = ${name(m)}` : name(m)), bits.length ? h('span.dm-terms', null, bits) : '');
     }
     function layout() {
       W = stage.clientWidth;
@@ -252,10 +241,8 @@
         said = '';
         plan = { list: acts(flight.list), big: [0, 0, 0, 0] };
         cap.style.top = f1(top + 6) + 'px';
-        caption(-1, 1); // the words at the end can be longer than those of the show
-        const tall = cap.offsetHeight;
-        caption(0, 0);
-        plan = work(flight, Math.max(tall, cap.offsetHeight) + 4);
+        const tall = Math.max(...[-1, ...plan.list.keys()].map(i => { caption(i, 0); return cap.offsetHeight; }));
+        plan = work(flight, tall + 4);
         END = plan.end;
         (open ? [0, 0, W, H] : plan.big).forEach((v, i) => edge.firstChild.setAttribute(['x', 'y', 'width', 'height'][i], f1(v)));
         said = '';
@@ -286,15 +273,13 @@
       if (quiet || flight && !flight.hit && done) { // nothing is played: it waits at its start
         cap.hidden = true;
         if (wait) { shown = [[wait.actor, wait.m]]; seat = [wait.actor, wait.m]; }
-        if (needle) { paper.innerHTML = dial(on0(wait.m, wait.actor), wait.s); if (flight && c.kind === 'clock') marks.innerHTML = arc(on(wait.m, [0, 0]), wait.s * 1.15, -90, -90 + (flight.list[0].by.way === 'cw' ? 300 : -300), 'dm-turn small', clamp(wait.s * .4, 7, 18)); }
+        if (needle) { paper.innerHTML = dial(on0(wait.m, wait.actor), wait.s); if (flight && c.kind === 'clock') marks.innerHTML = clockWay(wait); }
       } else {
-        const { list, last } = plan, i = done || ms >= plan.moved ? list.length - 1 : Math.max(0, list.findIndex(a => ms < a.t1)), a = list[i], u = done ? 1 : clamp((ms - a.t0) / (a.t1 - a.t0) / .86, 0, 1), slow = a.folds && a.folds.length > 1 ? u : RR.ease.inOut(u), pan = plan.long ? .3 : 0;
-        // the first part of each fold is the view going on, where it does
-        const eased = !a.folds ? slow : (z => { const n = a.folds.length, k = Math.min(n - 1, Math.floor(z * n)), v = z * n - k, first = plan.long && (i || k) ? pan : 0; return (k + RR.ease.inOut(clamp((v - first) / (1 - first), 0, 1))) / n; })(n1(u)), viewU = a.folds ? n1(u) : 1;
-        const sheet = plan.sheet(i, viewU), m = mul(sheet, a.at(Math.min(eased, .99999))), full = done || ms >= plan.moved ? mul(plan.sheet(list.length - 1, 1), last.to) : m, k0 = done ? 1 : clamp(ms / plan.inMs, 0, 1), left = done ? 1 : clamp((ms - plan.moved) / (plan.landed - plan.moved || 1), 0, 1);
-        let thin = done || ms >= plan.moved ? [1, 1] : a.thin(Math.min(eased, .99999)), here = full;
+        const { list, last } = plan, over = done || ms >= plan.moved, i = over ? list.length - 1 : list.findIndex((a, k) => ms < a.t1 || k === list.length - 1), a = list[i], u = done ? 1 : clamp((ms - a.t0) / (a.t1 - a.t0) / .86, 0, 1), eased = RR.ease.inOut(u);
+        const { sheet } = plan, m = mul(sheet, a.at(Math.min(eased, .99999))), full = over ? mul(sheet, last.to) : m, k0 = done ? 1 : clamp(ms / plan.inMs, 0, 1), left = done ? 1 : clamp((ms - plan.moved) / (plan.landed - plan.moved || 1), 0, 1);
+        let thin = over ? [1, 1] : a.thin(Math.min(eased, .99999)), here = full;
         docked = !flight.hit ? 0 : done ? 1 : clamp((ms - plan.landed) / DOCK, 0, 1);
-        caption(done || ms >= plan.moved ? -1 : i, u);
+        caption(over ? -1 : i, u);
         cap.hidden = !open && (done || ms >= plan.landed);
         if (!open) { // up onto the big sheet, and down onto the pad
           const veil = done ? 0 : Math.min(k0, 1 - left);
@@ -312,12 +297,12 @@
         }
         const inside = open || !done && left <= 0;
         if (inside && k0 >= 1) {
-          if (a.turn) marks.innerHTML = (c.kind === 'match' && i && a.i ? turnMarks(lastOf(0), i, 1, sheet) : '') + (c.kind === 'cardturn' && left > 0 ? '' : turnMarks(a, i, done || ms >= plan.moved ? 1 : slow, sheet));
-          else if (!(open && done)) marks.innerHTML = hingeLine(a, viewU, sheet);
+          if (a.spins) marks.innerHTML = (c.kind === 'match' && i && a.i ? turnMarks(lastOf(0), i, 1, sheet) : '') + (c.kind === 'cardturn' && left > 0 ? '' : turnMarks(a, i, over ? 1 : eased, sheet));
+          else if (!a.calm && !(open && done)) marks.innerHTML = hingeLine(a, sheet);
           // where it was: the start, the place before, and the stops of an arrow
           const were = [];
-          if (a.turn) { if (needle && c.kind !== 'match') list.slice(0, done || ms >= plan.moved ? list.length : i + 1).forEach((z, k) => were.push([z.from, k])); } else {
-            plan.list.slice(0, i + 1).forEach((z, k) => { if (!plan.long || k >= i - 1) z.folds.forEach(v => { if (k < i || v === z.folds[0] || viewU > .5) were.push([v.m]); }); });
+          if (a.spins) { if (needle && c.kind !== 'match') list.slice(0, over ? list.length : i + 1).forEach((z, k) => were.push([z.from, k])); } else {
+            list.slice(0, i + 1).forEach(z => { if (z.folds.length) were.push([z.from]); });
             if (c.ask === 'like' && a.i) were.push([lastOf(0).to]);
           }
           if (c.kind === 'cardturn' && left > 0) ghosts.innerHTML = `<g transform="${tf(unit(mul(move(0, -1.85 * plan.s), sheet)))}" opacity="${f1(left * 10) / 10}">${a.actor.ghost}</g>`;
@@ -335,12 +320,14 @@
       }
       if (actors.childNodes.length !== shown.length || shown.some(([x], i) => actors.children[i].actor !== x.svg)) { actors.innerHTML = shown.map(([x]) => `<g class="dm-actor">${x.svg}</g>`).join(''); shown.forEach(([x], i) => { actors.children[i].actor = x.svg; }); }
       shown.forEach(([, m], i) => actors.children[i].setAttribute('transform', tf(unit(m))));
+      art.classList.toggle('moving', !quiet && !done && ms > 0 && ms < plan.landed); // thin pale edges and no dots: nothing dark sweeps over the white sheet (QA-73)
       // the alien: in the window, or beside the pad; at the end it hops out, grows and waves
       const wonder = huh && !flight, waits = wonder || !seat || !seat[0].seat, face = out.firstChild;
       ride(waits || docked ? null : seat[0], seat && seat[1], seat && seat[2], !!plan && !done);
       out.hidden = !waits && !docked;
       RR.dockArt.wondering(out, wonder);
       face.classList.toggle('is-happy', !!docked || waits && !!plan);
+      out.classList.toggle('watching', !docked && !!plan); // one thing moves at a time: beside the sheet the alien watches and holds still
       face.classList.toggle('is-waving', !!docked);
       if (lamps) lamps.classList.toggle('lit', !!docked);
       if (!out.hidden) {
@@ -360,7 +347,9 @@
         glow.style.transform = `translate(${f1(p[0] - r)}px,${f1(p[1] - r)}px)`;
       }
     }
-    const n1 = u => clamp(u, 0, 1), lastOf = i => plan.list.filter(a => a.i === i).at(-1), on0 = (m, actor) => [1, 0, 0, 1, ...on(m, actor.pivot)];
+    // only the direction: a short arrow that starts beside the hand and never reaches the right number (QA-77)
+    const clockWay = z => { const way = flight.list[0].by.way === 'cw' ? 1 : -1, from = c.from * 30 - 90 + way * 9; return arc(on(z.m, [0, 0]), z.s * 2.42, from, from + way * 45, 'dm-turn small', clamp(z.s * .34, 7, 16)); };
+    const lastOf = i => plan.list.filter(a => a.i === i).at(-1), on0 = (m, actor) => [1, 0, 0, 1, ...on(m, actor.pivot)];
 
     /* ---------- playing ---------- */
     async function fly(f) {
@@ -415,9 +404,10 @@
     if (!p || !p.cells || c.kind === 'facts') return null;
     const steps = D.steps(p.by), list = D.stills(p.cells, p.by);
     if (steps.length < 2 && !RR.reduced()) return null;
-    return h('div.dm-strip', { role: 'img', 'aria-label': t('dockStepsSaid', { move: D.actWords(p.by, RR.pageLang()) }) }, list.flatMap((cells, i) => [
-      i ? h('span.dm-next', null, sign(p.by), h('small', null, p.by.deg ? (steps[i - 1] > 1 ? '360°' : '90°') : steps[i - 1] > 1 ? '×' + steps[i - 1] : '')) : null,
-      h('span.dm-shot', null, RR.dockArt.field(cells, U, i ? 'ship' : 'home'), h('b', null, i ? String(steps.slice(0, i).reduce((a, b) => a + b, 0)) : t('dockMark')))]));
+    // an arrow and the picture it leads to stay together, wherever the line breaks (QA-78)
+    const shot = (cells, i) => h('span.dm-shot', null, RR.dockArt.field(cells, U, i ? 'ship' : 'home'), h('b', null, i ? String(steps.slice(0, i).reduce((a, b) => a + b, 0)) : t('dockMark')));
+    return h('div.dm-strip' + (list.length > 4 ? '.many' : ''), { role: 'img', 'aria-label': t('dockStepsSaid', { move: D.actWords(p.by, RR.pageLang()) }) }, list.map((cells, i) => (i
+      ? h('span.dm-pair', null, h('span.dm-next', null, sign(p.by), h('small', null, p.by.deg ? (steps[i - 1] > 1 ? '360°' : '90°') : steps[i - 1] > 1 ? '×' + steps[i - 1] : '')), shot(cells, i)) : shot(cells, i))));
   }
   RR.dockMoves = { scene, strip, sign, arrowSign, digitField };
 })(window);

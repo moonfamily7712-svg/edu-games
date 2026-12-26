@@ -56,8 +56,8 @@
       said = '';
       const capH = inPads || flight && flight.hit ? cap.offsetHeight + 6 : 4; // room for the words of the show
       cap.hidden = shown;
-      const full = flight && flight.hit && like ? flight.full : 0, air = c.kind === 'made' ? 1.14 : .74, size = T => {
-        const r = clamp(T * .19, H - top < 260 ? 8.5 : 10.5, 26), lamp = 2 * r + 6, chip = clamp(T * .44, H - top < 260 ? 19 : 24, 44), inLine = Math.floor(w / (chip + 3)), yard = full ? Math.ceil(full / inLine) * (chip * .86 + 3) + 6 : 0;
+      const full = flight && flight.hit && like ? flight.full : 0, air = c.kind === 'made' ? 1.14 : like || tally ? .74 : .86, size = T => {
+        const r = clamp(T * .19, H - top < 260 ? 8.5 : 10.5, 26), lamp = 2 * r + 6, chip = clamp(T * .44, H - top < 260 ? 19 : 24, 44), most = Math.floor(w / (chip + 3)), inLine = full ? Math.ceil(full / Math.ceil(full / most)) : most, yard = full ? Math.ceil(full / inLine) * (chip * .86 + 3) + 6 : 0;
         return { T, r, lamp, chip, inLine, yard, all: capH + T * (air + 1) + lamp + (like ? T * 1.12 + lamp + yard : tally ? T * .1 + lamp : 0) };
       };
       let s = size(Math.min(w / (lights + (lights - 1) * .07), 156));
@@ -65,7 +65,7 @@
       const { T } = s, gap = T * .07, x0 = x + (w - lights * T - (lights - 1) * gap) / 2, y0 = y + (ht - s.all) / 2, row = y0 + capH + air * T;
       G = { ...s, x, y, w, ht, gap, row, far: T + gap, capTop: y0, air: air * T, at: i => x0 + i * (T + gap), low: row + T + s.lamp + T * .12 };
       if (tally) { // the whole row of n, in lines that hold whole groups, as big as they can be
-        const room = Math.max(capH, Math.min(ht * .2, 84)) + 4, best = [4, 6, 8, 10, 12, 16].filter(k => k % per === 0).map(k => [Math.min(w / k, (ht - room) / Math.ceil(c.n / k), 96), k]).sort((a, b) => b[0] - a[0])[0], [d, k] = best, lines = Math.ceil(c.n / k), z = d * .88;
+        const room = Math.max(capH, Math.min(ht * .2, 84)) + 4, best = [4, 6, 8, 10, 12, 16].filter(k => k % per === 0).map(k => [Math.min(w / k, (ht - room) / Math.ceil(c.n / k), 140), k]).sort((a, b) => b[0] - a[0])[0], [d, k] = best, lines = Math.ceil(c.n / k), z = d * .88;
         G.yardTop = y + room + (ht - room - lines * d) / 2;
         G.crowd = room - 4;
         G.small = { T: z, at: j => [x + (w - k * d) / 2 + (j % k) * d + (d - z) / 2, G.yardTop + Math.floor(j / k) * d + (d - z) / 2] };
@@ -184,7 +184,7 @@
       if (parts.own) { show(parts.own, over); const shaky = !done && over ? Math.sin((ms - landed) / 24) * 3 : 0; parts.own.setAttribute('transform', `translate(${f1(G.at(1) + shaky)} ${f1(G.row - T * 1.1)})`); }
       if (along && legs.length) { // it hops from light to light
         const k = done ? legs.length : ms < legs[0][0] ? 0 : i + u;
-        where = stand(G.at(0) + T / 2 + k * far, G.row - (done || over ? 0 : Math.sin((k % 1) * Math.PI) * T * .22));
+        where = stand(G.at(0) + T / 2 + k * far, G.row - (done || over ? 0 : Math.sin((k % 1) * Math.PI) * T * .12));
       }
       if (like && hit) {
         parts.wagons.forEach((e, k) => {
@@ -236,7 +236,7 @@
         cap.hidden = false;
         cap.textContent = '0 ÷ 0';
         said = '';
-        const capH = cap.offsetHeight + 6, four = o.pads.querySelector('.dk-four').offsetHeight, wide = document.documentElement.dataset.layout !== 'narrow', lights = spots(), own = Math.min((W - 16) / (lights + (lights - 1) * .07), 156), need = own * 1.74 + clamp(own * .38, 21, 52) + 6 + capH + 2, high = Math.round(wide ? clamp(H - top - four - 30, 120, need + 40) : need);
+        const capH = cap.offsetHeight + 6, four = o.pads.querySelector('.dk-four').offsetHeight, wide = document.documentElement.dataset.layout !== 'narrow', lights = spots(), own = Math.min((W - 16) / (lights + (lights - 1) * .07), 156), need = own * 1.86 + clamp(own * .38, 21, 52) + 6 + capH + 2, high = Math.round(wide ? clamp(H - top - four - 30, 120, need + 40) : need);
         cap.hidden = true;
         if (Math.abs(high - seat.offsetHeight) > 1) { seat.style.height = high + 'px'; H = stage.clientHeight; }
       }

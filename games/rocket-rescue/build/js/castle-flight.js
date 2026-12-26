@@ -51,6 +51,8 @@
     const pad = h('div.cs-pad', { role: 'group', 'aria-label': t('padLabel') }, ['1', '2', '3', '4', '5'].map(key),
       h('button.cs-key.del', { type: 'button', 'aria-label': t('padDelete'), on: { click: erase } }, RR.icon('back')), ['6', '7', '8', '9', '0'].map(key));
     pad.addEventListener('keydown', e => { if (/^\d$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); press(e.key); } else if (e.key === 'Backspace') { e.preventDefault(); erase(); } });
+    // after a click with a mouse the number box has the focus, so that Enter sends. Not after a tap, and not for a key pressed on the keyboard (QA-74)
+    RR.mouseTo(pad, () => input);
     return {
       el: h('div.cs-control.write', null, box, pad), get value() { return value; }, press, erase,
       first: () => input,

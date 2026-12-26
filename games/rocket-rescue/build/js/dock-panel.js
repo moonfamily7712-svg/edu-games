@@ -82,6 +82,8 @@
       lines.forEach((line, i) => { const n = two ? v[i] : v[0] || v[1]; line.way = !n ? null : two ? ways[i][n < 0 ? 0 : 1] : v[0] ? (n < 0 ? 'left' : 'right') : n < 0 ? 'up' : 'down'; line.digits = n ? String(Math.abs(n)) : ''; });
       show();
     }
+    // after a click with a mouse the number box has the focus, so that Enter sends. Not after a tap, and not for a key pressed on the keyboard (QA-74)
+    RR.mouseTo(pad, () => lines[active].input);
     show();
     return {
       el: h('div.dk-panel', { role: 'group', 'aria-label': t('dockPanel') }, h('p.dk-strip', null, now, tries), ...lines.map(l => l.el), pad), press, erase,

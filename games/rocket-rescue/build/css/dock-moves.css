@@ -19,6 +19,18 @@
 .dm-terms b.now.done { color: #1B1440; }
 .dk-stage .dm-name { fill: #fff; }
 .dm-to { fill: none; stroke: #C9BEF5; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+/* a ship on the way: thin pale edges and no dots, so that nothing dark sweeps over the sheet (QA-73). The mirror picture is told by its shape */
+.moving .dk-rivet { display: none; }
+.dm-stage .moving .dk-figure.ship .dk-block { stroke: #7FA3F5; stroke-width: 1; }
+.dm-stage .moving .dk-figure.ship .dk-edge { stroke: #7FA3F5; stroke-width: 1.5; }
+.dm-stage:not(.way-b) .moving .dk-figure.home .dk-edge { stroke: #9AA7CC; stroke-width: 1.5; }
+.moving .dk-ring { stroke: #7FA3F5; }
+.moving .dm-plate { stroke: #B9C2DE; stroke-width: 1.5; }
+.dm-stage:not(.dk-open) .moving .dm-plate.ghost { fill: #E9E6FB; stroke: #C3BCEB; }
+.dm-stage:not(.dk-open) .moving .dm-plate.ghost ~ .dm-stroke { stroke: #C3BCEB; }
+.moving .dm-arrow { stroke: #D9A42E; stroke-width: 1.5; }
+.moving .dm-arrow.b { stroke: #55BBA8; }
+.dm-like { color: #7FE3D0; }
 /* the fold, and the clock arrow of a turn */
 .dm-hinge { stroke: #B02A12; stroke-width: 4; stroke-dasharray: 9 6; stroke-linecap: round; }
 .dk-open:not(.way-e) .dm-hinge { stroke: #FFC94A; }
@@ -52,6 +64,7 @@
 .dm-lamps i { width: 9px; height: 9px; border: 1.5px solid #8E83D6; border-radius: 50%; background: #1B1440; }
 .dm-lamps.lit i { border-color: #fff; background: #FFD977; box-shadow: 0 0 7px 2px rgba(255, 217, 119, .75); }
 [data-motion=full] .play-grid .dk-stage.dm-stage .dk-alien .art:not(.is-happy), [data-motion=full] .play-grid .dk-stage.dm-stage .dk-alien .art:not(.is-happy) * { animation-play-state: paused; } /* an alien beside its picture waits as still as one in its ship */
+[data-motion=full] .play-grid .dk-stage.dm-stage .dk-alien.watching .art, [data-motion=full] .play-grid .dk-stage.dm-stage .dk-alien.watching .art * { animation-play-state: paused; }
 [data-motion=full] .dm-lamps i { transition: background-color .25s, box-shadow .25s; }
 [data-big=yes] .dk-pad.digit .cs-state { max-width: calc(100% - 4px); padding-inline: .2rem; font-size: 14px; }
 .t-dock .cs-right { overflow-wrap: anywhere; }
@@ -71,6 +84,11 @@
 .dm-shot { display: grid; justify-items: center; gap: 1px; }
 .dm-shot .dk-field { width: 50px; }
 .dm-shot b { font-size: .82rem; line-height: 1.1; color: #1B1440; }
+.dm-pair { display: flex; align-items: center; gap: 3px; }
+[data-layout=narrow][data-big=no] .dm-strip.many { padding: .3rem .1rem; gap: 4px 1px; }
+[data-layout=narrow][data-big=no] .dm-strip.many .dm-pair { gap: 1px; }
+[data-layout=narrow][data-big=no] .dm-strip.many .dk-field { width: clamp(38px, 11.800vw, 60px); }
+[data-layout=narrow][data-big=no] .dm-strip.many .dm-sign { width: clamp(15px, 4.700vw, 24px); height: clamp(15px, 4.700vw, 24px); }
 .dm-next { display: grid; justify-items: center; color: #1B1440; }
 .dm-next .dm-sign { width: 24px; height: 24px; }
 .dm-next small { min-height: 1em; font-size: .74rem; font-weight: 800; line-height: 1; }
@@ -99,7 +117,7 @@
 [data-layout*=wide][data-short=no] .dm-next .dm-sign { width: 32px; height: 32px; }
 [data-short=yes][data-layout*=wide] .dk-pads.turned .dm-seat { height: calc(var(--cell) * 2.6); }
 [data-short=yes][data-layout*=wide] .t-dock .cs-card.signed { gap: 0 .2em; padding-inline: .15rem; }
-[data-short=yes][data-layout*=wide] .t-dock .cs-card.signed .dm-sign { width: 1.1em; height: 1.1em; }
+[data-short=yes][data-layout*=wide] .t-dock .cs-card.signed .dm-sign { width: max(22px, 1.1em); height: max(22px, 1.1em); }
 [data-big=yes] .dk-pads.turned .dk-home b { font-size: 22px; }
 [data-big=yes] .dm-sign { width: 1.3em; height: 1.3em; }
 @media (forced-colors: active) { .dm-strip { forced-color-adjust: none; } .t-dock .cs-card.signed .dm-sign { background: #fff; } }

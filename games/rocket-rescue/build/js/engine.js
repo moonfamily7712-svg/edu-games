@@ -404,6 +404,8 @@
   document.addEventListener('keydown', e => {
     if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.repeat || document.querySelector('dialog[open]')) return;
     if (e.key === 'Escape') { if (name === 'play') { e.preventDefault(); settingsDialog(true); } return; }
+    // Enter on a choice that is already picked sends it, in every kind of question; Space goes on picking (QA-74)
+    if (e.key === 'Enter' && name === 'play' && play && !play.done && !play.flying && e.target.closest && e.target.closest('[role=radio][aria-checked=true]:not([aria-disabled=true])')) { e.preventDefault(); play.launch(); return; }
     if (!S() || !S().settings.shortcuts || !C) return; const k = e.key.toLowerCase();
     if (k === 'm') return setSound(!S().settings.sound); if (name !== 'play' || !play) return;
     if (k === 'p') return settingsDialog(true); if (play.flying) return;

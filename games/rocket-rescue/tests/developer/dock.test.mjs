@@ -116,9 +116,48 @@ test('check 4: after the move that is asked for, a slide of at most one block br
   }
   assert.deepEqual([D.groups({ way: 'cw', deg: 90, k: 9 }, 'en'), D.groups({ way: 'up', k: 7 }, 'en')], ['9 = 4 + 4 + 1', '7 = 6 + 1']);
 });
+// QA-73: what is really moved. Whole groups rest, the rest is played; with nothing left over the first group is the example
+test('the show moves only what is left after full groups, or one group as an example, and the counter names the same numbers (QA-73)', () => {
+  const real = m => D.plays(m).filter(z => !z.calm).length, calm = m => copy(D.plays(m).filter(z => z.calm).map(z => z.n)), flips = k => ({ way: 'right', k }), turns = k => ({ way: 'cw', deg: 90, k });
+  assert.deepEqual([1, 2, 3, 4, 6, 7, 8, 9].map(k => [real(flips(k)), calm(flips(k))]), [[1, []], [2, []], [1, [2]], [2, [2]], [2, [2, 2]], [1, [6]], [2, [2, 2, 2]], [1, [8]]]);
+  assert.deepEqual([1, 2, 3, 4, 6, 7, 8, 9].map(k => [real(turns(k)), calm(turns(k))]), [[1, []], [2, []], [3, []], [4, []], [2, [4]], [3, [4]], [4, [4]], [1, [4, 4]]]);
+  assert.deepEqual([D.groups(flips(6), 'en'), D.groups(flips(3), 'en'), D.groups(turns(8), 'ko'), D.groups(turns(4), 'en'), D.groups(flips(2), 'en')], ['6 = 2 + 2 + 2', '3 = 2 + 1', '8번 = 4번 + 4번', null, null]);
+  for (const q of all.filter(z => D.moves(z.dock))) for (const m of [q.dock.by, ...(way(q) === 'E' ? q.dock.list : [])].filter(z => z)) {
+    const list = D.plays(m), one = m.deg ? { way: m.way, deg: 90 } : { way: m.way };
+    assert.ok(real(m) >= 1 && real(m) <= 4, q.id);
+    for (const z of list.filter(v => v.calm)) assert.equal(D.net({ ...one, k: z.n }), 'same', q.id); // a ship that rests looks like the start
+    assert.equal(D.net({ ...one, k: real(m) }), D.net(m), q.id); // and what is seen leads to the answer
+    assert.deepEqual(copy(D.steps(m).map((n, part) => list.filter(z => z.part === part).reduce((a, z) => a + z.n, 0))), copy(D.steps(m)), q.id);
+  }
+});
+test('the question for the figure before: B1 for a pad that looks like "Now", never F1 or T1, and her own move is named (QA-72)', () => {
+  let same = 0;
+  for (const q of all.filter(z => D.before(z.dock))) for (const i of wrongs(q)) {
+    const c = q.dock, tip = D.tip(q, i), pad = c.pads['①②③④'.indexOf(q.choices.ko[i].trim())], now = String(copy(D.shape(pad))) === String(copy(D.shape(c.a)));
+    assert.ok(!['dockF1', 'dockT1'].includes(tip), q.id);
+    assert.equal(tip === 'dockB1', now, q.id);
+    if (now) same++;
+  }
+  assert.equal(same, 16);
+  const told = (id, i, lang) => D.told(at(id), i, lang).map(([key, v]) => (lang === 'ko' ? ko : en)[key].replace('{move}', v.move))[0], pick = (id, ring) => at(id).choices.ko.findIndex(v => v.trim() === ring);
+  assert.equal(told('L3-056', pick('L3-056', '④'), 'en'), 'Flip ④ to the right: it does not become the figure “Now”.');
+  assert.equal(told('L3-056', pick('L3-056', '④'), 'ko'), '④번 도형을 오른쪽으로 뒤집어도 지금 도형이 되지 않아요.');
+  assert.equal(told('L4-069', pick('L4-069', '③'), 'en'), 'Turn ③ 90° clockwise: it does not become the figure “Now”.');
+  assert.equal(told('L4-069', pick('L4-069', '③'), 'ko'), '③번 도형을 시계 방향으로 90° 돌려도 지금 도형이 되지 않아요.');
+});
+test('carrying and borrowing are named only where there is some (QA-76)', () => {
+  assert.equal(D.tip(at('L3-081'), 310), 'dockC9'); // 503 − 203
+  let some = 0;
+  for (const q of all.filter(z => ['sum', 'diff'].includes(z.dock.ask))) {
+    const c = q.dock, y = D.newCard(c), [a, b] = [Math.max(c.n, y), Math.min(c.n, y)], tens = [1, 10, 100, 1000], over = tens.some(z => (c.ask === 'sum' ? a % (z * 10) + b % (z * 10) >= z * 10 && z < 1000 : a % (z * 10) < b % (z * 10)));
+    if (over) some++;
+    assert.equal(D.tip(q, D.answer(c) + 10), over ? 'dockC3' : 'dockC9', q.id);
+  }
+  assert.ok(some > 0);
+});
 const SPINS = way => (/cw$/.test(way) ? [90, 180, 270, 360] : [0]);
 
-const SEEN34 = { F1: 20, F2: 21, F3: 83, F4: 9, F5: 11, F6: 42, F7: 10, F8: 26, F9: 18, F10: 20, F11: 10, T1: 29, T2: 66, T3: 21, T4: 7, T5: 17, T6: 39, T7: 13, T8: 8, T9: 6, T10: 10, T11: 4, T12: 20, C1: 12, C2: 17, C3: 22, C4: 7, C5: 6, C6: 3, C7: 3, C8: 2, K1: 6, K2: 4, K3: 8 }, SEEN5 = { P1: 8, P2: 4, P3: 28, P4: 26, P5: 22, P6: 4, P7: 76, P8: 10, P9: 56, R1: 7, R2: 4, R3: 19 };
+const SEEN34 = { F1: 14, B1: 16, F2: 21, F3: 83, F4: 9, F5: 11, F6: 42, F7: 10, F8: 26, F9: 18, F10: 20, F11: 10, T1: 19, T2: 66, T3: 21, T4: 7, T5: 17, T6: 39, T7: 13, T8: 8, T9: 6, T10: 10, T11: 4, T12: 20, C1: 12, C2: 17, C3: 9, C9: 13, C4: 7, C5: 6, C6: 3, C7: 3, C8: 2, K1: 6, K2: 4, K3: 8 }, SEEN5 = { P1: 8, P2: 4, P3: 28, P4: 26, P5: 22, P6: 4, P7: 76, P8: 10, P9: 56, R1: 7, R2: 4, R3: 19 };
 test('check 2: every wrong choice gets the tip of the first test that fits, and the "Seen" numbers of section 4 come out', () => {
   const seen = count(all.flatMap(q => wrongs(q).map(i => D.tip(q, D.value(q, i)))));
   // four of the 74 for V16 are V19 since QA-65: her count was right, one direction was missing

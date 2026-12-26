@@ -3,6 +3,24 @@ Status: FIXED after the first review round, waiting for rechecks. Closing an iss
 Inputs: hashes are in `build/FINGERPRINT.json`. Fingerprint: see the same file.
 
 
+## 2026-12-26, QA-72 to QA-82 (Unit 4 Lessons 3 to 5)
+Status: FIXED, waiting for recheck.
+
+| ID | Change |
+|---|---|
+| QA-72 | New tip B1 for a pad that looks like "Now" in the questions for the figure before; F1 and T1 never appear there. The sentence after a miss names her own move |
+| QA-73 | A full group (2 flips, 4 turns) rests and lights up in the counter; only what is left over is really moved. A ship on its way has thin pale edges and no dots. Measured frame by frame with `tests/developer/dock-flash.mjs` |
+| QA-74 | Enter on an answer that is already picked sends it, in all units. After a mouse click on a number key the number box has the focus |
+| QA-75 | Held sideways in Both the choices go along with the page; signs are 22 px or more |
+| QA-76 | Carrying and borrowing are named only where there is some (tip C9 elsewhere) |
+| QA-77 | The direction arrow of the clock is short and starts at the hand |
+| QA-78 | An arrow and its picture stay together; five stills fit in one line from 360 px |
+| QA-79 | Large text: a finished pattern row is no longer taller than its place |
+| QA-80 | Tip P9 also helps when nothing is left over. The Korean has not been read by a Korean speaker |
+| QA-81 | At the end of a count the words name the whole row |
+| QA-82 | "?" stays with its ending |
+| Found by the tests | A tip wraps at 320 px with 200% text in Korean, before it ran 12 px off the screen |
+
 ## 2026-12-26, Unit 4 Lesson 5 (patterns), QA-62 to QA-71
 Status: BUILT and FIXED, waiting for review and recheck. Inputs: `design-dock.md`, `learning-unit4.md`, `reviews/qa.md` (review 11). Hashes: `build/FINGERPRINT.json`. Unit 4 is complete, nothing in it is "coming" any more.
 

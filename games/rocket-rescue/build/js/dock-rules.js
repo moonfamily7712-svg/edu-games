@@ -98,14 +98,17 @@
   const back = m => ({ ...m, way: { left: 'right', right: 'left', up: 'down', down: 'up', h: 'h', v: 'v', cw: 'ccw', ccw: 'cw' }[m.way] });
   // which move makes the one figure out of the other. No figure of the owner has a symmetry, so there is one at most
   const relation = (from, to) => Object.keys(FIELDS).find(mark => key(inField(from, mark)) === key(to)) || null;
-  /* The single moves of the show: { n: how many moves of the question it stands for }. At most four are played one by one, more go in groups that end
-     as they began: 7 flips = 6 + 1, 9 turns = 4 + 4 + 1. A turn of 270° is three quarter turns */
+  /* The parts of a move, as numbers of single moves: 2 flips or 4 turns are a full group and end as they began. Up to one group its moves stand one by one;
+     more go in groups, and what is left over one by one: 7 flips = 6 + 1, 6 flips = 2 + 2 + 2, 9 turns = 4 + 4 + 1. A turn of 270° is three quarter turns */
   function steps(m) {
-    const ones = n => Array.from({ length: n }, () => 1), k = m.way in SPIN ? m.deg / 90 * m.k : m.k;
-    if (k <= 4) return ones(k);
-    if (m.way in SPIN) return Array.from({ length: Math.floor(k / 4) }, () => 4).concat(ones(k % 4));
-    return k % 2 ? [k - 1, 1] : k <= 6 ? Array.from({ length: k / 2 }, () => 2) : [4, ...(k > 8 ? [k - 8] : []), 4];
+    const ones = n => Array.from({ length: n }, () => 1), spin = m.way in SPIN, k = spin ? m.deg / 90 * m.k : m.k;
+    if (k <= (spin ? 4 : 2)) return ones(k);
+    if (spin) return Array.from({ length: Math.floor(k / 4) }, () => 4).concat(ones(k % 4));
+    return k % 2 ? [k - 1, 1] : k <= 8 ? Array.from({ length: k / 2 }, () => 2) : [2, k - 2];
   }
+  /* What is really moved in the show, step by step (QA-73): { part: which part it belongs to, n, calm, last: does it end its part }.
+     A full group is calm: the ship stays, only the counter goes on. When nothing is left over, the first group is played as an example */
+  const plays = m => { const list = steps(m), example = list.every(n => n > 1); return list.flatMap((n, part) => (n === 1 || example && !part ? Array.from({ length: n }, (_, i) => ({ part, n: 1, calm: false, last: i === n - 1 })) : [{ part, n, calm: true, last: true }])); };
 
   /* ---------- number cards: the seven strokes of a digit ----------
      A top, B upper left, C upper right, D middle, E lower left, F lower right, G bottom */
@@ -195,7 +198,7 @@
   const ring = text => RINGS.indexOf(String(text).trim());
 
   const D = RR.dock = {
-    GRID, FIELD, MOST, RINGS, KINDS: Object.keys(KINDS), SAYS, period, legs, numbers, add, sub, times, same, size, far, straight, shape, corner, gaps, act, net, steps, back, relation, inField, digitAfter, DIGITS, newCard, FIELDS,
+    GRID, FIELD, MOST, RINGS, KINDS: Object.keys(KINDS), SAYS, period, legs, numbers, add, sub, times, same, size, far, straight, shape, corner, gaps, act, net, steps, back, relation, inField, digitAfter, DIGITS, newCard, FIELDS, plays,
     way: c => KINDS[c.kind].way,
     typed: c => D.way(c) === 'N' && c.kind !== 'clock', // the owner's file names a number to write
     picked: c => ['D', 'B', 'E'].includes(D.way(c)), // she picks one of the owner's four choices
@@ -283,16 +286,19 @@
     lines: [['N1', (h, y, c) => size(sub(c.b, c.a)).includes(h)], ['N2', (h, y) => Math.abs(h - y) === 1]],
     corner: [['N4', (h, y, c) => h === c.gap], ['N5', (h, y, c) => h === c.w]]
   };
-  /* Pictures, moves, arrows and turns: h is what she picked, as the move that really makes it (see relation), y the same for the right one */
+  /* B1: in a question about the figure before the move, the pad that looks like the figure "Now". F1 and T1 would say there that she is right (QA-72).
+     Pictures, moves, arrows and turns: h is what she picked, as the move that really makes it (see relation), y the same for the right one */
   const isSpin = v => ['90', '180', '270'].includes(String(v)), opposite = (h, y) => isSpin(h) && isSpin(y) && Number(h) + Number(y) === 360;
   const T1 = ['T1', h => h === 'same'], T2 = ['T2', h => h === 'h' || h === 'v'], F3 = ['F3', isSpin];
-  const flipTips = [['F1', h => h === 'same'], ['F2', h => h === 'h' || h === 'v'], F3], T3 = ['T3', opposite];
+  const B1 = ['B1', h => h === 'same'], flipTips = [['F1', h => h === 'same'], ['F2', h => h === 'h' || h === 'v'], F3], T3 = ['T3', opposite];
   const other = c => (c.ask === 'sum' ? Math.abs(newCard(c) - c.n) : newCard(c) + c.n), mirror = n => Number(digitsOf(n).reverse().join('')), sums = c => c.ask !== 'new';
-  const cardTips = [['C1', (h, y, c) => sums(c) && h === newCard(c)], ['C2', (h, y, c) => sums(c) && h === other(c)], ['C3', (h, y, c) => sums(c) && Math.abs(h - y) === 10], ['C4', (h, y, c) => !sums(c) && h === c.n]];
+  // is anything carried or borrowed on the way to the answer?
+  const carries = c => { const y = newCard(c), [a, b] = [Math.max(c.n, y), Math.min(c.n, y)].map(n => digitsOf(n).reverse()); return b.some((d, i) => (c.ask === 'sum' ? a[i] + d > 9 : a[i] < d)); };
+  const cardTips = [['C1', (h, y, c) => sums(c) && h === newCard(c)], ['C2', (h, y, c) => sums(c) && h === other(c)], ['C3', (h, y, c) => sums(c) && Math.abs(h - y) === 10 && carries(c)], ['C9', (h, y, c) => sums(c) && Math.abs(h - y) === 10], ['C4', (h, y, c) => !sums(c) && h === c.n]];
   Object.assign(TIPS, {
-    flip: flipTips, unflip: flipTips,
+    flip: flipTips, unflip: [B1, ...flipTips.slice(1)],
     flips: [F3, ['F4', (h, y, c) => (h === 'same' ? c.by.k % 2 === 1 : c.by.k % 2 === 0 && h === SIDES[c.by.way])], ['F5', () => true]],
-    turn: [T1, T2, T3], turns: [T1, T2, T3, ['T5', isSpin]], unturn: [T1, T2, ['T4', (h, y, c) => String(h) === String(net(c.by))]],
+    turn: [T1, T2, T3], turns: [T1, T2, T3, ['T5', isSpin]], unturn: [B1, T2, ['T4', (h, y, c) => String(h) === String(net(c.by))]],
     cardflip: [...cardTips, ['C5', (h, y, c) => !sums(c) && [mirror(c.n), mirror(newCard(c))].includes(h)]],
     cardturn: [...cardTips, ['C6', (h, y, c) => !sums(c) && h === mirror(newCard(c))], ['C7', (h, y, c) => !sums(c) && h === mirror(c.n)]],
     flipped: [['F10', (h, y, c, m) => m.k % 2 === 0]],
@@ -366,10 +372,12 @@
     if (m.way in SPIN) return lang === 'ko' ? `시계 ${m.way === 'cw' ? '' : '반대 '}방향으로 ${m.deg}°${m.k > 1 ? '씩' : ''}${k ? ` ${k}번` : ''} 돌리기` : `turn ${m.deg}° ${m.way === 'cw' ? 'clockwise' : 'counterclockwise'}${k ? `, ${k} times` : ''}`;
     return lang === 'ko' ? `${{ ...NAMES.ko, h: '왼쪽이나 오른쪽', v: '위쪽이나 아래쪽' }[m.way]}으로${k ? ` ${k}번` : ''} 뒤집기` : `flip ${{ left: 'to the left', right: 'to the right', up: 'up', down: 'down', h: 'left or right', v: 'up or down' }[m.way]}${k ? `, ${k} times` : ''}`;
   };
+  // the move made by one of the pads: "Flip ④ to the right", "④번 도형을 오른쪽으로 뒤집어도"
+  D.actOn = (m, pad, lang) => { const way = D.actWords(m, lang, false); return lang === 'ko' ? `${pad}번 도형을 ${way.replace(/뒤집기$/, '뒤집어도').replace(/돌리기$/, '돌려도')}` : way.replace(/^(\w)(\w+)/, (_, a, b) => `${a.toUpperCase()}${b} ${pad}`); };
   // still shorter, for the line above the picture: "시계 방향 90°", "90° clockwise"
   D.turnWords = (m, lang, deg = true) => (lang === 'ko' ? `시계 ${m.way === 'cw' ? '' : '반대 '}방향${deg ? ` ${m.deg}°` : ''}` : `${deg ? `${m.deg}° ` : ''}${m.way === 'cw' ? 'clockwise' : 'counterclockwise'}`);
-  // "7 = 6 + 1", only when the show plays groups
-  D.groups = (m, lang) => { const list = D.terms(m).map(z => z.n), n = v => (lang === 'ko' ? v + '번' : String(v)), all = list.reduce((a, b) => a + b, 0); return all > 4 ? `${n(all)} = ${list.map(n).join(' + ')}` : null; };
+  // "7 = 6 + 1", only when there are full groups
+  D.groups = (m, lang) => { const list = D.terms(m).map(z => z.n), n = v => (lang === 'ko' ? v + '번' : String(v)), all = list.reduce((a, b) => a + b, 0); return list.length > 1 ? `${n(all)} = ${list.map(n).join(' + ')}` : null; };
   // the groups, single moves at the end counted together, and which steps of the show belong to each: 7 turns = 4 + 3
   D.terms = m => { const list = steps(m), big = list.filter(n => n > 1).map((n, i) => ({ n, steps: [i] })), ones = list.length - big.length; return ones ? [...big, { n: ones, steps: list.map((n, i) => i).slice(big.length) }] : big; };
   // the figure in its field, at the start and after each step of the show
@@ -407,7 +415,8 @@
     if (c.kind === 'says') return null;
     const out = { ko: [], en: [] }, say = (ko, en) => { out.ko.push(ko); out.en.push(en); }, shape0 = (ko, en, cells) => { const r = D.rows(cells); say(`${ko}: ${r.ko}`, `${en}: ${r.en}`); };
     const f = done ? D.pattern(c) : given === null ? null : D.pattern(c, given), row = f && f.fill ? c.row.map(cells => cells || f.fill) : f && f.more ? [...c.row, f.more] : c.row;
-    say(`한 줄에 모양 ${row.length}개.`, `A row of ${row.length} shapes.`);
+    const all = done && c.kind === 'tally' ? c.n : row.length; // at the end of a count the whole row lies there (QA-81)
+    say(`한 줄에 모양 ${all}개.${all > row.length ? ' 처음 다섯 개는 이래요.' : ''}`, `A row of ${all} shapes.${all > row.length ? ' The first five:' : ''}`);
     row.forEach((cells, i) => (cells ? shape0(`${i + 1}번째`, `Shape ${i + 1}`, cells) : say(`${i + 1}번째: 물음표.`, `Shape ${i + 1}: question mark.`)));
     if (c.pads) c.pads.forEach((p, i) => shape0(RINGS[i], RINGS[i], p));
     if (f && f.own) shape0('내가 움직인 모양', 'After your move', f.own);
@@ -504,7 +513,7 @@
     if (D.way(c) === 'M') return [['dockOwnMove', { move: D.phrase(given, c.unit, lang) }], ...out];
     if (D.way(c) === 'E') return [['dockOwnAct', { move: q.choices[lang][given] }]];
     if (c.kind === 'digits') return [['dockDigitMiss', { digit: c.list[given] }]];
-    if (D.way(c) === 'D' && D.before(c)) return [['dockPadMissBack', { pad: q.choices.ko[given].trim() }]];
+    if (D.way(c) === 'D' && D.before(c)) return [['dockPadMissBack', { move: D.actOn(c.by, q.choices.ko[given].trim(), lang) }]];
     if (D.way(c) === 'D') return [['dockPadMiss', { pad: q.choices.ko[given].trim() }]];
     return [];
   };

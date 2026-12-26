@@ -288,6 +288,7 @@
 [data-big=yes] .dk-row, [data-big=yes] .dk-row.one { grid-template-columns: minmax(0, 1fr); }
 [data-big=yes][data-short=yes][data-layout*=wide] .dk-stage { min-height: 380px; max-height: none; }
 [data-big=yes][data-layout=narrow] .dk-stage:not(.way-d) { min-height: 310px; }
+[data-big=yes][data-layout=narrow] .t-dock.pattern[data-phase=done] .dk-stage { min-height: 0; } /* its row has the height of the lights; a taller scene would lie under the answer (QA-79) */
 [data-big=yes] .dk-pad > b { font-size: 24px; }
 @media (max-width: 359px) { .dk-pads { padding-inline: 2px; } .dk-four { gap: 6px; } .dk-pad { gap: 4px; padding: 6px 4px; } }
 [data-big=yes] .dk-choices li > span { min-width: 0; overflow-wrap: anywhere; }
