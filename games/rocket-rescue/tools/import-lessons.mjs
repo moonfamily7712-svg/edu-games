@@ -12,7 +12,7 @@ import { castleFor, isCastle } from './castle-scenes.mjs';
 import { anglesFor, doorFor, drawingFor, describeAngles, describeClock, strongerFans } from './angle-scenes.mjs';
 
 // Units that are being built lesson by lesson: the lesson numbers whose questions are in the game
-const READY = { '4-1-U2': [1, 2, 3, 4, 5, 6, 7, 8], '4-1-U3': [1, 2, 3, 4] };
+const READY = { '4-1-U2': [1, 2, 3, 4, 5, 6, 7, 8], '4-1-U3': [1, 2, 3, 4, 5, 6] };
 
 // Written for the adult panel, not taken from the lesson plan. ask: the question to ask after playing, where the words in the plan
 // only make sense in front of a picture. paper: something to do away from the screen. opening: the skill of the very first question.
@@ -82,7 +82,19 @@ const EXTRAS = {
       en: 'Let your child write 258 ÷ 43 as a long division on paper. Look at how the first guess for the quotient is written in pencil, tested, and changed if it does not fit.'
     }
   },
-  '4-1-U3-L5': { boss: 'hugsby' }
+  '4-1-U3-L5': {
+    paper: {
+      ko: '종이에 432 ÷ 18을 세로로 쓰게 해 주세요. 게임은 몫만 받으니, 십의 자리 몫 2가 왜 20을 뜻하는지 말해 보게 하고, 남은 수를 어디에 쓰는지 함께 살펴봐 주세요.',
+      en: 'Let your child write 432 ÷ 18 as a long division on paper. The game only takes the quotient, so ask why the 2 in the tens place means 20, and look together at where the number that is left goes.'
+    },
+    boss: 'hugsby'
+  },
+  '4-1-U3-L6': {
+    paper: {
+      ko: '종이에 500 ÷ 23을 세로로 쓰게 해 주세요. 다 풀면 23에 몫을 곱하고 나머지를 더해서 500이 되는지 스스로 확인하게 해 주세요.',
+      en: 'Let your child write 500 ÷ 23 as a long division on paper. Then let your child check it: 23 times the quotient, plus the remainder, should be 500.'
+    }
+  }
 };
 
 const at = path => new URL('../' + path, import.meta.url);

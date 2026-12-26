@@ -1,12 +1,12 @@
 {
   "game": "rocket-rescue",
   "method": "SHA-256 of lines \"<file sha256>  <path>\\n\" sorted by path; this manifest is excluded",
-  "fingerprint": "187df3262969e16e8789c01721074857fc900f8ab6f5bd992b7d63cef0fde270",
+  "fingerprint": "d66ef64a3a976d196b4a601a5df77dff758520ee99259181497f48f120f59f6a",
   "files": {
-    "content.json": "61afd95ae82314043d4028057946bd0c09c5bca225faa2a987646095add9a6de",
-    "content.ko.json": "24d23f583ba96f75f280a9e533b375de8d2d91b3cf5f8010511ffa3ad52fa7a8",
+    "content.json": "75850a172cb49d31e0f18d5067346b2fbeae2b495dafdc74c235c52b02f15f3d",
+    "content.ko.json": "65e4af697164de553e7ab949d59dc993216f2481f7ec6388f9d0ca916e06e866",
     "css/angles.css": "13c130067e06ac0cf54b38efcf42e00c81c47a00cd78185a222db9abf5b73d53",
-    "css/castle.css": "0f7da8e3fd88beeec82536483ed740aca2f1f7db588ff444dd02a22a25ba5efa",
+    "css/castle.css": "5b41a363e94d9d219d33d5a6507d28729750b0acd2d646eac3cca8174a7bc8c4",
     "css/crystals.css": "7e2a724b760cb7f06dbc9e24ac4513249d686d41c429cbc651036efd98047238",
     "css/doors.css": "200bca5c8ae35c59428f7c91b7d12670712ecc4d714a21c49185f6b26d9f8a7a",
     "css/evolve.css": "f77112f1c8932c43b0404efada7fd33828397075875eb48b0a8df1ddfc19a9c1",
@@ -20,17 +20,17 @@
     "js/anim.js": "299d9a5f2bbe960e1904248576904a430b32989550c496ed6dfe0c20279e30c7",
     "js/base.js": "0c83a5ef39736ea8bc8f895521b131fa983c1ca268a442c17779dbe141b1b11e",
     "js/boss.js": "7749dda99d80f517a5fbeae6377db2ea312906d80be0dd4a71e6925bf5fbc3c0",
-    "js/castle-art.js": "beecb81a35b50a072b3a4554a20df19939ae3f6be19c0b4393145ec154f2e4c6",
-    "js/castle-dials.js": "12d112094d46638df171cdd91f6b712219a9ab6b03c9e9c74006b757554f4fb3",
-    "js/castle-figures.js": "e83f8a71f9c2f740602ff965cdfae01ca20f291fe138bfddd334f81d164b2bcc",
-    "js/castle-flight.js": "c9f2f5397d6618f0420dd97c534c2ac15dff5538abbd282a25a42e69207e4877",
-    "js/castle-rules.js": "9637f8b3d8a41f2e35bce5a9aaf045df2414b7ea68108750107f1bc62a0bab40",
+    "js/castle-art.js": "11505f1c4cd59ed99ee836d70274d9782185e017042ba297059f085949060e8c",
+    "js/castle-dials.js": "f06171ca3536c45d65110a725bad30b033755314d34fd30ac81f8dc5a86f09e3",
+    "js/castle-figures.js": "6945d8f91168b39d308806dba8f139277102ecf0fa23ab8a8ba46786853f0553",
+    "js/castle-flight.js": "b1b1b4c35f926ea2a6204f941cbe525967f00bc212993918c228286fec32c628",
+    "js/castle-rules.js": "2f88411c447c0fc145e1a8718ecf86cea3baa068735c659d342357e8c0a5d0f8",
     "js/core.js": "16b200ad745c2db9eb09008d531df3b97f5f5a376216d71cf3db501bef240f31",
     "js/crystal-art.js": "f5d668a05f3f39f5dde1a8b5b908e38f89c8475f2656ca9095c3bdbfe1372422",
     "js/crystal-rules.js": "d172136d8558abc230e08f3beb945700c34046e5259f4ac76b77ef41de7f46b6",
     "js/engine.js": "19de6e14f4d46a7f6ae41dc7db2b113408292b380d370ab9936dd3301d91a0c9",
     "js/evolve.js": "62a34d930186c49c854c6e257cae8aaeb671e4179e2f384cf10426061112cc30",
-    "js/i18n.js": "42c06f3f09f15865e657f8764def3f2c4291c53956f431ae3b39d418687e0a22",
+    "js/i18n.js": "9f85af4361c567c6661dd1a05f2446505d6bc16184f580be62f0960a98de649e",
     "js/lesson-flight.js": "2dc1c1cfb72e6e4397ecb007173dc08c2fe8bdaca0f06755497485595f3d9abe",
     "js/lesson-planet.js": "287f76101462478c0fa5dbc9a7f8b2c20d16e2df5dfffc36a2a37d2980a0c61f",
     "js/lessons.js": "80777caff6cc6b88b4e2248797815c1a84259ab66fdad041549d35907db25270",
@@ -46,12 +46,12 @@
     "js/sling-flight.js": "2c0047f1e6d748c6517fbc0bbbd7a86c0fe7dbbb6704169ac6649f4c081e85a0",
     "js/sling-rules.js": "33b8bdfb06c0cae2a991c2d58e1874739804dc910dae01d31e8cfd2d4e01d727",
     "js/sling-tower.js": "fcf2be4719216eec9a052cb8676173a4c1986ee2412f4285f8842d34c94ed4cd",
-    "js/strings.js": "5b7b3bea2b8a8e0caeb51e57604b816d360b51e67a3f19b07dd65222b5d98d9a",
+    "js/strings.js": "e1d4a375ba38831edb209d8c3b5078f366146b49294f21c0fb8e282596e71f33",
     "js/tabs.js": "ad213d3609d7661c54b9d478454e1308a2ed033eecf7eff04761cba15bb2a43f",
     "js/validator.js": "c84d7c1aec850e4d49047fc0c1dfe8727bc8706dc9d941132e4060f404e83535",
     "lessons/4-1-U1.json": "2868fe34458b2c1e2f66e0e15bcd3c7f9fab56f34c3ec85caaee1ab66ea5cf4e",
     "lessons/4-1-U2.json": "4beb8fd4200e9677e8a231ad1451e8d442c8da1377a436c38bb7a4c63deb57be",
-    "lessons/4-1-U3.json": "83c80d11f3fe836fd0f98742079271854bc9b9b62bb9d911948a1792d014f567",
+    "lessons/4-1-U3.json": "31971af962a6c6982010e257872753a46f8d2937a32d0fe7b8dff132c36f0a1d",
     "sprites.svg": "d58567c8012b38eb8593a58b126f2c178798e38bbc25675ce6416ba167e5d341"
   },
   "inputs": {
@@ -59,8 +59,8 @@
     "learning-spec.md": "287c5a30cf1be5eae0071f9839686db27f6fb2fd4e655d00ddf8fecc2620883d",
     "art-spec.md": "1a66fd715642192ced6362b610eb2c2847a75fed6afa5ab00b72df3cbcd48b5c",
     "copy.md": "16d8ffac040a845f623f06590650ceaf973a232f8929f5ae90decbf317a3075b",
-    "content.json": "7610398e45c981f8f68b952f80b9947199e4288db5faf635218f09a9c2689f46",
-    "content.ko.json": "24d23f583ba96f75f280a9e533b375de8d2d91b3cf5f8010511ffa3ad52fa7a8",
+    "content.json": "b3996de2693e901a34933d9c28115141d8be320cffe317d0d0ab71dbb962ad08",
+    "content.ko.json": "65e4af697164de553e7ab949d59dc993216f2481f7ec6388f9d0ca916e06e866",
     "design-lessons.md": "29981ed07faa3d797e3b320edfd39b7862fa49aadf6c2de2c7c3869ecb353bbf",
     "design-slingshot.md": "5774fb5b4925653eb019a8a893473e46c017fec012019a4a52f14f6a229d2ab9",
     "design-angles-1-3.md": "1b9a551013d5f4c98aea8ba709ebbae12ca53531f51d55994f74e00878a6b1bd",
@@ -71,7 +71,7 @@
     "learning-unit3.md": "04b3f1928a30e63b3abe53453ae53b94bfb8a4338ff4fe0cd8e9ed11a2d28b6f",
     "lessons/4-1-U1.json": "2868fe34458b2c1e2f66e0e15bcd3c7f9fab56f34c3ec85caaee1ab66ea5cf4e",
     "lessons/4-1-U2.json": "4beb8fd4200e9677e8a231ad1451e8d442c8da1377a436c38bb7a4c63deb57be",
-    "lessons/4-1-U3.json": "83c80d11f3fe836fd0f98742079271854bc9b9b62bb9d911948a1792d014f567",
+    "lessons/4-1-U3.json": "31971af962a6c6982010e257872753a46f8d2937a32d0fe7b8dff132c36f0a1d",
     "assets/sprites.svg": "fa82e49294626db9ad2c90859c262ff7f623b6cb9aa7b85d4ec7b80e0c492652",
     "assets/lesson-sprites.svg": "8a9d828c5d6499bf9d7a8587a7885974b6b7c1a45421432aba7bcad976ca1fba",
     "assets/sling-sprites.svg": "e07d3eeee564648984726c83db630d301b49e337a9c2819dff94cac3569d54c1",
@@ -81,6 +81,6 @@
     "reviews/accessibility-design.md": "1e0f3a0102e41156b30926f2a97a4c7739ca7618e168d9efd45f8cec838c5d81"
   },
   "preview": {
-    "dist-preview/rocket-rescue.html": "04c1ee43978967b12f965924d54110602a0ab7fd37b795253365d37527e6a57f"
+    "dist-preview/rocket-rescue.html": "0c0a5f6c7fb48db5bdc33106251b170715b51800f1a5dc72532960d70d82036c"
   }
 }

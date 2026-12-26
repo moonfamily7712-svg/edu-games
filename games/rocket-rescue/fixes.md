@@ -3,6 +3,46 @@ Status: FIXED after the first review round, waiting for rechecks. Closing an iss
 Inputs: hashes are in `build/FINGERPRINT.json`. Fingerprint: see the same file.
 
 
+## 2026-12-26, QA-53 to QA-57
+Status: FIXED, waiting for recheck. Input: `reviews/qa.md`, review of Lessons 3 and 4. Fingerprint: see `build/FINGERPRINT.json`.
+| ID | Change |
+|---|---|
+| QA-53 | `castle-dials.js`: when the game itself put the focus on a dial, digits write the whole number, until she moves with Tab, an arrow key or a tap. New check in `divide-play.mjs` |
+| QA-54 | `castle.css`: no icon on "확인하기" below 390 px |
+| QA-55 | `castle-rules.js`: tips D8 and D30 speak of borrowing only where something is borrowed (new texts D8b, D30b) |
+| QA-56 | `i18n.js`: a multiplication or division and "3 … 28" stay on one line, except with very large text |
+| QA-57 | `castle-flight.js`: after a reload in the second step the tip shows only when she asks |
+| Wording | After a hidden castle: "얼음이 한 번 더 던질 만큼 남았어요.", because two similar sentences stood together |
+
+## 2026-12-26, Unit 3 Lessons 5 and 6 (two-digit quotients)
+Status: BUILT, waiting for review. Unit 3 is complete. Inputs: `design-castle.md` (ways A, A4, N, B), `learning-unit3.md` sections 3 to 7, C1 to C14 in `reviews/accessibility.md`. Fingerprint: see `build/FINGERPRINT.json`. Tests: `castle.test.mjs`, new `long-play.mjs` with `long-checks.mjs`.
+
+| Part | What was built |
+|---|---|
+| Two-digit quotients (63 with throws, 60 with throws and what is left) | One basket flies for each ten throws, then the ones. After the answer: one wide slice for each ten throws, thin ones for the ones, and the written division beside it, each row with the pattern of its slices. 0 in the ones is a real answer (2 for 20 gets tip D2) |
+| Quotient only, with something left (10) | The number left is said after the answer: "This question asks only for the quotient" |
+| Two steps (10) | The number of blocks is in a cloud. A miss says only "one more throw still fits" or "too many". The number in all is not shown or spoken before the end |
+| Cards (10) | Clouds hide the castle and what one throw melts. They stay in the second step and look the same whether ice is left or not: in L6-098 nothing is left. After the answer the cards move into the two numbers, then the written division |
+| Finding the mistake (12) | The castle opens with the wrong throws of the question and its ice left, and the dials stand on that number |
+| Spacing (10) | Road: first two and last two trees with their numbers, a broken middle, a tree at both ends. Lake: a closed ring. The number of gaps is written |
+| Four answers (28) | How many digits (ten throws tried first), comparing quotients, checking |
+| Written (49) | Steps in the division, the divisor, buses, full boxes, the number divided |
+| Tips | D1 to D38 as written in the learning spec, worked out from the numbers. D28 to D38 are new in the game |
+| Bosses | Lesson 5 Hugsby, Lesson 6 Captain Grumpy on three floors |
+| Marked answers | The importer works out all 600 and stops at a wrong one. The 400 questions of Lessons 1 to 4 are the same |
+
+Decisions: in "finding the mistake", sending the number that stands there without touching it is refused and costs no try; choosing it on purpose is a miss with tip D36. In "25 × □ = 350" a line says that □ is the number of throws. The closer look is left out for the cards, because its two bars would show the hidden numbers. The hint in "finding the mistake" is D36. The marks for full boxes, buses and checking show the pattern of the tens and of the ones.
+
+Found by the tests and mended before this build: with 200% text the written division was wider than its frame; in "how many digits" a mark stood 2 px past its bar.
+
+New optional question fields: `castle` kinds `only`, `two`, `fix`, `cards`, `digits`, `step`, `divisor`, `road`, `lake`, and `per: "box"`. No new saved fields: Lessons 5 and 6 use those of Lessons 3 and 4. Older saves open as before.
+
+Known: choices of three digits (150 for 15, remainder 107) cannot be set on the dials, so they are only checked as tips. At 320 px and with 200% text, and at 844x390 in Both, long questions (cards) do not fit one screen with the dials; the page scrolls. After a miss in a hidden castle the Korean words "한 번 더 던질 수 있어요. 한 번 더 할 수 있어요." stand side by side, the first about the ice, the second about the tries. Longest show (26 throws): 3.0 s by the clock of the game.
+
+Flicker: the area that turns at one time was at most 10,134 px of the 21,824 allowed (1280x800, the captain with six baskets).
+
+Not tested: a real phone, Safari, Firefox, a screen reader, sound by ear, a child. The new Korean text has not been read by a Korean speaker. Of the older browser suites only a sample was run.
+
 ## 2026-12-26, QA-43 to QA-52, and Unit 3 Lessons 3 and 4 (dividing)
 Status: FIXED and BUILT, waiting for recheck and review. Inputs: `reviews/qa.md` (newest review), `design-castle.md` (ways A and A4), `learning-unit3.md` sections 3 to 7, C1 to C14 in `reviews/accessibility.md`. Fingerprint: see `build/FINGERPRINT.json`. Tests: `castle.test.mjs`, `castle-play.mjs`, new `divide-play.mjs`.
 

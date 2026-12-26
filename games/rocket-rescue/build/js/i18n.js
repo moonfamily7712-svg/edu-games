@@ -107,7 +107,7 @@
   const line = (text, lang) => {
     const whole = part => {
       const some = document.createDocumentFragment();
-      part.split(/(\b\d{1,2} [<>] \d{1,2}(?!\d)|\b\d{1,3}(?: [-+] \d{1,3}){1,2} = \d{1,3}(?![\d,]*\d)(?:[가-힣]+)?[.,]?|(?:\d+°|[㉠-㉭])[가-힣]+[.,?]*)/).forEach((piece, i, all) => { if (piece) some.append(i % 2 && !/[\d,.]$/.test(all[i - 1]) ? h(/^\S+[가-힣]/.test(piece) ? 'span.tie' : 'span.keep', null, piece) : RR.marked(piece, lang)); });
+      part.split(/((?<![\d,])\d[\d,]{0,6} [×÷] \d{1,3}(?: \+ \d{1,3})?(?![\d,]*\d)|\b\d{1,3} … \d{1,3}(?!\d)|\b\d{1,2} [<>] \d{1,2}(?!\d)|\b\d{1,3}(?: [-+] \d{1,3}){1,2} = \d{1,3}(?![\d,]*\d)(?:[가-힣]+)?[.,]?|(?:\d+°|[㉠-㉭])[가-힣]+[.,?]*)/).forEach((piece, i, all) => { if (piece) some.append(i % 2 && !/[\d,.]$/.test(all[i - 1]) ? h(/^\S+[가-힣]/.test(piece) ? 'span.tie' : 'span.keep', null, piece) : RR.marked(piece, lang)); });
       return some;
     };
     const out = document.createDocumentFragment();

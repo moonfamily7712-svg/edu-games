@@ -1,5 +1,5 @@
 // node --test tests/developer/castle.test.mjs
-// Unit 3 Lessons 1 to 4 (multiplying and dividing, the ice castle) without a browser.
+// Unit 3, all six lessons (multiplying and dividing, the ice castle) without a browser.
 // LESSON_SOURCE_3=<original file> also compares every word with the original and tries the importer on damaged questions.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,21 +11,21 @@ import { importUnit } from '../../tools/import-lessons.mjs';
 const read = path => JSON.parse(readFileSync(join(root, path), 'utf8')), copy = v => JSON.parse(JSON.stringify(v));
 const RR = loadGame(), C = RR.castle, unit = read('lessons/4-1-U3.json'), en = content().ui, ko = read('content.ko.json').ui, words = { ko, en };
 RR.uiKo = ko;
-const all = unit.questions, L1 = '4-1-U3-L1', L2 = '4-1-U3-L2', L3 = '4-1-U3-L3', L4 = '4-1-U3-L4', at = n => all.find(q => q.id === `4-1-U3-${n}`);
+const all = unit.questions, L1 = '4-1-U3-L1', L2 = '4-1-U3-L2', L3 = '4-1-U3-L3', L4 = '4-1-U3-L4', L5 = '4-1-U3-L5', L6 = '4-1-U3-L6', EVERY = [L1, L2, L3, L4, L5, L6], at = n => all.find(q => q.id === `4-1-U3-${n}`);
 const source = process.env.LESSON_SOURCE_3 && JSON.parse(readFileSync(process.env.LESSON_SOURCE_3, 'utf8')), raw = q => source.questions.find(x => x.id === q.id);
 const ints = text => (text.replace(/(\d),(?=\d{3})/g, '$1').match(/\d+/g) || []).map(Number), way = w => all.filter(q => q.castle.way === w), dialled = all.filter(q => C.dials(q.castle));
 const given = (q, i) => (C.typed(q.castle) || q.castle.way === 'A' ? ints(q.choices.ko[i])[0] : q.choices.ko[i]), wrongs = q => [0, 1, 2, 3].filter(i => i !== q.answer);
 
-test('the file: four open lessons with 100 questions each, two to come; the ways of learning-unit3.md, section 3', () => {
+test('the file: six open lessons with 100 questions each; the ways of learning-unit3.md, section 3', () => {
   assert.deepEqual(copy(RR.validateLessons(unit)), []);
-  assert.deepEqual([L1, L2, L3, L4].map(l => all.filter(q => q.lesson === l).length), [100, 100, 100, 100]);
-  assert.equal(all.length, 400);
-  assert.deepEqual(unit.lessons.map(l => !!l.coming), [false, false, false, false, true, true]);
-  assert.deepEqual(['N', 'A', 'A4', 'B'].map(w => way(w).length), [209, 47, 67, 77]);
-  const WAY = { 'Splitting into tens and ones': 'B,N', 'Estimating a product': 'B', 'Equal products': 'B', 'Comparing products': 'B', 'Dividing exactly by tens': 'A', 'Dividing exactly': 'A', 'Sharing and grouping problems': 'A', 'Quotient and remainder': 'A4', 'Finding the remainder': 'A4', 'Checking a division': 'B', 'Possible remainders': 'B,N', 'Thinking about the remainder': 'A4,N', 'Finding the number that was divided': 'N', 'Estimating the quotient': 'N', 'Comparing quotients': 'B' };
+  assert.deepEqual(EVERY.map(l => all.filter(q => q.lesson === l).length), [100, 100, 100, 100, 100, 100]);
+  assert.equal(all.length, 600);
+  assert.deepEqual(unit.lessons.map(l => !!l.coming), [false, false, false, false, false, false]);
+  assert.deepEqual(['N', 'A', 'A4', 'B'].map(w => way(w).length), [258, 110, 127, 105]);
+  const WAY = { 'Splitting into tens and ones': 'B,N', 'Estimating a product': 'B', 'Equal products': 'B', 'Comparing products': 'B', 'Dividing exactly by tens': 'A', 'Dividing exactly': 'A', 'Sharing and grouping problems': 'A', 'Quotient and remainder': 'A4', 'Finding the remainder': 'A4', 'Checking a division': 'B', 'Possible remainders': 'B,N', 'Thinking about the remainder': 'A4,N', 'Finding the number that was divided': 'N', 'Estimating the quotient': 'N', 'Comparing quotients': 'B', 'Finding the quotient': 'A', 'Two-step problems': 'A', 'Multiplication and division': 'A', 'How many digits in the quotient': 'B', 'Making a division with cards': 'A4' };
   const ways = {};
   for (const q of all) (ways[(q.lesson < L3 ? '' : 'd ') + q.skill.en] ??= new Set()).add(q.castle.way);
-  for (const [name, set] of Object.entries(ways)) assert.equal([...set].sort().join(), name === 'd Undoing a wrong operation' ? 'A4' : WAY[name.replace(/^d /, '')] || 'N', name);
+  for (const [name, set] of Object.entries(ways)) assert.equal([...set].sort().join(), ['d Undoing a wrong operation', 'd Finding the mistake'].includes(name) ? 'A4' : WAY[name.replace(/^d /, '')] || 'N', name);
   assert.ok(content().planets.find(p => p.id === 'p7'));
 });
 
@@ -45,6 +45,18 @@ test('every answer worked out again from the Korean words', () => {
     else if (s === 'Two-step multiplication') want = n[0] * n[1] * n[2];
     else if (s === 'Cost and change') want = Math.max(...n) - [...n].sort((a, b) => a - b).slice(0, 2).reduce((a, b) => a * b);
     else if (s === 'Finding a missing number') want = ints(second)[1] / ints(second)[0];
+    else if (s === 'Finding the quotient') { want = Math.floor(n[0] / n[1]); assert.ok(q.lesson === L6 || n[0] % n[1] === 0, q.id); }
+    else if (s === 'How many digits in the quotient') { const digits = /두 자리 수인/.test(text) ? 2 : 1; assert.deepEqual(values.map(([a, b], i) => (String(Math.floor(a / b)).length === digits ? i : -1)).filter(i => i >= 0), [q.answer], q.id); continue; }
+    else if (s === 'Steps in the division') { const [a, b, a2, b2, tens, p] = n; assert.ok(a === a2 && b === b2 && b * tens === p, q.id); want = a - p; }
+    else if (s === 'Multiplication and division') { want = ints(second)[1] / ints(second)[0]; assert.ok(Number.isInteger(want)); }
+    else if (s === 'Finding the divisor') { want = ints(second)[0] / ints(second)[1]; assert.ok(Number.isInteger(want)); }
+    else if (s === 'Spacing things equally') { const [long, gap] = n; assert.equal(long % gap, 0); want = long / gap + (/원 모양 호수/.test(text) ? 0 : 1); assert.ok(/원 모양 호수|곧은 길의 한쪽에 처음부터 끝까지/.test(text), q.id); }
+    else if (s === 'Two-step problems') { want = n[0] * n[1] / n[2]; assert.ok(Number.isInteger(want)); }
+    else if (s === 'Making a division with cards') {
+      const cards = n.slice(0, 5).sort((a, b) => a - b), least = /가장 작은 세 자리/.test(text), a = Number((least ? cards.slice(0, 3) : cards.slice(2).reverse()).join('')), b = Number((least ? cards.slice(3).reverse() : cards.slice(0, 2)).join(''));
+      assert.ok(cards[0] > 0); assert.deepEqual(ints(marked), [Math.floor(a / b), a % b], q.id); assert.deepEqual(copy(C.goals(q.castle)), ints(marked), q.id); continue;
+    }
+    else if (s === 'Finding the mistake' && q.lesson === L6) { const [a, b, x, y] = n; assert.ok(b * x + y === a && y >= b, q.id); assert.deepEqual(ints(marked), [Math.floor(a / b), a % b], q.id); assert.deepEqual(copy(C.goals(q.castle)), ints(marked), q.id); continue; }
     else if (s === 'Finding the mistake') want = n[0] * n[1];
     else if (/^(Dividing exactly|Sharing and grouping)/.test(s)) { want = n[0] / n[1]; assert.ok(Number.isInteger(want), q.id); }
     else if (s === 'Quotient and remainder') { assert.deepEqual(ints(marked), [Math.floor(n[0] / n[1]), n[0] % n[1]], q.id); assert.deepEqual(copy(C.goals(q.castle)), ints(marked), q.id); continue; }
@@ -71,12 +83,12 @@ test('every answer worked out again from the Korean words', () => {
 
 test('the importer stops at every wrong marked answer, wrong written answer and changed number', t => {
   if (!source) return t.diagnostic('set LESSON_SOURCE_3=<original file>');
-  const one = x => () => importUnit({ ...source, questions: [x] }, '4-1-U3', [1, 2, 3, 4]);
+  const one = x => () => importUnit({ ...source, questions: [x] }, '4-1-U3', [1, 2, 3, 4, 5, 6]);
   for (const q of all) {
     const x = copy(raw(q));
     assert.throws(one({ ...x, answer: (x.answer + 1) % 4 }), new RegExp(q.id), q.id);
     if (x.typed_answer !== null) assert.throws(one({ ...x, typed_answer: x.typed_answer + 1 }), new RegExp(q.id), q.id);
-    assert.throws(one({ ...x, question: { ...x.question, en: x.question.en.replace(/\d+/, v => Number(v) + 10) } }), new RegExp(q.id), q.id);
+    if (/\d/.test(x.question.en)) assert.throws(one({ ...x, question: { ...x.question, en: x.question.en.replace(/\d+/, v => Number(v) + 10) } }), new RegExp(q.id), q.id);
     assert.throws(one({ ...x, skill: { ...x.skill, en: 'Something new' } }), new RegExp(q.id), q.id);
   }
 });
@@ -86,10 +98,11 @@ test('the game refuses castles that do not lead to the marked answer, or are bad
   const refused = (n, f) => { const file = copy(unit); f(file.questions.find(q => q.id === `4-1-U3-${n}`).castle, file.questions.find(q => q.id === `4-1-U3-${n}`)); return copy(RR.validateLessons(file)).some(line => line.includes(n)); };
   for (const [n, f] of [['L1-001', c => { c.a++; }], ['L1-001', c => { c.a = '200'; }], ['L1-001', c => { c.a = -200; }], ['L1-001', c => { c.a = 1e12; }], ['L1-001', c => { c.b = 25; }], ['L1-001', c => { c.kind = 'constructor'; }], ['L1-001', c => { c.kind = '<b>'; }], ['L1-001', c => { c.way = 'A'; }], ['L1-001', c => { c.way = 'B'; }], ['L1-001', c => { c.unit = { ko: '<b>', en: 'x' }; }], ['L1-001', c => { c.unit = { ko: '개 5', en: 'x' }; }], ['L1-001', (c, q) => { q.castle = []; }],
     ['L1-041', c => { c.way = 'N'; }], ['L1-073', c => { c.to++; }], ['L1-088', c => { c.under = 1e7; }], ['L2-072', c => { c.list.pop(); }], ['L2-072', c => { c.list = 'x'; }], ['L2-072', c => { c.goal = 'most'; }], ['L2-086', c => { c.was = 'x'; }], ['L2-094', c => { c.left = '□□1'; }], ['L2-027', c => { c.part = 3; }],
-    ['L3-001', c => { c.way = 'A4'; }], ['L3-001', c => { c.way = 'N'; }], ['L3-001', c => { c.a++; }], ['L3-001', c => { c.per = 'x'; }], ['L3-014', c => { c.way = 'A'; }], ['L3-014', c => { c.ask = 'x'; }], ['L3-014', c => { c.b = 0; }], ['L3-014', c => { c.ask = 'rest'; }], ['L3-091', c => { c.was = '*'; }], ['L3-091', c => { c.wrong = 81; }], ['L3-085', c => { c.r = 50; }], ['L3-084', c => { c.want = 'least'; }], ['L3-052', c => { c.way = 'N'; }], ['L4-028', c => { c.a2++; }], ['L4-071', c => { c.list[0] = [1, 2]; }], ['L3-041', c => { c.a = 70; }]]) assert.ok(refused(n, f), `${n} ${f}`);
+    ['L3-001', c => { c.way = 'A4'; }], ['L3-001', c => { c.way = 'N'; }], ['L3-001', c => { c.a++; }], ['L3-001', c => { c.per = 'x'; }], ['L3-014', c => { c.way = 'A'; }], ['L3-014', c => { c.ask = 'x'; }], ['L3-014', c => { c.b = 0; }], ['L3-014', c => { c.ask = 'rest'; }], ['L3-091', c => { c.was = '*'; }], ['L3-091', c => { c.wrong = 81; }], ['L3-085', c => { c.r = 50; }], ['L3-084', c => { c.want = 'least'; }], ['L3-052', c => { c.way = 'N'; }], ['L4-028', c => { c.a2++; }], ['L4-071', c => { c.list[0] = [1, 2]; }], ['L3-041', c => { c.a = 70; }],
+    ['L6-059', c => { c.kind = 'quot'; }], ['L6-059', c => { c.a++; c.b--; }], ['L5-091', c => { c.each++; }], ['L5-091', c => { c.per = 'day'; }], ['L6-069', c => { c.x++; }], ['L6-069', c => { c.y = 32; c.x = 16; }], ['L6-091', c => { c.want = 'most'; }], ['L6-091', c => { c.cards.pop(); }], ['L6-091', c => { c.cards = [1, 1, 7, 8, 9]; }], ['L6-091', c => { c.cards = '17968'; }], ['L5-021', c => { c.want = 1; }], ['L5-021', c => { c.list = null; }], ['L5-031', c => { c.t = 20; }], ['L5-031', c => { c.t = 90; }], ['L5-072', c => { c.q = 15; }], ['L5-081', c => { c.kind = 'lake'; }], ['L5-081', c => { c.thing = '<b>'; }], ['L5-063', c => { c.per = 'boxes'; }]]) assert.ok(refused(n, f), `${n} ${f}`);
 });
 
-test('tips: the planned mistake of each skill, the general tip when two mistakes fit, and all 1,200 wrong choices', () => {
+test('tips: the planned mistake of each skill, the general tip when two mistakes fit, and all 1,800 wrong choices', () => {
   for (const [n, value, key] of [['L1-001', 400, 1], ['L1-001', 40000, 1], ['L1-001', 6000, 1], ['L1-001', 3900, 1]]) assert.equal(C.tip(at(n).castle, value), 'castleM' + key, `${n} ${value}`);
   const c = (kind, more) => ({ way: 'N', kind, ...more });
   for (const [castle, x, key] of [
@@ -105,12 +118,16 @@ test('tips: the planned mistake of each skill, the general tip when two mistakes
     [c('number', { b: 70, q: 2, r: 69, want: 'most' }), 210, 'D19'], [c('number', { b: 70, q: 2, r: 69, want: 'most' }), 208, 'D20'], [c('number', { b: 40, q: 4, r: 0, want: 'least' }), 161, 'D18'],
     [c('number', { b: 50, q: 8, r: 6, want: 'given' }), 400, 'D21'], [c('number', { b: 50, q: 8, r: 6, want: 'given' }), 308, 'D10'], [c('number', { b: 50, q: 8, r: 6, want: 'given' }), 456, 'D23'],
     [c('guess', { a: 631, b: 92, a2: 630, b2: 90 }), 70, 'D1'], [c('guess', { a: 631, b: 92, a2: 630, b2: 90 }), 6, 'D25'], [c('most', { b: 60 }), 60, 'D12'],
+    [c('step', { a: 546, b: 14, t: 30 }), 12, 'D29'], [c('step', { a: 546, b: 14, t: 30 }), 136, 'D30b'], [c('step', { a: 512, b: 14, t: 30 }), 102, 'D30'], [c('divisor', { a: 992, q: 16 }), 61, 'D31'], [c('road', { a: 552, b: 23, thing: 'tree' }), 24, 'D32'], [c('road', { a: 552, b: 23, thing: 'tree' }), 26, 'D34'], [c('lake', { a: 814, b: 37, thing: 'bench' }), 23, 'D33'], [c('lake', { a: 814, b: 37, thing: 'bench' }), 44, 'D34'],
     [c('digit', { left: '22□', by: 49, to: 11221 }), 1, 18], [c('digit', { left: '2□9', by: 49, to: 11221 }), 1, 17]
   ]) assert.equal(C.tip(castle, x), 'castle' + (typeof key === 'number' ? 'M' + key : key), `${JSON.stringify(castle)} ${x}`);
   // the dials: section 5, the first rule that fits
+  const fix = { way: 'A4', kind: 'fix', a: 704, b: 42, x: 15, y: 74 }, cards = { way: 'A4', kind: 'cards', cards: [1, 7, 9, 6, 8], want: 'least' }; // 16 rest 32; 167 ÷ 98: 1 rest 69
   const rest = { way: 'A4', kind: 'rest', a: 437, b: 80, ask: 'both' }, back = { way: 'A4', kind: 'back', by: 80, was: '+', wrong: 348 }; // 5 rest 37; 268: 3 rest 28
   for (const [castle, x, step, key] of [[rest, null, 1, 'D1'], [rest, 50, 1, 'D1'], [rest, 4, 1, 'D3'], [rest, 6, 1, 'D4'], [{ way: 'A', kind: 'quot', a: 800, b: 40 }, 2, 1, 'D2'],
-    [rest, null, 2, 'D8'], [rest, 5, 2, 'D5'], [rest, 80, 2, 'D6'], [rest, 99, 2, 'D6'], [rest, 43, 2, 'D7'], [rest, 38, 2, 'D8'], [{ ...rest, a: 5 * 80 + 75 }, 5, 2, 'D8'], // 5: the throws, or what is missing for one more
+    [rest, null, 2, 'D8b'], [rest, 5, 2, 'D5'], [rest, 80, 2, 'D6'], [rest, 99, 2, 'D6'], [rest, 43, 2, 'D7'], [rest, 38, 2, 'D8b'], [{ ...rest, a: 5 * 80 + 75 }, 5, 2, 'D8b'], [{ ...rest, b: 85, a: 6 * 85 + 20 }, 21, 2, 'D8b'], [{ ...rest, b: 85, a: 5 * 85 + 80 }, 81, 2, 'D8'], // 5: the throws, or what is missing for one more
+    [{ way: 'A', kind: 'two', n: 4, each: 104, b: 16, per: 'people' }, 25, 1, 'D35'], [{ way: 'A', kind: 'two', n: 4, each: 104, b: 16, per: 'people' }, null, 1, 'D35'], [{ way: 'A', kind: 'quot', a: 740, b: 37 }, 2, 1, 'D2'], [{ way: 'A', kind: 'only', a: 936, b: 21 }, 45, 1, 'D4'],
+    [fix, null, 1, 'D36'], [fix, 15, 1, 'D36'], [fix, 14, 1, 'D3'], [fix, 17, 1, 'D4'], [fix, 74, 2, 'D37'], [fix, 42, 2, 'D6'], [fix, 16, 2, 'D5'], [fix, 10, 2, 'D7'], [cards, 2, 1, 'D38'], [cards, null, 1, 'D38'], [cards, 98, 2, 'D6'], [cards, 29, 2, 'D7'],
     [back, null, 1, 'M26'], [back, 5, 1, 'M26'], [back, 4, 1, 'D24'], [back, 2, 1, 'D24'], [back, 3, 2, 'D5'], [back, 52, 2, 'D7']]) assert.equal(C.tip(castle, x, step), 'castle' + key, `${JSON.stringify(castle)} ${x} step ${step}`);
   const seen = new Set();
   for (const q of all) {
@@ -129,7 +146,7 @@ test('tips: the planned mistake of each skill, the general tip when two mistakes
     }
     assert.equal(q.nudge, C.tip(q.castle, null));
   }
-  const never = [...Array.from({ length: 30 }, (v, i) => `castleM${i + 1}`), ...Array.from({ length: 27 }, (v, i) => `castleD${i + 1}`)].filter(key => !seen.has(key) && !['castleD2', 'castleD22'].includes(key)); // D2 needs a quotient of 10 or more and D28 is a skill of Lesson 5; D22 is D10
+  const never = [...Array.from({ length: 30 }, (v, i) => `castleM${i + 1}`), ...Array.from({ length: 38 }, (v, i) => `castleD${i + 1}`)].filter(key => !seen.has(key) && key !== 'castleD22'); // D22 is D10
   assert.deepEqual(never, []);
 });
 
@@ -143,7 +160,8 @@ test('the ice: hits add up to the product, at most seven, tens before ones', () 
     hits.forEach((v, i) => assert.ok(v.sum === 213 * v.throws && (!i || v.part > hits[i - 1].part)));
   }
   for (const [n, want] of [[1, '1'], [6, '1,1,1,1,1,1'], [7, '3,3,1'], [8, '3,3,2'], [9, '3,3,3'], [10, '10'], [26, '20,1,1,1,1,1,1'], [48, '40,3,3,2']]) assert.equal(C.hits({ way: 'A', kind: 'quot', a: n * 12, b: 12 }).map(v => v.count).join(), want, String(n));
-  for (const q of dialled) { const hits = C.hits(q.castle), m = C.math(q.castle); assert.equal(hits.at(-1).part, m.q * m.b / m.a, q.id); assert.equal(hits[0].sum === null, q.castle.way === 'A4', q.id + ' no running count where a remainder follows'); }
+  for (const q of all.filter(q => q.castle.kind === 'only')) { const hits = C.hits(q.castle), m = C.math(q.castle); assert.ok(hits.length <= 7); assert.deepEqual([hits.at(-1).left, hits.at(-1).count, hits.at(-1).part, hits.at(-2).part], [m.r, 0, 1, m.q * m.b / m.a], q.id); }
+  for (const q of dialled.filter(q => q.castle.kind !== 'only')) { const hits = C.hits(q.castle), m = C.math(q.castle); assert.equal(hits.at(-1).part, m.q * m.b / m.a, q.id); assert.equal(hits[0].sum === null, q.castle.way === 'A4', q.id + ' no running count where a remainder follows'); }
   for (const q of all.filter(q => !C.dials(q.castle))) { const hits = C.hits(q.castle); assert.equal(hits.at(-1).part, 1); if (hits[0].sum !== null) assert.equal(hits.at(-1).sum, C.answer(q.castle), q.id); }
 });
 
@@ -174,7 +192,7 @@ test('words: both languages, the same values, no long dash', () => {
 });
 
 test('an unfinished flight is kept with her numbers, and damaged values are dropped', () => {
-  for (const list of [L1, L2, L3, L4].map(l => all.filter(q => q.lesson === l))) {
+  for (const list of EVERY.map(l => all.filter(q => q.lesson === l))) {
     const record = RR.newLessonRecord(), flight = RR.newFlight(record);
     for (let i = 0; i < 10; i++) { const { q } = RR.nextQuestion(list, RR.FLIGHT_LEVELS[i], record, flight); assert.equal(q.level, RR.FLIGHT_LEVELS[i]); assert.equal(q.lesson, list[0].lesson); }
   }
@@ -226,7 +244,7 @@ test('guessing earns little: position tricks and random picks in 400 flights a l
   const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const small = (q, n) => q.choices.ko.map((c, i) => [ints(c).reduce((a, b) => a * b, 1), i]).sort((a, b) => a[0] - b[0])[n][1];
   const pickers = { 'second smallest': q => small(q, 1), 'second largest': q => small(q, 2), random: () => Math.floor(random() * 4) }, notes = [];
-  for (const lesson of [L1, L2, L3, L4]) for (const [name, pick] of Object.entries(pickers)) {
+  for (const lesson of EVERY) for (const [name, pick] of Object.entries(pickers)) {
     let stars = 0, number = 0, asked = 0;
     for (let f = 0; f < 400; f++) {
       const record = RR.newLessonRecord(), flight = RR.newFlight(record), list = all.filter(q => q.lesson === lesson);

@@ -109,12 +109,14 @@ svg.cs-castle { pointer-events: none; }
 .cs-type { min-width: 48px; min-height: 48px; padding: .1rem .55rem; border: 2.5px solid var(--ink); border-radius: 14px; background: #F4DDB4; color: var(--ink); font-size: .95rem; font-weight: 800; line-height: 1.1; }
 [data-motion=full] :is(.cs-dials, .cs-strip).shake { animation: sa-shake .4s; }
 .cs-dial, .cs-turn, .cs-type { scroll-margin: 120px 0 200px; }
+@media (max-width: 389px) { [data-layout=narrow] .t-castle.throws .foot:has(.cs-control.left) .lever .ic { display: none; } }
 @media (max-width: 359px) { [data-layout=narrow] .t-castle.throws .lever .ic { display: none; } .cs-dial-col { width: 62px; } .cs-dials { gap: 8px; } }
 .cs-stage.low:has(.cs-card-slot:not([hidden])) .cs-plate { display: none; }
 [data-layout=narrow] .t-castle.dividing[data-phase=done] { grid-template-rows: auto minmax(170px, 210px) 1fr auto; }
 [data-big=yes] .cs-stage:has(.cs-card-slot:not([hidden])) .cs-board { display: none; }
 [data-big=yes] .cs-world > .cs-card-slot.look { width: 64%; }
-.cs-fig.most .cs-track u, .cs-fig.cannot .cs-track u { top: 0; }
+.cs-alien.front { z-index: 3; }
+.cs-fig.digits .cs-track u, .cs-fig.most .cs-track u, .cs-fig.cannot .cs-track u { top: 0; }
 /* which of the two steps, and what one throw stands for */
 .cs-do { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 10px; }
 .cs-do[hidden], .cs-per[hidden] { display: none; }
@@ -394,6 +396,51 @@ svg.cs-castle { pointer-events: none; }
   .cs-stage, .cs-pic, .cs-board { forced-color-adjust: none; }
   .cs-card[aria-checked=true] { outline: 4px solid Highlight; }
 }
+
+/* ---------- two-digit quotients, cards, roads and lakes (Lessons 5 and 6) ---------- */
+/* the written division: place under place, each row with the look of its slices */
+.cs-pic:has(.cs-long) { container-type: inline-size; }
+.cs-long { justify-self: center; display: grid; grid-template-columns: auto auto auto; align-items: center; column-gap: 0; font-size: min(1.3rem, 9.2cqw); font-weight: 800; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.cs-long .l { padding-right: .3em; text-align: right; }
+.cs-long b { padding: 0 .35em; text-align: right; letter-spacing: .12em; }
+.cs-long .l.in { align-self: stretch; }
+.cs-long b.in { border-top: 3px solid #1F5478; border-left: 3px solid #1F5478; border-top-left-radius: 12px; }
+.cs-long b.top { color: var(--hit-ink); }
+.cs-long b.take { border-bottom: 2.5px solid #1F5478; }
+.cs-long small { display: flex; align-items: center; gap: .35rem; padding-left: .4em; font-size: min(.95rem, 6.4cqw); font-weight: 700; color: var(--muted); white-space: nowrap; }
+.cs-long small i { flex: none; width: 1.1em; height: 1.1em; border: 2px solid #1F5478; border-radius: 4px; }
+.cs-long i.rest { background: repeating-linear-gradient(0deg, #1F6E9C 0 3px, #D9F1FC 3px 7px); border-style: dashed; }
+.cs-pic i.ice { background: #BFE6F8; }
+.cs-only { font-weight: 700; line-height: 1.25; }
+.cs-only[hidden] { display: none; }
+[data-big=yes] .cs-long ~ .cs-fill { font-size: min(1.35rem, 7vw); }
+[data-big=yes] .cs-place ~ .cs-fill { font-size: min(1.1rem, 6.5vw); }
+/* number cards */
+.cs-tiles { display: inline-flex; justify-content: center; gap: .4em; }
+.cs-tiles i { display: grid; place-items: center; width: 2em; height: 2.5em; border: 2.5px solid var(--ink); border-radius: .4em; background: linear-gradient(#FFF7DF, #FFD37A); color: var(--ink); font-style: normal; font-weight: 900; box-shadow: 0 2px 0 var(--ink); }
+.cs-board .cs-tiles { gap: .22em; margin: .15rem 0 .2rem; }
+.cs-board .cs-tiles i { width: 1.65em; height: 2.05em; font-size: 1.05em; border-width: 2px; }
+.cs-row-cards { display: flex; justify-content: center; align-items: flex-start; gap: .35em; font-size: min(1.3rem, 5.6vw, 7cqw); }
+.cs-row-cards > b { padding-top: .45em; }
+.cs-lay { display: grid; justify-items: center; gap: .2rem; min-width: 0; }
+.cs-lay small { font-size: min(.9rem, 5.6cqw); font-weight: 700; color: var(--muted); text-align: center; }
+[data-motion=full] .cs-tile { animation: cs-lay .75s cubic-bezier(.3, .8, .3, 1) backwards; animation-delay: calc(.25s + var(--i) * .16s); }
+@keyframes cs-lay { from { transform: translate(var(--dx), -.9em) rotate(-6deg); } }
+/* trees along a road, benches round a lake */
+.cs-place svg { display: block; width: 100%; max-width: 440px; margin-inline: auto; height: auto; overflow: visible; }
+.cs-place text { font: 800 15px var(--font); fill: #16363A; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+.cs-place text.num { font-size: 18px; font-weight: 900; }
+.sp-road { fill: #D9CDB2; stroke: #6B5A3A; stroke-width: 2; stroke-linejoin: round; }
+.sp-dot { fill: #6B5A3A; }
+.sp-wood { fill: #B96A31; stroke: #5E3212; stroke-width: 2; stroke-linejoin: round; }
+.sp-leg { fill: none; stroke: #5E3212; stroke-width: 4; stroke-linecap: round; }
+.sp-leaf { fill: #6DB56A; stroke: #23562F; stroke-width: 2.5; stroke-linejoin: round; }
+.sp-shine { fill: none; stroke: #C9EFC0; stroke-width: 3; stroke-linecap: round; }
+.sp-gap { fill: none; stroke: #16363A; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.sp-shore { fill: #EADFC4; stroke: #6B5A3A; stroke-width: 2; }
+.sp-water { fill: #A9DBF3; stroke: #1F5478; stroke-width: 2.5; }
+.sp-ring { fill: none; stroke: #16363A; stroke-width: 3.5; }
+.sp-ring.dots { stroke-width: 6; stroke-linecap: round; stroke-dasharray: .1 14; }
 
 /* ---------- the map with three lesson planets ---------- */
 @media (max-width: 599px) {

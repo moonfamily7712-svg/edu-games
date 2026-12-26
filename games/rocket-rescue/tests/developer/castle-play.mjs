@@ -461,7 +461,7 @@ for (const [size, lang, L] of [[[360, 640], 'ko', L1], [[1280, 800], 'en', L2]])
   await p.locator('.third button').click();
   await p.waitForFunction(() => __rr.screen === 'unit');
   assert.equal(await p.locator('.stop').count(), 6);
-  assert.equal(await p.locator('.stop.soon').count(), 2, 'Lessons 5 and 6 are coming soon');
+  assert.equal(await p.locator('.stop.soon').count(), 0, 'every lesson is open');
   await p.locator('.stop').nth(L === L1 ? 0 : 1).click();
   let moments = 0;
   for (let i = 0; i < 10; i++) {

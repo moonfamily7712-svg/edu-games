@@ -1,6 +1,6 @@
 // Unit 3 (multiplying and dividing): reads the numbers out of the words of a question, in both languages, and works the answer out again.
 // Throws when a question cannot be read or when the marked answer is another one: then nothing is written.
-// So far Lessons 1 to 4. For Lessons 5 and 6 add rules to READ, and new kinds (cards) to build/js/castle-rules.js. A skill that needs other words in a later
+// All six lessons. New kinds of questions go into READ here and into build/js/castle-rules.js. A skill that needs other words in a later
 // lesson gets its rule under "L5 <skill>".
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
@@ -21,7 +21,7 @@ const story = x => {
 const plain = x => x.n.length === 2 && x.n[0] % x.n[1] === 0;
 // Sharing, cutting, reading: what is counted and what one throw stands for
 const sharing = ({ text, n }) => {
-  if (/^\d+ \w+ are shared equally among \d+ people\. How many does each person get\?$/.test(text) && n.length === 2) return { kind: 'quot', a: n[0], b: n[1], per: 'people' };
+  if (/^\d+ [\w ]+ are shared equally among \d+ people\. How many does each person get\?$/.test(text) && n.length === 2) return { kind: 'quot', a: n[0], b: n[1], per: 'people' };
   if (/^A \d+ cm string is cut into \d+ cm pieces\. How many \d+ cm pieces are there\?$/.test(text) && n.length === 3 && n[1] === n[2]) return { kind: 'quot', a: n[0], b: n[1], per: 'piece' };
   if (/^\w+ reads \d+ pages a day of an? \d+-page book\. How many days will it take\?$/.test(text) && n.length === 2) return { kind: 'quot', a: n[1], b: n[0], per: 'day' };
   return null;
@@ -37,7 +37,26 @@ const divided = ({ text, n }) => {
   if (want) return n.length === 2 ? { kind: 'number', want, b: n[1], q: n[0], r: want === 'most' ? n[1] - 1 : 0 } : null;
   return /^A number divided by \d+ gives \d+ remainder \d+\. What is the number\?$/.test(text) && n.length === 3 ? { kind: 'number', want: 'given', b: n[0], q: n[1], r: n[2] } : null;
 };
+// Boxes, then people: how many there are in all has to be found first
+const boxes = ({ text, n }) => (/^There are \d+ boxes with \d+ [\w ]+ in each\. \d+ people share them equally\. How many does each person get\?$/.test(text) && n.length === 3 ? { kind: 'two', n: n[0], each: n[1], b: n[2], per: 'people' } : null);
+const spaced = ({ text, n }) => {
+  const road = text.match(/^(Tree|Bench)(?:es|s) are (?:planted|placed) every \d+ m along one side of a straight \d+ m road, from start to end\./), lake = text.match(/^(Tree|Bench)(?:es|s) are (?:planted|placed) every \d+ m around a round lake that is \d+ m around\./), m = road || lake;
+  return m && n.length === 2 ? { kind: road ? 'road' : 'lake', a: n[1], b: n[0], thing: m[1].toLowerCase() } : null;
+};
 const READ = {
+  'L6 Finding the quotient': ['A', ({ text, n }) => (/^What is the quotient of \d+ ÷ \d+\? \(Ignore the remainder\.\)$/.test(text) && n.length === 2 ? { kind: 'only', a: n[0], b: n[1] } : null)],
+  'L6 Finding the mistake': ['A4', ({ text, n }) => (/^\w+ wrote \d+ ÷ \d+ = \d+ remainder \d+\. That is wrong\. Which is correct\?$/.test(text) && n.length === 4 ? { kind: 'fix', a: n[0], b: n[1], x: n[2], y: n[3] } : null)],
+  'Finding the quotient': ['A', x => (/^What is the quotient of \d+ ÷ \d+\?$/.test(x.text) && plain(x) ? { kind: 'quot', a: x.n[0], b: x.n[1] } : null)],
+  'Two-step problems': ['A', boxes],
+  'Spacing things equally': ['N', spaced],
+  'How many digits in the quotient': ['B', ({ text, choices }) => { const m = text.match(/^Which division has a (one|two)-digit quotient\?$/); return m ? { kind: 'digits', want: m[1] === 'one' ? 1 : 2, list: choices.map(ints) } : null; }],
+  'Steps in the division': ['N', ({ text, n }) => { const [a, b, b2, t, p, a2] = n; return /^You are working out \d+ ÷ \d+\. Take \d+ × \d+ = \d+ away from \d+\. What is left\?$/.test(text) && n.length === 6 && a === a2 && b === b2 && b * t === p ? { kind: 'step', a, b, t } : null; }],
+  'Multiplication and division': ['A', x => { const n = ints(second(x.text)); return /^What number goes in the box\?\n\d+ × □ = \d+$/.test(x.text) && n[1] % n[0] === 0 ? { kind: 'quot', a: n[1], b: n[0], per: 'box' } : null; }],
+  'Finding the divisor': ['N', x => { const n = ints(second(x.text)); return /^What number goes in the box\?\n\d+ ÷ □ = \d+$/.test(x.text) ? { kind: 'divisor', a: n[0], q: n[1] } : null; }],
+  'Making a division with cards': ['A4', ({ text, n }) => {
+    const m = text.match(/^Use the cards \d, \d, \d, \d, \d once each\. Make the (smallest|greatest) three-digit number and divide it by the (smallest|greatest) two-digit number made from the cards left\. What do you get\?$/);
+    return m && m[1] !== m[2] && n.length === 5 ? { kind: 'cards', cards: n, want: m[1] === 'smallest' ? 'least' : 'most' } : null;
+  }],
   'Dividing exactly by tens': ['A', x => (/^What is the quotient of \d+ ÷ \d+\?$/.test(x.text) && plain(x) && x.n[1] % 10 === 0 ? { kind: 'quot', a: x.n[0], b: x.n[1] } : null)],
   'Dividing exactly': ['A', x => (/^What is the quotient of \d+ ÷ \d+\?$/.test(x.text) && plain(x) ? { kind: 'quot', a: x.n[0], b: x.n[1] } : null)],
   'Quotient and remainder': ['A4', ({ text, n }) => (/^Which is correct for \d+ ÷ \d+\?$/.test(text) && n.length === 2 ? { kind: 'rest', ask: 'both', a: n[0], b: n[1] } : null)],
@@ -99,13 +118,14 @@ export function castleFor(q) {
   const n = ints(q.question.en), sorted = list => [...list].sort((a, b) => a - b).join(); // the order of the words differs between the languages
   if (sorted(n) !== sorted(ints(q.question.ko)) && q.skill.en !== 'Undoing a wrong operation') stop('the numbers differ between Korean and English');
   // The numbers alone could stand for another question in the other language: the story words must be there in both
-  const both = [[/smallest/, /가장 작은/], [/greatest/, /가장 큰/], [/was added/, /더했/], [/was subtracted/, /뺐/], [/remainder of/, /나머지는 얼마/], [/left over\?/, /남나요/], [/cannot be/, /없는/], [/full boxes/, /팔 수 있는/], [/shared equally/, /똑같이 나누/]];
+  const both = [[/smallest/, /가장 작은/], [/greatest/, /가장 큰/], [/was added/, /더했/], [/was subtracted/, /뺐/], [/remainder of/, /나머지는 얼마/], [/(left over|What is left)\?/, /남나요/], [/cannot be/, /없는/], [/full boxes/, /팔 수 있는/], [/shared? (them )?equally/, /똑같이 나누/],
+    [/two-digit quotient/, /몫이 두 자리 수인/], [/one-digit quotient/, /몫이 한 자리 수인/], [/straight/, /곧은 길의 한쪽에 처음부터 끝까지/], [/round lake/, /원 모양 호수/], [/smallest three-digit/, /가장 작은 세 자리 수/], [/greatest three-digit/, /가장 큰 세 자리 수/], [/remainder \d+\. That is wrong/, /… \d+(으?로) 잘못 계산했어요/]];
   for (const [a, b] of both) if (a.test(q.question.en) !== b.test(q.question.ko)) stop('the words differ between Korean and English');
   if (sorted(new Set(n)) !== sorted(new Set(ints(q.question.ko)))) stop('the numbers differ between Korean and English');
   if (q.choices.ko.some((c, i) => ints(c).join() !== ints(q.choices.en[i]).join())) stop('the choices differ between Korean and English');
   const read = entry[1]({ text: q.question.en, n, choices: q.choices.en });
   if (!read) return stop('the words are not the expected ones');
-  const castle = { way: entry[0], ...read }, unit = castle.way !== 'B' && castle.kind !== 'back' && castle.ask !== 'both' ? unitOf(q) : null;
+  const castle = { way: entry[0], ...read }, unit = castle.way !== 'B' && (castle.way !== 'A4' || castle.ask === 'rest') ? unitOf(q) : null;
   if (unit) castle.unit = unit;
   const wrong = C.problem({ ...q, castle });
   if (wrong) stop(wrong === 'answer' ? `the answer worked out again is ${C.answer(castle)}, the marked one is ${q.choices.ko[q.answer]}` : `the numbers do not fit (${wrong})`);

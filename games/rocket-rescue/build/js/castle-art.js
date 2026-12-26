@@ -76,7 +76,7 @@
   /* ---------- the scene ----------
      o: { alien, boss: null, 'captain' or 'hugsby', left: floors that still stand, trio, freed, sign: words on the board before the answer, hits, melted: (hit) => words on the board, end: words at the end,
           crew: aliens already free, done,
-          for the throw dials: plates: { castle, throw } numbers beside the castle and the sling, cloud: the castle's number is hidden, held: 0 to 1 already melted, heldSign: words on the board then } */
+          for the throw dials: plates: { castle, throw } numbers beside the castle and the sling, cloud: the castle's number is hidden, veil: the clouds stay to the end, also over the ice that is left, held: 0 to 1 already melted, heldSign: words on the board then } */
   RR.castleArt = { basket };
   RR.castleArt.scene = (stage, o) => {
     const clock = RR.makeClock(), ice = castle(o.boss === 'captain' ? big(o.left) : PLAIN);
@@ -87,11 +87,12 @@
     const board = h('div.cs-board', null), boss = o.boss ? h('div.cs-boss', null, RR.art(o.boss === 'captain' ? 'captain' : 'octopus')) : null;
     const crew = h('div.cs-crew', null, o.crew.slice(-3).map((a, i) => h('span', { style: `--dl:${-i * .5}s` }, RR.art('alien-' + a, 'is-happy'))));
     const plate = o.plates ? { castle: h('div.cs-plate.castle' + (o.cloud ? '.cloudy' : ''), null, o.plates.castle), throw: h('div.cs-plate.throw', null, o.plates.throw) } : null;
-    const clouds = o.cloud && !o.done && !held ? h('div.cs-clouds', null, [0, 1, 2].map(() => RR.art('cloud'))) : null, card = h('div.cs-card-slot', { hidden: true });
+    const clouds = o.cloud && !o.done && (o.veil || !held) ? h('div.cs-clouds', null, [0, 1, 2].map(() => RR.art('cloud'))) : null, card = h('div.cs-card-slot', { hidden: true });
     const layer = h('div.cs-world', { 'aria-hidden': 'true' }, land, crew, boss, hold, ...waiting, alien, ice.over, clouds, sling, loaded, air, plate && plate.castle, plate && plate.throw, board, card);
     stage.append(layer);
     const fx = RR.makeFx(stage, clock);
     if (o.boss === 'hugsby') [1, 2, 3].forEach(i => { const svg = boss.firstChild; if (i > o.freed) RR.artInto(svg, '.oc-slot-' + i, 'alien-' + o.trio[i - 1]); else svg.querySelector('.oc-hold-' + i).classList.add('free'); });
+    if (o.veil && held) alien.classList.add('front'); // it sits on the clouds, so that nobody sees how much ice is under them
     let W = 0, H = 0, box = null, look = o.done ? 1 : 0, now = o.done ? Infinity : 0;
 
     const say = (small, large) => { board.replaceChildren(...[small && h('small', null, small), large && h('b', null, large)].filter(Boolean)); board.hidden = !small && !large; };
@@ -119,7 +120,7 @@
         plate.castle.style.cssText = `left:${f1(box.x + 4 * k)}px;bottom:${f1(ground * .18)}px`;
         plate.throw.style.cssText = `left:${f1(Math.max(3, sx - s * .04))}px;bottom:${f1(ground * .18)}px`;
       }
-      if (clouds) { const cap = o.boss === 'captain', w = cap ? 236 : 312; clouds.style.cssText = `left:${f1(box.x + (150 - w / 2) * k)}px;top:${f1(box.y + (cap ? ice.plan.top - 22 : 34) * k)}px;width:${f1(w * k)}px;height:${f1(w * .385 * k)}px`; }
+      if (clouds) { const cap = o.boss === 'captain', low = o.veil && held && !show, w = cap && !low ? 236 : 312; clouds.style.cssText = `left:${f1(box.x + (150 - w / 2) * k)}px;top:${f1(box.y + (low ? ice.base + 6 - w * .385 : cap ? ice.plan.top - 22 : 34) * k)}px;width:${f1(w * k)}px;height:${f1(w * .385 * k)}px`; }
       stage.classList.toggle('low', H < 190);
       fx.size();
       pose(now);
@@ -145,7 +146,7 @@
       if (look && now === Infinity) { part = 1; reached = last; }
       const y = ice.cut(part, o.plates && part ? 4 / box.k : 0), end = show && !show.slide ? 0 : Math.max(0, Math.min(1, (ms - (END - SLIDE)) / SLIDE)), k = box.k;
       // the alien rides down on the ice and slides off onto the snow
-      const size = 58 * k, wx = ice.plan.window[0], wy = Math.max(ice.plan.window[1] + 27, Math.min(y + 4, ice.base)), [ax, ay] = at(wx, wy);
+      const size = 58 * k, wx = ice.plan.window[0], wy = o.veil && resting ? ice.base : Math.max(ice.plan.window[1] + 27, Math.min(y + 4, ice.base)), [ax, ay] = at(wx, wy);
       const goal = [at(o.boss === 'captain' ? 64 : 112)[0], H - size * 1.75 - 2], e = RR.ease.inOut(end), grown = 1 + .75 * e;
       const jump = Math.sin(e * Math.PI) * size * .5;
       place(alien, ax - size / 2 + (goal[0] - ax + size / 2) * e, ay - size + (goal[1] - ay + size) * e - jump, size * grown, end > 0 && end < 1 ? ` rotate(${f1(Math.sin(end * Math.PI) * -16)}deg)` : '');
@@ -175,7 +176,7 @@
       else if (o.heldSign && held > 0) say(...o.heldSign);
       else say(o.sign[0], o.sign[1]);
       // with the dials the exact part would tell what is left
-      stage.dataset.part = o.plates && part > 0 && part < 1 ? 'some' : String(Math.round(part * 1000) / 1000);
+      stage.dataset.part = o.plates && part > 0 && (part < 1 || o.veil && !look) ? 'some' : String(Math.round(part * 1000) / 1000);
     }
 
     /* ---------- throwing ---------- */
@@ -223,7 +224,7 @@
       now = 0;
       air.replaceChildren();
       air.at = -1;
-      pose(0);
+      if (o.veil) { alien.classList.add('front'); layout(); } else pose(0);
     }
     // before the next throw the castle is whole again
     async function refreeze() {
@@ -268,7 +269,7 @@
     // the two bars after a miss, or the closer look at what is left
     function setCard(el, where = 'top') { card.replaceChildren(...(el ? [el] : [])); card.className = 'cs-card-slot ' + where; card.hidden = !el; stage.classList.toggle('carded', !!el && where === 'top'); }
     // the quotient is settled: the clouds go. number: the first number, once she may know it
-    function clear(number) { if (clouds) clouds.remove(); if (number && plate) { plate.castle.textContent = number; plate.castle.classList.remove('cloudy'); } }
+    function clear(number, each, all) { if (clouds && (all || !o.veil)) clouds.remove(); if (number && plate) { plate.castle.textContent = number; plate.castle.classList.remove('cloudy'); plate.throw.textContent = each; } }
     const mood = kind => {
       if (!boss) return;
       const svg = boss.firstChild;

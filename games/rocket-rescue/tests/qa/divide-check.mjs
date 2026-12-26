@@ -1,0 +1,4 @@
+// node tests/qa/divide-check.mjs : do the words of the Check button stay inside it?
+import * as d from './divide-lib.mjs'; const s = await d.serve(), b = await d.chromium.launch();
+for (const [z, l] of [['320x568', 'ko'], ['360x640', 'ko'], ['360x640', 'en'], ['390x844', 'ko'], ['844x390', 'ko']]) { const p = await d.start(b, s.url, l, z); await d.show(p, 'L3-014'); await d.go(p, 5); await p.waitForTimeout(300); console.log(z, l, await p.evaluate(() => { const B = document.querySelector('button.lever'), x = B.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(B.querySelector('span')); const t = r.getBoundingClientRect(); return { button: [x.left | 0, x.right | 0], words: [t.left | 0, t.right | 0], text: B.innerText }; })); if (z === '360x640' && l === 'ko') await p.screenshot({ path: d.pics + '/check360.png', clip: { x: 0, y: 440, width: 360, height: 200 } }); await p.context().close(); }
+await b.close(); process.exit();
