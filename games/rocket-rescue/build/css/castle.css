@@ -303,6 +303,11 @@ svg.cs-castle { pointer-events: none; }
 [data-short=yes][data-layout*=wide][data-big=no][data-lang=both] .t-castle .lq .tx.en .ln { font-size: .84rem; line-height: 1.15; }
 [data-short=yes][data-layout*=wide] .cs-tries { font-size: .85rem; }
 [data-short=yes][data-layout*=wide] .cs-do { gap: 0 8px; }
+/* side by side the words of the red button need its whole width, and the number of throws a smaller size (A11Y-B44) */
+@media (max-width: 1180px) {
+  [data-layout*=wide] .t-castle.throws .lever .ic { display: none; }
+  [data-layout*=wide][data-short=no] .cs-total { font-size: 1.7rem; }
+}
 
 /* ---------- large text: the scene gives way first ---------- */
 [data-big=yes] .t-castle.throws .foot { grid-template: "tip tip" auto "dials dials" auto "strip strip" auto "hint lever" auto / auto minmax(0, 1fr); }

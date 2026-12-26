@@ -6,10 +6,10 @@
 (function (g) {
   'use strict';
   const RR = g.RR, h = RR.h, t = RR.t, C = RR.castle, root = document.documentElement;
-  const DIGITS = String(C.MOST).length;
+  const SIX = String(C.MOST).length;
 
   /* ---------- the number: typed, or with the pad. The commas set themselves ---------- */
-  function numberPad({ unit, onChange, onRefuse }) {
+  function numberPad({ unit, onChange, onRefuse, digits: DIGITS = SIX }) { // digits: how many she can write
     let value = null, fresh = false, locked = false; // fresh: the next digit starts a new number, because this one was thrown already
     const input = h('input.cs-input', { type: 'text', inputmode: 'none', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'done', id: 'cs-input', 'aria-describedby': 'levertip' });
     const box = h('label.cs-answer', { for: 'cs-input' }, h('span.sr', null, unit ? t('castleAnswerIn', { unit }) : t('castleAnswer')), h('span.cs-unit', { 'aria-hidden': 'true' }), input, h('span.cs-unit', { 'aria-hidden': 'true' }, unit || ''));
@@ -61,7 +61,7 @@
   }
 
   /* ---------- the owner's four choices as buttons ---------- */
-  function fourAnswers({ q, order, visited, onChange }) {
+  function fourAnswers({ q, order, visited, onChange, name = t('castleGroup') }) {
     let at = -1, locked = false;
     const cards = order.map((choice, i) => {
       const state = h('span.cs-state', { hidden: true }, t('pickTried'));
@@ -70,7 +70,7 @@
       return { button, state, choice, used: false };
     });
     const long = Math.max(...cards.map(c => q.choices.ko[c.choice].length)) > 14;
-    const el = h('div.cs-control.cs-cards' + (long ? '.long' : ''), { role: 'radiogroup', 'aria-label': t('castleGroup') }, cards.map(c => c.button));
+    const el = h('div.cs-control.cs-cards' + (long ? '.long' : ''), { role: 'radiogroup', 'aria-label': name }, cards.map(c => c.button));
     const use = i => { const c = cards[i]; c.used = true; c.state.hidden = false; c.button.setAttribute('aria-disabled', 'true'); c.button.classList.add('used'); };
     function paint() {
       const first = cards.findIndex(c => !c.used);
@@ -101,6 +101,8 @@
       lock(on) { locked = on; }
     };
   }
+
+  RR.castleParts = { numberPad, fourAnswers }; // used at the dock too
 
   /* ---------- the question ---------- */
   RR.castleQuestion = (host, st, flight) => {

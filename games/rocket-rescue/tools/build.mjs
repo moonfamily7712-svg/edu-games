@@ -23,7 +23,7 @@ const names = read('assets/evolve-names.json').trim();
 writeFileSync(at('build/content.json'), read('content.json').trimEnd().replace(/\}$/, () => `,"aliens": ${names}}\n`));
 JSON.parse(read('build/content.json'));
 copyFileSync(at('content.ko.json'), at('build/content.ko.json'));
-writeFileSync(at('build/sprites.svg'), read('assets/sprites.svg') + read('assets/lesson-sprites.svg') + read('assets/sling-sprites.svg') + read('assets/castle-sprites.svg') + read('assets/evolve-sprites.svg'));
+writeFileSync(at('build/sprites.svg'), read('assets/sprites.svg') + read('assets/lesson-sprites.svg') + read('assets/sling-sprites.svg') + read('assets/castle-sprites.svg') + read('assets/dock-sprites.svg') + read('assets/evolve-sprites.svg'));
 
 // Only the lesson files that a planet uses
 rmSync(at('build/lessons/'), { recursive: true, force: true });

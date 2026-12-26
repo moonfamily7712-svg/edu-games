@@ -191,6 +191,7 @@
   RR.castleArt.times = times;
   RR.castleArt.after = q => {
     const { castle } = q;
-    return h('figure.aa.cs-fig.' + castle.kind, null, h('div.cs-pic', { 'aria-hidden': 'true' }, DRAW[castle.kind](castle, q).flat()), told(q) ? null : h('figcaption', null, RR.inLanguages(C.steps(q), 'lines')));
+    const said = told(q); // without words of its own the picture is no figure for a screen reader (A11Y-B47)
+    return h((said ? 'div' : 'figure') + '.aa.cs-fig.' + castle.kind, null, h('div.cs-pic', { 'aria-hidden': 'true' }, DRAW[castle.kind](castle, q).flat()), said ? null : h('figcaption', null, RR.inLanguages(C.steps(q), 'lines')));
   };
 })(window);

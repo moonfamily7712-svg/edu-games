@@ -7,8 +7,8 @@
   /* ---------- the record, for the adult ---------- */
   // One entry for each skill she has met: in all flights, and in the latest one
   function skillList(questions, record) {
-    // at the ice castle a picked answer shows less than a written one, so the two are never added together
-    const picked = q => !!q.castle && RR.castle.picked(q.castle), name = q => q.skill.en, mixed = s => questions.some(q => name(q) === s && picked(q)) && questions.some(q => name(q) === s && !picked(q));
+    // at the ice castle and the dock a picked answer shows less than one she makes herself, so the two are never added together
+    const picked = q => (q.castle ? RR.castle.picked(q.castle) : !!q.dock && !RR.dock.proof(q.dock)), name = q => q.skill.en, mixed = s => questions.some(q => name(q) === s && picked(q)) && questions.some(q => name(q) === s && !picked(q));
     const rows = [false, true].flatMap(pick => RR.skillTable(questions.filter(q => picked(q) === pick), record).map(row => ({ ...row, pick, mixed: mixed(row.skill.en) }))).filter(row => row.seen);
     if (!rows.length) return h('p', null, t('adultNone'));
     return h('ul.adult-skills', null, rows.map(row => h('li', null,
