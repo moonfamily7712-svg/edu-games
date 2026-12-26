@@ -47,7 +47,15 @@
     };
   }
 
-  RR.dockArt = { field, blocks, windowOf, svg, bossStrip };
+  /* An alien that wonders after a miss without a picture of its own: a question mark beside its head, and it tilts its head a few times.
+     The same for every wrong answer, so that it says nothing about the right one */
+  function wondering(e, on) { const sign = e.querySelector('.dk-huh'); if (on && !sign) e.append(h('b.dk-huh', null, '?')); else if (!on && sign) sign.remove(); }
+  async function tilt(clock, e) {
+    if (RR.reduced()) return;
+    await clock.tween(900, k => { e.style.rotate = f1(Math.sin(k * Math.PI * 4) * 13 * (1 - k * .6)) + 'deg'; });
+    e.style.rotate = '';
+  }
+  RR.dockArt = { field, blocks, windowOf, svg, bossStrip, wondering, tilt };
   /* o: { q, alien, boss: null, 'captain' or 'hugsby', freed, trio, crew, done, miss: her flight that missed (a page opened again), mark: a place for the marker (way P), pads: the element with the start figure and the pads (way D), onPoint: a tap on the grid } */
   RR.dockArt.scene = (stage, o) => {
     const { q } = o, c = q.dock, clock = RR.makeClock(), figure = D.figure(c), onGrid = D.grid(c), way = D.way(c), backwards = c.kind === 'start';
@@ -59,7 +67,7 @@
     if (o.pads) stage.append(o.pads);
     stage.append(world);
     const fx = RR.makeFx(stage, clock);
-    let W = 0, H = 0, top = 0, plan = null, flight = null, now = Infinity, mark = o.mark || c.a, stop = null, drawn = '', END = 0;
+    let W = 0, H = 0, top = 0, plan = null, flight = null, now = Infinity, mark = o.mark || c.a, stop = null, drawn = '', END = 0, huh = !!o.huh;
     const showLocks = n => { if (strip) strip.show(n); }, face = kind => { if (strip) strip.face(kind); }; // kind: 'miss' or 'hit'; nothing: the boss keeps still again
     showLocks(o.freed);
 
@@ -70,6 +78,11 @@
     function hullOf(cells, s) {
       const wide = Math.max(...cells.map(p => p[0])) + 1, high = Math.max(...cells.map(p => p[1])) + 1, [u, v] = windowOf(cells), x = (u + .5) * s, y = (v + .5) * s;
       return { s, w: wide * s, h: high * s, box: [0, 0, wide * s, high * s], svg: blocks(cells, s) + `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(s * .43)}" class="dk-glass"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(s * .43)}" class="dk-ring"/>`, seat: [x, y, s * .72], over: '' };
+    }
+    // the rectangle of "How far a corner moves": before the answer always of the same shape and without numbers
+    function barge(w, high) {
+      const seat = Math.min(high * .4, w * .44);
+      return { s: seat, w, h: high, box: [0, 0, w, high], svg: `<rect x="1" y="1" width="${f1(w - 2)}" height="${f1(high - 2)}" rx="3" class="dk-barge"/><circle cx="${f1(w / 2)}" cy="${f1(high / 2)}" r="${f1(seat)}" class="dk-glass"/><circle cx="${f1(w / 2)}" cy="${f1(high / 2)}" r="${f1(seat)}" class="dk-ring"/>`, seat: [w / 2, high / 2, seat * 1.7], over: '', offset: [0, 0] };
     }
     const SHIP = [[0, 0], [0, 1], [1, 1], [2, 1]]; // the ship of a question without a picture
 
@@ -101,9 +114,9 @@
     }
     // open space: no grid, a start mark in the middle and nothing that tells a direction
     function space() {
-      const low = H - deck.offsetHeight, s = clamp(Math.min((low - top) * .2, W * .1), 16, 58), view = figure ? hullOf(SHIP, s) : pod(clamp(Math.min((low - top) * .42, W * .22), 40, 120));
+      const low = H - deck.offsetHeight, s = clamp(Math.min((low - top) * .2, W * .1), 16, 58), view = c.kind === 'corner' ? barge(s * 3.6, s * 2) : figure ? hullOf(SHIP, s) : pod(clamp(Math.min((low - top) * .42, W * .22), 40, 120));
       view.offset = [0, 0];
-      const mid = [W / 2, top + (low - top) * .5], idle = figure ? [mid[0] - view.w / 2, mid[1] - view.h / 2] : mid;
+      const mid = [W / 2, top + (low - top) * .5], idle = view.h ? [mid[0] - view.w / 2, mid[1] - view.h / 2] : mid;
       return { s, view, idle, low, still: `<ellipse cx="${f1(mid[0])}" cy="${f1(mid[1] + (view.h || view.w) * .5 + 12)}" rx="${f1(view.w * .62)}" ry="7" class="dk-start"/>`, over: '' };
     }
     /* A flight as pieces: { a, b: px, n: steps, words, kind: 'glide' | 'before' | 'go' | 'net', cls }. The ship's place is a point; view.offset moves the line onto one corner of a figure */
@@ -162,7 +175,7 @@
     }
     function onCorner(f, base, [x, y, w, ht]) {
       const n = f.w * 2 + f.gap, k = Math.min((w - 16) / n, 46), hi = clamp(ht - 104, 26, 96), px = x + (w - n * k) / 2, right = f.by[0] > 0, old = px + (right ? 0 : (f.w + f.gap) * k), fresh = px + (right ? (f.w + f.gap) * k : 0), py = y + 22 + Math.max(0, ht - 100 - hi) / 2;
-      const seat = Math.min(hi * .4, f.w * k * .44), view = { s: seat, w: f.w * k, h: hi, box: [0, 0, f.w * k, hi], svg: `<rect x="1" y="1" width="${f1(f.w * k - 2)}" height="${f1(hi - 2)}" rx="3" class="dk-barge"/><circle cx="${f1(f.w * k / 2)}" cy="${f1(hi / 2)}" r="${f1(seat)}" class="dk-glass"/><circle cx="${f1(f.w * k / 2)}" cy="${f1(hi / 2)}" r="${f1(seat)}" class="dk-ring"/>`, seat: [f.w * k / 2, hi / 2, seat * 1.7], over: '', offset: [0, 0] };
+      const view = barge(f.w * k, hi);
       const rect = (at0, name) => `<rect x="${f1(at0)}" y="${f1(py)}" width="${f1(f.w * k)}" height="${f1(hi)}" rx="3" class="dk-ghost"/>${line([at0, py], [at0, py + hi], 'dk-thick')}${text(at0 + f.w * k / 2, py - 10, name, 'dk-small')}`;
       const low = py + hi + 14, span = (a, b, n0) => line([a, low], [b, low], 'dk-span') + line([a, low - 5], [a, low + 5], 'dk-span') + line([b, low - 5], [b, low + 5], 'dk-span') + text((a + b) / 2, low + 20, `${n0} cm`, 'dk-small');
       const g0 = Math.min(old, fresh) + f.w * k, still = rect(old, t('dockOld')) + rect(fresh, t('dockNew')) + span(old, old + f.w * k, f.w) + span(g0, g0 + f.gap * k, f.gap);
@@ -286,8 +299,13 @@
         glow.hidden = !docked || done;
         if (!glow.hidden) { glow.style.width = glow.style.height = f1(r * 2) + 'px'; glow.style.opacity = f1((1 - docked) * 90) / 100; put(glow, mid[0] - r, mid[1] - r); }
         // the alien hops out, grows and waves
-        out.hidden = !docked;
-        rider.hidden = !!docked;
+        const wonder = huh && !flight;
+        out.hidden = !docked && !wonder;
+        rider.hidden = !!docked || wonder;
+        out.firstChild.classList.toggle('is-happy', !wonder);
+        out.firstChild.classList.toggle('is-waving', !wonder);
+        wondering(out, wonder);
+        if (wonder) { const p = outSpot(); out.style.width = f1(p.size) + 'px'; put(out, p.x, p.y); }
         if (docked) {
           const { size: big, ...goal } = outSpot(), e = RR.ease.out(Math.min(1, docked * 1.3)), w = mix(big * .4, big, e), x = mix(mid[0] - w / 2, goal.x, e), y = mix(mid[1] - w / 2, goal.y, e) - Math.sin(Math.min(1, docked * 1.3) * Math.PI) * big * .35;
           out.style.width = f1(w) + 'px';
@@ -313,7 +331,10 @@
         const a = off(p.a), b = off(between(p.a, p.b, z)), whole = Math.min(p.n, Math.floor(z * p.n + .001)), px = Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]) / (p.n || 1);
         marks += (onGrid ? line(a, b, 'dk-case') : '') + line(a, b, cls);
         if (p.kind === 'go' && px >= 9) for (let j = 1; j < (z >= 1 ? p.n : whole + 1); j++) { const d = off(between(p.a, p.b, j / p.n)); marks += `<circle cx="${f1(d[0])}" cy="${f1(d[1])}" r="${px > 18 ? 4 : 2.8}" class="dk-step ${flight.hit ? 'fly' : 'own'}"/>`; }
-        if (z >= 1) { marks += head(a, b, cls, 11); if (p.words) nums.push({ ...p, a, b, cls: p.cls || (p.kind === 'before' ? 'before' : flight.hit ? 'fly' : 'own') }); if (p.hop) hops += text((a[0] + b[0]) / 2 + (plan.side ? 14 : 0), (a[1] + b[1]) / 2 + (plan.side ? 5 : 20), String(p.hop), 'dk-hop'); }
+        if (z >= 1) { marks += head(a, b, cls, 11); if (p.words) nums.push({ ...p, a, b, cls: p.cls || (p.kind === 'before' ? 'before' : flight.hit ? 'fly' : 'own') }); if (p.hop) { // in the middle of its hop; that of the last one makes room for the ship (QA-70)
+            const far = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, m = between(a, b, i === pieces.length - 1 ? clamp(1 - (Math.max(view.w, view.h || view.w) / 2 + 9) / far, .12, .5) : .5);
+            hops += text(m[0] + (plan.side ? 14 : 0), m[1] + (plan.side ? 5 : 20), String(p.hop), 'dk-hop');
+          } }
       });
       if (showEnd && c.size && flight) { const z = off(plan.end), a = off(plan.start); marks += `<circle cx="${f1(a[0])}" cy="${f1(a[1])}" r="5.5" class="dk-corner"/><circle cx="${f1(z[0])}" cy="${f1(z[1])}" r="5.5" class="dk-corner"/>`; }
       // where her ship stopped
@@ -328,6 +349,7 @@
     /* ---------- flying ---------- */
     async function fly(f) {
       flight = f;
+      huh = false;
       if (plan) plan.spot = null;
       now = 0;
       if (RR.reduced()) { rest(true); return; }
@@ -352,12 +374,12 @@
     }
     function burst() { const p = centre(plan.end), [x, y, w, ht] = plan.view.box; fx.add('star', p[0] + x + w / 2, p[1] + y + ht / 2, 12, { spread: 170, up: 50, g: 200, size: 10, life: 700 }); fx.add('spark', p[0] + x + w / 2, p[1] + y + ht / 2, 8, { spread: 120, size: 8, life: 600, c: '#BFE9FF' }); }
     function rest(fresh) { stop = null; now = Infinity; if (fresh) layout(); else pose(Infinity); stood = base0; }
-    // nothing of hers to fly: the ship shakes its head
+    // nothing of hers to fly: the alien gets out and wonders
     async function nope() {
       RR.sound.play('miss');
-      if (RR.reduced()) return;
-      await clock.tween(320, k => { hull.parentNode.style.marginLeft = `${f1(Math.sin(k * 19) * 5 * (1 - k))}px`; });
-      ship.style.marginLeft = '';
+      huh = !flight;
+      pose(now);
+      if (huh) await tilt(clock, out);
     }
     if (o.onPoint) stage.addEventListener('click', e => {
       if (!plan || !plan.at || stop) return;

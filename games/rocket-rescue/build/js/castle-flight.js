@@ -96,7 +96,7 @@
     return {
       el, get value() { return at < 0 ? null : at; }, first: () => cards.find(c => c.button.tabIndex === 0).button,
       number(n) { if (pick(n - 1)) cards[n - 1].button.focus({ preventScroll: true }); },
-      tried(i) { use(i); at = -1; paint(); },
+      tried(i) { use(i); at = -1; paint(); }, set(i) { at = i; paint(); },
       texts: lang => cards.map((c, i) => `${i + 1}. ${q.choices[lang][c.choice]}`),
       lock(on) { locked = on; }
     };

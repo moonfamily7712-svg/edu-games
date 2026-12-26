@@ -1,5 +1,5 @@
 // node --test tests/developer/dock.test.mjs
-// Rules of the Star Dock (Unit 4, Lessons 1 to 4): answers, tips, words, flights, importer. No browser.
+// Rules of the Star Dock (Unit 4, Lessons 1 to 5): answers, tips, words, flights, importer. No browser.
 // LESSON_SOURCE_4=<original file> also compares every word with the original and tries the importer on damaged questions.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,24 +9,24 @@ import { root, content, loadGame } from './lib.mjs';
 import { importUnit } from '../../tools/import-lessons.mjs';
 
 const read = path => JSON.parse(readFileSync(join(root, path), 'utf8')), copy = v => JSON.parse(JSON.stringify(v));
-const RR = loadGame(), D = RR.dock, unit = read('lessons/4-1-U4.json'), en = content().ui, ko = read('content.ko.json').ui, L1 = '4-1-U4-L1', L2 = '4-1-U4-L2', LS = [1, 2, 3, 4].map(n => `4-1-U4-L${n}`);
+const RR = loadGame(), D = RR.dock, unit = read('lessons/4-1-U4.json'), en = content().ui, ko = read('content.ko.json').ui, L1 = '4-1-U4-L1', L2 = '4-1-U4-L2', LS = [1, 2, 3, 4, 5].map(n => `4-1-U4-L${n}`);
 RR.uiKo = ko;
 const all = unit.questions, at = n => all.find(q => q.id === `4-1-U4-${n}`), wrongs = q => [0, 1, 2, 3].filter(i => i !== q.answer), way = q => D.way(q.dock);
 const source = process.env.LESSON_SOURCE_4 && JSON.parse(readFileSync(process.env.LESSON_SOURCE_4, 'utf8')), raw = q => source.questions.find(x => x.id === q.id);
 const count = list => list.reduce((o, v) => ({ ...o, [v]: (o[v] || 0) + 1 }), {});
 
-const KINDS34 = { flip: 22, facts: 6, arrowflip: 12, flips: 14, unflip: 12, digits: 14, cardflip: 10, flipped: 10, turn: 24, arrowturn: 8, match: 8, turns: 14, turned: 13, unturn: 13, cardturn: 14, clock: 6 };
+const KINDS34 = { flip: 22, facts: 6, arrowflip: 12, flips: 14, unflip: 12, digits: 14, cardflip: 10, flipped: 10, turn: 24, arrowturn: 8, match: 8, turns: 14, turned: 13, unturn: 13, cardturn: 14, clock: 6 }, KINDS5 = { made: 22, next: 18, gap: 16, near: 12, says: 12, far: 10, tally: 10 };
 
-test('the file: five lessons, four open with 100 questions each, and the ways of learning-unit4.md, section 2', () => {
+test('the file: five lessons, all open with 100 questions each, and the ways of learning-unit4.md, section 2', () => {
   assert.deepEqual(copy(RR.validateLessons(unit)), []);
-  assert.deepEqual(LS.map(l => all.filter(q => q.lesson === l).length), [100, 100, 100, 100]);
-  assert.equal(all.length, 400);
-  assert.deepEqual(unit.lessons.map(l => !!l.coming), [false, false, false, false, true]);
-  assert.deepEqual(count(all.map(way)), { P: 28, M: 122, N: 56, D: 125, B: 46, E: 23 });
+  assert.deepEqual(LS.map(l => all.filter(q => q.lesson === l).length), [100, 100, 100, 100, 100]);
+  assert.equal(all.length, 500);
+  assert.deepEqual(unit.lessons.map(l => !!l.coming), [false, false, false, false, false]);
+  assert.deepEqual(count(all.map(way)), { P: 28, M: 122, N: 66, D: 159, B: 80, E: 45 });
   assert.deepEqual(count(all.filter(q => /L[34]-/.test(q.id)).map(way)), { D: 113, N: 30, E: 23, B: 34 });
-  assert.deepEqual(count(all.map(q => q.dock.kind)), { land: 14, tell: 14, back: 19, more: 6, start: 14, many: 13, lines: 13, rest: 10, times: 10, pads: 12, slid: 16, words: 12, twice: 14, corner: 13, round: 10, both: 10, ...KINDS34 });
+  assert.deepEqual(count(all.map(q => q.dock.kind)), { land: 14, tell: 14, back: 19, more: 6, start: 14, many: 13, lines: 13, rest: 10, times: 10, pads: 12, slid: 16, words: 12, twice: 14, corner: 13, round: 10, both: 10, ...KINDS34, ...KINDS5 });
   assert.equal(content().planets.find(p => p.id === 'p8').unit, '4-1-U4');
-  for (const l of unit.lessons.slice(0, 4)) for (const key of ['ask', 'paper', 'title', 'goal']) for (const lang of ['ko', 'en']) assert.ok(l[key][lang].length > 3, `${l.id} ${key}`);
+  for (const l of unit.lessons) for (const key of ['ask', 'paper', 'title', 'goal']) for (const lang of ['ko', 'en']) assert.ok(l[key][lang].length > 3, `${l.id} ${key}`);
 });
 
 test('question, choices, answer and explanation are those of the original, letter for letter', t => {
@@ -39,7 +39,7 @@ test('question, choices, answer and explanation are those of the original, lette
 test('check 1: the moves in the questions and the marked choice agree, and every answer can be entered on the lines that are there', () => {
   const WAY = { 왼: [-1, 0], 오른: [1, 0], 위: [0, -1], 아래: [0, 1] };
   const moves = text => [...text.matchAll(/(왼|오른|위|아래)쪽으로 (\d+)/g)].map(m => WAY[m[1]].map(v => v * m[2])), sum = list => list.reduce((p, v) => [p[0] + v[0], p[1] + v[1]], [0, 0]).map(v => v + 0);
-  for (const q of all.filter(z => !D.moves(z.dock))) {
+  for (const q of all.filter(z => !D.moves(z.dock) && !D.row(z.dock))) {
     const c = q.dock, y = copy(D.answer(c)), asked = moves(q.question.ko), marked = moves(q.choices.ko[q.answer]);
     if (way(q) === 'M') {
       assert.deepEqual(sum(marked), y, q.id);
@@ -118,12 +118,12 @@ test('check 4: after the move that is asked for, a slide of at most one block br
 });
 const SPINS = way => (/cw$/.test(way) ? [90, 180, 270, 360] : [0]);
 
-const SEEN34 = { F1: 20, F2: 21, F3: 83, F4: 9, F5: 11, F6: 42, F7: 10, F8: 26, F9: 18, F10: 20, F11: 10, T1: 29, T2: 66, T3: 21, T4: 7, T5: 17, T6: 39, T7: 13, T8: 8, T9: 6, T10: 10, T11: 4, T12: 20, C1: 12, C2: 17, C3: 22, C4: 7, C5: 6, C6: 3, C7: 3, C8: 2, K1: 6, K2: 4, K3: 8 };
+const SEEN34 = { F1: 20, F2: 21, F3: 83, F4: 9, F5: 11, F6: 42, F7: 10, F8: 26, F9: 18, F10: 20, F11: 10, T1: 29, T2: 66, T3: 21, T4: 7, T5: 17, T6: 39, T7: 13, T8: 8, T9: 6, T10: 10, T11: 4, T12: 20, C1: 12, C2: 17, C3: 22, C4: 7, C5: 6, C6: 3, C7: 3, C8: 2, K1: 6, K2: 4, K3: 8 }, SEEN5 = { P1: 8, P2: 4, P3: 28, P4: 26, P5: 22, P6: 4, P7: 76, P8: 10, P9: 56, R1: 7, R2: 4, R3: 19 };
 test('check 2: every wrong choice gets the tip of the first test that fits, and the "Seen" numbers of section 4 come out', () => {
   const seen = count(all.flatMap(q => wrongs(q).map(i => D.tip(q, D.value(q, i)))));
-  // S2 is 18 and S3 is 9 here: the other 18 and 6 belong to the sentences on patterns in Lesson 5
-  assert.deepEqual(seen, Object.fromEntries(Object.entries({ V2: 13, V3: 10, V4: 20, V6: 4, V7: 26, V8: 14, V9: 10, V10: 10, V11: 21, V12: 9, V13: 164, V14: 5, V15: 42, V16: 74, V17: 28, N1: 5, N2: 21, N3: 13, N4: 13, N5: 12, N6: 14, S1: 36, S2: 18, S3: 9, S4: 5, S5: 4, ...SEEN34 }).map(([k, v]) => ['dock' + k, v]).sort((a, b) => Object.keys(seen).indexOf(a[0]) - Object.keys(seen).indexOf(b[0]))));
-  assert.equal(Object.values(seen).reduce((a, b) => a + b), 1200);
+  // four of the 74 for V16 are V19 since QA-65: her count was right, one direction was missing
+  assert.deepEqual(seen, Object.fromEntries(Object.entries({ V2: 13, V3: 10, V4: 20, V6: 4, V7: 26, V8: 14, V9: 10, V10: 10, V11: 21, V12: 9, V13: 164, V14: 5, V15: 42, V16: 70, V17: 28, V19: 4, N1: 5, N2: 21, N3: 13, N4: 13, N5: 12, N6: 14, S1: 36, S2: 36, S3: 15, S4: 5, S5: 4, S6: 12, ...SEEN34, ...SEEN5 }).map(([k, v]) => ['dock' + k, v]).sort((a, b) => Object.keys(seen).indexOf(a[0]) - Object.keys(seen).indexOf(b[0]))));
+  assert.equal(Object.values(seen).reduce((a, b) => a + b), 1500);
   // her own entries, not among the owner's choices
   const rest = all.find(q => q.dock.kind === 'rest'), times = all.find(q => q.dock.kind === 'times');
   assert.equal(D.tip(rest, D.sub(rest.dock.b, rest.dock.a)), 'dockV1');
@@ -132,7 +132,7 @@ test('check 2: every wrong choice gets the tip of the first test that fits, and 
 });
 
 test('check 3: her flight after a first miss holds nothing of the right answer', () => {
-  for (const q of all) for (const i of wrongs(q)) {
+  for (const q of all.filter(z => !D.row(z.dock))) for (const i of wrongs(q)) {
     const c = q.dock, given = D.value(q, i), f = copy(D.flight(q, given)), y = copy(D.answer(c));
     if (way(q) === 'E') { // her own move and what it makes, which is not figure B; no word of the right move
       assert.deepEqual(f.list.map(l => l.by), [copy(c.list[i])], q.id);
@@ -153,7 +153,7 @@ test('check 3: her flight after a first miss holds nothing of the right answer',
 });
 
 test('the flight after the answer ends where the answer is, and a move out of the picture stops at its edge', () => {
-  for (const q of all) {
+  for (const q of all.filter(z => !D.row(z.dock))) {
     const c = q.dock, f = copy(D.flight(q)), y = copy(D.answer(c));
     assert.equal(f.hit, true);
     if (f.view === 'grid') { assert.equal(f.out, false, q.id); if (c.b) assert.deepEqual(f.to, copy(c.size ? D.corner(c.b) : c.b), q.id); if (c.kind === 'land') assert.deepEqual(f.to, y); if (c.kind === 'start') assert.deepEqual(f.to, copy(c.a)); }
@@ -173,6 +173,7 @@ test('check 5: the words of the picture have one form for all pads, tell nothing
   const row = { ko: /^\d줄\. (\d줄: \d(, \d)*\. ?)+$/, en: /^\d rows?\. (Row \d: \d(, \d)*\. ?)+$/ };
   for (const q of all) {
     const c = q.dock, w = D.words(c);
+    if (D.row(c)) continue; // see the patterns below
     if (c.pads) for (const cells of [c.a, ...c.pads]) for (const lang of ['ko', 'en']) assert.match(D.rows(cells)[lang], row[lang], q.id);
     if (!w) { assert.ok(!D.grid(c)); continue; }
     if (D.moves(c) && way(q) !== 'E') { const h = String(way(q) === 'N' && c.n ? D.newCard(c) : ''); if (h && h !== String(c.n)) assert.ok(!(w.ko + w.en).includes(h), q.id + ' the new number is in the words'); }
@@ -182,14 +183,82 @@ test('check 5: the words of the picture have one form for all pads, tell nothing
   for (const lang of ['ko', 'en']) for (const q of all) for (const text of [q.question[lang], ...q.choices[lang], q.explanation[lang]]) assert.doesNotMatch(D.speak(text, lang), lang === 'en' ? /[㉠㉡“”]|\d ?cm\b/ : /[“”]|\d ?cm\b/, `${q.id}: ${D.speak(text, lang)}`);
 });
 
+/* ---------- Lesson 5: patterns ---------- */
+const word5 = { 첫째: 1, 둘째: 2, 셋째: 3, 넷째: 4 }, ways5 = q => moveIn(q.question.ko) || (rows => rows);
+test('patterns, check 1: another reader goes along the row and finds the marked choice and only that one', () => {
+  for (const q of all.filter(z => D.row(z.dock))) {
+    const c = q.dock, marks = [0, 1, 2, 3], row = (c.row || []).map(z => z && picture(z)), eq = (a, b) => String(a) === String(b);
+    const holds = (list, move) => list.every((z, i) => !i || !z || !list[i - 1] || eq(move(list[i - 1]), z));
+    if (c.kind === 'made') assert.deepEqual(marks.filter(i => holds(row, moveIn(q.choices.ko[i]) || (z => z))), [q.answer], q.id);
+    if (c.kind === 'next' || c.kind === 'gap') {
+      const links = [quarter, z => quarter(quarter(z)), z => quarter(quarter(quarter(z))), mirrored, upside].filter(m => holds(row, m)), hole = row.indexOf(null);
+      const fits = marks.filter(i => { const pad = picture(c.pads['①②③④'.indexOf(q.choices.ko[i].trim())]); return links.some(m => holds(row.map((z, k) => (k === hole ? pad : z)), m)); });
+      assert.deepEqual(fits, [q.answer], q.id);
+    }
+    if (['near', 'far', 'tally'].includes(c.kind)) {
+      const n = Number(q.question.ko.match(c.kind === 'tally' ? /모양 (\d+)개/ : /(\d+)번째/)[1]), long = [row[0]];
+      while (long.length < n) long.push(ways5(q)(long.at(-1)));
+      assert.ok(row.every((z, i) => eq(z, long[i])), q.id + ' the row that is drawn');
+      if (c.kind === 'tally') assert.equal(long.filter(z => eq(z, row[0])).length, Number(q.choices.ko[q.answer].match(/\d+/)[0]), q.id);
+      else assert.deepEqual(marks.filter(i => eq(long[word5[q.choices.ko[i].match(/첫째|둘째|셋째|넷째/)[0]] - 1], long[n - 1])), [q.answer], q.id);
+    }
+  }
+});
+test('patterns, check 3: after a first miss only her own figure, light 5 or the rings of the first five; at the end the numbers are true', () => {
+  for (const q of all.filter(z => D.row(z.dock))) {
+    const c = q.dock, y = D.answer(c), end = copy(D.flight(q));
+    for (const i of wrongs(q)) for (const v of [D.picked(c) ? i : D.value(q, i)]) {
+      const f = copy(D.flight(q, v));
+      if (c.kind === 'says') { assert.equal(f, null, q.id); continue; }
+      assert.equal(f.hit, false);
+      for (const key of ['per', 'full', 'last', 'as']) assert.equal(f[key], undefined, `${q.id} ${key}`);
+      if (c.kind === 'made') { assert.deepEqual(f.by, copy(c.list[i])); assert.notEqual(String(picture(f.own)), String(picture(c.row[1])), q.id); }
+      if (c.kind === 'next' || c.kind === 'gap') { assert.equal(f.by, undefined, q.id + ' no move'); assert.equal(f.pad, '①②③④'.indexOf(q.choices.ko[i].trim())); assert.deepEqual(f.fill, copy(c.pads[f.pad])); }
+      if (c.kind === 'near' || c.kind === 'far') assert.equal(String(picture(f.more)), String(ways5(q)(picture(c.row[3]))), q.id);
+      if (c.kind === 'tally') assert.ok(f.rings.every(k => k < 5 && String(picture(c.row[k])) === String(picture(c.row[0]))), q.id);
+      for (const lang of ['ko', 'en']) for (const [key, vals] of D.told(q, v, lang)) { assert.ok(en[key] && ko[key], key); assert.ok(!Object.values(vals).map(String).includes(q.choices[lang][q.answer].trim()), q.id); }
+    }
+    if (c.kind === 'near' || c.kind === 'far') { assert.equal(end.full * 4 + end.last, c.n, q.id); assert.ok(end.last >= 1 && end.last <= 4); assert.equal(end.as, y); }
+    if (c.kind === 'tally') assert.equal(end.rings.length, y, q.id);
+    // the words: question mark and figures before, nothing about the move; the figure in the gap only when it is hers or the answer is known
+    const w = D.words(c);
+    if (c.kind === 'says') { assert.equal(w, null); continue; }
+    assert.doesNotMatch(w.en + w.ko, /same|mirror|turn|flip|slid|between|같|뒤집|돌|밀|사이|다르/, q.id);
+    assert.equal(/question mark/.test(w.en), c.row.includes(null), q.id);
+    assert.doesNotMatch(D.words(c, true).en, /question mark/, q.id);
+  }
+});
+test('V19: one of two directions is missing and what is there is right: the tip names the forgotten way without saying which (QA-65)', () => {
+  let n = 0;
+  for (const q of all.filter(z => ['land', 'tell', 'many', 'times', 'both', 'start'].includes(z.dock.kind))) {
+    const c = q.dock, y = D.answer(c), v = c.kind === 'land' || c.kind === 'start' ? D.sub(y, c.a) : y;
+    if (!v[0] || !v[1]) continue;
+    for (const only of [[v[0], 0], [0, v[1]]]) { const given = c.kind === 'land' || c.kind === 'start' ? D.add(c.a, only) : only; if (all.some(z => z === q && wrongs(q).some(i => D.same(D.value(q, i), given)))) continue; if (D.tip(q, given) === 'dockV7') continue; /* the same number as the gap */ assert.equal(D.tip(q, given), 'dockV19', q.id + only); n++; }
+  }
+  assert.ok(n > 80, String(n));
+  assert.doesNotMatch(ko.dockV19 + en.dockV19, /왼|오른|위|아래|left|right|up |down/);
+});
+test('the plan: 40 first flights without a miss open and reach the boss as section 6 says (QA-71); "next" waits for "made", Predicting for Shapes that repeat', () => {
+  for (const lesson of unit.lessons) {
+    const list = all.filter(q => q.lesson === lesson.id);
+    for (let k = 0; k < 40; k++) {
+      const record = RR.newLessonRecord(), flight = { used: [], missed: [], plan: RR.firstPlan(lesson, list, record), review: [], reviewLeft: 2 }, seen = [];
+      for (let i = 0; i < 10; i++) { const { q } = RR.nextQuestion(list, RR.FLIGHT_LEVELS[i], record, flight, Math.random, lesson); seen.push(q.skill.en); RR.recordFirstLaunch(record, flight, q, true); }
+      assert.equal(seen[0], lesson.opening, lesson.id);
+      assert.equal(seen[7], lesson.gate, lesson.id);
+      for (const [late, early] of Object.entries(lesson.after || {})) if (seen.includes(late)) assert.ok(seen.includes(early) && seen.indexOf(early) < seen.indexOf(late), `${lesson.id}: ${late} before ${early}: ${seen}`);
+    }
+  }
+});
+
 test('the importer stops at every wrong marked answer, changed number and unknown skill', t => {
   if (!source) return t.diagnostic('set LESSON_SOURCE_4=<original file>');
-  const one = x => () => importUnit({ ...source, questions: [x] }, '4-1-U4', [1, 2, 3, 4]);
+  const one = x => () => importUnit({ ...source, questions: [x] }, '4-1-U4', [1, 2, 3, 4, 5]);
   for (const q of all) {
     const x = copy(raw(q));
     assert.throws(one({ ...x, answer: (x.answer + 1) % 4 }), new RegExp(q.id), q.id);
     assert.throws(one({ ...x, skill: { ...x.skill, en: 'Something new' } }), new RegExp(q.id), q.id);
-    if (/\d/.test(x.question.en) && !D.moves(q.dock) && way(q) !== 'D') assert.throws(one({ ...x, question: { ...x.question, en: x.question.en.replace(/\d+/, v => Number(v) + 10) } }), new RegExp(q.id), q.id);
+    if (/\d/.test(x.question.en) && !D.moves(q.dock) && way(q) !== 'D' && !D.row(q.dock)) assert.throws(one({ ...x, question: { ...x.question, en: x.question.en.replace(/\d+/, v => Number(v) + 10) } }), new RegExp(q.id), q.id);
     if (D.moves(q.dock)) { // other sides, other directions, another number
       const other = text => text.replace(/counterclockwise|clockwise|left|right|up|down/g, v => ({ counterclockwise: 'clockwise', clockwise: 'counterclockwise', left: 'up', right: 'down', up: 'left', down: 'right' })[v]), changed = other(x.question.en);
       if (changed !== x.question.en) assert.throws(one({ ...x, question: { ...x.question, en: changed } }), new RegExp(q.id), q.id + ' ' + changed);
@@ -204,7 +273,8 @@ test('the game refuses scenes that do not lead to the marked answer, or are badl
   for (const [n, f] of [['L1-001', c => { c.a = [20, 2]; }], ['L1-001', c => { c.by = [8, 3]; }], ['L1-001', c => { c.pts.pop(); }], ['L1-001', c => { c.pts[1] = c.pts[0]; }], ['L1-001', c => { c.kind = 'constructor'; }], ['L1-001', c => { c.kind = '<b>'; }], ['L1-001', c => { c.unit = '<b>'; }], ['L1-001', (c, q) => { q.dock = []; }], ['L1-015', c => { c.b = c.a; }], ['L1-015', c => { c.a = 'x'; }], ['L1-029', c => { c.by = [0, 0]; }], ['L1-029', c => { c.by = [1e9, 0]; }], ['L1-055', c => { c.by[0] = [7, 1]; }], ['L1-091', c => { c.k = 2; }], ['L1-091', c => { c.k = 1e6; }],
     ['L2-001', c => { c.pads[2] = c.pads[1]; }], ['L2-001', c => { c.pads[0] = [[9, 9]]; }], ['L2-001', c => { c.a = []; }], ['L2-013', c => { c.b[0] = [0, 0]; }], ['L2-013', c => { c.size = [1, 1]; }], ['L2-029', c => { c.list[1] = [true, '<b>']; }], ['L2-029', c => { c.want = 1; }], ['L2-068', c => { c.w = 6; }], ['L2-068', c => { c.by = [0, 1]; }], ['L2-081', c => { c.k = 3; }],
     ['L3-001', c => { c.by.way = 'up'; }], ['L3-001', c => { c.by.way = 'constructor'; }], ['L3-001', c => { c.by.k = 2; }], ['L3-001', c => { c.by.deg = 90; }], ['L3-001', c => { c.pads[0] = c.pads[1]; }], ['L4-068', c => { c.kind = 'turn'; }], ['L3-067', c => { c.list = [1, 2, 3]; }], ['L3-081', c => { c.n = 1e9; }], ['L3-081', c => { c.n = '<b>'; }], ['L3-091', c => { c.list[0] = { way: '<b>', k: 1 }; }], ['L3-091', c => { c.b = c.a; }],
-    ['L4-001', c => { c.by.deg = 45; }], ['L4-001', c => { c.by.way = 'ccw'; }], ['L4-041', c => { c.by.k = 1e6; }], ['L4-083', c => { c.ask = 'x'; }], ['L4-095', c => { c.from = 13; }], ['L4-095', c => { c.by = null; }], ['L4-033', c => { c.list[2] = null; }]]) assert.ok(refused(n, f), `${n} ${f}`);
+    ['L4-001', c => { c.by.deg = 45; }], ['L4-001', c => { c.by.way = 'ccw'; }], ['L4-041', c => { c.by.k = 1e6; }], ['L4-083', c => { c.ask = 'x'; }], ['L4-095', c => { c.from = 13; }], ['L4-095', c => { c.by = null; }], ['L4-033', c => { c.list[2] = null; }],
+    ['L5-001', c => { c.row[2] = c.row[2].slice(1); }], ['L5-005', c => { c.row.pop(); }], ['L5-005', c => { c.list[1] = c.list[0]; c.list[0] = null; }], ['L5-023', c => { c.row[4] = c.row[0]; }], ['L5-023', c => { c.row[0] = null; }], ['L5-023', c => { c.pads[0] = c.pads[1]; }], ['L5-041', c => { c.by.way = 'down'; }], ['L5-058', c => { c.n = 7; }], ['L5-058', c => { c.n = 1e6; }], ['L5-058', c => { c.list[0] = 5; }], ['L5-069', c => { c.list[0] = 'constructor'; }], ['L5-069', c => { c.want = 1; }], ['L5-092', c => { c.n = 17; }], ['L5-092', c => { c.by = { way: 'cw', deg: 90, k: 1 }; }]]) assert.ok(refused(n, f), `${n} ${f}`);
 });
 
 test('an unfinished flight keeps her points and moves as numbers, and damaged values are dropped', () => {
@@ -223,9 +293,9 @@ test('stars and the opening: a miss or a hint is no star; the first question eve
   const st = (more) => ({ q: at('L1-001'), visited: [], misses: [], hint: 0, ...more });
   assert.equal(RR.cleanRun(st()), true);
   for (const more of [{ hint: 1 }, { misses: [303] }, { visited: [1] }]) assert.equal(RR.cleanRun(st(more)), false);
-  assert.deepEqual(unit.lessons.slice(0, 4).map(l => l.opening), ['Finding where the point lands', 'Finding the figure after a slide', 'Finding the flipped figure', 'Finding the turned figure']);
-  assert.deepEqual(unit.lessons.slice(0, 4).map(l => l.boss || 'captain'), ['hugsby', 'captain', 'hugsby', 'captain']);
-  for (const q of all) assert.equal(D.proof(q.dock), way(q) !== 'B' && q.dock.kind !== 'flipped');
+  assert.deepEqual(unit.lessons.map(l => l.opening), ['Finding where the point lands', 'Finding the figure after a slide', 'Finding the flipped figure', 'Finding the turned figure', 'How the pattern was made']);
+  assert.deepEqual(unit.lessons.map(l => l.boss || 'captain'), ['hugsby', 'captain', 'hugsby', 'captain', 'hugsby']);
+  for (const q of all) assert.equal(D.proof(q.dock), way(q) !== 'B' && !['flipped', 'next'].includes(q.dock.kind));
 });
 
 test('words: both languages, the same values, no long dash, and every key that the dock uses is there', () => {
@@ -233,5 +303,5 @@ test('words: both languages, the same values, no long dash, and every key that t
   assert.ok(keys.length > 90, String(keys.length));
   assert.deepEqual(Object.keys(ko).filter(k => /^dock/.test(k)).sort(), Object.keys(en).filter(k => /^dock/.test(k)).sort());
   for (const key of keys) { assert.ok(ko[key], key); assert.equal(values(ko[key]), values(en[key]), key); assert.doesNotMatch(ko[key] + en[key], /[\u2013\u2014]/, key); }
-  for (const file of ['rules', 'panel', 'flight', 'art', 'moves']) for (const [, key] of readFileSync(join(root, `build/js/dock-${file}.js`), 'utf8').matchAll(/'(dock[A-Z][A-Za-z0-9]*)'/g)) assert.ok(en[key] || key === 'dockGateHit', `${key} is used in dock-${file}.js`);
+  for (const file of ['rules', 'panel', 'flight', 'art', 'moves', 'pattern']) for (const [, key] of readFileSync(join(root, `build/js/dock-${file}.js`), 'utf8').matchAll(/'(dock[A-Z][A-Za-z0-9]*)'/g)) assert.ok(en[key] || key === 'dockGateHit', `${key} is used in dock-${file}.js`);
 });

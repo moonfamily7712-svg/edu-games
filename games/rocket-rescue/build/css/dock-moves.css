@@ -54,7 +54,7 @@
 [data-motion=full] .play-grid .dk-stage.dm-stage .dk-alien .art:not(.is-happy), [data-motion=full] .play-grid .dk-stage.dm-stage .dk-alien .art:not(.is-happy) * { animation-play-state: paused; } /* an alien beside its picture waits as still as one in its ship */
 [data-motion=full] .dm-lamps i { transition: background-color .25s, box-shadow .25s; }
 [data-big=yes] .dk-pad.digit .cs-state { max-width: calc(100% - 4px); padding-inline: .2rem; font-size: 14px; }
-.t-dock.turns .cs-right { overflow-wrap: anywhere; }
+.t-dock .cs-right { overflow-wrap: anywhere; }
 /* one small picture beside the words of a choice */
 .dm-sign { flex: none; width: 1.9em; height: 1.9em; }
 .dm-sg { fill: none; stroke: #1D3F9A; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }

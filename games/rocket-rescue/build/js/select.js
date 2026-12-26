@@ -36,10 +36,14 @@
   /* The next question of a level. Rules, strongest first:
      1. a question she has seen less often always comes before one she has seen more often, so all 100 come up before any repeats
      2. a skill missed in this flight, then up to two skills from the review list, then the plan
-     3. no skill twice until every skill at that level has appeared */
-  RR.nextQuestion = (questions, level, record, flight, random = Math.random) => {
-    const usedIds = new Set(flight.used.map(q => q.id));
-    const open = questions.filter(q => q.level === level && !usedIds.has(q.id));
+     3. no skill twice until every skill at that level has appeared
+     A lesson can add two things of its own (only Unit 4 does): `after`, a skill that never opens a flight and waits until she has met another one,
+     stronger than all rules above; and `gate`, the skill of the first boss question, weaker than all of them: it only decides between skills
+     that have come up equally often in this flight */
+  RR.nextQuestion = (questions, level, record, flight, random = Math.random, lesson = {}) => {
+    const usedIds = new Set(flight.used.map(q => q.id)), here = questions.filter(q => q.level === level && !usedIds.has(q.id));
+    const early = q => { const first = lesson.after && lesson.after[skillOf(q)]; return !!first && !flight.used.some(z => skillOf(z) === first) && (!flight.used.length || !questions.some(z => skillOf(z) === first && seenCount(record, z))); };
+    const ready = here.filter(q => !early(q)), open = ready.length ? ready : here, gate = flight.used.length === RR.FLIGHT_LEVELS.length - 3 ? lesson.gate : null;
     const least = Math.min(...open.map(q => seenCount(record, q)));
     const fresh = open.filter(q => seenCount(record, q) === least);
     const freshIn = skill => fresh.filter(q => skillOf(q) === skill);
@@ -70,7 +74,7 @@
     const times = skill => usedHere.filter(s => s === skill).length;
     const skills = shuffled([...new Set(fresh.map(skillOf))], random);
     // fewest turns in this flight first; then the skill with the most new questions left, so none is stranded at the end
-    skills.sort((a, b) => times(a) - times(b) || freshIn(b).length - freshIn(a).length);
+    skills.sort((a, b) => times(a) - times(b) || (b === gate) - (a === gate) || freshIn(b).length - freshIn(a).length);
     return take(skills[0], 'spread');
   };
 
@@ -102,9 +106,10 @@
     if (right) row[step]++;
   };
 
-  // Shuffled positions of the four choices. ①②③④ are labels in a picture, so they always stand in counting order. The words beside a door keep the order of the file.
+  // Shuffled positions of the four choices, except where they have an order of their own. ①②③④ are labels in a picture, so they always stand in counting order. The words beside a door keep the order of the file.
   RR.choiceOrder = (q, random = Math.random) => {
     if (q.door) return [0, 1, 2, 3];
+    if (q.dock && ['near', 'far'].includes(q.dock.kind)) return [0, 1, 2, 3].sort((a, b) => q.dock.list[a] - q.dock.list[b]); // the first to the fourth light stand in their order
     const order = [0, 1, 2, 3], label = i => (q.choices.ko[i].trim().length === 1 ? '①②③④'.indexOf(q.choices.ko[i].trim()) : -1);
     return order.every(i => label(i) >= 0) ? order.sort((a, b) => label(a) - label(b)) : shuffled(order, random);
   };

@@ -34,6 +34,7 @@
     const e = svg('dm-sign');
     e.setAttribute('viewBox', '0 0 32 32');
     if (m.way === 'cw' || m.way === 'ccw') e.innerHTML = m.way === 'cw' ? arc([16, 17], 10, -150, 90, 'dm-sg', 6) : arc([16, 17], 10, -30, -270, 'dm-sg', 6);
+    else if (m.way === 'slide') e.innerHTML = '<path d="M4 16H28M20 8L28 16L20 24" class="dm-sg"/>';
     else {
       const across = 'left right h'.includes(m.way), both = m.way === 'h' || m.way === 'v', tips = (both ? (across ? ['left', 'right'] : ['up', 'down']) : [m.way]).map(way => `<g transform="rotate(${TO[way]} 16 16)"><path d="M${both ? 19 : 7} 16H28M22.500 10.500L28 16L22.500 21.500" class="dm-sg"/></g>`).join('');
       e.innerHTML = `<path d="${across ? 'M16 3V29' : 'M3 16H29'}" class="dm-sg fold"/>${tips}`;
@@ -84,7 +85,7 @@
     // figures that are left behind go no further than the edge of the sheet
     art.innerHTML = '<clipPath id="dm-sheet"><rect rx="12"></rect></clipPath><g class="dm-paper"></g><g clip-path="url(#dm-sheet)"><g class="dm-ghosts"></g></g><g class="dm-marks"></g><g class="dm-actors"></g><g class="dm-count"></g>';
     const [edge, paper, left0, marks, actors, counts] = art.children, ghosts = left0.firstChild, fx = RR.makeFx(stage, clock);
-    let W = 0, H = 0, top = 0, flight = null, now = Infinity, stop = null, END = 0, plan = null, said = '';
+    let W = 0, H = 0, top = 0, flight = null, now = Infinity, stop = null, END = 0, plan = null, said = '', huh = !!o.huh;
     if (strip) strip.show(o.freed);
 
     /* ---------- the places in the stage ---------- */
@@ -335,9 +336,10 @@
       if (actors.childNodes.length !== shown.length || shown.some(([x], i) => actors.children[i].actor !== x.svg)) { actors.innerHTML = shown.map(([x]) => `<g class="dm-actor">${x.svg}</g>`).join(''); shown.forEach(([x], i) => { actors.children[i].actor = x.svg; }); }
       shown.forEach(([, m], i) => actors.children[i].setAttribute('transform', tf(unit(m))));
       // the alien: in the window, or beside the pad; at the end it hops out, grows and waves
-      const waits = !seat || !seat[0].seat, face = out.firstChild;
+      const wonder = huh && !flight, waits = wonder || !seat || !seat[0].seat, face = out.firstChild;
       ride(waits || docked ? null : seat[0], seat && seat[1], seat && seat[2], !!plan && !done);
       out.hidden = !waits && !docked;
+      RR.dockArt.wondering(out, wonder);
       face.classList.toggle('is-happy', !!docked || waits && !!plan);
       face.classList.toggle('is-waving', !!docked);
       if (lamps) lamps.classList.toggle('lit', !!docked);
@@ -363,6 +365,7 @@
     /* ---------- playing ---------- */
     async function fly(f) {
       flight = f;
+      huh = false;
       now = 0;
       if (RR.reduced() || !f.list[0].by.k) { rest(true); if (!f.hit) await nope(); return; }
       layout();
@@ -386,12 +389,12 @@
     }
     function burst() { const e = actors.lastElementChild; if (!e) return; const r = within(e), x = r[0] + r[2] / 2, y = r[1] + r[3] / 2; fx.add('star', x, y, 12, { spread: 170, up: 50, g: 200, size: 10, life: 700 }); fx.add('spark', x, y, 8, { spread: 120, size: 8, life: 600, c: '#BFE9FF' }); }
     function rest() { stop = null; now = Infinity; layout(); }
-    // nothing of hers to play: the picture shakes its head
+    // nothing of hers to play: the alien wonders. It says nothing about the right answer
     async function nope() {
       RR.sound.play('miss');
-      if (RR.reduced()) return;
-      await clock.tween(320, k => { stage.querySelector('.dm-world').style.marginLeft = `${f1(Math.sin(k * 19) * 5 * (1 - k))}px`; });
-      stage.querySelector('.dm-world').style.marginLeft = '';
+      huh = !flight;
+      pose(now);
+      if (huh) await RR.dockArt.tilt(clock, out);
     }
     const watcher = new ResizeObserver(layout);
     watcher.observe(stage);

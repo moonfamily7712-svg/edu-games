@@ -100,7 +100,8 @@
         return value() ? '' : t('dockNeedMove');
       },
       first() { const i = Math.max(0, lines.findIndex(half)), line = lines[i]; return line.way && !count(line) ? line.input : line.arrows.find(b => b.dataset.way === line.way) || line.arrows[0]; },
-      text, set, tries(n) { tries.textContent = t(n > 1 ? 'dockTries2' : 'dockTries1'); },
+      text, get draft() { return lines.map(l => [l.way, l.digits]); }, tries(n) { tries.textContent = t(n > 1 ? 'dockTries2' : 'dockTries1'); },
+      set(list) { lines.forEach((line, i) => { [line.way, line.digits] = list[i]; }); show(); },
       tried(v) { set(v); lines.forEach(line => { line.fresh = true; }); },
       lock(on) { locked = on; show(); lines.forEach(line => { line.input.readOnly = on; }); [...pad.children, ...lines.flatMap(l => l.arrows)].forEach(b => (on ? b.setAttribute('aria-disabled', 'true') : b.removeAttribute('aria-disabled'))); }
     };
@@ -139,7 +140,7 @@
     });
     show();
     return {
-      el, put, step, press() {}, erase() {}, get value() { return D.same(at, c.a) ? null : at.slice(); }, get at() { return at.slice(); },
+      el, put, step, press() {}, erase() {}, get value() { return D.same(at, c.a) ? null : at.slice(); }, get at() { return at.slice(); }, get draft() { return at.slice(); },
       missing: () => (D.same(at, c.a) ? t('dockNeedMark') : ''), first: () => buttons[1], text: spot,
       set(v) { at = v.slice(); show(); onMove(at); }, tried(v) { this.set(v); },
       tries(n) { tries.textContent = t(n > 1 ? 'dockTries2' : 'dockTries1'); },

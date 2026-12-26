@@ -3,6 +3,40 @@ Status: FIXED after the first review round, waiting for rechecks. Closing an iss
 Inputs: hashes are in `build/FINGERPRINT.json`. Fingerprint: see the same file.
 
 
+## 2026-12-26, Unit 4 Lesson 5 (patterns), QA-62 to QA-71
+Status: BUILT and FIXED, waiting for review and recheck. Inputs: `design-dock.md`, `learning-unit4.md`, `reviews/qa.md` (review 11). Hashes: `build/FINGERPRINT.json`. Unit 4 is complete, nothing in it is "coming" any more.
+
+### Findings
+| ID | Change |
+|---|---|
+| QA-62 | `dock.css`: "Start over" and "Picture in words" keep the real height of the button panel (`--foot`) free below them. Measured at 844x390, 640x400, 568x320 |
+| QA-63 | Her unsent entry (arrows, numbers, half a line, marker, picked pad or answer) stays in memory when the page is built again in another language. It is not saved |
+| QA-64 | Phones 340 to 479 px wide and up to 700 px high: both lines of the panel stand beside each other, the boss strip is lower. After a miss the whole scene with her flight is in view, with as much of the tip above it as fits. Before the answer up to about 60 px of the grid are still under the panel in boss questions (169 before) |
+| QA-65 | New tip V19, before V16 and V17: "Did it also go another way? Look at the whole move." Four of the owner's own wrong choices get it too, so V16 is seen 70 times, not 74 as in `learning-unit4.md` |
+| QA-66 | Held sideways in Both, the four answers go along with the page. On the smallest phones (up to 719 px wide) the long sentences do so in one language too |
+| QA-67 | `dock.css`: the name of the fourth unit grows with 200% text |
+| QA-68 | `i18n.js`: pieces kept on one line go through `RR.marked`. Tested in the page |
+| QA-69 | `i18n.js`: ② and ④ take 예요 |
+| QA-70 | `dock-art.js`: the number of the last hop makes room for the ship. All ten questions of that kind measured |
+| QA-71 | New lesson field `gate` for all five lessons. It only decides between skills that have come up equally often, so misses, the review list and "new questions first" are as before, and lessons without the field do not change at all. 40 first flights of each lesson simulated: right each time |
+| As a player | After a wrong sentence, number or pad without a picture of its own the alien hops out, tilts its head and has a question mark. It is the same for every wrong answer. "How far a corner moves" shows a plain rectangle, the same for all ten, without numbers |
+
+### Lesson 5
+| Part | What was built | Test |
+|---|---|---|
+| Questions | 100: made 22, next 18, gap 16, near 12, sentences 12, far 10, count 10. Worked out again from words and pictures | dock.test, patterns check 1: a second reader |
+| Row | Five dock lights with a figure in each tile. Tiles are 52 px or wider at 320 px, no sideways scroll | dock-play |
+| Show | The picked tile drops into the gap, the move runs from light to light, lamps go on, the aliens of the flight parade. For number 69 wagons of four roll in with `4 + 4 + ... = 68`, then the last lights line up under the first four. For a count the whole row is laid out and rings are counted. 2.9 s or less, any key or tap ends it | dock-play |
+| First miss | Her own move beside light 2; her own tile in the gap; light 5; rings among the first five; a sentence: the alien wonders. Nothing else | dock.test, patterns check 3; dock-play |
+| Tips | P1 to P9, R1 to R3, S2, S3, S6. The "Seen" numbers of section 4 come out | dock.test, check 2 |
+| Order | "How the pattern was made" opens, "Finding the missing shape" is the first boss question, Hugsby is the boss. "Finding the next shape" never comes first, "Predicting" waits for "Shapes that repeat" (`after`) | dock.test |
+
+Decisions: a row of six needs smaller tiles at 320 px, about 46 px. The answers with a shape are two beside each other on phones, with a small picture of the shape. Held sideways the four pads stand in one row and are smaller (blocks of 13 px or more; 10 px at 568x320), because the row above them comes first; the whole pad is the button. On 568x320 the figures after "number 94" are small too.
+
+Also made safe: a pad now finds its place after sorting. In the game the order was always right, because the choices ① to ④ come in counting order; only a saved flight with another order could have picked the wrong pad. The importer check for a wrong marked answer now covers all 500.
+
+New `ui` strings: `dockV19`, `dockP1` to `dockR3`, `dockCoachGap` to `dockSceneRow`, in both content files. The new Korean text has not been read by a Korean speaker. Tested in Chromium only. Not tested: a real phone, Safari, Firefox, a screen reader, sound by ear, a child.
+
 ## 2026-12-26, Unit 4 Lessons 3 and 4 (Star Dock: flips and turns)
 Status: BUILT, waiting for review. Built from `design-dock.md` and `learning-unit4.md`. Hashes: `build/FINGERPRINT.json`.
 

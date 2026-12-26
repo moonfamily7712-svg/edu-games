@@ -1,5 +1,5 @@
 // node tests/developer/dock-play.mjs
-// Plays Unit 4 Lessons 1 to 4 (moving points and figures, flips, turns: the Star Dock) with real clicks, taps and keys.
+// Plays Unit 4 (moving points and figures, flips, turns, patterns: the Star Dock) with real clicks, taps and keys.
 // ONLY=regex runs some checks; PART=1/12 runs every twelfth check. SHOTS=folder takes pictures only.
 import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync } from 'node:fs';
@@ -8,7 +8,8 @@ import { serve, playwright, root, loadGame, content } from './lib.mjs';
 
 const { chromium } = playwright(), server = await serve(), browser = await chromium.launch();
 const [part, parts] = (process.env.PART || '1/1').split('/').map(Number), SHOTS = process.env.SHOTS;
-const D = loadGame().dock, L1 = '4-1-U4-L1', L2 = '4-1-U4-L2', L3 = '4-1-U4-L3', L4 = '4-1-U4-L4', unit = JSON.parse(readFileSync(join(root, 'lessons/4-1-U4.json'), 'utf8'));
+const choiceOf = (q, wrong) => (D.picked(q.dock) ? choiceAt(q, wrong) : valueOf(q, wrong));
+const D = loadGame().dock, L1 = '4-1-U4-L1', L2 = '4-1-U4-L2', L3 = '4-1-U4-L3', L4 = '4-1-U4-L4', L5 = '4-1-U4-L5', unit = JSON.parse(readFileSync(join(root, 'lessons/4-1-U4.json'), 'utf8'));
 const words = { en: content().ui, ko: JSON.parse(readFileSync(join(root, 'content.ko.json'), 'utf8')).ui };
 const lessonOf = l => unit.questions.filter(q => q.lesson === l), byId = id => unit.questions.find(x => x.id === id), bare = text => text.replace(/\s+/g, '');
 const BIG = 'html{font-size:200%!important}';
@@ -68,7 +69,7 @@ async function into(p, id) {
 }
 // wrong 0 is the answer, 1 to 3 are the wrong choices in the order of the file; what she sends is the value that choice stands for
 const wrongs = q => [0, 1, 2, 3].filter(i => i !== q.answer), choiceAt = (q, wrong) => (wrong ? wrongs(q)[wrong - 1] : q.answer), valueOf = (q, wrong) => D.value(q, choiceAt(q, wrong));
-const way = q => D.way(q.dock), docks = q => !D.moves(q.dock) || !!q.dock.pads || way(q) === 'E'; // a clock or a card does not dock
+const way = q => D.way(q.dock), docks = q => !D.row(q.dock) && (!D.moves(q.dock) || !!q.dock.pads || way(q) === 'E'); // a clock, a card or a pattern does not dock
 async function markerTo(p, v, how) {
   const at = await p.evaluate(() => { const m = document.querySelector('.dk-now').textContent.match(/\d+/g).map(Number); return [m[0] - 1, m[1] - 1]; }), d = [v[0] - at[0], v[1] - at[1]];
   if (how === 'tap') {
@@ -132,14 +133,18 @@ const fits = p => p.evaluate(async () => {
   document.querySelectorAll('.dk-choices .sr').forEach(e => { e.style.display = 'none'; }); // no size of their own
   document.querySelectorAll('.cs-card, .cs-text, .dk-arrow, .dk-box, .dk-strip, .dk-now, .lever span, .cs-task, .dk-choices li, .dk-choices span, .lr p, .lq .ln, .dk-words, .dk-pad, .dm-cap, .dm-strip, .dm-note').forEach(e => { if (e.clientWidth > 2 && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline') out.push('spills: ' + e.className + ' ' + e.textContent.slice(0, 40)); });
   document.querySelectorAll('.dk-input, .cs-input').forEach(e => { if (e.scrollWidth > e.clientWidth + 2) out.push('her number is cut'); });
-  document.querySelectorAll('.dk-pads:not(:has(.digit)) .dk-field').forEach(e => { const r = seen(e); if (r && r.width / (4 + 4 / 24) < 19.9) out.push('small blocks ' + r.width); });
+  document.querySelectorAll('.dk-pads:not(:has(.digit)) .dk-field').forEach(e => { const r = seen(e); if (r && r.width / (4 + 4 / 24) < (e.closest('.patterned') && innerHeight < 560 ? innerWidth < 720 ? 9.9 : 13 : 19.9)) out.push('small blocks ' + r.width); });
   const box = s => { const e = document.querySelector(s); return e && seen(e); }, stage = box('.dk-stage');
   if (stage) {
     // the drawing, its words and the aliens stay in the scene
-    document.querySelectorAll('.dk-map text, .dk-map circle, .dk-map .dk-paper, .dk-ship, .dk-alien, .dk-target, .dm-rider, .dm-cap, .dm-dial, .dm-plate').forEach(e => { const r = seen(e); if (r && !e.closest('[hidden]') && (r.left < stage.left - 3 || r.right > stage.right + 3 || r.top < stage.top - 3 || r.bottom > stage.bottom + 3)) out.push(`outside the scene: ${e.getAttribute('class')} ${e.textContent} ${[r.left - stage.left, r.right - stage.right, r.top - stage.top, r.bottom - stage.bottom].map(Math.round)}`); });
+    document.querySelectorAll('.dk-map text, .dk-map circle, .dk-map .dk-paper, .dk-ship, .dk-alien, .dk-target, .dm-rider, .dm-cap, .dm-dial, .dm-plate, .dk-map .dp-plate').forEach(e => { const r = seen(e); if (r && !e.closest('[hidden]') && (r.left < stage.left - 3 || r.right > stage.right + 3 || r.top < stage.top - 3 || r.bottom > stage.bottom + 3)) out.push(`outside the scene: ${e.getAttribute('class')} ${e.textContent} ${[r.left - stage.left, r.right - stage.right, r.top - stage.top, r.bottom - stage.bottom].map(Math.round)}`); });
     // no number of the picture on another one
     const list = [...document.querySelectorAll('.dk-map text')].map(e => [e.textContent, seen(e), e]).filter(v => !v[2].closest('.dk-name')).filter(v => v[1]);
     list.forEach(([a, A, e], i) => list.slice(i + 1).forEach(([b, B, f]) => { const thin = 4; if (A.left + thin < B.right && B.left + thin < A.right && A.top + 9 < B.bottom && B.top + 9 < A.bottom && !(e.closest('.dk-pt') || f.closest('.dk-pt'))) out.push(`on each other: ${a} / ${b}`); }));
+    if (document.documentElement.dataset.short === 'no' || innerWidth > 700) { // D12: figures of the row that can be seen well
+      const tile = document.querySelector('.dp-stage .dp-tile:not(.small) .dp-plate'), w = tile && tile.getBoundingClientRect().width, at = __rr.puzzle, six = at.question.dock.kind === 'gap', late = at.phase === 'done' && ['near', 'far'].includes(at.question.dock.kind);
+      if (tile && w < (late ? innerHeight < 560 ? 34 : 40 : six ? 43 : 51)) out.push('small tiles ' + w);
+    }
     const c = __rr.puzzle.question.dock, paper = document.querySelector('.t-dock.grid .dk-map .dk-paper'), space = paper && paper.getBoundingClientRect().width / (c.size ? c.size[0] + .7 : 12.5);
     if (paper && space < 15) out.push('the grid is small: ' + space);
   }
@@ -153,7 +158,7 @@ async function quiet(p, q, lang, own = null) {
   assert.equal(await p.locator('.cs-right, .lr-why, .dk-choices, .dk-pt, .dk-pad.right').count(), 0, q.id + ' nothing is shown yet');
   const seen = await p.evaluate(() => {
     const copy = document.querySelector('.play-grid').cloneNode(true), out = [];
-    copy.querySelectorAll('.lq-text, .cs-cards, .cs-pad, .dm-hour, style').forEach(e => e.remove());
+    copy.querySelectorAll('.lq-text, .cs-cards, .cs-pad, .dm-hour, .dp-lamp, style, .dp-stage ~ .none' + (document.querySelector('.dp-stage') ? ', .dk-words' : '')).forEach(e => e.remove());
     copy.querySelectorAll('text, p, li, b').forEach(e => e.append(' | '));
     out.push(copy.textContent, document.querySelector('#levertip').textContent, ...__told);
     copy.querySelectorAll('*').forEach(e => [...e.attributes].forEach(v => { if (/^(aria-label|title|alt|value|placeholder)/.test(v.name)) out.push(v.value); }));
@@ -168,6 +173,14 @@ async function quiet(p, q, lang, own = null) {
     assert.equal(await p.locator('.dm-lamps.lit, .dm-lit, .dm-sum, .dm-note').count(), 0, q.id);
     assert.equal(await p.locator('.dm-strip').count(), way(q) === 'E' && own !== null && await p.evaluate(() => RR.reduced()) ? 1 : 0, q.id + ' strip');
     assert.equal(await p.evaluate(() => document.querySelector('.dk-stage').dataset.end), own !== null && (way(q) === 'E' || c.kind === 'clock') ? 'own' : '', q.id);
+  }
+  if (D.row(c)) { // the row: no light is on, no word of the show, no wagon; after a miss only what learning-unit4.md, section 5, allows
+    const z = await p.evaluate(() => ({ lit: document.querySelectorAll('.dp-art .lit').length, rings: [...document.querySelectorAll('.dp-art .ring .dp-lamp')].map(e => Number(e.textContent)), wagons: document.querySelectorAll('.dp-wagon, .dp-tile.late, .dp-tile.small').length, tiles: document.querySelectorAll('.dp-tile .dp-fig').length, hers: document.querySelectorAll('.dp-tile.hers').length, cap: document.querySelector('.dm-cap').checkVisibility(), end: document.querySelector('.dk-stage').dataset.end }));
+    assert.deepEqual([z.lit, z.wagons, z.cap], [0, 0, false], q.id);
+    assert.deepEqual(z.rings, own !== null && c.kind === 'tally' ? [...D.pattern(c, own).rings].map(i => i + 1) : [], q.id + ' rings');
+    assert.equal(z.tiles, { made: own === null ? 5 : 6, next: own === null ? 4 : 5, gap: own === null ? 5 : 6, near: own === null ? 4 : 5, far: own === null ? 4 : 5, tally: 5, says: 1 }[c.kind], q.id + ' figures');
+    assert.equal(z.hers, own !== null && ['made', 'next', 'gap'].includes(c.kind) ? 1 : 0, q.id);
+    assert.equal(z.end, own !== null && c.kind !== 'says' ? 'own' : '', q.id);
   }
   // the picture: after a miss only her own flight is in it
   const drawn = await p.evaluate(() => [document.querySelector('.dk-stage').dataset.end, document.querySelectorAll('.dk-line.fly, .dk-line.net, .dk-step.fly').length]);
@@ -184,14 +197,19 @@ async function solved(p, q, lang) {
   if (way(q) === 'P') assert.equal(await p.locator('.dk-pt').count(), 4, q.id + ' the four points');
   if (way(q) === 'D') assert.equal(await p.locator('.dk-pad.right').getAttribute('data-ring'), String(q.dock.kind === 'digits' ? q.answer : D.RINGS.indexOf(q.choices.ko[q.answer].trim())));
   assert.equal(await p.evaluate(() => document.querySelector('.dk-stage').dataset.end), 'hit', q.id);
+  if (D.row(q.dock)) {
+    const z = await p.evaluate(() => ({ lit: [...document.querySelectorAll('.dp-art .lit .dp-lamp')].map(e => Number(e.textContent)), rings: document.querySelectorAll('.dp-art .ring').length, nth: [...document.querySelectorAll('.dp-nth')].at(-1)?.textContent, wagons: document.querySelectorAll('.dp-wagon').length, cap: document.querySelector('.dm-cap').textContent, aliens: [...document.querySelectorAll('.dp-alien')].filter(e => e.checkVisibility()).length })), c = q.dock, y = D.answer(c);
+    if (c.kind === 'near' || c.kind === 'far') { assert.deepEqual(z.lit.sort((a, b) => a - b), [...new Set([y, c.n])], q.id + ' the light and the one it is like'); assert.equal(z.wagons, Math.ceil(c.n / 4) - 1, q.id + ' full groups'); assert.equal(z.cap, `${c.n} ÷ 4 = ${Math.floor(c.n / 4)}${c.n % 4 ? ' … ' + c.n % 4 : ''}`); } else if (c.kind === 'tally') { assert.deepEqual([z.rings, Number(z.nth)], [y, y], q.id + ' rings'); assert.ok(D.numbers(z.cap).includes(y), z.cap); } else assert.deepEqual(z.lit, Array.from({ length: c.kind === 'gap' ? 6 : 5 }, (_, i) => i + 1), q.id + ' every light');
+    assert.ok(z.aliens > 0, q.id);
+  }
   assert.ok(await p.locator('.dk-alien:visible, .dm-rider:visible').count() > 0, q.id + ' the alien waves');
   if (await p.locator('.dm-lamps').count()) assert.equal(await p.locator('.dm-lamps.lit').count(), 1, q.id + ' the dock lights up');
   assert.ok(await p.evaluate(() => document.activeElement.matches('.foot .next')), q.id + ' focus on Next');
 }
 
-/* ---------- all 400 questions: each wrong choice with its tip, then the answer ---------- */
+/* ---------- all 500 questions: each wrong choice with its tip, then the answer ---------- */
 for (const [size, lang] of [[[360, 640], 'ko'], [[1280, 800], 'en']])
-  for (const lesson of [L1, L2, L3, L4]) for (let block = 0; block < 5; block++) await check(`all 400 and 1200 wrong choices at ${size.join('x')} ${lang}, ${lesson.slice(-2)} ${block * 20 + 1} to ${block * 20 + 20}`, async () => {
+  for (const lesson of [L1, L2, L3, L4, L5]) for (let block = 0; block < 5; block++) await check(`all 500 and 1500 wrong choices at ${size.join('x')} ${lang}, ${lesson.slice(-2)} ${block * 20 + 1} to ${block * 20 + 20}`, async () => {
     const p = await open({ size, lang, reduced: block % 2 === 1 });
     for (const q of lessonOf(lesson).slice(block * 20, block * 20 + 20)) {
       for (const wrong of [1, 2, 3]) {
@@ -506,6 +524,155 @@ await check('the picture in words: closed at first, opens with the same text for
     await send(p);
     assert.equal(await p.locator('.dk-words').innerText(), D.words(q.dock, true).en, name);
     await b.click();
+    if (!D.row(q.dock)) continue;
+    // after a miss the words tell as much as the picture
+    await show(p, id);
+    await choose(p, q, 1);
+    await send(p);
+    assert.equal(await p.locator('.dk-words').textContent(), D.words(q.dock, false, D.flight(q, choiceAt(q, 1)).pad ?? valueOf(q, 1)).en, name + ' after a miss');
+  }
+  await p.context().close();
+});
+
+/* ---------- QA review 11 ---------- */
+await check('a wrong sentence (and any answer without a picture of its own): the alien wonders with a question mark, the same for every wrong answer, then stands still (QA 11)', async () => {
+  for (const reduced of [false, true]) {
+    const p = await open({ size: [390, 844], reduced });
+    for (const [name, id] of KINDS) {
+      const q = byId(id), looks = [];
+      for (const wrong of [1, 2, 3]) {
+        await show(p, id);
+        assert.equal(await p.locator('.dk-huh').count(), 0, name);
+        await choose(p, q, wrong);
+        await send(p);
+        const own = D.flight(q, choiceOf(q, wrong));
+        assert.equal(await p.locator('.dk-huh:visible').count(), own ? 0 : 1, name);
+        if (own) break;
+        looks.push(await p.evaluate(() => { const e = document.querySelector('.dk-alien:has(.dk-huh)'); return [e.style.rotate, e.className, e.firstChild.getAttribute('class')].join(); }));
+      }
+      assert.ok(new Set(looks).size < 2, name + looks.join(' / '));
+      await choose(p, q);
+      await send(p);
+      assert.equal(await p.locator('.dk-huh').count(), 0, name + ' gone after the answer');
+    }
+    assert.deepEqual(p.errors, []);
+    await p.context().close();
+  }
+});
+await check('"How far a corner moves": before the first miss a plain rectangle, the same for all ten, without a number', async () => {
+  const p = await open({ size: [390, 844] }), seen = new Set();
+  for (const q of unit.questions.filter(z => z.dock.kind === 'corner')) {
+    await show(p, q.id);
+    assert.equal(await p.locator('.dk-hull .dk-barge').count(), 1);
+    assert.equal(await p.locator('.dk-hull .dk-block, .dk-map text').count(), 0);
+    seen.add(await p.evaluate(() => { const e = document.querySelector('.dk-hull').getAttribute('viewBox').split(' '); return (e[2] / e[3]).toFixed(2); }));
+  }
+  assert.equal(seen.size, 1, [...seen].join());
+  await p.context().close();
+});
+await check('her unsent entry stays when the language changes, also after a miss and half filled (QA-63)', async () => {
+  const p = await open({ size: [390, 844] }), change = async l => { await p.evaluate(() => { document.querySelector('.screen').dataset.old = '1'; }); await p.locator('.bar .icon-btn, .bar button').last().click(); await p.locator('dialog[open] button, dialog[open] label', { hasText: { ko: '한국어', en: 'English' }[l] }).first().click(); await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('.screen[data-old]')); };
+  const entry = () => p.evaluate(() => [...document.querySelectorAll('.dk-arrow[aria-pressed=true]')].map(e => e.dataset.way).concat([...document.querySelectorAll('.dk-input, #cs-input')].map(e => e.value), [...document.querySelectorAll('[role=radio][aria-checked=true]')].map(e => e.dataset.ring || String([...e.parentNode.children].indexOf(e))), (document.querySelector('.marker .dk-now')?.textContent.match(/\d+/g) || []).join()).join('|'));
+  for (const [name, id] of KINDS) {
+    const q = byId(id);
+    await show(p, id);
+    await choose(p, q, 1);
+    const first = await entry();
+    await change('en');
+    assert.equal(await entry(), first, name + ' before');
+    await send(p);
+    await choose(p, q);
+    const second = await entry();
+    await change('ko');
+    assert.equal(await entry(), second, name + ' after a miss');
+    assert.equal(await p.locator('button.lever').getAttribute('aria-disabled'), 'false', name);
+    await send(p);
+    assert.equal((await puzzle(p)).phase, 'done', name);
+  }
+  await show(p, KINDS.find(k => k[0] === 'tell')[1]);
+  await p.locator('[data-way=up]').click();
+  const half = await entry();
+  await change('en');
+  assert.equal(await entry(), half, 'an arrow without its number');
+  assert.deepEqual(p.errors, []);
+  await p.context().close();
+});
+await check('what gets the focus is not covered: "Start over" and "Picture in words" held sideways (QA-62)', async () => {
+  for (const [size, lang] of [[[844, 390], 'both'], [[844, 390], 'en'], [[640, 400], 'ko'], [[568, 320], 'en'], [[390, 844], 'both']]) {
+    const p = await open({ size, lang });
+    for (const id of ['L1-016', 'L1-082', 'L2-030', 'L2-041', 'L2-068', 'L5-001', 'L5-058', 'L5-069', 'L5-092']) {
+      await show(p, '4-1-U4-' + id);
+      for (let i = 0, left = 2; i < 20 && left; i++) {
+        await p.keyboard.press('Tab');
+        const [name, top, bottom] = await p.evaluate(() => { const e = document.activeElement, r = e.getBoundingClientRect(), at = y => { const x = document.elementFromPoint(r.x + r.width / 2, y); return !!x && e.contains(x); }; return [e.matches('.lr-resume .btn, .dk-words-btn') && e.className, at(r.top + 4), at(r.bottom - 4)]; });
+        if (name) { left--; assert.ok(top && bottom, `${size} ${lang} ${id} ${name} ${top} ${bottom}`); }
+      }
+    }
+    await p.context().close();
+  }
+});
+await check('low phone, 360x640: after a miss the whole scene with her flight is in view, and the panel takes at most half the page (QA-64)', async () => {
+  const p = await open({ size: [360, 640] });
+  for (const [name, id] of KINDS) {
+    const q = byId(id);
+    if (way(q) !== 'M' && way(q) !== 'P') continue;
+    await show(p, id, q.level === 3 ? 9 : undefined);
+    await choose(p, q, 1);
+    await send(p);
+    await p.waitForTimeout(700);
+    const [top, bottom, foot, bar] = await p.evaluate(() => [...(r => [r.top, r.bottom])(document.querySelector('.dk-stage').getBoundingClientRect()), document.querySelector('.foot').getBoundingClientRect().top, document.querySelector('.bar').getBoundingClientRect().bottom]);
+    assert.ok(top >= bar - 1 && bottom <= foot + 1, `${name} ${[top, bottom, foot, bar].map(Math.round)}`);
+    assert.ok(640 - foot <= 340, `${name} panel ${640 - foot}`);
+  }
+  await p.context().close();
+});
+await check('held sideways in two languages: question, message and tip are not under the four answers (QA-66)', async () => {
+  const p = await open({ size: [844, 390], lang: 'both' });
+  for (const [name, id] of KINDS) {
+    const q = byId(id);
+    if (!['B', 'E'].includes(way(q))) continue;
+    const over = () => p.evaluate(() => { const f = document.querySelector('.foot').getBoundingClientRect().top; return ['.lq-text', '.lr-lead', '.lr-tip'].map(s => document.querySelector(s)).filter(Boolean).some(e => e.getBoundingClientRect().bottom > f + 1); });
+    await show(p, id);
+    assert.equal(await over(), false, name);
+    await choose(p, q, 1);
+    await send(p);
+    assert.equal(await over(), false, name + ' after a miss');
+  }
+  await p.context().close();
+});
+await check('the map at 200% text: the names of all four units grow (QA-67)', async () => {
+  for (const size of [[320, 568], [390, 844], [844, 390]]) {
+    const p = await open({ size, css: BIG });
+    await p.waitForTimeout(400);
+    const px = await p.evaluate(() => [...document.querySelectorAll('.b-elementary .pl:not(.look-1) .pl-sub')].map(e => parseFloat(getComputedStyle(e).fontSize)));
+    assert.equal(px.length, 4);
+    assert.ok(px.every(n => n > 20), px.join());
+    await p.context().close();
+  }
+});
+await check('the number of the last hop is not behind the ship (QA-70)', async () => {
+  const p = await open({ size: [390, 844] }), bad = [];
+  for (const q of unit.questions.filter(z => z.dock.kind === 'round')) {
+    await show(p, q.id);
+    await choose(p, q);
+    await send(p);
+    const [n, over] = await p.evaluate(() => { const list = [...document.querySelectorAll('.dk-hop')], a = list.at(-1).getBoundingClientRect(), b = [...document.querySelectorAll('.dk-hull .dk-block')].map(e => e.getBoundingClientRect()), m = (a.left + a.right) / 2; return [list.length, b.some(r => m > r.left - 2 && m < r.right + 2 && a.bottom - 6 > r.top && a.top + 6 < r.bottom)]; });
+    assert.equal(n, q.dock.k, q.id);
+    if (over) bad.push(q.id);
+  }
+  assert.deepEqual(bad, []);
+  await p.context().close();
+});
+await check('signs on the built page: a remainder has its spoken name also inside a piece kept on one line (QA-68); ② and ④ take 예요 (QA-69)', async () => {
+  const p = await open();
+  const html = await p.evaluate(() => { const e = document.createElement('div'); e.append(...[RR.inLanguages({ ko: '71 ÷ 30 = 2 … 11', en: '71 ÷ 30 = 2 … 11' }, 'lines')].flat()); return e.innerHTML; });
+  assert.match(html, /aria-label="나머지"[^>]*>…</, html);
+  for (const id of ['4-1-U4-L2-001', '4-1-U4-L5-023', '4-1-U4-L5-041', '4-1-U4-L5-044']) {
+    const q = byId(id), sign = q.choices.ko[q.answer].trim();
+    await show(p, id);
+    await choose(p, q);
+    await send(p);
+    assert.equal(bare(await p.locator('.cs-right').innerText()), bare(`답은 ${sign}${'②④'.includes(sign) ? '예요' : '이에요'}.`));
   }
   await p.context().close();
 });
@@ -532,12 +699,12 @@ await check('coming back: a reload keeps the open question, what was tried, and 
     await p.context().close();
   }
 });
-for (const [lesson, lang, size, touch] of [[L1, 'ko', [390, 844], true], [L2, 'en', [844, 390], false], [L2, 'ko', [1280, 800], false], [L3, 'ko', [390, 844], true], [L4, 'en', [844, 390], false], [L4, 'ko', [1280, 800], false]]) await check(`a whole flight from the map: ${lesson.slice(-2)} ${lang} ${size.join('x')}, with the boss and its locks`, async () => {
+for (const [lesson, lang, size, touch] of [[L1, 'ko', [390, 844], true], [L2, 'en', [844, 390], false], [L2, 'ko', [1280, 800], false], [L3, 'ko', [390, 844], true], [L4, 'en', [844, 390], false], [L4, 'ko', [1280, 800], false], [L5, 'ko', [390, 844], true], [L5, 'en', [1280, 800], false], [L5, 'en', [844, 390], false]]) await check(`a whole flight from the map: ${lesson.slice(-2)} ${lang} ${size.join('x')}, with the boss and its locks`, async () => {
   const p = await open({ lang, size, touch });
   await p.locator('.pl.fourth .pl-btn').click();
   await p.waitForFunction(() => __rr.screen !== 'map');
   const n = Number(lesson.slice(-1));
-  assert.equal(await p.locator('.screen').innerText().then(s => (s.match(lang === 'ko' ? /곧|준비/g : /soon/gi) || []).length >= 1), true, 'lesson 5 comes later');
+  assert.equal(await p.locator('.screen').innerText().then(s => (s.match(lang === 'ko' ? /곧|준비/g : /soon/gi) || []).length >= 1), false, 'all five lessons are open');
   await p.evaluate(l => RR.openLesson(RR.game.planet('p8'), l), lesson);
   const first = [];
   for (let i = 0; i < 10; i++) {
@@ -561,6 +728,7 @@ for (const [lesson, lang, size, touch] of [[L1, 'ko', [390, 844], true], [L2, 'e
   await p.locator('.moment .next').click();
   await p.waitForFunction(() => !['moment', 'play'].includes(__rr.screen));
   assert.equal(first[0], unit.lessons[n - 1].opening, 'the opening skill');
+  assert.equal(first[7], unit.lessons[n - 1].gate, 'the first question of the boss (QA-71)');
   assert.equal((await saved(p)).lessons[lesson].now ?? null, null);
   assert.deepEqual(p.errors, []);
   await p.context().close();
