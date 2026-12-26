@@ -1,5 +1,57 @@
 FAIL
 
+# QA review 10: Unit 3 Lessons 5 and 6 (two-digit quotients); closing QA-53 to QA-57
+Reviewer: qa-tester. Date: 2026-12-26 (machine clock, 00:29 to 00:51). Scope: frozen copy in /tmp/frozen56, design-castle.md, learning-unit3.md sections 3 to 7, C1 to C14, the two newest sections of fixes.md. Earlier reviews are kept below, unchanged.
+Build fingerprint: `d66ef64a3a976d196b4a601a5df77dff758520ee99259181497f48f120f59f6a` (MATCH before and after testing).
+Inputs (SHA-256): design-castle.md `63c0835c273e704244a4b84495cd89b08b0952a2ce9f35ed0d4a9774b8b66f9d`; learning-unit3.md `04b3f1928a30e63b3abe53453ae53b94bfb8a4338ff4fe0cd8e9ed11a2d28b6f`; build/lessons/4-1-U3.json `31971af962a6c6982010e257872753a46f8d2937a32d0fe7b8dff132c36f0a1d`; build/content.json `75850a172cb49d31e0f18d5067346b2fbeae2b495dafdc74c235c52b02f15f3d`; build/content.ko.json `65e4af697164de553e7ab949d59dc993216f2481f7ec6388f9d0ca916e06e866`; dist-preview/rocket-rescue.html `0c0a5f6c7fb48db5bdc33106251b170715b51800f1a5dc72532960d70d82036c`; Dan's file `99a1d03a602bff7ccf4f09c21b8032e120aff3486b6e46c70b379041348cd96e`.
+
+One Major finding (QA-58): a wrong equation after ten questions. One Minor (QA-59). No Blocker in what was tested. QA-53 to QA-57 are closed. The coverage that could not be run here stays open (see below).
+
+## Checks
+Headless Chromium only; phones and touch are emulated. The developer suites were not rerun. Expected numbers were worked out from each question, not by the game. Most runs used a sped-up clock.
+
+| Check | Result |
+|---|---|
+| `long-tips.mjs`: text, choices, answers, explanations of all 200 against Dan's file; the goals worked out again, also from the cards; the tip for 71,978 numbers (throws 1 to 99, rest 0 to 99, written 0 to 1,100, every wrong choice) | Equal. Every tip that names a mistake appears only where that mistake was made. No card is 0, so "small digits first" is always true |
+| `long-pics.mjs`: all 200, Korean at 390x844 and English at 1280x800. Page text, labels, values and live regions at the start, after a miss, during the throws, in the second step | Castle, divisor of the cards, quotient, melted amount and rest never early. In L6-015 the ice left after 28 throws is 29, which is also the quotient: chance, not a leak. Marked answer taken in all |
+| Same: pictures after the answer | Slices, their width, rest, bars, sums right. The equations of L6-059 to L6-068 are not: QA-58. 0 in the ones (20, 30) right, also in the written division |
+| Roads and lakes, by eye and in the page | Tree at both ends, closed ring, numbers, gaps right |
+| `long-hands.mjs` 1 to 3, `long-taps.mjs`, `long-last.mjs`: finding the mistake with keys, pad, both mixed, delete, sending untouched, going back to the wrong number; 5 held; Enter held 2 s; bursts of four to six taps at normal speed; turning the phone in step 2 | One throw for each burst, no step skipped, no try lost; except QA-59. Six taps over 0.8 s on the same spot pass the answer and open the next question; up to five do not. Not a finding |
+| `long-hands.mjs` 5: Back, reload, language at the start, after a miss, in mid-throw, in step 2, after a wrong rest, at the end (L6-069, L6-092, L6-098, L5-091, L5-081) | Step, number, tries kept; clouds still "?" |
+| `long-hands.mjs` 6: flights begun in the build before (L2-063, L3-092, L4-014), opened here; back to the old build with a Lesson 6 flight in the save | Same question and tip, no error, nothing lost |
+| `long-unit.mjs`: from the map, whole flights of both lessons with two misses and a hint; a second flight; the preview file opened from disk (English, Lesson 5) | Stars 7, ten aliens, bosses one alien or floor each time, review list holds the two misses and the hint, is empty after a clean second flight, adult record right. The preview file sends nothing outside |
+| Read-aloud in Korean (7 questions, each stage); spoken messages after misses, Korean and English (5) | Nothing early, signs as words |
+| `long-last.mjs`: one merge after a castle flight; storage blocked | Two babies become one of stage 2; plays without error |
+| `long-size.mjs`: 14 questions at each stage at 320x568, 360x640, 390x844 Both, 768x1024, 844x390 Both, 1280x800 with less motion, 320x568 and 390x844 Both with 200% text | No sideways scroll, no cut words, no plates over each other. At 320x568 with "welcome back", Throw starts 6 to 51 px below the edge in L5-082, L6-037, L6-073, L6-096, L6-098; the page scrolls (known in fixes.md). About 35 screens looked at |
+
+## Earlier findings
+| ID | State | Evidence |
+|---|---|---|
+| QA-53 | CLOSED | Quotient, Enter, remainder, Enter typed without moving: 10 of 10 right (L3-014, L4-020, eight of Lesson 6); also with Backspace and after a wrong rest. The same change brings QA-59 |
+| QA-54 | CLOSED | 360x640: word 249 to 333 px inside button 228 to 354, no icon |
+| QA-55 | CLOSED | L3-014, 38: no word about borrowing. In Lessons 5 and 6 borrowing is named only where there is some |
+| QA-56 | CLOSED | All questions and explanations of Lessons 3 to 6 at 360 and 390 px: no operation and no "…" broken over two lines |
+| QA-57 | CLOSED | L3-014, hint, 5, Throw, reload: no tip; the first press on Hint shows the tip, not the example |
+
+## New findings
+Owner for both: game-developer.
+
+| ID | Severity | Steps | Expected | Actual | Fix |
+|---|---|---|---|---|---|
+| QA-58 | Major | Lesson 6, any of the ten "Finding the quotient" questions, L6-059 to L6-068. L6-068 (576 ÷ 14): 41, Throw. Look at the last line of the picture (`long-last.mjs`, `/tmp/qa/l/only.png`) | A true equation, as in her book | "576 ÷ 14 = 41", directly under a written division that leaves 2. 14 × 41 is 574. The lesson teaches division with a remainder, and every other question writes "…" | `castle-figures.js`, `DRAW.only`: "576 ÷ 14 = 41 … 2" with only 41 marked (the rest without the yellow box). Add to the tests: an equation with ÷ and without "…" must have remainder 0 |
+| QA-59 | Minor | Computer, L5-001 (645 ÷ 43). Press Throw with nothing set: the focus goes to the tens dial. Type 1, Tab to the ones dial, type 5 (`long-taps.mjs`) | 15 | The 1 goes to the ones dial although the tens dial has the focus ring; the 5 then replaces it: "5번". The number is on the screen, but Enter would cost a try. The same after clicking Throw empty in the second step | When she leaves the dial that the game focused, with Tab or a tap, and only one digit was typed there, move that digit to the dial it was typed on. Or simpler: after an empty Throw put the focus on the ones dial, as in the second step |
+
+## Untested coverage and limitations
+Release blockers unless tested or accepted by the owner in writing: **Safari/WebKit and Firefox**; **real phones and tablets**; **ten minutes at normal speed**.
+Also untested: a real screen reader, sound by ear, slow or missing files, forced colours, English read-aloud, two tabs in Lessons 5 and 6, a child, a Korean teacher's reading. Lesson 6 in the preview file. The bars were measured in all 200; not every picture was looked at.
+
+## Next
+Developer: QA-58, QA-59. Then a short recheck of `long-last.mjs` and `long-taps.mjs` on a new fingerprint. Owner: the three blockers above.
+
+---
+
+FAIL
+
 # QA review 9: Unit 3 Lessons 3 and 4 (dividing, ways A and A4); closing QA-43 to QA-52
 Reviewer: qa-tester. Date: 2026-12-25 (machine clock). Scope: frozen copy in /tmp/frozen, design-castle.md, learning-unit3.md sections 3 to 7, C1 to C14, newest section of fixes.md. Earlier reviews are kept below, unchanged.
 Build fingerprint: `187df3262969e16e8789c01721074857fc900f8ab6f5bd992b7d63cef0fde270` (MATCH before and after testing).

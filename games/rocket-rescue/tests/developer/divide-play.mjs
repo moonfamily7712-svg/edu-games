@@ -387,6 +387,28 @@ await check('QA-53 typed straight through: 5, Enter, 37, Enter is right; after a
   await p.context().close();
 });
 
+await check('QA-59 after an empty Throw the focus is on the ones, and 1, 5 is 15', async () => {
+  const p = await open({ size: [1280, 800] });
+  await show(p, '4-1-U3-L5-001');
+  await p.locator('button.lever').click({ force: true });
+  assert.equal(await p.locator('.cs-dial').nth(1).evaluate(e => e === document.activeElement), true);
+  await p.keyboard.type('15');
+  assert.equal(await total(p), '15번');
+  await send(p, 'key');
+  assert.equal((await puzzle(p)).phase, 'done');
+  assert.deepEqual(p.errors, []);
+  await p.context().close();
+});
+
+await check('QA-58 every division in the picture after the answer is true, with its remainder', async () => {
+  const p = await open({ size: [390, 844] });
+  const texts = await p.evaluate(() => ['L3', 'L4', 'L5', 'L6'].flatMap(l => RR.questionsOf('4-1-U3', '4-1-U3-' + l)).map(q => { const e = RR.castleArt.after(q); return [q.id, [...e.querySelectorAll('.cs-fill, figcaption')].map(v => v.textContent).join(' | ')]; }));
+  let seen = 0;
+  for (const [id, text] of texts) for (const [, a, b, q, r] of text.replace(/(?<=\d),(?=\d)/g, '').matchAll(/(\d+) ÷ (\d+) = (\d+)(?: … (\d+))?/g)) { seen++; assert.equal(Number(b) * Number(q) + Number(r || 0), Number(a), `${id}: ${a} ÷ ${b} = ${q} … ${r}`); }
+  assert.ok(seen > 200, String(seen));
+  await p.context().close();
+});
+
 await check('hint: the tip of the step, then the worked example; neither gives a number away', async () => {
   for (const lang of ['ko', 'en']) {
     const p = await open({ lang });
@@ -631,7 +653,9 @@ await check('touch: both steps with taps', async () => {
   }
   await solved(p, q, 'ko');
   await show(p, DIALS.exact);
-  for (let i = 0; i < C.math(byId(DIALS.exact).castle).q; i++) await p.locator('.cs-turn').nth(2).tap();
+  const { q: times } = C.math(byId(DIALS.exact).castle);
+  for (let i = 0; i < Math.floor(times / 10); i++) await p.locator('.cs-turn').nth(0).tap();
+  for (let i = 0; i < times % 10; i++) await p.locator('.cs-turn').nth(2).tap();
   assert.equal(C.numbers(await total(p))[0], C.math(byId(DIALS.exact).castle).q, 'one tap, one more');
   await p.locator('button.lever').tap();
   await landed(p, 1);

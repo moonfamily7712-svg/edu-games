@@ -68,7 +68,8 @@
     row('.end', '', String(left), left ? 'rest' : '', upTo > 1 ? t('castleMarkR') : t('castleStillLeft'));
     return h('div.cs-long', null, rows);
   }
-  const fill = (m, rest = true) => line('cs-fill', `${n(m.a)} ÷ ${m.b} = `, h('mark', null, String(m.q)), ...(rest && m.r ? [' … ', h('mark', null, String(m.r))] : []));
+  // asked: the remainder was asked for too. If not, it is written without a mark, so that the line stays true
+  const fill = (m, asked = true) => line('cs-fill', `${n(m.a)} ÷ ${m.b} = `, h('mark', null, String(m.q)), ...(m.r ? asked ? [' … ', h('mark', null, String(m.r))] : [` … ${m.r}`] : []));
 
   /* ---------- trees and benches ---------- */
   const PLANT = {
