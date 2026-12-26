@@ -1,3 +1,86 @@
+# Build review: Unit 3, Castle Smash (all six lessons)
+
+**2026-12-26. Stage: BUILD, `b19cdacd72a71554f7ce048a90d96c5b224e859f783f13c60c3d98e83e061b9a`. Verdict: PASS, with three Minor and two Polish findings open.** No Blocker and no Major. Lessons 1, 4 and 6 were each played from the map to the end by keyboard alone. The remainder and the answer were not given away in any of the 600 questions. A11Y-B43 is a miss of WCAG 2.4.11 in a rare case; fix it before any release beyond this private link. Not a WCAG conformance claim; no real screen reader was used.
+
+Played: `dist-preview/rocket-rescue.html`. The build's fingerprint was worked out again and matches. Build not edited.
+
+| Input | SHA-256 |
+|---|---|
+| dist-preview/rocket-rescue.html | 54895a5e5edbce70312aa0f7c395ea49c87546cf07f0c8a3123d68f3aee0b4dd |
+| design-castle.md | 63c0835c273e704244a4b84495cd89b08b0952a2ce9f35ed0d4a9774b8b66f9d |
+| learning-unit3.md | 04b3f1928a30e63b3abe53453ae53b94bfb8a4338ff4fe0cd8e9ed11a2d28b6f |
+| fixes.md | c4ef17b7c89d8043cff3c87c10ebeabdc1f23c7eb8a1b3de3daf570e66a05a16 |
+| content.json | b3996de2693e901a34933d9c28115141d8be320cffe317d0d0ab71dbb962ad08 |
+| content.ko.json | 65e4af697164de553e7ab949d59dc993216f2481f7ec6388f9d0ca916e06e866 |
+| lessons/4-1-U3.json | 31971af962a6c6982010e257872753a46f8d2937a32d0fe7b8dff132c36f0a1d |
+
+## New findings
+Owner for all: game-developer. State: OPEN.
+
+| ID | Severity | Steps and actual | Suggested fix | Rule |
+|---|---|---|---|---|
+| A11Y-B43 | Minor | Phone held sideways (844x390), Both. Leave a flight at L6-069, L6-091 or L6-098 and come back, so that "다시 왔네요!" shows. Press Tab until "처음부터 다시 / Start over" has the focus: it lies wholly under the button bar, only the top of the ring shows. Partly covered in L3-091, L5-081 and L6-042, in the other two languages, and at 1280x800 with 200% browser zoom (L6-091). The button is optional and Pause also works, so nobody is stopped | `.lr-resume .btn{scroll-margin:120px 0 200px}`. Tried at 844x390 in all six questions: 14 to 20 px free above the bar | 2.4.11 |
+| A11Y-B44 | Minor | Ways A and A4. At 1024x768 (tablet), at 1280x800 with 200% browser zoom, and at 568x320 to 720x450: the words of the red button are wider than the button. English "Throw" and "Check" stand out 4 to 6 px on each side, Korean "확인하기" 13 to 14 px, so its last letter lies on or past the edge. At 1024x768 in English "32 throws" also runs 30 px out of the panel, over the picture. All can still be read, with effort | Hide the icon on every screen where that button is narrow, not only on phones: `.t-castle.throws .lever .ic{display:none}` for side by side layouts below about 1180 px. Tried: the words fit at all sizes, both languages. For "32 throws": `[data-layout*=wide][data-short=no] .cs-total{font-size:1.8rem}` below 1180 px, not tried | 1.4.4; guidance |
+| A11Y-B45 | Minor | Phones 320 to 390 px wide, last three questions, with a number beside the stars (×7 and ×9 seen), with a voice on the device: the "×9" beside the stars lies on the "?" button. At 360 px neither can be read; at 390 px they touch. The spoken names are right. Seen in Unit 2 as well (L5), so the shared bar is the cause. L6-091 shows it | Below 413 px show one star beside the number: `@media (max-width:412px){.combo:has(b) .art~.art{display:none}}`. Nearly the same rule was tried at 320 to 412 px: no overlap | 1.4.10; guidance |
+| A11Y-B46 | Polish | A screen reader reads the page's own text, not the spoken text. There "□" (45 questions) and "…" for the remainder (111 Korean texts) stand as signs, and many voices skip them: "71 ÷ 30 = 2 … 11" may be heard as "2 11". "Read aloud" (key R) says both rightly | Wrap these two signs in the page: `<span aria-hidden="true">…</span><span class="sr">나머지</span>`, and "빈칸 / blank" for □. Not tried. Raise to Major if a screen reader user plays | 1.3.1; guidance |
+| A11Y-B47 | Polish | After 315 of the 600 answers the picture has no caption, because the explanation already says every number. A screen reader then meets an empty "figure" | Without a caption use a plain `div`, or give the figure `role="none"`. Not tried | 1.1.1; guidance |
+
+**For the learning review, not an access finding:** pressing Hint twice opens a worked example with other numbers. In four questions its numbers are by chance also numbers of the answer: L3-094 (remainder 25), L6-001 and L6-092 (remainder 17), and in L4-100 the hidden first number or product is 43. The example does not say so.
+
+## C1 to C14
+| ID | State | Evidence |
+|---|---|---|
+| C1 | BUILT | The task line stands under the question and is read with it: "Find the quotient, then the remainder." |
+| C2 | BUILT | See "Is anything given away?" After too few throws: "38 are left. One throw melts 21." After the right number: "32 throws. Some ice is left, less than one throw melts." |
+| C3 | BUILT, one change | Group "Number of throws", spin buttons "Tens" and "Ones", 0 to 9, "not set", then "3, that is 30 throws". Tens first. Change, accepted: when the game itself puts the focus on the ones, digits write the whole number until she moves (QA-53). The new number is announced |
+| C4 | BUILT | Same dials for the remainder. A remainder as big as the divisor gives the "must be smaller" tip |
+| C5 | BUILT | One message, focus on the ones of "How many are left?", button becomes "Check". Tab and Shift do not end the show; Enter ends it and does nothing else. After a miss focus stays on the button, at the end it is on Next |
+| C6 | BUILT | Tries in words, "1 quotient, 2 remainder" with the current step marked also for screen readers, "This one does not count", and the right throws after two misses |
+| C7 | BUILT | One hit each 0.35 s, one whole show timed (L6-011): 2.1 s. No white flash, no shaking. Largest area turning at one time 13,041 px of 21,824 (8 runs, 1280x800, 1024x1366, 390x844). Single spots still flicker often while many baskets pass; less motion takes that away |
+| C8 | BUILT | One column at 320 px and with 200% text, nothing cut, every focused choice in view |
+| C9 | BUILT | Closer look for a remainder of 1 (L6-020): "?" before the answer, 1 after it |
+| C10 | BUILT | Edges at least 3.5 to 1 on one side where it matters, tens, ones and rest differ by pattern and word. The lines between the darkest ice blocks have 2.8 to 1; they carry no meaning |
+| C11 | BUILT | Pictures hidden from screen readers; explanation or caption gives the steps. See B47 |
+| C12 | BUILT for speech | 7,200 texts (questions, choices, explanations, both languages): no sign left. 3,898 read-aloud calls and all live messages in play: none either. See B46 for the page itself |
+| C13 | BUILT | Same words throughout; one line ties the throw to the story |
+| C14 | BUILT | Dials side by side at every size, all their buttons 48 px or more |
+
+## Is anything given away?
+No. All 600 questions, English and Korean, at the start, after Hint, after a miss, in step 2 and after a wrong remainder. Searched: visible and hidden text, names, values, descriptions, data attributes, title, live messages and read-aloud. 5,978 searches for the answer, the remainder, the quotient, hidden first numbers and the product; 576 were left out because the number stands in the question or she had set it herself. Numbers up to 10 are also in "Question 4 of 10", so remainders up to 10 were looked for in the sentences about the ice only. For way B it was checked that no text outside the choices names the answer.
+
+## Older findings
+| ID | State | Evidence |
+|---|---|---|
+| QA-58 | CLOSED for this review | L6-068 now ends "576 ÷ 14 = 41 … 2". All 374 divisions in the pictures of Lessons 3 to 6 are true |
+| QA-59 | CLOSED for this review | Empty Throw: focus on the ones; 3, 2 gives 32 and is announced as "32 throws" |
+| B35 | CLOSED | L4-029 and L5-001, 200% text, arrow keys: card in view at 1280x800, 1024x768, 1440x900, 390x844, 320x568 |
+| B36 | CLOSED | "115°", "120°" and "110°" are clear of the fade in L7-001, L8-001, L6-061 |
+| B37 | CLOSED | Sizes and clock numbers are readable at 320 px. The sizes in the lines picture still do not grow with 200% text, but are now about 16 px |
+| B38 | CLOSED | "Smallest" whole at 320 px with wide spacing, two columns |
+| B39 | CLOSED | The ring alone: no spot changes more than 6 times a second. What still flickers is the two hopping aliens, 9,522 px at one time at most of 21,824. `flash.mjs` still counts with 420 degrees; change it to 120 |
+| B40 | CLOSED | Escape in mid-show: "New alien: Flopleaf!", focus on a button |
+| B41 | CLOSED | "What do angle A and angle B add up to?" |
+| B42 | OPEN | Not changed, not tested again |
+
+## What passed
+- **Keyboard:** order is top bar, Start over, number box or dials (plus, number, minus), pad, Hint, Throw. In B one stop and arrow keys. Focus never lost in 30 questions, half with a miss.
+- **Layout:** 16 questions of ways N, A, A4 and B, before and after a miss, in step 2 and at the end, at 320x568, 844x390, 390x844 and 1280x800, with normal text, 200% text or wide spacing (8 combinations). No sideways scroll and no cut text beside B44. Also 320x256, 422x195 and 640x400 for zoom. After every miss the message and tip were in view.
+- **Targets:** all game buttons 48 px or more; top bar and "Start over" 44 px.
+- **Contrast:** about 21,000 text runs. All flags were text passing under the bar, the Next button or a border, judged by eye.
+- **Less motion:** no fruit flies, no running animation found in five questions.
+- **Forced colours:** numbers, chosen card, dials, steps and focus can be seen. A Throw button that is not ready looks like one that is; pressing it says why.
+- **Languages:** no text or label under the wrong language in 10 questions, all three languages.
+- No page errors.
+
+## Tests and limits
+Scripts are in `/tmp/a11y-u3` (not kept): `secret.mjs`, `keys.mjs`, `layout.mjs`, `spec.mjs` to `spec4.mjs`, `flight.mjs`, `flashc.mjs`, `old.mjs`, `raw.mjs`, `last.mjs`.
+
+Not tested: a real screen reader, voice control, switch device, a real phone or tablet, Safari, Firefox, sound by ear, a child. The layout checks used 16 questions, not all 600. Lessons 2, 3 and 5 were not flown whole. Pause and reload in mid-throw were not tried. Flicker was measured from screenshots at slow speed, not with a certified tool. The Korean was not judged by a Korean speaker. Criterion numbers were not checked again with W3C.
+
+Next owner: game-developer for B43 to B47, B45 with a look at Units 1 and 2. A short recheck of those is enough.
+
+---
+
 # Design review: Unit 3, multiplying and dividing (Castle Smash)
 
 **2026-12-26. Stage: DESIGN, nothing built. Verdict: FAIL until C1 to C8 are in the design.** No Blocker. Eight Major and six Minor changes. With C1 to C8 copied in, building may start; no second design review is needed if the text is taken over as written. Not a WCAG conformance claim.

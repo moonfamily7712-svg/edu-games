@@ -1,6 +1,6 @@
 # Design addendum: Unit 4, moving figures (Star Dock)
 
-Written 2026-12-26 by the main conversation, for all five lessons of Unit 4. State: DRAFT, waiting for the learning designer (`learning-unit4.md`) and the accessibility design review. All 500 marked answers agree with `tools/check-unit4-answers.py`, which works them out from the words and from the pictures.
+Written 2026-12-26 by the main conversation, for all five lessons of Unit 4. State: ACCEPTED for building Lessons 1 and 2, after both reviews of 2026-12-26. **The section "Decisions after the reviews" at the end wins over everything above it.** All 500 marked answers agree with `tools/check-unit4-answers.py`, which works them out from the words and from the pictures.
 
 Unchanged, as in Units 1 to 3: Dan's question text, choices, answers and explanations; ten questions a flight, 4/4/2; review list; hints; resume; rescues and merging; no timer, luck, shop or streak; less motion; three languages; the last three questions are a boss.
 
@@ -50,3 +50,30 @@ Lessons 1, 3 and 5: Hugsby, who has parked his snack boat across three pads. Les
 2. Lessons 3 and 4: flips, turns, number cards, way E.
 3. Lesson 5: patterns.
 Each step goes into the playable link when its tests pass.
+
+## Decisions after the reviews (2026-12-26)
+
+**1. Dan's file rules on choices and pictures.** The guide in Dan's lesson file says the choices must be shown when `typed_answer` is null, and that angle, clock and grid pictures are used as given, not redrawn. Units 2 and 3 already depart from this (122 questions with hidden choices, 324 with our own drawing) without Dan having been asked. Dan was asked on 2026-12-26. **Until Dan answers, Unit 4 follows the file:**
+- Dan's picture stands under the question exactly as given: whole, same colours and proportions, at least 280 px wide, with a "larger" button. It stays there the whole time.
+- `typed_answer` is a number: way N, without choices. `typed_answer` is null: Dan's four choices are buttons (ways P, M, D, E and B all become buttons; ①②③④ in that order, never shuffled).
+- Our own drawing appears only in a separate "flight window" below, after she has answered. It is the show, not the question.
+- Ways P and M as described above are NOT built now. Keep the way of a question in one function (`RR.dock.way`), so that they can be added if Dan wants them.
+
+**2. The first miss shows only her own answer** (LU4-01, D2). For a direction or a move she chose, the ship may fly that move. For a pad, the words "does not fit" and the tip; the asked move is not drawn or described. The asked move plays after a right answer or the second miss.
+
+**3. Flips and turns** (LU4-03): the ship turns or flips in the air, then slides onto the pad. Shapes are compared, not places. The words are "looks like the start", never "is back at the start".
+
+**4. From `learning-unit4.md`:** the tips and tests of section 4 in that order, tries and stars of section 3, pictures of section 5, opening and boss skills of section 6, LU4-07 to LU4-16. Where it asks for ways P or M, decision 1 wins; the tips and tests stay, applied to the choice she picked. Skills whose choices give the answer away do not count as evidence.
+
+**5. From the accessibility design review:**
+- D1 (points): the four choices are buttons under the picture, at least 48 px high; the picture is not a tab stop. A tap selects, the lever sends.
+- D2: see 2. Picture, visible text and live message always tell the same amount.
+- D4 (pads): labels and buttons are HTML and grow with the text size. Four buttons in one row, or two by two. The page scrolls downwards only; nothing sticky covers a focused button.
+- D5 (words for figures): one fixed format for every figure, by its own box: "3 rows. Row 1: 2, 3. Row 2: 1, 2." Points: "column 9 from the left, row 4 from the top". Never "same as", "mirrored", "turned", "top part" or a distance before the answer. The same text is on screen behind a "Figure in words" button, closed at first.
+- D6 (digit cards): "Number card 203", then the strokes of each digit; the flipped or turned number only after the answer.
+- D7 (motion): everything stands still while she thinks. One figure moves at a time, nothing else turns. At most four moves are played, more are grouped: "9 = 4 + 4 + 1", flips "7 = 6 + 1". The end picture stays until Next.
+- D8 (less motion): still pictures of each step, up to four, with the named arrow between them; no fold or fade longer than 0.2 s.
+- D9: after a miss focus stays on the lever and her choice stays; after a hit or the second miss it goes to Next. One message: result, tip, tries left.
+- D10: grid lines that must be counted in our own drawing at least 3 to 1; block edges 2 px dark; start solid with "A" or "Start", end dashed with "B"; works in forced colours. Dan's pictures are not recoloured.
+- D11: long choices in one column below 480 px, at least 56 px high, growing, never cut.
+- D13 to D17 (nice): clock arrow and word for each turn; ㉠, ①, °, → and cm spoken as words; "2 blocks stick out" only after the second miss; boss locks say "Lock 2 of 3 open".

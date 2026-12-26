@@ -1,6 +1,60 @@
 PASS
 
-**Current build `6fc0a39d1cd6...`: PASS for private use by one family.** Not cleared for publishing: S-03, S-07 (rights to the lesson material), S-11, S-13 and the publishing checks are open. The newest status of each finding is in this section; earlier reviews are kept below as history.
+**Current build `b19cdacd72a7...`: PASS for private use by one family.** Not cleared for publishing: S-03, S-07 (rights to the lesson material), S-11, S-13, S-14 and the publishing checks are open. The newest status of each finding is in this section; earlier reviews are kept below as history.
+
+# Follow-up: Unit 3, the ice castle
+Reviewer: safety-privacy-reviewer (Claude), 2026-12-26. Not a lawyer; this is not legal advice. Only four things were reviewed: new saved fields, network, new art, new tips.
+Build fingerprint: `b19cdacd72a71554f7ce048a90d96c5b224e859f783f13c60c3d98e83e061b9a` (MATCH before and after testing; tested in the frozen copy, the build here has the same fingerprint)
+
+| Input | SHA-256 |
+|---|---|
+| dist-preview/rocket-rescue.html | 54895a5e5edbce70312aa0f7c395ea49c87546cf07f0c8a3123d68f3aee0b4dd |
+| build/content.json | 75850a172cb49d31e0f18d5067346b2fbeae2b495dafdc74c235c52b02f15f3d |
+| build/content.ko.json | 65e4af697164de553e7ab949d59dc993216f2481f7ec6388f9d0ca916e06e866 |
+| assets/castle-sprites.svg | 27b668d78364643f529cebff9ef0269c27ef54a72c1743ce48d057c3bc67aaa6 |
+| build/js/castle-art.js | 11505f1c4cd59ed99ee836d70274d9782185e017042ba297059f085949060e8c |
+| assets/LICENSES.md | d8d1627f70818b4a4a3980b6a264704c30d55f1d5071bf87b7bdfa61cf6e7a3c |
+
+## Checks
+Chromium, 51 questions covering every kind of castle in each of Lessons 1 to 6. Each was played once right and once with two misses per step, in build and in preview: 204 of 204 finished.
+
+| Check | Result |
+|---|---|
+| Wrong remainders in an unfinished flight | At most two whole numbers for each question, such as `[30]`. Kept over a reload, so the flight can go on. Not personal |
+| `steps` | Three counts for each question: begun, quotient right at once, remainder right at once. Shown only in the adult panel. Not personal, no date or time |
+| Saved data | Still one entry, `rocketRescue.v1`, in this browser. No cookies, session storage or databases. No text field for a name |
+| Reset | Clears both new fields. The question before it names lesson records and unfinished flights |
+| Saving off | Only `{"v":1,"settings":{"save":false}}` is left after a flight with misses |
+| Altered save | HTML, a name, too many numbers or an object in the new fields: nothing ran, HTML and names were dropped |
+| Network | Preview: one request, itself. No sending function was called. build/: only its own files. No connection to an outside host was attempted, also with a recorder in place of the machine's proxy. The only web address in the preview is the SVG namespace |
+| Art | One new symbol, a smiling ice planet, and a castle drawn by code. No outside links, pictures or scripts. No known character or game copied, as far as seen. Ice melts, the alien slides down unhurt |
+| Tips and messages | All new castle texts read in both languages. No shaming, no hurry, no threat of loss. After two misses: "That is fine. We melted the ice together!" |
+
+## Findings
+None blocks private use.
+
+| ID | Severity | Steps | Expected | Actual | Fix/owner | Rule |
+|---|---|---|---|---|---|---|
+| S-14 | Minor, OPEN | Compare assets/LICENSES.md with build/ | The register matches what is shipped | The row for `4-1-U3.json` says 200 questions, Lessons 1 and 2, 130,854 bytes. The file has 600 questions, Lessons 1 to 6, 410,355 bytes. `build/js/crystal-art.js` (Unit 2) is not listed | art-audio-director: correct the row and add the file. Accept when both match | POLICY.md, provenance |
+
+## Earlier findings
+| ID | State |
+|---|---|
+| S-12 | CLOSED: the same steps now give 0 rescues and `resets` 1 |
+| S-03, S-11, S-13 | OPEN, publishing only. Not looked at again |
+| S-07 | OPEN, publishing only. It now also covers the 600 questions of Unit 3 |
+
+## Limits
+- Scripts and output are in `/tmp/priv-u3` (`u3b.mjs`, `out2.txt`), not in the project, and may be lost.
+- During the first run the machine's shared proxy refused four connections to www.w3.org. Other sessions were using that proxy. The fuller second run, with the recorder in place, showed none from the game or its browser. Who made them was not found out.
+- A sample of the 600 questions was read, not all. Korean was not read by a native speaker. Sounds were not heard. Likeness rests on looking, without a search.
+- Law was not checked again and no hosting was tested. If the file is opened through a website, that host's logs are not covered. Check both before publishing.
+
+Next: learning-analyst. S-14 with the next change. The owner has accepted no risk.
+
+---
+
+**Previous build `6fc0a39d1cd6...`: PASS for private use by one family.** Not cleared for publishing: S-03, S-07 (rights to the lesson material), S-11, S-13 and the publishing checks are open. The newest status of each finding is in this section; earlier reviews are kept below as history.
 
 # Recheck: merging, joined saves and Unit 2 Lessons 1 to 8
 Reviewer: safety-privacy-reviewer (Claude), 2026-12-25. Not a lawyer; this is not legal advice. Only what changed was reviewed.
