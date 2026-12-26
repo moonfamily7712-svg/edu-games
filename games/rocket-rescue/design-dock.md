@@ -53,27 +53,29 @@ Each step goes into the playable link when its tests pass.
 
 ## Decisions after the reviews (2026-12-26)
 
-**1. Dan's file rules on choices and pictures.** The guide in Dan's lesson file says the choices must be shown when `typed_answer` is null, and that angle, clock and grid pictures are used as given, not redrawn. Units 2 and 3 already depart from this (122 questions with hidden choices, 324 with our own drawing) without Dan having been asked. Dan was asked on 2026-12-26. **Until Dan answers, Unit 4 follows the file:**
-- Dan's picture stands under the question exactly as given: whole, same colours and proportions, at least 280 px wide, with a "larger" button. It stays there the whole time.
-- `typed_answer` is a number: way N, without choices. `typed_answer` is null: Dan's four choices are buttons (ways P, M, D, E and B all become buttons; ①②③④ in that order, never shuffled).
-- Our own drawing appears only in a separate "flight window" below, after she has answered. It is the show, not the question.
-- Ways P and M as described above are NOT built now. Keep the way of a question in one function (`RR.dock.way`), so that they can be added if Dan wants them.
+**1. She works the answer out herself (Dan, 2026-12-26).** Dan's file says the choices must be shown when `typed_answer` is null and that grid pictures are used as given. Dan was asked, with the recommendation that she enters moves herself and that the game draws the figures, and answered "Do what you think is best". So that recommendation holds for Unit 4, and Units 2 and 3 stay as they are:
+- Ways and panel lines are the table in section 2 of `learning-unit4.md` (P 28, M 122, N 66, D 159, E 45, B 80).
+- Way P: any grid point can be chosen. A marker is moved with four arrow buttons of at least 44 px or the arrow keys; a tap on the grid moves it to the nearest point. The lever sends. Dan's points ① to ④ appear only with the explanation.
+- The game draws grids, figures and pads itself, exactly to the cells and points read from Dan's pictures. The importer stops when they differ.
+- Beside the explanation Dan's four choices are listed with the right one marked. Question text, choices, answers and explanations stay unchanged.
 
 **2. The first miss shows only her own answer** (LU4-01, D2). For a direction or a move she chose, the ship may fly that move. For a pad, the words "does not fit" and the tip; the asked move is not drawn or described. The asked move plays after a right answer or the second miss.
 
 **3. Flips and turns** (LU4-03): the ship turns or flips in the air, then slides onto the pad. Shapes are compared, not places. The words are "looks like the start", never "is back at the start".
 
-**4. From `learning-unit4.md`:** the tips and tests of section 4 in that order, tries and stars of section 3, pictures of section 5, opening and boss skills of section 6, LU4-07 to LU4-16. Where it asks for ways P or M, decision 1 wins; the tips and tests stay, applied to the choice she picked. Skills whose choices give the answer away do not count as evidence.
+**4. From `learning-unit4.md`:** the tips and tests of section 4 in that order, tries and stars of section 3, pictures of section 5, opening and boss skills of section 6, LU4-07 to LU4-16. Skills whose choices give the answer away do not count as evidence.
 
 **5. From the accessibility design review:**
-- D1 (points): the four choices are buttons under the picture, at least 48 px high; the picture is not a tab stop. A tap selects, the lever sends.
+- D1 (points): the grid always fits the width and never scrolls sideways. The marker has its own arrow buttons, so small spaces between points do no harm; its place is said in words ("column 9 from the left, row 4 from the top"). A slip costs no try, because only the lever sends.
+- D3 (panel): each line is a named group; arrows are toggle buttons with a word beside the sign, 48 px, 8 px apart; order direction, number, second direction, second number, lever; digits go only to the focused line; the move so far is one visible sentence; a missing part is named by the lever and costs no try; the unit stands beside each box.
 - D2: see 2. Picture, visible text and live message always tell the same amount.
-- D4 (pads): labels and buttons are HTML and grow with the text size. Four buttons in one row, or two by two. The page scrolls downwards only; nothing sticky covers a focused button.
+- D4 (pads): the whole pad is the button. Below 480 px the start figure on top and pads two by two, all at one scale, cells at least 20 px. Labels are HTML and grow with the text size. The page scrolls downwards only; nothing sticky covers a focused button.
 - D5 (words for figures): one fixed format for every figure, by its own box: "3 rows. Row 1: 2, 3. Row 2: 1, 2." Points: "column 9 from the left, row 4 from the top". Never "same as", "mirrored", "turned", "top part" or a distance before the answer. The same text is on screen behind a "Figure in words" button, closed at first.
 - D6 (digit cards): "Number card 203", then the strokes of each digit; the flipped or turned number only after the answer.
 - D7 (motion): everything stands still while she thinks. One figure moves at a time, nothing else turns. At most four moves are played, more are grouped: "9 = 4 + 4 + 1", flips "7 = 6 + 1". The end picture stays until Next.
 - D8 (less motion): still pictures of each step, up to four, with the named arrow between them; no fold or fade longer than 0.2 s.
 - D9: after a miss focus stays on the lever and her choice stays; after a hit or the second miss it goes to Next. One message: result, tip, tries left.
-- D10: grid lines that must be counted in our own drawing at least 3 to 1; block edges 2 px dark; start solid with "A" or "Start", end dashed with "B"; works in forced colours. Dan's pictures are not recoloured.
+- D10: grid lines that must be counted in our own drawing at least 3 to 1; block edges 2 px dark; start solid with "A" or "Start", end dashed with "B"; works in forced colours.
 - D11: long choices in one column below 480 px, at least 56 px high, growing, never cut.
+- D12 (patterns): five tiles stay in one row at 320 px, 52 px tiles, no sideways scrolling.
 - D13 to D17 (nice): clock arrow and word for each turn; ㉠, ①, °, → and cm spoken as words; "2 blocks stick out" only after the second miss; boss locks say "Lock 2 of 3 open".
