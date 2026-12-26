@@ -7,10 +7,10 @@
   const face = (svg, cls) => { svg.classList.remove('is-giggle', 'is-tickled', 'is-dizzy'); void svg.getBoundingClientRect(); if (cls) svg.classList.add(cls); };
   const caged = i => { const cage = RR.art('cage'); RR.artInto(cage, '.cg-slot', 'alien-' + i); return cage; };
   // Captain Grumpy: grumpy at first; at the end he pouts, asks to come along, and gets a broom
-  function captain(host, kind, done, trio) {
+  function captain(host, kind, done, trio, says) {
     const clock = RR.makeClock(), fin = kind === 'finale', o = RR.art('captain'), look = state => { o.classList.remove('is-giggle', 'is-surprised', 'is-pout', 'is-broom'); void o.getBoundingClientRect(); o.classList.add(state); };
-    const btn = h('button.btn.next', { type: 'button', on: { click: done } }, h('span', null, RR.t(fin ? 'next' : 'bossGo')), RR.icon(fin ? 'next' : 'sling'));
-    const pic = h('div.octo.skipper', null, o), stage = h('div.moment-stage', { 'aria-hidden': 'true' }, pic), title = h('h1.moment-title', { tabindex: '-1' }, RR.t(fin ? 'captainHit3' : 'captainIntro'));
+    const btn = h('button.btn.next', { type: 'button', on: { click: done } }, h('span', null, RR.t(fin ? 'next' : 'bossGo')), RR.icon(fin ? 'next' : says.intro ? 'launch' : 'sling'));
+    const pic = h('div.octo.skipper', null, o), stage = h('div.moment-stage', { 'aria-hidden': 'true' }, pic), title = h('h1.moment-title', { tabindex: '-1' }, RR.t(fin ? says.end || 'captainHit3' : says.intro || 'captainIntro'));
     const crew = h('div.moment-crew', { 'aria-hidden': 'true' }, trio.map(i => (fin ? RR.art('alien-' + i, 'is-happy') : caged(i))));
     host.append(h('section.screen.moment.captain-moment.' + kind, null, stage, crew, h('div.moment-card', null, title, h('p', null, RR.t(fin ? 'captainInvite' : 'captainName')), btn)));
     const fx = RR.makeFx(stage.parentNode, clock);
@@ -58,11 +58,11 @@
       };
     },
     // full-screen moment before the first boss puzzle and after the last
-    moment(host, kind, done, who, trio = TRIO) {
-      if (who === 'captain') return captain(host, kind, done, trio);
+    moment(host, kind, done, who, trio = TRIO, says = {}) { // says: other words for the first and the last screen
+      if (who === 'captain') return captain(host, kind, done, trio, says);
       const hungry = who === 'hungry', clock = RR.makeClock(), fin = kind === 'finale', o = RR.art('octopus', fin ? 'is-tickled' : ''); fillSlots(o, fin ? 3 : 0, trio);
       const btn = h('button.btn.next', { type: 'button', on: { click: done } }, h('span', null, RR.t(fin ? 'next' : 'bossGo')), RR.icon(fin ? 'next' : 'launch'));
-      const stage = h('div.moment-stage', { 'aria-hidden': 'true' }, h('div.octo', null, o)), title = h('h1.moment-title', { tabindex: '-1' }, RR.t(hungry ? (fin ? 'hungryHit3' : 'hungryIntro') : fin ? 'bossHit3' : 'bossIntro'));
+      const stage = h('div.moment-stage', { 'aria-hidden': 'true' }, h('div.octo', null, o)), title = h('h1.moment-title', { tabindex: '-1' }, RR.t(hungry ? (fin ? 'hungryHit3' : 'hungryIntro') : fin ? says.end || 'bossHit3' : says.intro || 'bossIntro'));
       const crew = h('div.moment-crew', { 'aria-hidden': 'true' }, trio.map(i => (hungry && !fin ? RR.angleArt.fruit() : RR.art('alien-' + i, fin ? 'is-happy' : ''))));
       host.append(h('section.screen.moment.' + kind, null, stage, fin || hungry ? crew : null, h('div.moment-card', null, title, h('p', null, RR.t(fin ? 'bossInvite' : 'bossName')), btn)));
       const fx = RR.makeFx(stage.parentNode, clock);

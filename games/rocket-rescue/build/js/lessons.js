@@ -130,6 +130,7 @@
       if (q.angles !== undefined && out.length === 0 && (q.scene !== undefined || q.image !== null || RR.angles.problem(q))) say('errLessonAngles', { id });
       if (q.door !== undefined && out.length === 0 && (q.scene !== undefined || q.angles !== undefined || (q.door && (q.door.kind === 'clock') !== (q.image !== null)) || RR.angles.doorProblem(q))) say('errLessonDoor', { id });
       if (q.castle !== undefined && out.length === 0 && (q.image !== null || ['scene', 'angles', 'door', 'crystal', 'reveal'].some(key => q[key] !== undefined) || RR.castle.problem(q))) say('errLessonCastle', { id });
+      if (q.dock !== undefined && out.length === 0 && (q.image !== null || ['scene', 'angles', 'door', 'crystal', 'reveal', 'castle'].some(key => q[key] !== undefined) || RR.dock.problem(q))) say('errLessonDock', { id });
       if (!hasText(q.nudge)) say('errLessonPart', { key: `${id}: nudge` });
       if (q.reveal !== undefined) {
         const check = isGroup(q.reveal) && Object.prototype.hasOwnProperty.call(REVEALS, q.reveal.type) ? REVEALS[q.reveal.type] : null;

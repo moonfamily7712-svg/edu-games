@@ -9,10 +9,11 @@ import { revealFor } from './lesson-reveals.mjs';
 import { sceneFor } from './sling-scenes.mjs';
 import { crystalFor } from './crystal-scenes.mjs';
 import { castleFor, isCastle } from './castle-scenes.mjs';
+import { dockFor, isDock } from './dock-scenes.mjs';
 import { anglesFor, doorFor, drawingFor, describeAngles, describeClock, strongerFans } from './angle-scenes.mjs';
 
 // Units that are being built lesson by lesson: the lesson numbers whose questions are in the game
-const READY = { '4-1-U2': [1, 2, 3, 4, 5, 6, 7, 8], '4-1-U3': [1, 2, 3, 4, 5, 6] };
+const READY = { '4-1-U2': [1, 2, 3, 4, 5, 6, 7, 8], '4-1-U3': [1, 2, 3, 4, 5, 6], '4-1-U4': [1, 2] };
 
 // Written for the adult panel, not taken from the lesson plan. ask: the question to ask after playing, where the words in the plan
 // only make sense in front of a picture. paper: something to do away from the screen. opening: the skill of the very first question.
@@ -94,6 +95,23 @@ const EXTRAS = {
       ko: '종이에 500 ÷ 23을 세로로 쓰게 해 주세요. 다 풀면 23에 몫을 곱하고 나머지를 더해서 500이 되는지 스스로 확인하게 해 주세요.',
       en: 'Let your child write 500 ÷ 23 as a long division on paper. Then let your child check it: 23 times the quotient, plus the remainder, should be 500.'
     }
+  },
+  '4-1-U4-L1': {
+    ask: { ko: '점을 옮기는 방법을 말로 알려 줄 때 꼭 말해야 하는 두 가지는 무엇일까? 왜 둘 다 필요할까?', en: 'Which two things must you say to tell someone how to move a point? Why do you need both?' },
+    paper: {
+      ko: '모눈종이의 점 위에 바둑돌을 놓고, 아이가 말하는 대로만 움직여 주세요. “세 칸 가”처럼 방향이 빠지면 일부러 다른 쪽으로 가 보세요. 처음 자리를 1로 세지 않는지도 봐 주세요.',
+      en: 'Put a small counter on a point of grid paper and move it only the way your child tells you. If the direction is missing, move the wrong way on purpose. Also watch that your child does not count the starting point as 1.'
+    },
+    opening: 'Finding where the point lands',
+    boss: 'hugsby'
+  },
+  '4-1-U4-L2': {
+    ask: { ko: '도형을 얼마나 밀었는지 알아볼 때, 왜 같은 꼭짓점끼리 비교해야 할까?', en: 'When you find out how far a figure slid, why must you compare the same corner?' },
+    paper: {
+      ko: '모눈종이에 맞는 조각을 오리고 한 꼭짓점에 스티커를 붙여 주세요. 조각을 밀고, 스티커가 몇 칸 갔는지와 두 자리 사이의 빈칸이 몇 칸인지 따로 세어 보게 해 주세요.',
+      en: 'Cut out a piece that fits the grid paper and put a sticker on one corner. Slide the piece. Let your child count how far the sticker went, then count the empty spaces in between, and compare the two numbers.'
+    },
+    opening: 'Finding the figure after a slide'
   }
 };
 
@@ -101,7 +119,7 @@ const at = path => new URL('../' + path, import.meta.url);
 
 function loadChecker() {
   const context = vm.createContext({ console });
-  for (const file of ['strings', 'core', 'validator', 'sling-rules', 'angle-rules', 'crystal-rules', 'castle-rules', 'lessons']) {
+  for (const file of ['strings', 'core', 'validator', 'sling-rules', 'angle-rules', 'crystal-rules', 'castle-rules', 'dock-rules', 'lessons']) {
     vm.runInContext(readFileSync(at(`build/js/${file}.js`), 'utf8'), context, { filename: file });
   }
   return vm.runInContext('RR', context);
@@ -175,6 +193,10 @@ export function importUnit(data, unitId, numbers = READY[unitId]) {
       const { castle, nudge } = castleFor(q);
       return { id: q.id, lesson: q.lesson, level: q.level, skill: q.skill, question: q.question, choices: q.choices, answer: q.answer, explanation: q.explanation, image: null, nudge, castle };
     }
+    if (isDock(q)) { // Unit 4: read out of the words and the picture; the game draws it itself, exact to its points and blocks
+      const { dock, nudge } = dockFor(q, data.images);
+      return { id: q.id, lesson: q.lesson, level: q.level, skill: q.skill, question: q.question, choices: q.choices, answer: q.answer, explanation: q.explanation, image: null, nudge, dock };
+    }
     const { nudge, reveal, known } = revealFor(q);
     if (!known) unknown.add(q.skill.en);
     const out = {
@@ -242,6 +264,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (crystals) console.log(`triangles and quadrilaterals: ${crystals}, measured and checked against the marked answer`);
   const castles = file.questions.filter(q => q.castle);
   if (castles.length) console.log(`ice castles: ${castles.length}, every answer worked out again: ${castles.filter(q => q.castle.way === 'N').length} with a number, ${castles.filter(q => q.castle.way === 'A').length} with throws, ${castles.filter(q => q.castle.way === 'A4').length} with throws and what is left, ${castles.filter(q => q.castle.way === 'B').length} with four choices`);
+  const docks = file.questions.filter(q => q.dock), ways = {};
+  docks.forEach(q => { ways[q.dock.kind] = (ways[q.dock.kind] || 0) + 1; });
+  if (docks.length) console.log(`star dock: ${docks.length}, every answer worked out again from the words and the pictures: ${Object.entries(ways).map(([k, n]) => `${k} ${n}`).join(', ')}`);
   const doors = file.questions.filter(q => q.door).length;
   if (doors) console.log(`space doors: ${doors}, each opens to the marked answer`);
   if (unknown.length) console.log(`New skills with only a general nudge and no reveal: ${unknown.join('; ')}`);

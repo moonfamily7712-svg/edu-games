@@ -77,7 +77,7 @@
             h('span.orb', null, RR.art(p.art || 'planet-numbers')),
             h('span.tagx', null, h('b', null, p.name), h('span.pl-sub', null, p.label), h('span.go', null, RR.icon('play'), t('play'))));
           lead.addEventListener('click', () => take(lead, p));
-          return h('li.pl.on' + ['.lead', '.second', '.third'][Math.min(2, leads++)], null, lead);
+          return h('li.pl.on' + ['.lead', '.second', '.third', '.fourth'][Math.min(3, leads++)], null, lead);
         }
         if (p.status !== 'playable') return h('li.pl.soon', null, h('span.orb', { 'aria-hidden': 'true' }, RR.art('planet-' + Math.max(3, k))), h('span.tagx', null, h('b', null, p.name), h('span', null, t('comingLater'))));
         const b = h('button.pl-btn', { type: 'button', 'aria-label': t('playPlanet', { planet: p.name }) }, h('span.orb', null, RR.art('planet-' + k)), h('span.tagx', null, h('b', null, p.name), C.isSample ? h('span.pl-sample', null, t('sampleTag')) : null, h('span.go', null, RR.icon('play'), t('play'))));

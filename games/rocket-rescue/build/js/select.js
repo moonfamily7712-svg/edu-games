@@ -128,9 +128,10 @@
   };
 
   /* ---------- a flight that was interrupted ---------- */
-  const written = q => !!q.castle && !RR.castle.picked(q.castle), two = q => !!q.castle && q.castle.way === 'A4'; // the castle, when she makes the number herself; and when what is left is a second number
-  // no star: a miss anywhere, and in the lessons on dividing a hint too
-  RR.cleanRun = st => !st.visited.length && !st.misses.length && !(st.rests || []).length && !(st.hint && st.q.castle && RR.castle.divides(st.q.castle));
+  // the castle and the dock, when she makes the answer herself (at the dock a point or a move, kept as one number: dock-rules.js, pack)
+  const written = q => (q.castle ? !RR.castle.picked(q.castle) : !!q.dock && !RR.dock.picked(q.dock)), two = q => !!q.castle && q.castle.way === 'A4'; // and when what is left is a second number
+  // no star: a miss anywhere, and in the lessons on dividing and at the dock a hint too
+  RR.cleanRun = st => !st.visited.length && !st.misses.length && !(st.rests || []).length && !(st.hint && (st.q.dock || st.q.castle && RR.castle.divides(st.q.castle)));
   RR.countsAsMiss = st => (two(st.q) ? RR.castle.counts(st.q.castle, st.misses.length, (st.rests || []).length) : st.visited.length + st.misses.length > 0);
   // items: { q, order, visited, phase, tries, hint, firstTry }, and for the sling and the number pad misses: the angles or numbers that went wrong. Everything else (stars, aliens, lamps) follows from them.
   // For throws and then what is left, `rests` holds the wrong remainders. It is there from the moment the quotient is settled, also when it is empty
@@ -153,13 +154,14 @@
     });
     // with the dials the two steps have their own numbers, and what is left comes only after the quotient
     const fits = st => {
+      if (st.q.dock) return !st.rests && (st.phase === 'done' || st.misses.length < 2) && st.misses.every(n => { const v = RR.dock.unpack(st.q.dock, n); return RR.dock.fits(st.q.dock, v) && !RR.dock.right(st.q, v); });
       const c = st.q.castle, goals = RR.castle.dials(c) ? RR.castle.goals(c) : [RR.castle.answer(c)];
       return !st.misses.includes(goals[0]) && (!RR.castle.dials(c) || st.misses.concat(st.rests || []).every(v => v <= 99))
         && (two(st.q) ? (st.rests ? !st.rests.includes(goals[1]) && (st.phase === 'done' || st.rests.length < 2) : st.phase === 'pick' && st.misses.length < 2) : !st.rests && (st.phase === 'done' || st.misses.length < 2));
     };
     // the sling keeps angles, the number pad numbers, the moons places: never two of them, and never the right one
     const kept = st => (st.q.scene ? !st.visited.length && !st.misses.includes(RR.sling.answer(st.q.scene)) && st.misses.every(a => a <= 180)
-      : written(st.q) ? !st.visited.length && fits(st) : !st.misses.length) && !(st.q.castle && st.phase === 'collect'); // at the castle the second miss ends the question
+      : written(st.q) ? !st.visited.length && fits(st) : !st.misses.length) && !((st.q.castle || st.q.dock) && st.phase === 'collect'); // at the castle and the dock the second miss ends the question
     const fine = items.every((st, k) => st.q && kept(st) && st.q.level === RR.FLIGHT_LEVELS[k] && (st.phase === 'done' || k === last)
       && !st.visited.some(v => st.order[v] === st.q.answer)) && new Set(items.map(st => st.q.id)).size === items.length;
     const between = now.i === items.length && (last < 0 || items[last].phase === 'done'); // on the way to the next question

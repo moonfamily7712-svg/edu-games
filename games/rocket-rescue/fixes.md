@@ -3,6 +3,44 @@ Status: FIXED after the first review round, waiting for rechecks. Closing an iss
 Inputs: hashes are in `build/FINGERPRINT.json`. Fingerprint: see the same file.
 
 
+## 2026-12-26, Unit 4 Lessons 1 and 2 (Star Dock)
+Status: BUILT, waiting for review. Inputs: `design-dock.md` ("Decisions after the reviews" first), `learning-unit4.md` sections 2 to 6 and 9. Fingerprint: see `build/FINGERPRINT.json`. Tests: new `dock.test.mjs`, `dock-play.mjs`.
+
+| Part | What was built |
+|---|---|
+| Points (28) | A marker on any grid point, by tap, four buttons or arrow keys. It starts on ㉠, which counts as "not set". The owner's ① to ④ appear only at the end |
+| Moves (122) | A panel with arrows and a number: two lines for skills with two directions, one for the others, the same for every question of a kind. A missing part is named and costs no try |
+| Numbers (26), pads (12), sentences (12) | The number pad and four answers of the ice castle; pads are drawn in the scene at one scale |
+| The show | The block ship or pod flies step by step with a count, docks with one soft light, the alien hops out and waves. 3 s or less by the clock of the game; any key or tap ends it |
+| First miss | Only her own move is flown and named, then the ship goes back to its start. For a pad, a number and a sentence nothing is flown |
+| Pictures | Drawn by the game from cells and points read out of the originals. The importer stops when words, picture and marked answer differ |
+| Access | "Picture in words" with one form for every figure, the place of the marker in words, one live message, nothing moves while she thinks |
+| Bosses | Lesson 1 Hugsby, Lesson 2 Captain Grumpy, each with three cages in a strip above the picture. One opens with each of the last three questions, also after the second miss |
+| Map | Four lesson planets and the sample: three and two on phones, five in a row side by side |
+
+Decisions: a hint alone gives no star but puts nothing on the review list. A move of 0 on a line means the same as an empty line. A move out of the grid stops at the edge and the report says so. For "where did it start" a miss flies from her point to ㉠ and names that move. The answer to a sentence question is written "정답: ... / Right answer: ...", because "답은 ...이에요" does not fit a sentence.
+
+Found by the tests and mended before this build: a first frame with a negative time stopped the show of "how far a corner moves" after a miss; the single move of repeated slides was drawn too long (16 cm for 4 cm); numbers in the picture lay on each other in small scenes.
+
+New optional question field: `dock`. No new saved field: misses are kept as whole numbers in the list that was there. The id of the tip is in the event list in memory only. Keeping it for adults (LU4-07) would be a new saved field and needs a privacy review first.
+
+Also mended in the last round: the map rocket touched the name of Planet Bobbin and the sleeping planet after the map got a fourth lesson planet (A11Y-B16 check), so it stands higher and is smaller on small landscape phones; the number of a one-square step was hidden behind the docked ship or the alien, so numbers now keep clear of ship, alien and lines.
+
+Known and left: at 390x844, when "Launch" was pressed with nothing set, the note above the buttons goes with her next tap and the picture settles by 20 px, once.
+
+Not tested: a real phone, Safari, Firefox, a screen reader, sound by ear, a child, light changes measured frame by frame. The new Korean text has not been read by a Korean speaker.
+
+## 2026-12-26, A11Y-B43 to B47 and S-14
+Status: FIXED, waiting for recheck. Inputs: `reviews/accessibility.md`, `reviews/safety-privacy.md`. Fingerprint: see `build/FINGERPRINT.json`.
+| ID | Change |
+|---|---|
+| A11Y-B43 | `lessons.css`: "Start over" keeps 120 px above and 200 px below when it gets the focus. Measured at 844x390 in Both, L6-069, L6-091, L6-098, L3-091: 19 px free above the button bar |
+| A11Y-B44 | `castle.css`: side by side below 1180 px no icon on the red button and smaller "32 throws". At 1024x768, 1100x800, 720x450 and 568x320 the words stand 12 px or more inside the button, both languages |
+| A11Y-B45 | `lessons.css`: up to 412 px one star beside the number. At 320 and 360 px 1 px free to the next button, at 390 px 10 px. The shared bar, so Units 1 and 2 too |
+| A11Y-B46 | `i18n.js`: "□" and "…" in the page have the spoken name 빈칸 / blank and 나머지 / remainder |
+| A11Y-B47 | `castle-figures.js`: a picture without a caption is a plain `div` |
+| S-14 | `assets/LICENSES.md`: Unit 3 row corrected (600 questions, 410,355 bytes), `crystal-art.js`, `castle-art.js`, `castle-figures.js` and the Unit 4 files added |
+
 ## 2026-12-26, QA-58 and QA-59
 Status: FIXED, waiting for recheck. Input: `reviews/qa.md`, review of Lessons 5 and 6. Fingerprint: see `build/FINGERPRINT.json`.
 | ID | Change |

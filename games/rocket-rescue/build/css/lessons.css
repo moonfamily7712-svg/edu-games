@@ -355,6 +355,9 @@
 .lr-resume p { flex: 1 1 8rem; }
 .lr-resume .btn { flex: none; box-shadow: none; }
 .lr-resume { flex-wrap: wrap; }
+.lr-resume .btn { scroll-margin: 120px 0 200px; } /* "Start over" stays clear of the bars when it gets the focus (A11Y-B43) */
+/* a number beside the stars: one star is enough where the bar is narrow (A11Y-B45) */
+@media (max-width: 412px) { .combo:has(b) .art ~ .art { display: none; } }
 .lr-decide { background: #FFE9B0; border-radius: 12px; padding: .3rem .6rem; }
 .lr-decide .ln { font-size: 1.15rem; }
 .lr-lead { display: flex; align-items: center; gap: .35rem; font-weight: 800; }

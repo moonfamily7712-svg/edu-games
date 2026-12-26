@@ -83,10 +83,14 @@
   };
 
   /* ---------- text that exists in both languages ---------- */
+  // Signs that many voices skip have a spoken name of their own: the empty box, and the dots before a remainder (A11Y-B46).
+  // An image with a name, not a hidden twin: then the words on the page, and what is read aloud from them, stay as they are
+  const SIGN_NAMES = { '□': { ko: '빈칸', en: 'blank' }, '…': { ko: '나머지', en: 'remainder' } };
+  const sign = (c, lang) => h('span', { role: 'img', 'aria-label': SIGN_NAMES[c][lang] }, c);
   // Korean words inside English text are marked, so that a screen reader can change its voice for them
   RR.marked = (text, lang = RR.pageLang()) => {
     const out = document.createDocumentFragment();
-    text.split(/([가-힣]+)/).forEach((part, i) => { if (part) out.append(i % 2 && lang === 'en' ? h('span', { lang: 'ko' }, part) : part); });
+    text.split(/([가-힣]+|□|(?<=\d )…(?= \d))/).forEach((part, i) => { if (part) out.append(i % 2 && SIGN_NAMES[part] ? sign(part, lang) : i % 2 && lang === 'en' ? h('span', { lang: 'ko' }, part) : part); });
     return out;
   };
   // The sign of an unknown angle stays with its ending, such as "㉠은"

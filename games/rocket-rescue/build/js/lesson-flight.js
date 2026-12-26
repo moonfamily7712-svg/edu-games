@@ -27,7 +27,7 @@
 
   RR.startLesson = (planet, lessonId, { plan, resume } = {}) => {
     const game = RR.game, unitId = planet.unit;
-    const lesson = RR.lessonOf(unitId, lessonId), bossName = lesson.boss || planet.boss, questions = RR.questionsOf(unitId, lessonId);
+    const lesson = RR.lessonOf(unitId, lessonId), bossName = lesson.boss || planet.boss, questions = RR.questionsOf(unitId, lessonId), atDock = questions.some(q => q.dock);
     const record = () => (saved().lessons[lessonId] = saved().lessons[lessonId] || RR.newLessonRecord());
     let flight = resume ? resume.flight : RR.newFlight(record(), { plan: plan || RR.firstPlan(lesson, questions, record()) });
     const run = {
@@ -70,16 +70,16 @@
         run.bossSeen = true;
         return moment('intro', showQuestion);
       }
-      const st = item(run.i), sling = !!(st.q.scene || st.q.castle); // the layout goes by moon-pick or sling-angle; Munchers and drawings are laid out like moons, the ice castle like the sling
+      const st = item(run.i), sling = !!(st.q.scene || st.q.castle || st.q.dock); // the layout goes by moon-pick or sling-angle; Munchers and drawings are laid out like moons, the ice castle and the dock like the sling
       run.T = { type: sling ? 'sling-angle' : 'moon-pick' };
-      return game.show('play', host => (st.q.castle ? RR.castleQuestion(host, st, shared) : sling ? RR.slingQuestion(host, st, shared) : buildQuestion(host, st)));
+      return game.show('play', host => (st.q.castle ? RR.castleQuestion(host, st, shared) : st.q.dock ? RR.dockQuestion(host, st, shared) : sling ? RR.slingQuestion(host, st, shared) : buildQuestion(host, st)));
     }
     // The family of the alien at question i. The families come in turn over all her rescues, so the base holds exactly the aliens she saw.
     function alienOf(i) { return run.rescued[i] || RR.evolve.familyOf(saved().rescues - run.rescued.length + i); }
     const bossTrio = () => [0, 1, 2].map(k => alienOf(BOSS_FROM + k));
     function moment(kind, then) {
       game.show('moment', host => {
-        const m = RR.boss.moment(host, kind, then, bossName, bossTrio());
+        const m = RR.boss.moment(host, kind, then, bossName, bossTrio(), atDock ? { intro: bossName === 'captain' ? 'dockGateIntro' : 'dockSnackIntro', end: bossName === 'captain' ? 'dockGateHit3' : 'bossHit3' } : undefined);
         return { focus: m.title, destroy: m.destroy, relabel: () => moment(kind, then) };
       });
     }
@@ -136,7 +136,8 @@
       st.firstTry = right && !helped;
       if (!right) run.missed.set(st.q.skill.en, st.q.skill);
       const alone = right && !helped && !st.hint;
-      RR.recordFirstLaunch(record(), flight, st.q, alone, right && !alone, !alone && !(right && helped && !st.hint));
+      // at the dock a hint alone puts nothing on the list to practise (learning-unit4.md, section 3)
+      RR.recordFirstLaunch(record(), flight, st.q, alone, right && !alone, st.q.dock ? !right : !alone && !(right && helped && !st.hint));
     }
     // no question with the throw dials was counted yet in this lesson, and none before this one in the flight: then she is told what throws and ice stand for
     const newToDials = q => { const all = questions.filter(z => z.castle && RR.castle.dials(z.castle)).map(z => z.id); return !all.some(id => id !== q.id && (id in record().q || run.items.some(st => st.q.id === id))); };
