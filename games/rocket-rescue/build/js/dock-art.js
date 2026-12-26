@@ -31,22 +31,37 @@
     return out;
   }
 
-  RR.dockArt = { field, blocks };
+  /* The boss with three cages above the picture: { el, show(n): n of them are open, face('miss', 'hit' or nothing) }. o: see the scene below */
+  function bossStrip(o) {
+    const locks = [1, 2, 3].map(i => { const cage = RR.art('cage'); RR.artInto(cage, '.cg-slot', 'alien-' + o.trio[i - 1]); return h('span.dk-lock', null, cage); }), who = h('span.dk-who', null, RR.art(o.boss === 'captain' ? 'captain' : 'octopus'));
+    if (o.boss === 'hugsby') who.querySelectorAll('.oc-hold').forEach(e => e.classList.add('free'));
+    return {
+      el: h('div.dk-boss', null, who, locks),
+      show(n) { locks.forEach((e, i) => { if (i < n && !e.classList.contains('open')) { e.classList.add('open'); e.replaceChildren(RR.art('alien-' + o.trio[i], 'is-happy'), h('i', null, RR.icon('check'))); } }); },
+      face(kind) {
+        const e = who.firstChild;
+        e.classList.remove('is-giggle', 'is-surprised', 'is-tickled', 'is-dizzy');
+        void e.getBoundingClientRect();
+        if (kind) e.classList.add(kind === 'miss' ? 'is-giggle' : o.boss === 'captain' ? 'is-surprised' : 'is-tickled');
+      }
+    };
+  }
+
+  RR.dockArt = { field, blocks, windowOf, svg, bossStrip };
   /* o: { q, alien, boss: null, 'captain' or 'hugsby', freed, trio, crew, done, miss: her flight that missed (a page opened again), mark: a place for the marker (way P), pads: the element with the start figure and the pads (way D), onPoint: a tap on the grid } */
   RR.dockArt.scene = (stage, o) => {
     const { q } = o, c = q.dock, clock = RR.makeClock(), figure = D.figure(c), onGrid = D.grid(c), way = D.way(c), backwards = c.kind === 'start';
     const map = svg('dk-map'), trail = svg('dk-map dk-trail' + (c.size ? ' over' : '')), hull = svg('dk-hull'), rider = h('div.dk-rider', null, RR.art('alien-' + o.alien));
     const ship = h('div.dk-ship' + (onGrid && !c.size || !figure ? '.pod' : ''), null, hull, rider), glow = h('div.dk-glow'), out = h('div.dk-alien', { hidden: true }, RR.art('alien-' + o.alien, 'is-happy is-waving')), count = h('b.dk-count', { hidden: true }), target = way === 'P' ? h('div.dk-target') : null;
     const deck = h('div.dk-deck'), crew = h('div.cs-crew', null, o.crew.slice(-4).map(a => h('span', null, RR.art('alien-' + a, 'is-happy'))));
-    const locks = o.boss ? [1, 2, 3].map(i => { const cage = RR.art('cage'); RR.artInto(cage, '.cg-slot', 'alien-' + o.trio[i - 1]); return h('span.dk-lock', null, cage); }) : [], boss = o.boss ? h('div.dk-boss', null, h('span.dk-who', null, RR.art(o.boss === 'captain' ? 'captain' : 'octopus')), locks) : null;
+    const strip = o.boss ? bossStrip(o) : null, boss = strip && strip.el;
     const world = h('div.dk-world', { 'aria-hidden': 'true' }, onGrid || way === 'D' ? null : deck, onGrid || way === 'D' ? null : crew, map, trail, glow, target, ship, count, out, boss);
     if (o.pads) stage.append(o.pads);
     stage.append(world);
     const fx = RR.makeFx(stage, clock);
-    let W = 0, H = 0, top = 0, plan = null, flight = null, now = Infinity, mark = o.mark || c.a, stop = null, drawn = '', END = 0, freed = o.freed;
-    const showLocks = n => { freed = n; locks.forEach((e, i) => { if (i < n && !e.classList.contains('open')) { e.classList.add('open'); e.replaceChildren(RR.art('alien-' + o.trio[i], 'is-happy'), h('i', null, RR.icon('check'))); } }); };
-    if (o.boss === 'hugsby') boss.querySelectorAll('.oc-hold').forEach(e => e.classList.add('free'));
-    showLocks(freed);
+    let W = 0, H = 0, top = 0, plan = null, flight = null, now = Infinity, mark = o.mark || c.a, stop = null, drawn = '', END = 0;
+    const showLocks = n => { if (strip) strip.show(n); }, face = kind => { if (strip) strip.face(kind); }; // kind: 'miss' or 'hit'; nothing: the boss keeps still again
+    showLocks(o.freed);
 
     /* ---------- where everything is, in px of the stage ---------- */
     const unitWords = n => (c.unit === 'cm' ? `${n} cm` : String(n));
@@ -344,14 +359,6 @@
       await clock.tween(320, k => { hull.parentNode.style.marginLeft = `${f1(Math.sin(k * 19) * 5 * (1 - k))}px`; });
       ship.style.marginLeft = '';
     }
-    // kind: 'miss' or 'hit'; nothing: the boss keeps still again
-    const face = kind => {
-      if (!boss) return;
-      const e = boss.querySelector('.dk-who').firstChild;
-      e.classList.remove('is-giggle', 'is-surprised', 'is-tickled', 'is-dizzy');
-      void e.getBoundingClientRect();
-      if (kind) e.classList.add(kind === 'miss' ? 'is-giggle' : o.boss === 'captain' ? 'is-surprised' : 'is-tickled');
-    };
     if (o.onPoint) stage.addEventListener('click', e => {
       if (!plan || !plan.at || stop) return;
       const r = stage.getBoundingClientRect(), [x0, y0] = plan.at([0, 0]);

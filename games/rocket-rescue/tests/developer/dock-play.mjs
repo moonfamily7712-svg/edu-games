@@ -1,5 +1,5 @@
 // node tests/developer/dock-play.mjs
-// Plays Unit 4 Lessons 1 and 2 (moving points and figures, the Star Dock) with real clicks, taps and keys.
+// Plays Unit 4 Lessons 1 to 4 (moving points and figures, flips, turns: the Star Dock) with real clicks, taps and keys.
 // ONLY=regex runs some checks; PART=1/12 runs every twelfth check. SHOTS=folder takes pictures only.
 import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync } from 'node:fs';
@@ -8,7 +8,7 @@ import { serve, playwright, root, loadGame, content } from './lib.mjs';
 
 const { chromium } = playwright(), server = await serve(), browser = await chromium.launch();
 const [part, parts] = (process.env.PART || '1/1').split('/').map(Number), SHOTS = process.env.SHOTS;
-const D = loadGame().dock, L1 = '4-1-U4-L1', L2 = '4-1-U4-L2', unit = JSON.parse(readFileSync(join(root, 'lessons/4-1-U4.json'), 'utf8'));
+const D = loadGame().dock, L1 = '4-1-U4-L1', L2 = '4-1-U4-L2', L3 = '4-1-U4-L3', L4 = '4-1-U4-L4', unit = JSON.parse(readFileSync(join(root, 'lessons/4-1-U4.json'), 'utf8'));
 const words = { en: content().ui, ko: JSON.parse(readFileSync(join(root, 'content.ko.json'), 'utf8')).ui };
 const lessonOf = l => unit.questions.filter(q => q.lesson === l), byId = id => unit.questions.find(x => x.id === id), bare = text => text.replace(/\s+/g, '');
 const BIG = 'html{font-size:200%!important}';
@@ -68,7 +68,7 @@ async function into(p, id) {
 }
 // wrong 0 is the answer, 1 to 3 are the wrong choices in the order of the file; what she sends is the value that choice stands for
 const wrongs = q => [0, 1, 2, 3].filter(i => i !== q.answer), choiceAt = (q, wrong) => (wrong ? wrongs(q)[wrong - 1] : q.answer), valueOf = (q, wrong) => D.value(q, choiceAt(q, wrong));
-const way = q => D.way(q.dock);
+const way = q => D.way(q.dock), docks = q => !D.moves(q.dock) || !!q.dock.pads || way(q) === 'E'; // a clock or a card does not dock
 async function markerTo(p, v, how) {
   const at = await p.evaluate(() => { const m = document.querySelector('.dk-now').textContent.match(/\d+/g).map(Number); return [m[0] - 1, m[1] - 1]; }), d = [v[0] - at[0], v[1] - at[1]];
   if (how === 'tap') {
@@ -108,10 +108,10 @@ async function choose(p, q, wrong = 0, how = 'pad') {
     case 'N': {
       const digits = String(v);
       if (how === 'keys') { await p.locator('#cs-input').focus(); await p.keyboard.type(digits); } else for (const d of digits) await p.locator('.cs-key:not(.del)', { hasText: d }).click();
-      assert.equal(await p.locator('#cs-input').inputValue(), digits);
+      assert.equal((await p.locator("#cs-input").inputValue()).replace(",", ""), digits);
       return undefined;
     }
-    case 'D': { const ring = D.RINGS.indexOf(q.choices.ko[choiceAt(q, wrong)].trim()); if (how === 'keys') await p.keyboard.press(String(ring + 1)); else await p.locator(`.dk-pad[data-ring="${ring}"]`).click(); return undefined; }
+    case 'D': { const digits = q.dock.kind === 'digits', ring = digits ? choiceAt(q, wrong) : D.RINGS.indexOf(q.choices.ko[choiceAt(q, wrong)].trim()); if (how === 'keys') await p.keyboard.press(String((digits ? (await puzzle(p)).order.indexOf(ring) : ring) + 1)); else await p.locator(`.dk-pad[data-ring="${ring}"]`).click(); return undefined; }
     default: { const card = (await puzzle(p)).order.indexOf(choiceAt(q, wrong)); if (how === 'keys') await p.keyboard.press(String(card + 1)); else await p.locator('.cs-card').nth(card).click(); return undefined; }
   }
 }
@@ -127,16 +127,16 @@ const fits = p => p.evaluate(async () => {
   await new Promise(r => setTimeout(r, 40));
   const out = [], W = innerWidth, seen = e => { const r = e.getBoundingClientRect(); return r.width && r.height && e.checkVisibility() && getComputedStyle(e).visibility !== 'hidden' ? r : null; };
   if (document.documentElement.scrollWidth > W) out.push('sideways ' + document.documentElement.scrollWidth);
-  document.querySelectorAll('.play button:not([hidden]), .dk-choices li, .dk-strip, .lq-text, .lr p, .cs-stage, .dk-field').forEach(e => { const r = seen(e); if (r && (r.left < -1 || r.right > W + 1)) out.push(`cut off: ${e.getAttribute('class')} ${r.left | 0} to ${r.right | 0}`); });
+  document.querySelectorAll('.play button:not([hidden]), .dk-choices li, .dk-strip, .lq-text, .lr p, .cs-stage, .dk-field, .dm-strip, .dm-shot, .dm-note, .dm-cap').forEach(e => { const r = seen(e); if (r && (r.left < -1 || r.right > W + 1)) out.push(`cut off: ${e.getAttribute('class')} ${r.left | 0} to ${r.right | 0}`); });
   document.querySelectorAll('.cs-key, .cs-card, button.lever, .foot .next, .hint-btn, .dk-arrow, .dk-pad').forEach(e => { const r = seen(e); if (r && (r.width < 47.5 || r.height < 47.5)) out.push(`small: ${e.className} ${r.width | 0}x${r.height | 0}`); });
   document.querySelectorAll('.dk-choices .sr').forEach(e => { e.style.display = 'none'; }); // no size of their own
-  document.querySelectorAll('.cs-card, .cs-text, .dk-arrow, .dk-box, .dk-strip, .dk-now, .lever span, .cs-task, .dk-choices li, .dk-choices span, .lr p, .lq .ln, .dk-words, .dk-pad').forEach(e => { if (e.clientWidth > 2 && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline') out.push('spills: ' + e.className + ' ' + e.textContent.slice(0, 40)); });
+  document.querySelectorAll('.cs-card, .cs-text, .dk-arrow, .dk-box, .dk-strip, .dk-now, .lever span, .cs-task, .dk-choices li, .dk-choices span, .lr p, .lq .ln, .dk-words, .dk-pad, .dm-cap, .dm-strip, .dm-note').forEach(e => { if (e.clientWidth > 2 && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline') out.push('spills: ' + e.className + ' ' + e.textContent.slice(0, 40)); });
   document.querySelectorAll('.dk-input, .cs-input').forEach(e => { if (e.scrollWidth > e.clientWidth + 2) out.push('her number is cut'); });
-  document.querySelectorAll('.dk-field').forEach(e => { const r = seen(e); if (r && r.width / (4 + 4 / 24) < 19.9) out.push('small blocks ' + r.width); });
+  document.querySelectorAll('.dk-pads:not(:has(.digit)) .dk-field').forEach(e => { const r = seen(e); if (r && r.width / (4 + 4 / 24) < 19.9) out.push('small blocks ' + r.width); });
   const box = s => { const e = document.querySelector(s); return e && seen(e); }, stage = box('.dk-stage');
   if (stage) {
     // the drawing, its words and the aliens stay in the scene
-    document.querySelectorAll('.dk-map text, .dk-map circle, .dk-map .dk-paper, .dk-ship, .dk-alien, .dk-target').forEach(e => { const r = seen(e); if (r && !e.closest('[hidden]') && (r.left < stage.left - 3 || r.right > stage.right + 3 || r.top < stage.top - 3 || r.bottom > stage.bottom + 3)) out.push(`outside the scene: ${e.getAttribute('class')} ${e.textContent} ${[r.left - stage.left, r.right - stage.right, r.top - stage.top, r.bottom - stage.bottom].map(Math.round)}`); });
+    document.querySelectorAll('.dk-map text, .dk-map circle, .dk-map .dk-paper, .dk-ship, .dk-alien, .dk-target, .dm-rider, .dm-cap, .dm-dial, .dm-plate').forEach(e => { const r = seen(e); if (r && !e.closest('[hidden]') && (r.left < stage.left - 3 || r.right > stage.right + 3 || r.top < stage.top - 3 || r.bottom > stage.bottom + 3)) out.push(`outside the scene: ${e.getAttribute('class')} ${e.textContent} ${[r.left - stage.left, r.right - stage.right, r.top - stage.top, r.bottom - stage.bottom].map(Math.round)}`); });
     // no number of the picture on another one
     const list = [...document.querySelectorAll('.dk-map text')].map(e => [e.textContent, seen(e), e]).filter(v => !v[2].closest('.dk-name')).filter(v => v[1]);
     list.forEach(([a, A, e], i) => list.slice(i + 1).forEach(([b, B, f]) => { const thin = 4; if (A.left + thin < B.right && B.left + thin < A.right && A.top + 9 < B.bottom && B.top + 9 < A.bottom && !(e.closest('.dk-pt') || f.closest('.dk-pt'))) out.push(`on each other: ${a} / ${b}`); }));
@@ -153,7 +153,7 @@ async function quiet(p, q, lang, own = null) {
   assert.equal(await p.locator('.cs-right, .lr-why, .dk-choices, .dk-pt, .dk-pad.right').count(), 0, q.id + ' nothing is shown yet');
   const seen = await p.evaluate(() => {
     const copy = document.querySelector('.play-grid').cloneNode(true), out = [];
-    copy.querySelectorAll('.lq-text, .cs-cards, .cs-pad, style').forEach(e => e.remove());
+    copy.querySelectorAll('.lq-text, .cs-cards, .cs-pad, .dm-hour, style').forEach(e => e.remove());
     copy.querySelectorAll('text, p, li, b').forEach(e => e.append(' | '));
     out.push(copy.textContent, document.querySelector('#levertip').textContent, ...__told);
     copy.querySelectorAll('*').forEach(e => [...e.attributes].forEach(v => { if (/^(aria-label|title|alt|value|placeholder)/.test(v.name)) out.push(v.value); }));
@@ -163,6 +163,12 @@ async function quiet(p, q, lang, own = null) {
   if (way(q) === 'M') for (const l of ['ko', 'en']) assert.ok(!new RegExp('(?<!\\d)' + D.phrase(y, c.unit, l) + '(?!\\d)').test(text), `${q.id} the move is given away: ${text}`);
   if (way(q) === 'P') { assert.ok(!text.includes(D.spot(y)[lang]), `${q.id} the point is given away: ${text}`); assert.ok(!text.includes(D.phrase(D.sub(y, c.a), c.unit, lang)) && !(c.kind === 'land' && own) || true); }
   if (way(q) === 'N') { const n = new Set(D.numbers(text.replace(/[①-④]/g, ''))), asked = new Set(D.numbers(q.question[lang] + (c.kind === 'lines' ? Object.values(D.words(c)).join(' ') : ''))); if (!asked.has(y)) assert.ok(!n.has(y), `${q.id} ${y} is given away: ${text}`); }
+  if (way(q) === 'E' || c.kind === 'match') { assert.ok(!bare(text).includes(bare(q.choices[lang][q.answer])), `${q.id} the move is given away: ${text}`); if (own === null || c.list[own].way !== c.list[q.answer].way) assert.ok(!bare(text).includes(bare(D.actWords(c.list[q.answer], lang))), `${q.id} the move is given away: ${text}`); }
+  if (D.moves(c)) { // nothing of the right answer is drawn, no light is on, and a strip of pictures shows only her own move
+    assert.equal(await p.locator('.dm-lamps.lit, .dm-lit, .dm-sum, .dm-note').count(), 0, q.id);
+    assert.equal(await p.locator('.dm-strip').count(), way(q) === 'E' && own !== null && await p.evaluate(() => RR.reduced()) ? 1 : 0, q.id + ' strip');
+    assert.equal(await p.evaluate(() => document.querySelector('.dk-stage').dataset.end), own !== null && (way(q) === 'E' || c.kind === 'clock') ? 'own' : '', q.id);
+  }
   // the picture: after a miss only her own flight is in it
   const drawn = await p.evaluate(() => [document.querySelector('.dk-stage').dataset.end, document.querySelectorAll('.dk-line.fly, .dk-line.net, .dk-step.fly').length]);
   assert.notEqual(drawn[0], 'hit', q.id);
@@ -174,17 +180,18 @@ async function solved(p, q, lang) {
   const text = bare(await report(p));
   assert.ok(text.includes(bare(q.explanation[lang])), q.id + ' explanation');
   assert.ok(text.includes(bare(q.choices[lang][q.answer])), `${q.id} the answer: ${text}`);
-  if (['M', 'N', 'B'].includes(way(q))) { assert.equal(await p.locator('.dk-choices li').count(), 4); assert.ok(bare(await p.locator('.dk-choices li.right').innerText()).startsWith(bare(q.choices[lang][q.answer])), q.id); }
+  if (['M', 'N', 'B', 'E'].includes(way(q))) { assert.equal(await p.locator('.dk-choices li').count(), 4); assert.ok(bare(await p.locator('.dk-choices li.right').innerText()).startsWith(bare(q.choices[lang][q.answer])), q.id); }
   if (way(q) === 'P') assert.equal(await p.locator('.dk-pt').count(), 4, q.id + ' the four points');
-  if (way(q) === 'D') assert.equal(await p.locator('.dk-pad.right').getAttribute('data-ring'), String(D.RINGS.indexOf(q.choices.ko[q.answer].trim())));
+  if (way(q) === 'D') assert.equal(await p.locator('.dk-pad.right').getAttribute('data-ring'), String(q.dock.kind === 'digits' ? q.answer : D.RINGS.indexOf(q.choices.ko[q.answer].trim())));
   assert.equal(await p.evaluate(() => document.querySelector('.dk-stage').dataset.end), 'hit', q.id);
-  assert.ok(await p.locator('.dk-alien').isVisible(), q.id + ' the alien waves');
+  assert.ok(await p.locator('.dk-alien:visible, .dm-rider:visible').count() > 0, q.id + ' the alien waves');
+  if (await p.locator('.dm-lamps').count()) assert.equal(await p.locator('.dm-lamps.lit').count(), 1, q.id + ' the dock lights up');
   assert.ok(await p.evaluate(() => document.activeElement.matches('.foot .next')), q.id + ' focus on Next');
 }
 
-/* ---------- all 200 questions: each wrong choice with its tip, then the answer ---------- */
+/* ---------- all 400 questions: each wrong choice with its tip, then the answer ---------- */
 for (const [size, lang] of [[[360, 640], 'ko'], [[1280, 800], 'en']])
-  for (const lesson of [L1, L2]) for (let block = 0; block < 5; block++) await check(`all 200 and 600 wrong choices at ${size.join('x')} ${lang}, ${lesson.slice(-2)} ${block * 20 + 1} to ${block * 20 + 20}`, async () => {
+  for (const lesson of [L1, L2, L3, L4]) for (let block = 0; block < 5; block++) await check(`all 400 and 1200 wrong choices at ${size.join('x')} ${lang}, ${lesson.slice(-2)} ${block * 20 + 1} to ${block * 20 + 20}`, async () => {
     const p = await open({ size, lang, reduced: block % 2 === 1 });
     for (const q of lessonOf(lesson).slice(block * 20, block * 20 + 20)) {
       for (const wrong of [1, 2, 3]) {
@@ -233,7 +240,7 @@ for (const [size, css, lang] of [[[320, 568], '', 'en'], [[320, 568], BIG, 'ko']
         await good(`${name} miss ${wrong}`);
       }
       await solved(p, q, said); // the second miss ends the question with the answer
-      assert.ok(bare(await report(p)).includes(bare(words[said].dockTwice)), name);
+      assert.ok(bare(await report(p)).includes(bare(words[said][docks(q) ? 'dockTwice' : 'dockDoneTwice'])), name);
       assert.equal(await p.locator('button.lever:visible').count(), 0);
       const r = (await saved(p)).lessons[q.lesson];
       assert.deepEqual(r.q[id].slice(0, 2), [1, 0], name + ' counted as not right');
@@ -343,12 +350,15 @@ await check('hint: the tip of the skill, then the worked example; neither gives 
       assert.ok(bare(await report(p)).includes(bare(tipText(q, null, lang))), name);
       await quiet(p, q, lang);
       await p.locator('.hint-btn').click();
-      const text = await p.locator('dialog[open], .dialog').first().innerText();
-      assert.ok(text.length > 20 && !bare(text).includes(bare(q.question[lang])), name + ' another question as the example');
-      await p.keyboard.press('Escape');
+      if (q.id === '4-1-U4-L3-029') assert.equal(await p.locator('dialog[open], .dialog').count(), 0, 'the example is this very question: the tip stays');
+      else {
+        const text = await p.locator('dialog[open], .dialog').first().innerText();
+        assert.ok(text.length > 20 && !bare(text).includes(bare(q.question[lang])), name + ' another question as the example');
+        await p.keyboard.press('Escape');
+      }
       await choose(p, q);
       await send(p);
-      assert.ok(bare(await report(p)).includes(bare(words[lang].dockHitHint)), name);
+      assert.ok(bare(await report(p)).includes(bare(words[lang][docks(q) ? 'dockHitHint' : 'dockDoneHint'])), name);
       assert.equal((await state(p)).combo, combo, name + ' no star');
       assert.equal(Object.keys((await saved(p)).lessons[q.lesson].review || {}).length, 0, name + ' nothing to practise');
     }
@@ -365,7 +375,7 @@ await check('the show: three seconds at most after a hit and after a miss; a key
     for (const wrong of [1, 0]) {
       if (wrong) { await show(p, id); await p.waitForTimeout(700); assert.deepEqual(await p.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && a.effect.target?.closest?.('.dk-stage') && a.effect.getComputedTiming().iterations > 9).map(a => a.animationName)), [], name + ' it stands still'); }
       await choose(p, q, wrong);
-      await p.evaluate(() => { const t = performance.now(); let flew = false; window.__took = 0; (function look() { flew ||= __rr.state.flying; if (__rr.state.flying || !flew) requestAnimationFrame(look); else window.__took = performance.now() - t; })(); });
+      await p.evaluate(() => { const t = performance.now(); const n = __rr.state.attempt; let flew = false; window.__took = 0; (function look() { flew ||= __rr.state.flying || __rr.state.attempt > n; if (__rr.state.flying || !flew) requestAnimationFrame(look); else window.__took = performance.now() - t; })(); });
       await send(p);
       await p.waitForFunction(() => __took > 0);
       const ms = await p.evaluate(() => __took);
@@ -397,7 +407,7 @@ await check('the show: three seconds at most after a hit and after a miss; a key
 });
 await check('less motion: the flight ends at once in the same picture, and nothing moves', async () => {
   const p = await open({ reduced: true, speed: 1 }), full = await open({});
-  const picture = z => z.evaluate(() => document.querySelector('.dk-trail').innerHTML.replace(/\d+\.\d+/g, n => Math.round(n)));
+  const picture = z => z.evaluate(() => [...document.querySelectorAll('.dk-trail, .dm-still, .dm-art')].map(e => e.innerHTML.replace(/\d+\.\d+/g, n => Math.round(n))).join(' '));
   for (const [name, id] of KINDS) {
     const q = byId(id);
     await show(full, id);
@@ -423,7 +433,7 @@ await check('less motion: the flight ends at once in the same picture, and nothi
 for (const lang of ['ko', 'en']) await check(`read aloud ${lang}: every kind before, after a miss and at the end; nothing early, no signs`, async () => {
   const p = await open({ lang, speech: true }), SIGNS = /[□…/{}<>=+×÷\u2212→←↑↓①②③④]|undefined|null|angle [A-D]|각 ?[ㄱ-ㄹ㉠-㉣]/;
   const hear = async () => { await p.evaluate(() => { __spoke.length = 0; }); await p.locator('.read-btn').click(); await p.waitForTimeout(60); const said = await p.evaluate(() => __spoke.join(' ')); assert.ok(said.length > 8); assert.doesNotMatch(said, SIGNS); return said; };
-  const early = (q, all) => { const said = all.replace(D.speak(q.question[lang].replace(/\n/g, ' '), lang), ''),  y = D.answer(q.dock), c = q.dock; if (way(q) === 'M' && !q.question[lang].includes(D.phrase(y, c.unit, lang))) assert.ok(!said.includes(D.speak(D.phrase(y, c.unit, lang), lang)), `${q.id}: ${said}`); if (way(q) === 'P') assert.ok(!said.includes(D.spot(y)[lang]), `${q.id}: ${said}`); };
+  const early = (q, all) => { const said = all.replace(D.speak(q.question[lang].replace(/\n/g, ' '), lang), ''),  y = D.answer(q.dock), c = q.dock; if (way(q) === 'M' && !q.question[lang].includes(D.phrase(y, c.unit, lang))) assert.ok(!said.includes(D.speak(D.phrase(y, c.unit, lang), lang)), `${q.id}: ${said}`); if (way(q) === 'P') assert.ok(!said.includes(D.spot(y)[lang]), `${q.id}: ${said}`); if (way(q) === 'N' && D.moves(c) && c.kind !== 'clock') for (const n of [y, D.newCard(c)]) if (n !== c.n) assert.ok(!D.numbers(said).includes(n), `${q.id}: ${said}`); };
   for (const [name, id] of KINDS) {
     const q = byId(id);
     await show(p, id);
@@ -482,12 +492,12 @@ await check('coming back: a reload keeps the open question, what was tried, and 
     await p.context().close();
   }
 });
-for (const [lesson, lang, size, touch] of [[L1, 'ko', [390, 844], true], [L2, 'en', [844, 390], false], [L2, 'ko', [1280, 800], false]]) await check(`a whole flight from the map: ${lesson.slice(-2)} ${lang} ${size.join('x')}, with the boss and its locks`, async () => {
+for (const [lesson, lang, size, touch] of [[L1, 'ko', [390, 844], true], [L2, 'en', [844, 390], false], [L2, 'ko', [1280, 800], false], [L3, 'ko', [390, 844], true], [L4, 'en', [844, 390], false], [L4, 'ko', [1280, 800], false]]) await check(`a whole flight from the map: ${lesson.slice(-2)} ${lang} ${size.join('x')}, with the boss and its locks`, async () => {
   const p = await open({ lang, size, touch });
   await p.locator('.pl.fourth .pl-btn').click();
   await p.waitForFunction(() => __rr.screen !== 'map');
   const n = Number(lesson.slice(-1));
-  assert.equal(await p.locator('.screen').innerText().then(s => (s.match(lang === 'ko' ? /곧|준비/g : /soon/gi) || []).length >= 3), true, 'lessons 3 to 5 come later');
+  assert.equal(await p.locator('.screen').innerText().then(s => (s.match(lang === 'ko' ? /곧|준비/g : /soon/gi) || []).length >= 1), true, 'lesson 5 comes later');
   await p.evaluate(l => RR.openLesson(RR.game.planet('p8'), l), lesson);
   const first = [];
   for (let i = 0; i < 10; i++) {
@@ -495,7 +505,7 @@ for (const [lesson, lang, size, touch] of [[L1, 'ko', [390, 844], true], [L2, 'e
     if ((await p.evaluate(() => __rr.screen)) === 'moment') {
       const title = await p.locator('.moment-title').innerText();
       assert.equal(i, 7);
-      assert.equal(bare(title), bare(words[lang][n === 1 ? 'dockSnackIntro' : 'dockGateIntro']));
+      assert.equal(bare(title), bare(words[lang][n % 2 ? 'dockSnackIntro' : 'dockGateIntro']));
       await p.locator('.moment .next').click();
       await p.waitForFunction(i => __rr.screen === 'play' && __rr.state.index === i, i);
     }
@@ -503,14 +513,14 @@ for (const [lesson, lang, size, touch] of [[L1, 'ko', [390, 844], true], [L2, 'e
     first.push(q.skill.en);
     if (i === 8) { for (const wrong of [1, 2]) { await choose(p, q, wrong); await send(p); } } else { await choose(p, q); await send(p); }
     assert.equal((await puzzle(p)).phase, 'done');
-    if (i > 6) { assert.equal(await p.locator('.dk-lock.open').count(), i - 6, 'a lock opens, also after two misses'); assert.ok(bare(await report(p)).includes(bare(words[lang][(n === 1 ? 'bossHit' : 'dockGateHit') + (i - 6)]))); }
+    if (i > 6) { assert.equal(await p.locator('.dk-lock.open').count(), i - 6, 'a lock opens, also after two misses'); assert.ok(bare(await report(p)).includes(bare(words[lang][(n % 2 ? 'bossHit' : 'dockGateHit') + (i - 6)]))); }
     await p.waitForTimeout(400);
     await p.locator('.foot .next').click();
   }
   await p.waitForFunction(() => __rr.screen === 'moment');
   await p.locator('.moment .next').click();
   await p.waitForFunction(() => !['moment', 'play'].includes(__rr.screen));
-  assert.equal(first[0], n === 1 ? 'Finding where the point lands' : 'Finding the figure after a slide', 'the opening skill');
+  assert.equal(first[0], unit.lessons[n - 1].opening, 'the opening skill');
   assert.equal((await saved(p)).lessons[lesson].now ?? null, null);
   assert.deepEqual(p.errors, []);
   await p.context().close();

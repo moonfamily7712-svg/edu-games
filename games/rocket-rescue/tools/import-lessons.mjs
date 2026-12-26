@@ -13,7 +13,7 @@ import { dockFor, isDock } from './dock-scenes.mjs';
 import { anglesFor, doorFor, drawingFor, describeAngles, describeClock, strongerFans } from './angle-scenes.mjs';
 
 // Units that are being built lesson by lesson: the lesson numbers whose questions are in the game
-const READY = { '4-1-U2': [1, 2, 3, 4, 5, 6, 7, 8], '4-1-U3': [1, 2, 3, 4, 5, 6], '4-1-U4': [1, 2] };
+const READY = { '4-1-U2': [1, 2, 3, 4, 5, 6, 7, 8], '4-1-U3': [1, 2, 3, 4, 5, 6], '4-1-U4': [1, 2, 3, 4] };
 
 // Written for the adult panel, not taken from the lesson plan. ask: the question to ask after playing, where the words in the plan
 // only make sense in front of a picture. paper: something to do away from the screen. opening: the skill of the very first question.
@@ -112,6 +112,23 @@ const EXTRAS = {
       en: 'Cut out a piece that fits the grid paper and put a sticker on one corner. Slide the piece. Let your child count how far the sticker went, then count the empty spaces in between, and compare the two numbers.'
     },
     opening: 'Finding the figure after a slide'
+  },
+  '4-1-U4-L3': {
+    ask: { ko: '오른쪽으로 뒤집은 것과 왼쪽으로 뒤집은 것은 왜 모양이 같을까?', en: 'Why does a flip to the right look the same as a flip to the left?' },
+    paper: {
+      ko: '투명 종이에 모양을 따라 그리게 해 주세요. 뒤집기 전에 어떤 모양이 될지 먼저 말하게 하고, 책장을 넘기듯 오른쪽으로, 다시 처음부터 위쪽으로 넘겨 확인해 봐 주세요. 어느 쪽과 어느 쪽이 바뀌었는지도 말해 보게 해 주세요.',
+      en: 'Let your child trace a figure on tracing paper. Before each flip, let your child say what it will look like. Then turn the paper over like a page: to the right, and from the start again, up. Ask which two sides swapped.'
+    },
+    opening: 'Finding the flipped figure',
+    boss: 'hugsby'
+  },
+  '4-1-U4-L4': {
+    ask: { ko: '시계 방향으로 90° 돌린 것과 시계 반대 방향으로 270° 돌린 것은 왜 모양이 같을까?', en: 'Why does a 90° turn clockwise look the same as a 270° turn counterclockwise?' },
+    paper: {
+      ko: '투명 종이에 모양을 따라 그리고 위쪽에 점을 하나 찍게 해 주세요. 연필 끝으로 가운데를 누르고 종이를 90°씩 돌리면서, 점이 어디로 가는지 멈출 때마다 말해 보게 해 주세요.',
+      en: 'Let your child trace a figure on tracing paper and put a dot at the top. Hold the middle down with the tip of a pencil and turn the paper 90° at a time. At each stop, ask where the dot is now.'
+    },
+    opening: 'Finding the turned figure'
   }
 };
 

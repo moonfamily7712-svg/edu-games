@@ -1,6 +1,6 @@
 // Unit 4 (moving figures): reads each question out of its words, in both languages, and out of its picture, and works the answer out again.
 // Throws when a question cannot be read, when the two languages or their two pictures differ, or when the marked answer is another one: then nothing is written.
-// Lessons 1 and 2. New kinds of questions go into READ here and into build/js/dock-rules.js.
+// Lessons 1 to 4. New kinds of questions go into READ here and into build/js/dock-rules.js.
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
@@ -46,9 +46,28 @@ export function readFigures(svg) {
   return { size: grids[0].size, same: grids.every(g => same(g.size, grids[0].size)), list: found.map((f, i) => cellsOf(f[1], grids[grids.length === 1 ? 0 : i])) };
 }
 
+// Digits: the numbers of a card or a row of digits, read stroke by stroke. A digit stands 46 to the right of the one before
+export function readDigits(svg) {
+  const paths = [...svg.matchAll(/<path d="([^"]*)" stroke="#1b1b22" stroke-width="6(?:\.0)?"/g)];
+  if (paths.length !== 1 || (svg.match(/<path/g) || []).length !== 1) throw new Error('one row of digits expected');
+  const PLACE = { '30 20 52 20': 'A', '26 24 26 46': 'B', '56 24 56 46': 'C', '30 50 52 50': 'D', '26 54 26 76': 'E', '56 54 56 76': 'F', '30 80 52 80': 'G' }, digits = [];
+  const lines = [...paths[0][1].matchAll(/M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)/g)].map(m => m.slice(1).map(Number));
+  if (lines.length !== (paths[0][1].match(/M/g) || []).length) throw new Error('a stroke could not be read');
+  for (const [x, y, u, v] of lines) {
+    const at = Math.floor((x - 24) / 46), name = PLACE[[x - 46 * at, y, u - 46 * at, v].join(' ')];
+    if (!name) throw new Error('an unknown stroke');
+    (digits[at] ||= new Set()).add(name);
+  }
+  return Array.from(digits, strokes => {
+    const found = Object.entries(plain(D.DIGITS)).find(([, v]) => strokes && v === [...strokes].sort().join(''));
+    if (!found) throw new Error('strokes that make no digit');
+    return Number(found[0]);
+  });
+}
+
 /* ---------- the words ----------
    Each rule: [the English question, the Korean question, how to read it]. # is a number, @ a direction */
-const pattern = text => new RegExp('^' + text.replace(/[.?()]/g, '\\$&').replace(/#/g, '\\d+').replace(/@/g, '(?:left|right|up|down|왼쪽|오른쪽|위쪽|아래쪽)') + '$');
+const pattern = text => new RegExp('^' + text.replace(/[.?()]/g, '\\$&').replace(/#/g, '\\d+').replace(/%/g, '(?:(?:up|down)(?: and (?:left|right))?|left|right|(?:왼쪽|오른쪽) (?:위|아래)|왼쪽|오른쪽|위쪽|아래쪽)').replace(/~/g, '(?:clockwise|counterclockwise|시계 방향|시계 반대 방향)').replace(/을\/를/g, '[을를]').replace(/@/g, '(?:left|right|up|down|왼쪽|오른쪽|위쪽|아래쪽)') + '$');
 const points = x => { const p = x.points(), pts = ['①', '②', '③', '④'].map(r => p[r]); return x.legs.length === 2 && Object.keys(p).length === 5 && pts.every(Boolean) ? { a: p['㉠'], pts, by: plain(D.add(...x.legs)) } : null; };
 const two = x => { const p = x.points(); return Object.keys(p).length === 2 && p['㉠'] && p['㉡'] ? { a: p['㉠'], b: p['㉡'] } : null; };
 const pair = x => { const f = x.figures(); return f.list.length === 2 ? { a: f.list[0], b: f.list[1], size: f.size } : null; };
@@ -65,7 +84,45 @@ const KOREAN = {
   '어느 방향으로 밀어도 모양은 같아요': 'The shape is the same whichever way it slides', '반대 방향으로 같은 거리를 밀면 처음 자리로 와요': 'Sliding back the same distance returns it to the start', '밀면 변의 수가 달라져요': 'Sliding changes the number of sides'
 };
 const sentences = want => ({ choices }) => (choices.en.every((s, i) => SENTENCES[s] && KOREAN[choices.ko[i]] === s) ? { want, list: choices.en.map(s => SENTENCES[s]) } : null);
+// Flips and turns. x.act: the move of the question, the same in both languages; x.acts: the moves of the choices
+const pads = x => { const f = x.figures(); return x.act && f.list.length === 5 && f.same && same(f.size, [D.FIELD, D.FIELD]) ? { a: f.list[0], pads: f.list.slice(1), by: x.act } : null; };
+const which = x => { const f = x.figures(); return x.acts && f.list.length === 2 && f.same && same(f.size, [D.FIELD, D.FIELD]) ? { a: f.list[0], b: f.list[1], list: x.acts } : null; };
+// four digits, in the order of the choices; the picture shows the same four in another order
+const digitRow = x => { const shown = x.digits(), list = x.choices.en.map(Number); return x.act && shown.length === 4 && same([...shown].sort(), [...list].sort()) && same(x.choices.ko, x.choices.en) ? { list, by: x.act } : null; };
+const card = ask => x => { const list = x.digits(); return x.act && list.length === 3 ? { n: Number(list.join('')), by: x.act, ask } : null; };
+const TOWARD = { right: [1, 0], left: [-1, 0], up: [0, -1], down: [0, 1] }, KO_TOWARD = { 오른쪽: [1, 0], 왼쪽: [-1, 0], 위쪽: [0, -1], 위: [0, -1], 아래쪽: [0, 1], 아래: [0, 1] };
+const toward = (text, lang) => { const list = (lang === 'ko' ? text.trim().split(' ').map(w => KO_TOWARD[w]) : text.trim().split(' and ').map(w => TOWARD[w])); return list.length < 3 && list.every(Boolean) ? plain(D.add(...list)) : null; };
+const arrow = x => {
+  const at = toward(x.text.match(/points (.*?)\./)[1], 'en'), ko = toward(x.ko.match(/^(.*?)[을를] 가리키는/)[1], 'ko'), list = x.choices.en.map((s, i) => { const v = toward(s, 'en'); return v && same(v, toward(x.choices.ko[i], 'ko')) ? v : null; });
+  return x.act && at && same(at, ko) && list.every(Boolean) ? { at, by: x.act, list } : null;
+};
+// what the choices of "What a flip does" stand for: [English, Korean, mark]
+const FACTS = [
+  ['left and right', '왼쪽과 오른쪽', 'h'], ['top and bottom', '위쪽과 아래쪽', 'v'], ['its size', '크기', 'size'], ['the number of sides', '변의 수', 'sides'],
+  ['flipping to the left', '왼쪽으로 뒤집기', 'left'], ['flipping to the right', '오른쪽으로 뒤집기', 'right'], ['flipping up', '위쪽으로 뒤집기', 'up'], ['flipping down', '아래쪽으로 뒤집기', 'down'], ['sliding right', '오른쪽으로 밀기', 'slide'], ['sliding up', '위쪽으로 밀기', 'slide'],
+  ['it looks like the start', '처음 도형과 같아요', 'same'], ['top and bottom are swapped', '위와 아래가 바뀌어요', 'v'], ['left and right are swapped', '왼쪽과 오른쪽이 바뀌어요', 'h'], ['it is twice as big', '크기가 2배가 돼요', 'big'],
+  ['the way it faces', '놓인 모습', 'facing'], ['which side is top and bottom', '위와 아래의 방향', 'v'], ['which side is left and right', '왼쪽과 오른쪽의 방향', 'h'], ['the size of the figure', '도형의 크기', 'size']
+];
+const fact = ask => x => { const list = x.choices.en.map((s, i) => FACTS.find(f => f[0] === s && f[1] === x.choices.ko[i])?.[2]); return list.every(Boolean) && (ask === 'never' || (x.act && x.act.k === (ask === 'twice' ? 2 : 1))) ? { ask, way: ask === 'never' ? 'right' : x.act.way, list } : null; };
 const READ = {
+  'Finding the flipped figure': [['The figure is flipped to the @. Which one is it now?', '도형을 @으로 뒤집었을 때의 도형은 어느 것인가요?', 'flip', pads], ['The figure is flipped @. Which one is it now?', '도형을 @으로 뒤집었을 때의 도형은 어느 것인가요?', 'flip', pads]],
+  'What a flip does': [['What swaps when a figure is flipped to the right?', '도형을 오른쪽으로 뒤집으면 서로 바뀌는 것은 무엇인가요?', 'facts', fact('swap')], ['What swaps when a figure is flipped down?', '도형을 아래쪽으로 뒤집으면 서로 바뀌는 것은 무엇인가요?', 'facts', fact('swap')],
+    ['Which gives the same result as flipping a figure to the right?', '도형을 오른쪽으로 뒤집은 것과 결과가 같은 것은 어느 것인가요?', 'facts', fact('like')], ['Which gives the same result as flipping a figure up?', '도형을 위쪽으로 뒤집은 것과 결과가 같은 것은 어느 것인가요?', 'facts', fact('like')],
+    ['What happens if a figure is flipped to the right twice?', '도형을 오른쪽으로 2번 뒤집으면 어떻게 되나요?', 'facts', fact('twice')], ['What does a flip never change?', '도형을 뒤집어도 변하지 않는 것은 무엇인가요?', 'facts', fact('never')]],
+  'Flipping arrows': [['An arrow points %. It is flipped to the @. Which way does it point now?', '%을/를 가리키는 화살표를 @으로 뒤집으면 어느 쪽을 가리키나요?', 'arrowflip', arrow], ['An arrow points %. It is flipped @. Which way does it point now?', '%을/를 가리키는 화살표를 @으로 뒤집으면 어느 쪽을 가리키나요?', 'arrowflip', arrow]],
+  'Flipping several times': [['The figure is flipped to the @ # times. Which one is it now?', '도형을 @으로 #번 뒤집었을 때의 도형은 어느 것인가요?', 'flips', pads], ['The figure is flipped @ # times. Which one is it now?', '도형을 @으로 #번 뒤집었을 때의 도형은 어느 것인가요?', 'flips', pads]],
+  'Finding the figure before the flip': [['A figure was flipped to the @ and became the figure shown on the far left. What did it look like before?', '어떤 도형을 @으로 뒤집었더니 그림 맨 왼쪽의 도형이 되었어요. 처음 도형은 어느 것인가요?', 'unflip', pads], ['A figure was flipped @ and became the figure shown on the far left. What did it look like before?', '어떤 도형을 @으로 뒤집었더니 그림 맨 왼쪽의 도형이 되었어요. 처음 도형은 어느 것인가요?', 'unflip', pads]],
+  'Flipping digits': [['Which digit looks the same after it is flipped to the @?', '숫자를 @으로 뒤집었을 때 처음과 같은 숫자는 어느 것인가요?', 'digits', digitRow], ['Which digit looks the same after it is flipped @?', '숫자를 @으로 뒤집었을 때 처음과 같은 숫자는 어느 것인가요?', 'digits', digitRow]],
+  'Flipping a number card': [['This number card is flipped @. What is the difference between the new number and the first one?', '디지털 숫자로 쓴 세 자리 수를 @으로 뒤집었어요. 만들어진 수와 처음 수의 차는 얼마인가요?', 'cardflip', card('diff')], ['This number card is flipped @. What number does it show?', '디지털 숫자로 쓴 세 자리 수를 @으로 뒤집었어요. 어떤 수가 되나요?', 'cardflip', card('new')]],
+  'Which flip was it?': [['Figure A was moved and became figure B. Which move was it?', '가 도형을 움직여 나 도형이 되었어요. 움직인 방법으로 알맞은 것은 어느 것인가요?', 'flipped', which]],
+  'Finding the turned figure': [['The figure is turned #° ~. Which one is it now?', '도형을 ~으로 #° 돌렸을 때의 도형은 어느 것인가요?', 'turn', pads]],
+  'Turning arrows': [['An arrow points %. It is turned #° ~. Which way does it point now?', '%을/를 가리키는 화살표를 ~으로 #° 돌리면 어느 쪽을 가리키나요?', 'arrowturn', arrow]],
+  'Turns that match': [['Which gives the same result as turning a figure #° ~?', '도형을 ~으로 #° 돌린 것과 결과가 같은 것은 어느 것인가요?', 'match', x => (x.act && x.acts ? { by: x.act, list: x.acts } : null)]],
+  'Turning several times': [['The figure is turned #° ~, # times. Which one is it now?', '도형을 ~으로 #°씩 #번 돌렸을 때의 도형은 어느 것인가요?', 'turns', pads]],
+  'Which turn was it?': [['How is figure A turned to become figure B?', '가 도형을 어떻게 돌리면 나 도형이 되나요?', 'turned', which]],
+  'Finding the figure before the turn': [['A figure was turned #° ~ and became the figure shown on the far left. What did it look like before?', '어떤 도형을 ~으로 #° 돌렸더니 그림 맨 왼쪽의 도형이 되었어요. 처음 도형은 어느 것인가요?', 'unturn', pads]],
+  'Turning a number card': ['new', 'diff', 'sum'].map(ask => [`This number card is turned #° ~. ${{ new: 'What number does it show?', diff: 'What is the difference between the new number and the first one?', sum: 'What is the sum of the new number and the first one?' }[ask]}`, `디지털 숫자로 쓴 수를 ~으로 #° 돌렸어요. ${{ new: '어떤 수가 되나요?', diff: '만들어진 수와 처음 수의 차는 얼마인가요?', sum: '만들어진 수와 처음 수의 합은 얼마인가요?' }[ask]}`, 'cardturn', card(ask)]),
+  'Turns on a clock': [['A clock hand points at #. It turns #° ~. Which number does it point at?', '시계에서 숫자 #을/를 가리키는 바늘을 ~으로 #° 돌리면 어떤 숫자를 가리키나요?', 'clock', x => (x.act ? { from: x.n[0], by: x.act } : null)]],
   'Finding where the point lands': [['Point ㉠ moves # @, # @. Where does it land?', '점 ㉠을 @으로 #칸, @으로 #칸 이동한 점은 어느 것인가요?', 'land', points]],
   'Describing a move': [['How does point ㉠ move to reach point ㉡?', '점 ㉠은 어떻게 움직이면 점 ㉡의 자리로 가나요?', 'tell', two]],
   'Moving in one direction': [
@@ -97,10 +154,14 @@ export function dockFor(q, images) {
   if (!list) return stop(`no rule for the skill "${q.skill.en}"`);
   const rule = list.find(r => r[0].test(en) && r[1].test(ko));
   if (!rule) return stop('the words are not the expected ones');
-  if (!same(numbers(en), numbers(ko))) stop('the numbers differ between Korean and English');
+  const told = text => numbers(text.replace(/(flipped .*|it is )\btwice\b/, (m, a) => a + '2'));
+  if (!same(told(en), told(ko))) stop('the numbers differ between Korean and English');
   if (!same(legs(en, 'en'), legs(ko, 'ko'))) stop('the moves differ between Korean and English');
   if (/slides (left|right|up|down)/.test(en) && ko.match(/직사각형을 (\S+)쪽으로/)?.[1] !== { left: '왼', right: '오른', up: '위', down: '아래' }[en.match(/slides (\w+)/)[1]]) stop('the direction differs between Korean and English');
-  if (q.choices.ko.some((c, i) => !same(legs(c, 'ko'), legs(q.choices.en[i], 'en')) || !same(numbers(c), numbers(q.choices.en[i])))) stop('the choices differ between Korean and English');
+  if (q.choices.ko.some((c, i) => !same(legs(c, 'ko'), legs(q.choices.en[i], 'en')) || !same(told(c), told(q.choices.en[i])))) stop('the choices differ between Korean and English');
+  // a flip or a turn, the same in both languages
+  const move = (e, k) => { const [a, b] = [plain(D.act(e, 'en')), plain(D.act(k, 'ko'))]; if (!same(a, b)) stop('the flips and turns differ between Korean and English'); return a; };
+  const act = move(en, ko), acts = q.choices.en.map((c, i) => move(c, q.choices.ko[i]));
   const read = name => { // both pictures must show the same
     if (!q.image) return stop('a picture is missing');
     let two;
@@ -108,10 +169,10 @@ export function dockFor(q, images) {
     return same(two[0], two[1]) ? two[0] : stop('the two pictures differ');
   };
   let looked = false;
-  const found = rule[3]({ text: en, n: numbers(en), legs: legs(en, 'en'), choices: q.choices, points: () => { looked = true; return read(readPoints); }, figures: () => { looked = true; return read(readFigures); } });
+  const found = rule[3]({ text: en, ko, act, acts: acts.every(Boolean) ? acts : null, digits: () => { looked = true; return read(readDigits); }, n: numbers(en), legs: legs(en, 'en'), choices: q.choices, points: () => { looked = true; return read(readPoints); }, figures: () => { looked = true; return read(readFigures); } });
   if (!found) return stop('the question could not be read');
   if (q.image && !looked) stop('a picture is not expected here');
-  const dock = { kind: rule[2], ...found, unit: found.unit || 'step' }, wrong = D.problem({ ...q, dock });
+  const dock = { kind: rule[2], ...found, unit: found.unit || (D.moves({ kind: rule[2] }) ? 'none' : 'step') }, wrong = D.problem({ ...q, dock });
   if (wrong) stop(wrong === 'answer' ? `the answer worked out again is ${JSON.stringify(D.answer(dock))}, the marked one is ${q.choices.ko[q.answer]}` : `the numbers do not fit (${wrong})`);
   // the owner's file names a number to write only for the ways that write one
   if (D.typed(dock) ? q.typed_answer !== D.answer(dock) : q.typed_answer !== null) stop(`typed_answer is ${q.typed_answer}`);

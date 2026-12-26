@@ -1,5 +1,74 @@
 FAIL
 
+# QA review 11: Unit 4 Lessons 1 and 2 (Star Dock); recheck of A11Y-B43 to B47, QA-58, QA-59
+Reviewer: qa-tester. Date: 2026-12-26 (machine clock, about 04:40 to 05:30). Scope: frozen copy in /tmp/frozen-u4, design-dock.md (last section wins), learning-unit4.md sections 2 to 6 and 9. Earlier reviews are kept below, unchanged.
+Build fingerprint: `a643ea990493fe6266107c3c1954f384fffec292d6d74f7e796fd0648302e5bf` (MATCH before and after testing).
+Inputs (SHA-256): design-dock.md `bb49c086c331e67f4c452186fe258e4843d573901698e40a29c44492bfcbf7bf`; learning-unit4.md `848d2dbfcb601ae8ccdd2323ecfff9b123fda5ec126ad3a41d2b3c42b973de50`; build/lessons/4-1-U4.json `5e6e28a222b0a1f2b6cf11957c71c124900dcc666919513484d55d389954ef53`; build/content.json `e43780848805afafe5189155993126642e2dbfc705a5fab910881385ba3683b2`; build/content.ko.json `ded9eed9e4f356240aa935181e99c34f6efaff0120afac5cf643b7df67f99cb5`; dist-preview/rocket-rescue.html `098938640d5c858250b6cb9dcbc6fe9c8a58bd74fd56196d8ee0d3687ef3806a`; Dan's file `99a1d03a602bff7ccf4f09c21b8032e120aff3486b6e46c70b379041348cd96e`.
+
+Two Major findings: a flight is lost after the answer 0 (QA-60), and Enter takes her answer away on a computer (QA-61). Seven Minor, three Polish. The maths, the pictures and the marked answers are right in all 200, and the answer was never given away early.
+
+## Checks
+Headless Chromium only; phones are emulated by screen size. The developer suites were not rerun. Scripts are in `/tmp/qa-u4`. The expected answers and figures were worked out from Dan's words and SVG pictures, not from the game's own data. Most runs used a sped-up clock.
+
+| Check | Result |
+|---|---|
+| `data.mjs`, `tips.mjs`: words, choices, answers and explanations of all 200 against Dan's file; points and blocks read from his pictures; the tip for 248,636 wrong entries | Equal, no wrong answer. The tips for Dan's 600 wrong choices fit the mistake. One tip does not fit an entry he does not list: QA-65 |
+| `all.mjs`: all 200, Korean at 390x844 and English at 1280x800, each right at once, wrong then right, and wrong twice. Text, labels, values, live messages before and after the miss; read-aloud after the miss | Answer never early in text, labels or voice. The picture before the answer equals Dan's, block by block. ① to ④ stand in the right places at the end. Pads do not differ in their markup. Four choices, right one marked; focus on Next; record and review list right |
+| `edge.mjs`, `e2.mjs`: nothing set, 0, 007, three digits, letters, a pasted 30-digit number, -4, 99, off the grid, edge of the grid, the start point, the same answer again; 108 taps on grid points | No try lost and the missing part is named, except 0 in the number questions (QA-60). All taps hit |
+| Same: bursts of 2 to 6 taps on Fly at normal speed, wrong and right, six ways | One try each. Six taps 0.25 s apart after a right answer open the next question (known, not a finding) |
+| `resume.mjs`: 12 kinds: reload before sending, in mid-show and at the end; language change after a miss; tap on Pause in the show; hidden tab | Question, tries, tip and picture kept; hidden tab stops the show. A tap on Pause in the show ends the show first, as designed. Typed answer lost at a language change: QA-63 |
+| `flight.mjs`: a whole flight of each lesson with keys only from the map, in the preview file at normal speed, two misses each: Lesson 1 English 1280x800, Lesson 2 Korean 390x844 | 8 stars, 10 aliens, three locks, both bosses and endings right. A missed skill comes back in the same flight and stands under "Practise next" |
+| `sizes.mjs`, `vis.mjs`, `shots.mjs`: 16 kinds before, after a miss, at the end, at 320x568, 390x844, 844x390, 1280x800, in one language, Both, and with 200% text | No sideways scroll, no cut words, targets at least 44 px. About 130 screens looked at. See QA-64, QA-66 |
+| `a11y.mjs`, `contrast.mjs`: names, roles, states, focus, text contrast | All controls named; arrows say pressed, pads and sentences are radio buttons. The text on plain backgrounds has 4.5 to 1 or more. See QA-62 |
+| `old.mjs`: whole flights U1 L1, L7; U2 L1, L2, L8; U3 L1, L4, L6 | 10 stars each, no error |
+| Map with four units, five sizes | Nothing overlaps, all reachable. See QA-67 |
+| `mash.mjs`: 4 minutes of random taps and keys at normal speed (16,480); storage blocked | No error, no dead end |
+
+## Earlier findings
+| ID | State | Evidence |
+|---|---|---|
+| A11Y-B43 | Fixed in Unit 3 | 844x390, three languages, six questions: "Start over" stands 19 px above the buttons. The same fault is in the Star Dock: QA-62 |
+| A11Y-B44 | Fix confirmed | Five sizes, both languages: 12 px or more free beside the word |
+| A11Y-B45 | Fix confirmed | 320, 360, 390, 412 px, all four units, "×9": no overlap (1 px free at 320 and 360) |
+| A11Y-B46 | **Half fixed** | "□" has its spoken name. "…" has not: QA-68 |
+| A11Y-B47 | Fix confirmed | 48 questions: no unnamed figure |
+| QA-58, QA-59 | CLOSED | L6-059, 064, 068: "576 ÷ 14 = 41 … 2". Empty Throw, then 1, Tab, 5, and 15 without Tab: "15번" |
+
+## New findings
+Owner for all: game-developer.
+
+| ID | Severity | Steps | Expected | Actual | Fix |
+|---|---|---|---|---|---|
+| QA-60 | Major | L1-068 (or any of the 26 number questions). Type 0, Check. Then go on, right or wrong, as far as you like. Press Back or reload, and open the lesson again (`zero.mjs`) | The same question with one try used | The whole flight is gone and starts at question 1. Seen after reaching question 6. With 5 instead of 0 it is kept. Also, 0 costs a try, while in the move panel it does not | `dock-rules.js`, `fits`: for N allow only what the control can send. Best: treat 0 as nothing written ("Write the number first."), as in the panel. Keep `whole(v, 0, 999)` in `fits`, so flights already saved with 0 open. Test: every value the lever accepts must survive `packFlight` and `unpackFlight` |
+| QA-61 | Major | Computer, any of the 122 move questions: click "left", type 3, press Enter (`e2.mjs`) | The ship flies, as with Enter elsewhere | The arrow is released again and "Your move: ?" stands there, without a word why. The focus is still on the arrow. No try is lost, but this is the natural way to answer. Same with the marker: arrow keys to the point, then Enter moves it one step further in the direction of the focused button | When a digit is typed while an arrow has the focus, move the focus to the number box, where Enter sends. For the marker: after an arrow key, let Enter send. Space can go on working the button |
+| QA-62 | Minor | 844x390, Both, "Welcome back". Tab to "Start over" in L2-030: wholly under the sentences. In all move questions about 32 of 44 px are covered; at 568x320 all of it. Tab to "Picture in words" in L1-082: wholly covered (`a11y.mjs`, `so.mjs`) | Focus can be seen (WCAG 2.4.11) | Covered. The mended margin (120 px above, 200 below) is larger than the room between bar and panel here | `scroll-margin-bottom` from the real height of the panel (`--foot`), and a small one above, for both buttons |
+| QA-63 | Minor | After a miss, enter the new answer, change the language in Pause (`resume.mjs`, 12 kinds) | Her entry stays | It is gone. After a miss the old wrong move stands there again; the marker goes back too. The lever then says "You just tried that", so no try is lost | Keep the unsent value in memory when the screen is built again |
+| QA-64 | Minor | Phone 360x640, L1-082 or L2-092, also L1-016 (`vis.mjs`, `small.png`) | The grid can be seen while she counts, and her flight after a miss | Up to 169 px of the grid lie under the panel in the boss questions, 90 px in L1-016. After a miss in L2-092 only a strip of about 50 px is left, and her flight is hidden. Scrolling helps, but then the question is gone. At 390x844 it fits, except 43 px in Both | On low phones: both lines of the panel beside each other or a lower pad, and a lower boss strip. After a miss scroll the scene, not the tip, to the top |
+| QA-65 | Minor | L1-015 (3 left, 1 down). Enter only "3 left". 19 questions in this form; in 10 more ("Several moves") the tip is about working out the number again | A tip about the direction she forgot | "Do not count the starting point. The first space ends at the next point." Her count was right. This is a likely mistake, though not among Dan's choices | Before V16 and V17: one line empty or 0 and the answer needs both, tip V18, or a new one: "Did it also go another way?" Must not say which line |
+| QA-66 | Minor | 844x390, Both, sentences (L2-030), one miss | Message and tip in view | Up to 84 px of the tip lie under the sentences; before that 41 px of the question. In one language it fits | In this layout let the four sentences scroll with the page instead of sticking to the bottom |
+| QA-67 | Minor | Map at 320x568 and 390x844 with 200% text | All labels grow (WCAG 1.4.4) | "Grade 4-1, Unit 4" stays at 10.4 and 12.7 px; Units 1 to 3 have 25 px | Use the same size rule for the fourth planet |
+| QA-68 | Minor | Unit 3, screen reader on L3-041: "71 ÷ 30 = 2 … 11" | "2 remainder 11", as A11Y-B46 asks | The "…" is still a bare sign. In `i18n.js` the piece that is kept on one line is written as plain text and does not go through `RR.marked`. Found in 19 of 44 questions looked at | Fill `span.keep` with `RR.marked(piece, lang)`. Test on the built page, not on the function |
+| QA-69 | Polish | Korean, any answer ② or ④ (23 questions), e.g. L2-001 | "답은 ②예요", as in Dan's text | "답은 ②이에요." directly above Dan's "답은 ②예요." | In `castleRight`: ② and ④ take 예요, ① and ③ 이에요. The voice says "2번이에요", which is right |
+| QA-70 | Polish | L2-083, at the end | Five hops numbered 1 to 5 | The 5 is partly behind the ship | Put the number of the last hop in the middle of its hop |
+| QA-71 | Polish | 40 first flights of Lesson 2 without a miss, by the rules of the game (`fin.mjs`) | Question 8, the first of the boss, is "How far a corner moves" (learning-unit4.md section 6; design-dock.md, decision 4) | It was "Sliding twice" in all 40. In Lesson 1 it is right, and both lessons use both level 3 skills | Plan that skill for question 8, or write down that it was left out |
+
+## As a player
+- **Good:** seeing your own ship fly wrong is the best part. It shows the mistake without telling the answer. The three locks give the last questions a goal. The shows are short and can be skipped.
+- **Dull:** the twelve sentence questions. A still ship and four grey sentences, and nothing happens after a miss. After a miss the ship could shake its head or make the plain slide of the sentence she picked, if that gives nothing away.
+- **Slow:** a move in two directions needs six presses (arrow, number, arrow, number, Fly, Next). Fine for ten questions, if Enter works (QA-61).
+- **Confusing:** "How far a corner moves" speaks of a rectangle, but the picture shows an L-shaped ship until the first miss. A plain rectangle without numbers would give nothing away. In "Finding the figure after a slide" the ship hides one block in the start figure; it is still easy to read.
+
+## Untested coverage and limitations
+Release blockers unless tested or accepted by the owner in writing: **Safari/WebKit and Firefox**; **real phones and tablets, real touch**; **ten minutes at normal speed** (four were run).
+Also untested: a real screen reader, sound by ear, slow or missing files, forced colours, browser zoom, turning the phone in mid-question, two tabs, opening a Unit 4 save in the older build, contrast of the drawings and over colour gradients by measurement, a Korean teacher's reading, a child. In Units 1 to 3 only the eight flights and the rechecks above.
+
+## Next
+Developer: QA-60 and QA-61 first, then the Minor ones. Accessibility reviewer: QA-62, QA-67, QA-68. Then a short recheck of `zero.mjs`, `e2.mjs`, `so.mjs`, `vis.mjs` and `b46b.mjs` on a new fingerprint. Owner: the three blockers above.
+
+---
+
+FAIL
+
 # QA review 10: Unit 3 Lessons 5 and 6 (two-digit quotients); closing QA-53 to QA-57
 Reviewer: qa-tester. Date: 2026-12-26 (machine clock, 00:29 to 00:51). Scope: frozen copy in /tmp/frozen56, design-castle.md, learning-unit3.md sections 3 to 7, C1 to C14, the two newest sections of fixes.md. Earlier reviews are kept below, unchanged.
 Build fingerprint: `d66ef64a3a976d196b4a601a5df77dff758520ee99259181497f48f120f59f6a` (MATCH before and after testing).

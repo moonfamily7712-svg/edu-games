@@ -3,6 +3,26 @@ Status: FIXED after the first review round, waiting for rechecks. Closing an iss
 Inputs: hashes are in `build/FINGERPRINT.json`. Fingerprint: see the same file.
 
 
+## 2026-12-26, Unit 4 Lessons 3 and 4 (Star Dock: flips and turns)
+Status: BUILT, waiting for review. Built from `design-dock.md` and `learning-unit4.md`. Hashes: `build/FINGERPRINT.json`.
+
+| Part | What was built | Test |
+|---|---|---|
+| Questions | 200 more, 16 new kinds. Each scene is worked out again from words and picture and must agree with the marked answer | dock.test, checks 1 and 5 |
+| Ways | D 113, B 34, N 30, E 23 (one of four moves, new) | dock.test |
+| Tips | F1 to F11, T1 to T12, C1 to C8, K1 to K3 in the order of section 4; the "Seen" numbers come out | dock.test, check 2 |
+| First miss | Pads, cards, arrows: words and tip. A move (E): her own move is played and does not fit. Clock: only the arrow of the asked direction | dock.test, check 3; dock-play |
+| Show | Flip or turn, stop, slide of at most one block onto the pad; 3 seconds or less, any key or tap ends it | dock.test, check 4; dock-play |
+| Groups | 7 flips = 6 + 1, 9 turns = 4 + 4 + 1; never more than four parts | dock.test |
+| Less motion | End picture at once and numbered still pictures | dock-play |
+| Adult texts | Closing question, tracing paper, opening skill and boss for both lessons in `EXTRAS` of the importer | dock.test |
+
+Decisions: the hint before any try is F9 for a flipped figure and the figure before a flip, and F4 for several flips, because section 4 names none. In "before" questions the given figure is the yellow dock ("지금 도형", "Now") and the pads are ships. "Which flip was it?" does not count as evidence of the goal (section 3). The clock refuses numbers other than 1 to 12 without costing a try. The English tips F10, F11 and T7 say A and B, as the English questions do; `learning-unit4.md` has 가 and 나 there. The owner's worked example of Lesson 3 is also his question L3-029; there a second press of the hint gives the tip again and not the example, which would hold the answer.
+
+Also changed for Lessons 1 and 2: the boss strip in `dock-art.js` became a part that both scenes use.
+
+New `ui` strings: `dockCoachE` to `dockStepsSaid` and the 34 tips in both content files. Tested in Chromium only. Not tested: a real phone, Safari, a screen reader, sound by ear, a child. The new Korean text has not been read by a Korean speaker.
+
 ## 2026-12-26, Unit 4 Lessons 1 and 2 (Star Dock)
 Status: BUILT, waiting for review. Inputs: `design-dock.md` ("Decisions after the reviews" first), `learning-unit4.md` sections 2 to 6 and 9. Fingerprint: see `build/FINGERPRINT.json`. Tests: new `dock.test.mjs`, `dock-play.mjs`.
 

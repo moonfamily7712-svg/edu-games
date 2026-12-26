@@ -1,0 +1,105 @@
+/* Star Dock, flips and turns (Unit 4, Lessons 3 and 4). The page, the pads and the ships are in dock.css. */
+.dm-stage .dk-paper { fill: #F3F6FF; }
+.dm-stage.dk-open .dk-figure.ship .dk-block, .dm-stage .dk-figure.ship .dk-block { fill: #8FB2FF; stroke: #34508F; }
+.dm-stage:not(.way-b) .dk-figure.home .dk-block { fill: #DCE4F7; stroke: #9AA7CC; }
+.dm-stage:not(.way-b) .dk-figure.home .dk-rivet { fill: #fff; stroke: #9AA7CC; }
+.dm-stage:not(.way-b) .dk-figure.home .dk-edge { stroke: #56628C; }
+.dm-world :is(path, rect, circle, polygon) { vector-effect: non-scaling-stroke; }
+.dk-lines.soft { stroke: #B9C2DE; stroke-width: 1; }
+/* the big sheet that a flip or a turn is played on */
+.dm-room { left: 0; right: 0; bottom: 0; background: linear-gradient(#241C62, #3B2F86); }
+.dm-art, .dm-still { overflow: hidden; }
+.dm-rider { left: 0; top: 0; transform-origin: 50% 58%; }
+.dm-stage .dk-rider .art, .dm-stage .dk-alien .art { display: block; width: 100%; height: auto; }
+.dm-cap { left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 .7em; width: max-content; max-width: calc(100% - 12px); padding: .1em .75em .15em; border-radius: 1em; background: #1B1440; color: #fff; font-size: min(1.02rem, 20px); font-weight: 800; line-height: 1.3; text-align: center; font-variant-numeric: tabular-nums; }
+.dm-terms { white-space: nowrap; }
+.dm-terms b { display: inline-block; min-width: 1.5em; margin: 1px; padding: 0 .3em; border: 2px solid #8E83D6; border-radius: .6em; color: #D9D2FF; font-weight: 900; }
+.dm-terms b.now { border-color: #FFC94A; background: #FFC94A; color: #1B1440; }
+.dm-terms b.done { border-color: #7FE3D0; color: #7FE3D0; }
+.dm-terms b.now.done { color: #1B1440; }
+.dk-stage .dm-name { fill: #fff; }
+.dm-to { fill: none; stroke: #C9BEF5; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+/* the fold, and the clock arrow of a turn */
+.dm-hinge { stroke: #B02A12; stroke-width: 4; stroke-dasharray: 9 6; stroke-linecap: round; }
+.dk-open:not(.way-e) .dm-hinge { stroke: #FFC94A; }
+.dm-ring { fill: none; stroke: #C3CBE6; stroke-width: 3; stroke-dasharray: 3 7; stroke-linecap: round; }
+.dm-turn { fill: none; stroke: #B02A12; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.dm-turn.head { stroke-width: 6; }
+.dm-turn.b { stroke: #1F7A52; }
+.dm-turn.small { stroke-width: 5; }
+.dm-stop { fill: #FFC94A; stroke: #1B1440; stroke-width: 2; }
+/* digits and cards */
+.dm-plate { fill: #fff; stroke: #1B1440; stroke-width: 2.6; }
+.dm-stroke { fill: none; stroke: #1B1440; stroke-width: 6; stroke-linecap: round; vector-effect: none !important; }
+.dm-plate.ghost { fill: #CFC7F2; stroke: #6A5FC0; stroke-dasharray: 5 5; }
+.dm-plate.ghost + .dm-stroke, .dm-plate.ghost ~ .dm-stroke { stroke: #6A5FC0; }
+.dk-open .dm-plate.ghost { fill: #4B429C; stroke: #C9BEF5; }
+.dk-open .dm-plate.ghost ~ .dm-stroke { stroke: #C9BEF5; }
+.dk-stage .dm-sum { fill: #fff; font-variant-numeric: tabular-nums; }
+.dk-stage .dm-sum.last { fill: #FFD977; }
+/* arrows, the clock, two hands */
+.dm-arrow { fill: #FFC94A; stroke: #1B1440; stroke-width: 3; stroke-linejoin: round; }
+.dm-arrow.b { fill: #7FE3D0; }
+.dm-arrow.ghost { fill: rgba(201, 190, 245, .25); stroke: #C9BEF5; stroke-width: 2; stroke-dasharray: 4 5; }
+.dm-dial { fill: #F3F6FF; stroke: #1B1440; stroke-width: 4; }
+.dm-dial ~ .dm-arrow.ghost, .k-clock .dm-arrow.ghost, .k-arrowturn .dm-arrow.ghost, .k-match .dm-arrow.ghost { fill: #E4E3F4; stroke: #6A5FC0; }
+.dk-stage .dm-hour { fill: #1B1440; }
+.dm-lit { fill: #BDE98A; stroke: #23562F; stroke-width: 3; }
+.dm-nth circle { fill: #1B1440; }
+.dk-stage .dm-nth text { fill: #fff; }
+/* the lights of the dock: they go on when it is right */
+.dm-lamps { left: 0; right: 0; bottom: 0; height: 13px; display: flex; align-items: center; justify-content: space-evenly; border-top: 2px solid #6A5FC0; background: #2A2168; }
+.dm-lamps i { width: 9px; height: 9px; border: 1.5px solid #8E83D6; border-radius: 50%; background: #1B1440; }
+.dm-lamps.lit i { border-color: #fff; background: #FFD977; box-shadow: 0 0 7px 2px rgba(255, 217, 119, .75); }
+[data-motion=full] .play-grid .dk-stage.dm-stage .dk-alien .art:not(.is-happy), [data-motion=full] .play-grid .dk-stage.dm-stage .dk-alien .art:not(.is-happy) * { animation-play-state: paused; } /* an alien beside its picture waits as still as one in its ship */
+[data-motion=full] .dm-lamps i { transition: background-color .25s, box-shadow .25s; }
+[data-big=yes] .dk-pad.digit .cs-state { max-width: calc(100% - 4px); padding-inline: .2rem; font-size: 14px; }
+.t-dock.turns .cs-right { overflow-wrap: anywhere; }
+/* one small picture beside the words of a choice */
+.dm-sign { flex: none; width: 1.9em; height: 1.9em; }
+.dm-sg { fill: none; stroke: #1D3F9A; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.dm-sg.fold { stroke: #A8301A; stroke-width: 2.4; stroke-dasharray: 3 4; }
+.t-dock .cs-card.signed { display: grid; grid-template-columns: auto minmax(0, auto); justify-content: center; justify-items: center; align-content: center; align-items: center; gap: 0 .5em; }
+.t-dock .cs-card.signed .dm-sign { grid-row: 1 / span 2; }
+.t-dock .cs-card.signed .cs-state { grid-column: 2; }
+.t-dock .cs-card.signed .cs-state[hidden] { display: none; }
+.t-dock .cs-card.signed .cs-text:nth-last-child(1 of :not([hidden])) { grid-row: 1 / span 2; }
+.t-dock .cs-card.signed .cs-text { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.t-dock .cs-card.signed .dm-arrow { stroke-width: 5; }
+/* the steps as still pictures */
+.dm-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 3px; padding: .35rem; border-radius: 12px; background: #E9E6FB; }
+.dm-shot { display: grid; justify-items: center; gap: 1px; }
+.dm-shot .dk-field { width: 50px; }
+.dm-shot b { font-size: .82rem; line-height: 1.1; color: #1B1440; }
+.dm-next { display: grid; justify-items: center; color: #1B1440; }
+.dm-next .dm-sign { width: 24px; height: 24px; }
+.dm-next small { min-height: 1em; font-size: .74rem; font-weight: 800; line-height: 1; }
+.dm-note { font-size: .98rem; color: var(--ink); }
+/* pads: beside the start figure a place for the alien */
+.dm-seat { display: block; width: calc(var(--cell) * 2.9); height: calc(var(--cell) * 3.3); }
+.dk-pads.turned .dk-home b { max-width: 5.5em; line-height: 1.15; text-align: center; word-break: keep-all; }
+.dk-pad.digit { justify-content: center; }
+.dk-home.only { min-height: calc(var(--cell) * 3.3); }
+
+/* ---------- sizes ---------- */
+[data-layout=narrow] .play-grid.t-castle.t-dock.turns.choose:not([data-phase=done]) { grid-template-rows: auto auto minmax(176px, 1fr) auto; }
+[data-layout=narrow] .play-grid.t-castle.t-dock.turns.write:not([data-phase=done]) { grid-template-rows: auto auto minmax(230px, 1fr) auto; }
+[data-layout=narrow] .play-grid.t-castle.t-dock.turns.boss:not(.pads):not([data-phase=done]) { grid-template-rows: auto auto minmax(258px, 1fr) auto; }
+[data-layout=narrow] .play-grid.t-castle.t-dock.turns.engines:not([data-phase=done]) { grid-template-rows: auto auto minmax(232px, 1fr) auto; }
+[data-layout=narrow] .play-grid.t-castle.t-dock.turns.engines.boss:not([data-phase=done]) { grid-template-rows: auto auto minmax(290px, 1fr) auto; }
+[data-layout=narrow] .play-grid.t-castle.t-dock.turns.k-match:not([data-phase=done]) { grid-template-rows: auto auto minmax(208px, 1fr) auto; }
+[data-layout=narrow] .play-grid.t-castle.t-dock.turns.k-clock.boss:not([data-phase=done]) { grid-template-rows: auto auto minmax(292px, 1fr) auto; }
+[data-layout=narrow] .t-dock.turns[data-phase=done] { grid-template-rows: auto 280px 1fr auto; }
+[data-layout=narrow] .t-dock.turns.boss[data-phase=done] { grid-template-rows: auto 330px 1fr auto; }
+[data-layout=narrow] .t-dock.turns.pads[data-phase=done] { grid-template-rows: auto auto 1fr auto; }
+[data-layout*=wide][data-short=no] .dm-cap { font-size: min(1.45rem, 30px); }
+[data-layout*=wide][data-short=no] .dm-lamps { height: 26px; }
+[data-layout*=wide][data-short=no] .dm-lamps i { width: 15px; height: 15px; }
+[data-layout*=wide][data-short=no] .dm-shot .dk-field { width: 68px; }
+[data-layout*=wide][data-short=no] .dm-next .dm-sign { width: 32px; height: 32px; }
+[data-short=yes][data-layout*=wide] .dk-pads.turned .dm-seat { height: calc(var(--cell) * 2.6); }
+[data-short=yes][data-layout*=wide] .t-dock .cs-card.signed { gap: 0 .2em; padding-inline: .15rem; }
+[data-short=yes][data-layout*=wide] .t-dock .cs-card.signed .dm-sign { width: 1.1em; height: 1.1em; }
+[data-big=yes] .dk-pads.turned .dk-home b { font-size: 22px; }
+[data-big=yes] .dm-sign { width: 1.3em; height: 1.3em; }
+@media (forced-colors: active) { .dm-strip { forced-color-adjust: none; } .t-dock .cs-card.signed .dm-sign { background: #fff; } }
