@@ -23,11 +23,13 @@
     let ghosts = [];      // shots that missed: { value, reach, rock, tag }
     let won = null;       // the right angle, once it may be shown: { reach, tag }
     const dots = scene.kind === 'dot', more = scene.kind === 'more', off = scene.kind === 'off', wider = S.wider(scene); // wider: an angle is drawn already, and the arm starts from it
-    const guess = scene.kind === 'guess'; // no numbers and no marks on the protractor until the angle is known
-    const secret = S.secret(scene); // a miss shows nothing of the tower
+    const guess = scene.kind === 'guess';
+    const corner = scene.kind === 'corner', beside = corner ? S.beside(scene) : []; // the angles that end up beside hers
+    const fill = scene.kind === 'fill', bare = () => (guess || scene.bare) && !won; // the numbers are away until the angle is known
+    const gaps = fill ? scene.rays.slice(1).map((b, i) => [scene.rays[i], b]).filter(([a]) => a !== scene.from) : []; // the known angles
     let landed = opts.done; // the right dot is hit: now the tower may be seen
     let joined = 1;         // how far the two angles of "side by side" and "inside" have moved to their places
-    let cover = scene.hidden ? 'full' : 'none'; // away: there is no tower yet, full: the tower is in the clouds, thin: seen, its numbers are not, none: clear
+    let cover = scene.hidden ? 'full' : 'none'; // away: there is no tower yet, full: the tower is in the clouds until the hit or the second miss, none: clear
 
     /* ---------- parts, from back to front ---------- */
     const world = h('div.sa-world'), skyFar = h('div.sa-layer.sa-back'), clouds = h('div.sa-layer.sa-clouds'), rocks = h('div.sa-layer');
@@ -58,7 +60,7 @@
         }
       });
       if (L) tower.place(L.tower);
-      tower.visible(cover === 'none' || cover === 'thin', true);
+      tower.visible(cover === 'none', true);
     }
     buildTower(boss ? opts.captives.slice(opts.done ? 1 : 0) : ['alien-' + opts.alien]);
 
@@ -75,8 +77,9 @@
     }
     function drawFace() {
       const { cx, cy, R, font, W, H } = L, wide = R > 220;
-      const bare = guess && !won, first = guess ? scene.from : 0; // the numbers come back counted from the first side
-      const ticks = bare ? '' : Array.from({ length: (180 - first) / 5 + 1 }, (_, i) => i + first / 5).map(i => `M${at(i * 5, R)}L${at(i * 5, R - ((i - first / 5) % 2 ? font * .5 : font * .95))}`).join('');
+      const first = guess ? scene.from : 0; // the numbers come back counted from the first side
+      legend.hidden = guess || bare();
+      const ticks = bare() ? '' : Array.from({ length: (180 - first) / 5 + 1 }, (_, i) => i + first / 5).map(i => `M${at(i * 5, R)}L${at(i * 5, R - ((i - first / 5) % 2 ? font * .5 : font * .95))}`).join('');
       const square = guess || scene.kind === 'pick' && won ? `<path d="M${at(first + 90, L.sw * .3)}L${at(first + 90, R)}" stroke="${C.cream}" stroke-width="${wide ? 3 : 2.4}" stroke-dasharray="${wide ? '10 8' : '7 6'}"/>` : '';
       const second = off ? `<path d="M${cx} ${cy}L${at(scene.to, R)}" stroke="${C.cream}" stroke-width="${wide ? 3.4 : 2.6}" stroke-dasharray="9 7"/>` : '';
       const ink = scene.kind === 'three' || dots ? C.red : C.cream; // these questions speak of red lines
@@ -86,11 +89,11 @@
         + `<path d="${ticks}" stroke="${C.cream}" stroke-width="${wide ? 2 : 1.6}"/>`
         + square + second + `<path d="${sides}" fill="none" stroke="${ink}" stroke-width="${wide ? 5 : 3.5}" stroke-linecap="round"/>`;
       let text = '';
-      for (let v = 0; guess && !bare && first + v <= 180; v += 10) {
+      for (let v = 0; guess && !bare() && first + v <= 180; v += 10) {
         const a = first + v, p = S.point(L, a, L.outer), turn = a % 180 ? 90 - a : 0;
         text += `<g class="sa-n inner" data-at="${a}" transform="translate(${n1(p.x)} ${n1(p.y)}) rotate(${turn}) scale(${v > 99 ? L.narrow : 1} 1)"><text y="${n1(font * .36)}" text-anchor="middle" fill="${C.inner}" font-size="${n1(font * 1.12)}" stroke-width="${n1(font * .42)}">${v}</text></g>`;
       }
-      for (let a = 0; a <= 180 && !guess; a += 10) {
+      for (let a = 0; a <= 180 && !guess && !bare(); a += 10) {
         [['outer', 180 - a, C.outer], ['inner', a, C.inner]].forEach(([row, value, colour]) => {
           const p = S.point(L, a, L[row]), turn = a % 180 ? 90 - a : 0;
           // no line between the two numbers at each 0, where it would read as a minus sign
@@ -102,13 +105,12 @@
       numbers.innerHTML = text;
       paintNumbers();
     }
-    // After the answer the right row stands out. While the tower is only half seen, the numbers around it stay under the mist
+    // After the answer the right row stands out
     function paintNumbers() {
       const row = S.row(scene), marks = [scene.from, scene.to];
       numbers.classList.toggle('answered', !!won);
       numbers.querySelectorAll('.sa-n').forEach(e => {
         const a = Number(e.dataset.at);
-        e.classList.toggle('misty', cover === 'thin' && Math.abs(a - scene.to) <= 20);
         e.classList.toggle('row', !!won && e.classList.contains(row));
         e.classList.toggle('mark', !!won && e.classList.contains(row) && marks.includes(a));
       });
@@ -126,10 +128,10 @@
         pen.moveTo(p.x, p.y);
         pen.arc(p.x, p.y, L.wedge, -rad(a), -rad(b), b > a);
         pen.closePath();
-        pen.globalAlpha = .5 * alpha;
+        pen.globalAlpha = Math.min(1, .5 * alpha);
         pen.fillStyle = colour;
         pen.fill();
-        pen.globalAlpha = alpha;
+        pen.globalAlpha = Math.min(1, alpha);
         pen.lineWidth = 2;
         pen.strokeStyle = colour;
         pen.stroke();
@@ -163,8 +165,18 @@
         pen.stroke();
         pen.setLineDash([]);
       };
+      // a dashed line to the rim that stops below the numbers and goes on above them (QA-38)
+      const between = (angle, colour, width) => {
+        rayAt(angle, L.wedge, colour, [8, 6], width);
+        const a = S.point(L, angle, L.R - L.font * .95), b = S.point(L, angle, L.R);
+        pen.beginPath();
+        pen.moveTo(a.x, a.y);
+        pen.lineTo(b.x, b.y);
+        pen.stroke();
+      };
       if (won && scene.kind === 'pick') { band(0, 90, C.inner); band(90, 180, C.outer); }
       if (wider) slice(0, scene.from, C.cream, .55); // the angle that is drawn already
+      if (fill) scene.parts.forEach((v, i) => slice(...gaps[i], [C.inner, C.outer][i], 1.5));
       const last = ghosts[ghosts.length - 1];
       if (last && !won && !live) wedge(last.value, C.mine, 1);
       ghosts.forEach(v => ray(v.value, v.reach, C.mine, [11, 7]));
@@ -172,16 +184,17 @@
         if (scene.kind === 'join') {
           slice(0, scene.parts[0], C.inner, .9);
           slice(scene.parts[0], scene.to, C.outer, .9, (1 - joined) * 34);
-        } else if (scene.kind === 'build') build(slice);
+        } else if (corner) lay(slice);
+        else if (scene.kind === 'build') build(slice);
         else if (scene.kind === 'back') {
           slice(0, both[0], C.cream, .5 * joined);
           slice(both[0], both[1], C.inner, .95 * joined);
           slice(both[1], scene.to, C.outer, .95 * joined);
-          both.forEach(a => rayAt(a, L.R, C.cream, [8, 6], 2.4));
+          both.forEach(a => between(a, C.cream, 2.4));
         } else wedge(S.answer(scene), C.right, .9);
         if (scene.kind === 'inside') { // the inner angle is lifted out, hers stays
           slice(scene.to, scene.parts[0], C.inner, 1 - joined * .25, joined * 20);
-          rayAt(scene.parts[0], L.R, C.inner, [8, 6]);
+          between(scene.parts[0], C.inner);
         }
         ray(S.answer(scene), won.reach, C.right, null, Math.max(5, line));
       }
@@ -191,8 +204,40 @@
         if (live.reach > 0) ray(live.value, live.reach, C.mine, [2, 9]);
       }
       pen.globalAlpha = 1;
+      if (won && corner) besideSizes();
+      if (fill) sizes(); // over every line, so that they can always be read
     }
 
+    function write(text, angle, reach, size) {
+      const p = S.point(L, angle, reach);
+      pen.font = `800 ${size}px ${getComputedStyle(stage).fontFamily}`;
+      pen.textAlign = 'center';
+      pen.textBaseline = 'middle';
+      pen.lineWidth = 4;
+      pen.lineJoin = 'round';
+      pen.strokeStyle = '#17474C';
+      pen.strokeText(text, p.x, p.y);
+      pen.fillStyle = '#fff';
+      pen.fillText(text, p.x, p.y);
+    }
+    // The numbers of the known angles, and the sign of the one to find until it is found
+    function sizes() {
+      const size = Math.max(document.documentElement.dataset.big === 'yes' ? 20 : 15, Math.min(24, L.R * .1)), reach = ([a, b]) => L.wedge * (b - a < 40 ? .87 : .78);
+      gaps.forEach(v => write(`${v[1] - v[0]}°`, (v[0] + v[1]) / 2, reach(v), size));
+      if (!won) write('㉠', (scene.from + scene.to) / 2, reach([scene.from, scene.to]), size * 1.5);
+    }
+    // An unknown corner is found: the other corners slide in beside it and fill the straight line. For two figures her angle is made of their two corners
+    const TINTS = [C.inner, C.outer, '#FFB3BF'], both2 = corner && scene.way === 'both', starts = beside.map((v, i) => (both2 ? 0 : scene.to) + beside.slice(0, i).reduce((a, b) => a + b, 0));
+    function lay(slice) {
+      if (!both2) slice(0, scene.to, C.right, 1.7);
+      beside.forEach((v, i) => slice(starts[i], starts[i] + v, TINTS[i], 1.7 * (.25 + joined * .75), (1 - joined) * (26 + i * 14)));
+    }
+    function besideSizes() {
+      const size = Math.max(document.documentElement.dataset.big === 'yes' ? 20 : 14, Math.min(22, L.R * .09));
+      pen.globalAlpha = Math.max(0, joined * 2 - 1);
+      beside.forEach((v, i) => write(`${v}°`, starts[i] + v / 2, L.wedge * (v < 40 ? .87 : .72), size));
+      pen.globalAlpha = 1;
+    }
     // The equal angles of the set square fill in one after the other; then the last bit is added, or taken off
     function build(slice) {
       const [one, times, extra] = scene.parts, all = times + 1, whole = one * times;
@@ -200,17 +245,8 @@
       for (let i = 0; i < times; i++) if (seen(i)) {
         const k = seen(i), a = i * one, b = a + one;
         slice(a, b, i % 2 ? C.outer : C.inner, .95 * k, (1 - k) * 26);
-        const p = S.point(L, Math.min(a + one / 2, 176), L.wedge * .8);
         pen.globalAlpha = k;
-        pen.font = `800 ${size}px ${getComputedStyle(stage).fontFamily}`;
-        pen.textAlign = 'center';
-        pen.textBaseline = 'middle';
-        pen.lineWidth = 4;
-        pen.lineJoin = 'round';
-        pen.strokeStyle = '#17474C';
-        pen.strokeText(`${one}°`, p.x, p.y);
-        pen.fillStyle = '#fff';
-        pen.fillText(`${one}°`, p.x, p.y);
+        write(`${one}°`, Math.min(a + one / 2, 176), L.wedge * .8, size);
       }
       if (seen(times)) slice(Math.min(whole, scene.to), Math.max(whole, scene.to), extra > 0 ? C.right : C.mine, seen(times), extra > 0 ? (1 - seen(times)) * 26 : 0);
     }
@@ -226,13 +262,14 @@
       if (!landed) rim.childNodes.forEach(e => avoid.push(e.lastChild.box));
       rocks.childNodes.forEach(e => { if (e.box) avoid.push(e.box); });
       if (below) { // the names of the two rows and the sling stand down there
-        const half = L.sw * .25;
+        const half = L.sw * .35; // half of the foot of the sling (QA-41)
         avoid.push({ l: L.cx - half, r: L.cx + half, t: L.cy, b: L.H });
         legend.childNodes.forEach(e => { const l = legend.offsetLeft + e.offsetLeft, at = legend.offsetTop + e.offsetTop; avoid.push({ l, r: l + e.offsetWidth, t: at, b: at + e.offsetHeight }); });
       }
       const place = more => (below ? S.sandSpot : S.tagSpot)(L, angle, el.offsetWidth, el.offsetHeight, avoid.concat(more));
       let spot = place(NAMING.has(scene.kind) && document.documentElement.dataset.layout === 'narrow' ? [{ l: -99, r: L.W + 99, t: -99, b: 42 }] : []); // on a phone the top of the sky fades out
-      if (spot.cost > 990) { spot = place([]); if (spot.box.t < 42) stage.classList.add('sa-high'); }
+      if (spot.cost > 990) { spot = place([]); }
+      if (spot.box.t < 46) stage.classList.add('sa-high'); // no fading over a label
       el.box = spot.box;
       el.style.transform = `translate(${n1(spot.x - el.offsetWidth / 2)}px,${n1(spot.y - el.offsetHeight / 2)}px)`;
       return el;
@@ -263,7 +300,7 @@
       }
       if (guess) tag(t('rightAngle'), 'side', scene.from + 90);
       if (scene.kind === 'gap') tag(`${t('angleA')} ${scene.from}°`, 'side', scene.from);
-      if (won) tag(`${S.answer(scene)}°`, 'right', scene.to, 'check');
+      if (won) tag(`${fill ? '㉠ ' : ''}${S.answer(scene)}°`, 'right', fill ? (scene.from + scene.to) / 2 : scene.to, 'check');
       if (won && scene.kind === 'gap') tag(`${t('angleB')} ${scene.to}°`, 'side', scene.to); // where the row reads B; the difference is not read there
       if (won && scene.kind === 'join') { tag(`${both[0]}°`, 'side a', both[0] / 2); tag(`${both[1]}°`, 'side b', both[0] + both[1] / 2); }
       if (won && scene.kind === 'back') { tag(t('tagEstimate', { n: both[0] }), 'side.a', both[0]); tag(t('tagMeasured', { n: both[1] }), 'side', both[1]); }
@@ -316,21 +353,16 @@
         clouds.append(e);
         return e;
       };
-      if (cover === 'thin') {
-        const T = L.tower;
-        put(T.x, (T.box.t + T.box.b) / 2, Math.max(T.box.r - T.box.l, (T.box.b - T.box.t)) * 1.18, 'is-thin');
-        return;
-      }
       const w = Math.min(L.R * .66, 170);
       BANK.forEach((a, i) => {
         const p = S.point(L, a, L.R + w * .43);
         put(p.x, Math.max(w * .4, p.y), w, '').style.setProperty('--i', i);
       });
     }
-    // The clouds roll away. to: 'thin' or 'none'
-    async function clear(to) {
+    // The clouds roll away
+    async function clear() {
       const quick = RR.reduced(), old = [...clouds.children];
-      cover = to;
+      cover = 'none';
       tower.visible(true, quick);
       if (!quick) await clock.tween(260, k => old.forEach(e => { e.style.transform = `scale(${1 + k * .35})`; e.style.opacity = 1 - k; }));
       drawClouds();
@@ -369,7 +401,6 @@
       const shore = L.cy + L.sw * .33;
       sand.style.top = n1(shore) + 'px';
       const room = L.cx - L.sw * .36, deep = H - shore;
-      legend.hidden = guess;
       legend.style.cssText = `top:${n1(L.cy + L.font * 1.35)}px;left:${n1(L.cx - L.R)}px;width:${n1(L.R * 2)}px`;
       crew.replaceChildren();
       if (W >= 620 && opts.crew) { // friends freed so far, looking on
@@ -500,7 +531,7 @@
         if (right && cover === 'full') { // into the clouds: they burst open just in time
           await flyFrom(angle, start, L.R * .9, speed);
           start = L.R * .9;
-          clear('none');
+          clear();
           RR.sound.play('bubble');
           await flyFrom(angle, start, goal.reach + 10 * L.tower.s, speed * .42);
         } else {
@@ -559,7 +590,7 @@
       busy = true;
     }
     async function join() {
-      if (guess || scene.kind === 'pick') drawFace(); // the numbers are back
+      if (guess || scene.bare || scene.kind === 'pick') drawFace(); // the numbers are back
       if (!scene.parts || RR.reduced()) { joined = 1; return; }
       joined = 0;
       await clock.wait(260);
@@ -604,16 +635,14 @@
       } else if (goal.end === 'dot') fx.add('puff', p.x, p.y, 10, { spread: 90, size: 9, life: 600 });
       else if (goal.end === 'sand') fx.add('puff', p.x, p.y, 14, { spread: 90, up: 50, size: 12, life: 700, c: '#F2D3A2' });
       else fx.add('spark', p.x, p.y, 10, { spread: 90, size: 9, life: 600 });
-      const last = cover === 'full' && !secret && !ghosts.length;
       ghosts.push({ value, reach: goal.reach });
       live = null;
-      if (last) await clear('thin');
       drawTags();
       paint();
       await clock.wait(180);
       tower.face('is-giggle');
       RR.sound.play(boss ? 'giggleCaptain' : 'gigglePirate');
-      if (cover === 'none' || cover === 'thin') laughs();
+      if (cover === 'none') laughs();
       reload(true);
       await Promise.all([armHome(), clock.wait(620)]);
     }
@@ -655,7 +684,7 @@
         cover = 'none';
         joined = 1;
         won = { reach: towards(scene.to) };
-        if (guess || scene.kind === 'pick') drawFace();
+        if (guess || scene.bare || scene.kind === 'pick') drawFace();
         RR.sound.play('hit');
         skyFar.classList.add('fade');
         await clock.wait(220);
@@ -667,7 +696,6 @@
         RR.sound.play('miss');
         if (goal.rock) addRock(goal);
         ghosts.push({ value, reach: goal.reach });
-        if (cover === 'full' && !secret) await clear('thin');
         tower.face('is-giggle');
         turnArm(scene.from);
         await clock.wait(200);
@@ -734,8 +762,7 @@
     /* ---------- start, or take up a question again ---------- */
     let pendingLayout = false;
     ghosts = opts.misses.map(value => ({ value, reach: 0 }));
-    if (scene.hidden) cover = opts.done || ghosts.length > 1 ? 'none' : ghosts.length ? 'thin' : 'full';
-    if (scene.hidden && (wider || secret && ghosts.length < 2) && !opts.done) cover = 'full';
+    if (scene.hidden) cover = opts.done || ghosts.length > 1 ? 'none' : 'full';
     if (dots && !opts.done) cover = 'away';
     if (opts.done || ghosts.length > 1) won = { reach: 0 };
     if (ghosts.length) shotValue = ghosts[ghosts.length - 1].value;
@@ -755,7 +782,7 @@
       async showRight() {
         busy = true;
         laugh.hidden = true;
-        if (cover !== 'none' && !dots && !wider) await clear('none');
+        if (cover !== 'none' && !dots) await clear();
         won = { reach: cover === 'none' ? towards(scene.to) : L.R };
         join();
         drawTags();

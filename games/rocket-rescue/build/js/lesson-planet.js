@@ -7,13 +7,17 @@
   /* ---------- the record, for the adult ---------- */
   // One entry for each skill she has met: in all flights, and in the latest one
   function skillList(questions, record) {
-    const rows = RR.skillTable(questions, record).filter(row => row.seen);
+    // at the ice castle a picked answer shows less than a written one, so the two are never added together
+    const picked = q => !!q.castle && RR.castle.picked(q.castle), name = q => q.skill.en, mixed = s => questions.some(q => name(q) === s && picked(q)) && questions.some(q => name(q) === s && !picked(q));
+    const rows = [false, true].flatMap(pick => RR.skillTable(questions.filter(q => picked(q) === pick), record).map(row => ({ ...row, pick, mixed: mixed(row.skill.en) }))).filter(row => row.seen);
     if (!rows.length) return h('p', null, t('adultNone'));
     return h('ul.adult-skills', null, rows.map(row => h('li', null,
       h('b', null, RR.marked(RR.pick(row.skill))),
       h('span', null, t('adultTotal', { alone: row.right, hinted: row.hinted, missed: row.missed })),
       row.unknown ? h('span', null, t('adultEarlier', { count: row.unknown })) : null,
-      row.last ? h('span', null, t('adultLatest', { alone: row.last[0], hinted: row.last[1], missed: row.last[2] })) : null)));
+      row.steps ? h('span', null, t('castleStepRecord', { q: row.steps[1], r: row.steps[2], n: row.steps[0] })) : null,
+      row.pick ? h('span', null, t('castlePicked')) : row.mixed ? h('span', null, t('castleWritten')) : null,
+      row.last && !row.mixed ? h('span', null, t('adultLatest', { alone: row.last[0], hinted: row.last[1], missed: row.last[2] })) : null)));
   }
   const question = lesson => (lesson.ask ? h('p.adult-ask', null, RR.marked(t('adultAsk', { question: RR.pick(lesson.ask) }))) : null);
   const onPaper = lesson => (lesson.paper ? h('p.adult-paper', null, RR.marked(RR.pick(lesson.paper))) : null);

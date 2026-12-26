@@ -77,7 +77,7 @@
             h('span.orb', null, RR.art(p.art || 'planet-numbers')),
             h('span.tagx', null, h('b', null, p.name), h('span.pl-sub', null, p.label), h('span.go', null, RR.icon('play'), t('play'))));
           lead.addEventListener('click', () => take(lead, p));
-          return h('li.pl.on' + (leads++ ? '.second' : '.lead'), null, lead);
+          return h('li.pl.on' + ['.lead', '.second', '.third'][Math.min(2, leads++)], null, lead);
         }
         if (p.status !== 'playable') return h('li.pl.soon', null, h('span.orb', { 'aria-hidden': 'true' }, RR.art('planet-' + Math.max(3, k))), h('span.tagx', null, h('b', null, p.name), h('span', null, t('comingLater'))));
         const b = h('button.pl-btn', { type: 'button', 'aria-label': t('playPlanet', { planet: p.name }) }, h('span.orb', null, RR.art('planet-' + k)), h('span.tagx', null, h('b', null, p.name), C.isSample ? h('span.pl-sample', null, t('sampleTag')) : null, h('span.go', null, RR.icon('play'), t('play'))));
@@ -409,6 +409,9 @@
     if (k === 'p') return settingsDialog(true); if (play.flying) return;
     if (k === 'l') play.launch(); else if (k === 'h') play.askHint(); else if (k === 'r') play.read(); else if (/^[1-5]$/.test(k) && play.handle && play.handle.number && !play.done) play.handle.number(+k);
     else if (/^\d$/.test(k) && play.handle && play.handle.digit && !play.done) { e.preventDefault(); play.handle.digit(k); }
+    else if (k === 'backspace' && play.handle && play.handle.erase && !play.done) { e.preventDefault(); play.handle.erase(); }
+    // the castle: Enter throws, unless a button or a field has the focus and answers to it itself
+    else if (k === 'enter' && play.handle && play.handle.enter && !play.done && !document.activeElement.closest('button, a, input, summary, [role=spinbutton], [role=radio]')) { e.preventDefault(); play.launch(); }
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) otherTab(); if (document.hidden) { if (name === 'play' && !document.querySelector('dialog[open]')) settingsDialog(true); else { RR.sound.hold(true); RR.speech.stop(); } } else if (!pausing) RR.sound.hold(!S().settings.sound); });
   document.addEventListener('pointerdown', () => RR.sound.unlock(), { passive: true });

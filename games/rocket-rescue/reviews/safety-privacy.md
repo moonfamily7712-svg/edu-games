@@ -1,6 +1,69 @@
 PASS
 
-**Current build `857160b25e80...`: PASS for private use by the owner and the owner's daughter.** Not cleared for publishing: S-03, S-07 (rights to the lesson material), S-11 and the publishing checks are open. Earlier reviews are kept below as history; the newest status of each finding is in this section.
+**Current build `6fc0a39d1cd6...`: PASS for private use by one family.** Not cleared for publishing: S-03, S-07 (rights to the lesson material), S-11, S-13 and the publishing checks are open. The newest status of each finding is in this section; earlier reviews are kept below as history.
+
+# Recheck: merging, joined saves and Unit 2 Lessons 1 to 8
+Reviewer: safety-privacy-reviewer (Claude), 2026-12-25. Not a lawyer; this is not legal advice. Only what changed was reviewed.
+Build fingerprint: `6fc0a39d1cd68e7059a0d089d1a3147cb9f8c11204c680784d5e56e28d1019a2` (MATCH before and after testing)
+
+| Input | SHA-256 |
+|---|---|
+| dist-preview/rocket-rescue.html | 9e75819b919bd23899bb9e0375161946b807b528fac4eb962f0b7a9d173d0866 |
+| design-evolve.md | e9bdf01480dd4fef076db02b4854aace6f4d45d469b2b0c5e32570e03085bbe7 |
+| design-angles-1-3.md | 1b9a551013d5f4c98aea8ba709ebbae12ca53531f51d55994f74e00878a6b1bd |
+| design-angles-4-5.md | baaefd1a8b845d54f667dbccc88d569a5a1649ea49859953ed6d802d99860ea3 |
+| design-angles-6-8.md | 1d5558557f4d8564c5550317c3de562ac4935a78676e0c82e9e6f22563da3303 |
+| assets/LICENSES.md | d2dc5c945f6e1508a783220af2b0e87d4fc1a3d230e46c6e8e49e15ed8c2692c |
+| assets/evolve-names.json | 793415d9f05eb50d40a3a8695875b81f8be4df13251b685d0ff00fbd3bc97be8 |
+
+Lessons, content and code are listed in build/FINGERPRINT.json.
+
+## Checks
+Run `node tests/safety-privacy/evolve.mjs`; output in `results-evolve.txt`.
+
+| Check | Result |
+|---|---|
+| `who` | Holds no person. It is one digit from 1 to 4 for each alien freed in an unfinished flight: the alien's family, such as `"2341"`. Anything else is dropped on loading (select.js) |
+| `merges`, `resets` | `merges` is 4 rows of 5 counts. `resets` is one number: how often progress was cleared |
+| Saved data | One entry, `rocketRescue.v1`, in this browser. No names, dates or times. No cookies, session storage, databases, caches or service workers |
+| Network | build/: only its own files. Preview: only itself. No connection to an outside host was attempted, and no sending function was called |
+| Lessons played | In build and preview, questions 001, 050 and 100 of each of Lessons 1 to 8 were opened: 23 of 24 solved, L5-001 only shown |
+| Lesson texts | A word search over all Unit 2 texts in both languages found no violence, insults, contact details, links or hurry. A sample was read. Child names are common first names used as story characters |
+| Merging: pressure | None found in design, code or texts. No timer, luck, price, shop, streak, waiting or loss. Same pair, same result. A flight's end offers the merge room, it never merges by itself. A new stage is a silhouette with its number, and the album says how many babies are missing: a collecting goal, without a reminder or deadline |
+| Reset | Clears rescues, merges, buildings, lesson records and flights. Settings, the count of openings (`session`) and `resets` stay; none is personal. A second open tab does not bring progress back. One exception: S-12 |
+| Saving off | Only `{"v":1,"settings":{"save":false}}` is left, also after a second tab saves |
+| Altered save | HTML in `who`, `merges`, `resets` and an extra field: nothing ran, none was kept |
+| New art | All 24 aliens viewed. No copy of a known game or film character recognised. General types only: one-eyed fluffy, three eyes on stalks, mushroom cap, big-eared leaf creature. No outside links, pictures or scripts in sprites.svg |
+| Preview | Holds every script of build/ unchanged. The only web address in it is the SVG namespace |
+
+## Findings
+None blocks private use.
+
+| ID | Severity | Steps | Expected | Actual | Fix/owner | Rule |
+|---|---|---|---|---|---|---|
+| S-12 | Minor, OPEN | Open the game in tabs A and B with progress. In A turn saving off, reset, close A. In B turn saving on | Cleared progress stays cleared | B writes the old progress back (16 rescues, no `resets`). B still had it in memory and the "saving off" entry does not say that a reset happened. With A still open it stays cleared | game-developer: keep `resets` in the "saving off" entry and let sync() act on it. Accept when these steps give 0 rescues. Until then: close other tabs before resetting | POLICY.md, progress is resettable |
+| S-13 | Minor, publishing only | Read assets/evolve-names.json | Names not used by known characters | From memory, not looked up: "Whirlo" is also the hero and title of a 1990s console game, and "Ruffy" is the German name of the hero of One Piece. The drawings do not resemble either | Owner: rename both, or have them checked, before publishing | POLICY.md, original names |
+
+## Earlier findings
+| ID | State |
+|---|---|
+| S-10 | CLOSED: Unit 2 is in assets/LICENSES.md, 800 questions, author to be confirmed |
+| S-03 | OPEN, publishing only: the game's name is already in use |
+| S-07 | Register CLOSED. Who made the questions and pictures, and on what terms, is OPEN, publishing only |
+| S-11 | OPEN, publishing only: likeness to two published games |
+| S-01, S-02, S-04, S-05, S-06, S-08, S-09 | CLOSED earlier. Only the saving, reset and altered-save parts were tested again |
+
+## Limits
+- Likeness and names rest on looking and memory. No web search, trademark check or legal clearance.
+- Law was not checked again and no hosting was tested. If the file is opened through a website, that host's logs are not covered.
+- Not all 800 questions were read or played here. Damaged lesson files for Lessons 1 and 3 to 8 were not tried.
+- Chromium only. Sounds were not heard. Korean was not read by a native speaker.
+
+Next: learning-analyst. S-12 to game-developer with the next change. The owner has accepted no risk.
+
+---
+
+**Previous build `857160b25e80...`: PASS for private use by the owner and the owner's daughter.** Not cleared for publishing: S-03, S-07 (rights to the lesson material), S-11 and the publishing checks are open. Earlier reviews are kept below as history; the newest status of each finding is in this section.
 
 # Recheck: angle slingshot build
 Reviewer: safety-privacy-reviewer (Claude), 2026-12-25. Not a lawyer; this is not legal advice. Only what changed was reviewed.

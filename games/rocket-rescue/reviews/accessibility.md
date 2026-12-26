@@ -1,3 +1,110 @@
+# Design review: Unit 3, multiplying and dividing (Castle Smash)
+
+**2026-12-26. Stage: DESIGN, nothing built. Verdict: FAIL until C1 to C8 are in the design.** No Blocker. Eight Major and six Minor changes. With C1 to C8 copied in, building may start; no second design review is needed if the text is taken over as written. Not a WCAG conformance claim.
+
+| Input | SHA-256 |
+|---|---|
+| design-castle.md | 466ea31be93cc6d67ef951470eb8638b0a2ee8abe762371184022f2d01474671 |
+| design-slingshot.md | 5774fb5b4925653eb019a8a893473e46c017fec012019a4a52f14f6a229d2ab9 |
+| design-angles-4-5.md | baaefd1a8b845d54f667dbccc88d569a5a1649ea49859953ed6d802d99860ea3 |
+| rocket-rescue-grade-4-1.json | 99a1d03a602bff7ccf4f09c21b8032e120aff3486b6e46c70b379041348cd96e |
+
+Owner for all: main conversation (design), then game-developer. State: OPEN. The "Copy into the design" text is ready to paste.
+
+## Major: before building
+| ID | Barrier | Copy into the design | Rule |
+|---|---|---|---|
+| C1 | "Which is correct for 566 ÷ 60?" (바르게 계산한 것은 어느 것인가요?) is way A, so no choices are on the screen. The question asks her to pick from nothing | "In way A a task line stands directly under Dan's question and is read with it. Quotient only: '몫을 맞춰요. 몇 번 던질까요? / Find the quotient. How many throws?' Quotient and remainder: '몫과 나머지를 차례로 구해요. / Find the quotient, then the remainder.' Remainder only: '먼저 몇 번 던질지 정하고, 남은 수를 구해요. / First choose the throws, then find what is left.' Dan's text is not changed." | 3.3.2 |
+| C2 | The design says speech tells "after a throw what is left", but also that the leftover has no number until she answers. As written, a screen reader or read-aloud gives the remainder away | "After the right number of throws, when a remainder is asked, text and speech say only: '9번 던졌어요. 얼음이 조금 남았어요. 한 번 던질 양보다 적어요. / 9 throws. Some ice is left, less than one throw melts.' The number is in no text, label, value or live message before the hit or the second miss. After too few throws the number is said, as it is shown: '86개 남았어요. 한 번에 60개 녹아요. 한 번 더 던질 수 있어요.' After too many: '얼음이 모자라요. 너무 많이 던졌어요.' If no remainder is asked, what is left is said at once: '16개가 남았어요. 이 문제는 몫만 물어요. / 16 are left. This question asks only for the quotient.'" | 1.1.1, 4.1.3 |
+| C3 | Two dials: names, order, typing and the total are not defined. "2" on the tens dial can be heard as 2 throws. Digits typed today go to the one dial from anywhere; with two dials that is unclear | "Tens on the left, ones on the right, tens first in Tab order. Names: '십의 자리 / Tens', '일의 자리 / Ones', in a group named '던지는 횟수 / Number of throws'. Each is a spin button from 0 to 9, starts empty ('아직 정하지 않았어요 / not set'), stops at its ends and never carries over. Value text: '2, 20번 / 2, that is 20 throws'. The whole number stands above in large type. One 'write the number' button opens one pad for the whole number: typing 2 then 4 fills both dials. Digits typed on a dial set that dial and focus does not jump. Digits typed elsewhere do nothing in way A, or fill the whole number, never one dial only. The lever works when the ones are set; an empty tens dial counts as 0. If the ones are empty, the lever says '일의 자리도 정해요.' " | 2.1.1, 3.2.2, 3.3.2, 4.1.2 |
+| C4 | The remainder control is open. Remainders go up to 80, which is up to 80 presses with one dial, and a top value of "divisor minus 1" would give a hint only in speech | "The remainder uses the same tens and ones dials and pad, in all lessons and for every question, also when the remainder has one digit. Top value 99 for everyone. A remainder as big as the divisor or bigger is a miss with the tip: '남은 수는 한 번 던질 양보다 적어야 해요. / What is left must be less than one throw.' " | 4.1.2; guidance |
+| C5 | Steps 3 and 4: where focus goes and what is said is not written | "When the quotient is right, the throws become plain text '몫 9' with a tick and stay on screen with the castle's number and the number for one throw. After the show, or at once when it is skipped, focus goes to the ones dial of the remainder, whose group is named '몇 개가 남았나요? / How many are left?'. One message only: the result, then 'the quotient is right. Now find what is left.' The button's words change from '던지기 / Throw' to '확인하기 / Check'. After a miss focus stays on the button and the numbers stay; one message says what happened, the tip and the tries left. After the hit or the second miss focus goes to Next. The key or tap that ends the show does nothing else, and Tab, Shift and screen reader keys do not end it." | 2.4.3, 4.1.3 |
+| C6 | Two tries shared by two steps, and some misses that do not count: she cannot know where she stands | "Tries are always in words: '두 번 할 수 있어요' and '한 번 더 할 수 있어요'. The two steps have a marker in words and numbers: '1 몫 / 2 나머지'. When only the remainder is asked, a wrong number of throws says '괜찮아요. 이건 세지 않아요. / That is fine. This one does not count.' After two such throws the right number of throws is set and explained, and she goes on to the remainder." | 3.3.1, 3.3.3; cognitive guidance |
+| C7 | Up to nine throws and up to four baskets in 3 seconds is more than three hits a second. If each hit flashes on white ice, that can break the flash limit | "No white flash, no strobe and no shaking of the screen. Ice fades and slides; a hit never makes the wall brighter and darker again. At most three hits a second: up to six throws one by one, seven to nine in groups of three with their count, a tens basket is one hit however many there are ('20번'). Measured with `flash.mjs` before each lesson pair is released. With less motion: the end picture at once, no moving fruit or sparkles." | 2.3.1; 2.3.3 guidance |
+| C8 | Answers such as "quotient 11, remainder 107" (26 characters), "몫 3, 나머지 29" and "59 × 11 + 48 = 697" do not fit a quarter of 320 px as castles, least of all with 200% text. Four castles of different height would also hint | "The four choices are HTML buttons below the scene; the castle on each is the same small ornament and not read out. Quotient and remainder stand on two lines, 'quotient 11' and 'remainder 107'. Equations break only before + or −, or =. Below 480 px wide with long answers, and always with large text below 700 px, the choices are one column, full width, at least 56 px high and growing with their text; no cutting, no shrinking. Short numbers may stay two by two. With large text or on phones the scene shrinks first. Every choice, dial and lever gets `scroll-margin: 120px 0 200px` (B35)." | 1.4.4, 1.4.10, 1.4.12, 2.4.11 |
+
+## Minor: same build
+| ID | Barrier | Copy into the design | Rule |
+|---|---|---|---|
+| C9 | Thin parts. 36 of 137 divisions with a remainder have one under 2% of the castle (706 ÷ 15 leaves 1). At 4 px high it can look as big as one slice when there are 46 slices, so the picture would teach something false | "When a slice or the rest is under 12 px, a second picture beside or below the castle, named '크게 보기 / Closer look', shows one slice and the rest to their own scale, with a line leading to it. In the wall such a rest is a 4 px dashed strip with its number outside, on a leader line. More than nine slices are grouped into tens ('20번') and ones; no single edges under 6 px apart. Before the remainder is answered the closer look has no number and no counting marks." | 1.4.11; guidance |
+| C10 | "Edges and numbers" is not enough for pale ice on a pale sky | "Slice edges, castle outline and the rest have at least 3 to 1 against what lies beside them; numbers have 4.5 to 1 on a plate. Tens slices, ones slices and the rest differ by pattern and word ('십 / 일 / 나머지') as well as colour. The asked part, the wrong step and the right step carry a word or a sign (tick, dashed ring), not only light. No number lies in the 46 px fade at the top (B36)." | 1.4.1, 1.4.3, 1.4.11 |
+| C11 | Way B pictures (area, bars, line, road, cards) have no spoken form | "Before the answer the picture text gives only what the question gives. After it, one to three short sentences give the steps with numbers, for example '30번은 24,210, 2번은 1,614, 더하면 25,824예요.' Pictures are hidden from screen readers and that text is beside them, also readable on screen. 'Fits' pictures and comparisons say each value in order." | 1.1.1, 1.3.1 |
+| C12 | Unit 3 is full of signs: "…" for the remainder 111 times, □ 150 times, / between divisions 162 times. No rule for "…" or "/" was seen in the speech code | "Speech: '137 ÷ 20 = 6 … 17' is '137 나누기 20은 6, 나머지 17 / 137 divided by 20 is 6, remainder 17'. □ is '빈칸 / blank', '□0' is '빈칸, 영 / blank, then zero', '3□2' is '3, 빈칸, 2'. '/' between items is a pause. Minus is 'minus / 빼기'. A test sends all 600 questions, choices and explanations in both languages and finds no sign left." | 1.3.1; read-aloud guidance |
+| C13 | Wording. "Load the sling", "trial quotient", "the shot" and "too few" alone are not plain; throws are not tied to the story in the question | "Same words everywhere: 던지기 / throw, 한 번에 녹는 얼음 / ice one throw melts, 남은 얼음 / ice left. The first time in each division lesson: '던지는 횟수가 몫이에요. 남은 얼음이 나머지예요. / The number of throws is the quotient. The ice left is the remainder.' In story questions one line ties it: '한 번 던지기 = 한 상자(20개) / one throw = one box (20)'. At most one tip of two short sentences at a time. No idiom, no 'trial quotient'. Particles through `RR.josa`; 'throw' and 'throws' by number." | 3.1.5 guidance; cognitive |
+| C14 | Size of two dials at 320 px | "Each dial is a column: plus above, number, minus below; every button 48 px or larger, 8 px apart, the two columns side by side at every size so that place value is kept. Holding a button repeats, but is never needed. The pull of the sling and drags stay optional; tap sets, the lever sends." | 2.5.7, 2.5.8, 1.4.10 |
+
+## Accepted as designed
+No timer; sound never needed; no aiming; the castle does not hint before the answer; the right quotient stays after a wrong remainder; way B says neither too big nor too small; ice melts and nobody is hurt; the show is 3 seconds or less and can be ended; numbers stay visible; less motion.
+
+## To test on the build
+Full flight of Lessons 1, 4 and 6 by keyboard alone; a wrong quotient, then a wrong remainder; a remainder of 1 (L6-031, L6-032); live messages searched for the answer before it is given; 320 px, 200% text and wider spacing with L3-100, L6-040 and L6-080; `flash.mjs`; forced colours; all three languages.
+
+## Limits
+Read on paper only: design, lesson data and parts of the sling code; no browser. The W3C site could not be reached from here (blocked by the network), so criterion numbers are from WCAG 2.2 as known and were not checked again. No child and no screen reader took part. Whether seeing what is left after too few throws makes the remainder too easy is a question for the learning review.
+
+Next owner: main conversation, to put C1 to C14 into design-castle.md.
+
+---
+
+# Build review: merge and evolve; Unit 2 Lessons 4 to 8; closing B28 to B34
+
+**2026-12-25. Stage: BUILD, `6fc0a39d1cd68e7059a0d089d1a3147cb9f8c11204c680784d5e56e28d1019a2`. Verdict: FAIL.** No Blocker. One Major (A11Y-B35), four Minor and three Polish findings are open. B28 to B34 are closed. Not a WCAG conformance claim; no real screen reader was used. Fingerprint matched before and after; build not edited.
+
+| Input | SHA-256 |
+|---|---|
+| design-evolve.md | e9bdf01480dd4fef076db02b4854aace6f4d45d469b2b0c5e32570e03085bbe7 |
+| design-angles-4-5.md | baaefd1a8b845d54f667dbccc88d569a5a1649ea49859953ed6d802d99860ea3 |
+| design-angles-6-8.md | 1d5558557f4d8564c5550317c3de562ac4935a78676e0c82e9e6f22563da3303 |
+| fixes.md | d195003135112acc54a21c547124601b727e78270123bb1f0d6471403831da72 |
+| content.json | 10e12224c514e87bc8b5efb566983b97a5f02a1ad13c58850aafac490b3000f9 |
+| content.ko.json | 84324aa09b9e6c2b4499415b5598e1d3479c1ea7b7351ed4e60bfefa3362efbd |
+| build/lessons/4-1-U2.json | 45b6a76888ddc8878412177f03ac7f9b3011c59870159fe7273a3dfe94e1c28f |
+
+## New findings
+Owner for all: game-developer. State: OPEN.
+
+| ID | Severity | Steps and actual | Proposed fix | Rule |
+|---|---|---|---|---|
+| A11Y-B35 | Major | 1280x800 with 200% text, L4-029 or L5-001. Tab to the four angle cards, press the right arrow twice. The third and fourth card take focus but stay below the screen (796 to 875 of 800; the page could scroll 188 px more). The same kind as B28. At 1440x900 and 1024x768 the cards are in view. The base of the sling shows the chosen number, so she is not wholly lost | `sling.css`: `.sa-card{scroll-margin:120px 0 200px}`. Tried on the running page: all four cards and the lever are in view at 1280x800, and still in view at 1024x768 and 1440x900. Phones not tried with it | 2.4.7, 2.4.11 |
+| A11Y-B36 | Minor | Any phone width, slingshot with a tall answer card: miss once with 115°, then hit L7-001, or 120° in L8-001 (390x844, Both), or L6-061 at 320 px with 200% text. The number at the top of the sky is faded away by the 46 px mask: "115°" and "120°" have about 2 to 1 (4.5 needed); the green answer "110°" fades too. The card and the spoken text still give the answer | Leave labels out of the fade: use the 10 px mask (`sa-high`) whenever a label's top is less than 46 px from the top of the stage, checked again after the answer card has appeared. Not tried | 1.4.3 |
+| A11Y-B37 | Minor | L4-081 to 092 (sizes in the picture) and L4-053 to 066 (clock). Labels are 11 px and 8 px at 320 px. With 200% text the sizes in the lines picture do not grow; they shrink to 10 px, and stand nowhere else in visible text. Zooming the page does work | Lines: raise `font-size` 13 to about 20 in the importer, as was done for the number lines, and check that labels stay clear of the lines. With large text also show the sizes as a line below the picture (they are already in `alt`). Clock: numbers 13 to about 18. Not tried | 1.4.4; guidance |
+| A11Y-B38 | Minor | L6-061 to 070 in English at 320 px with wider letter spacing (0.12em): "Smallest" loses its last letter | `doors.css`: `.aa.ends em{overflow-wrap:anywhere}`, or two columns below 340 px. Not tried | 1.4.12 |
+| A11Y-B39 | Minor | The light ring in the first-time evolve show turns 420° in 2.7 s, so each spot of it goes bright and dark about 6 times a second (`flash.mjs`). The flickering area is 13,000 to 21,000 px², below the 21,824 px² limit but close to it on a tall tablet (1024x1366). By this measure 2.3.1 is met; it is still uncomfortable to look at, and the margin is thin. Less motion shows no turning | `merge-room.js`, `put(ring, ...)`: `p * 420` to `p * 120`, which is under 2 a second. Not tried | 2.3.1 margin; guidance |
+| A11Y-B40 | Polish | Merge a pair that makes a new stage, press Escape or Close before the alien appears: nothing is announced; the new name is only heard in the button or card that gets focus | In `bigShow`, when `running` is still true at closing, pass `settle` the `newAlien` sentence instead of `''` | 4.1.3 |
+| A11Y-B41 | Polish | English spoken text: "the marked angle is 95°." and "the marked angle is outside." start small after a full stop; "the marked angle and the second marked angle one by one" is hard to follow | Name the signs "angle A" and "angle B" in English speech, and say once in the picture text which corner each is | Guidance |
+| A11Y-B42 | Polish | Moon base, 320 px, 200% text: the panel and both buttons lie over the buildings and cover the "30" plot. All of it is also in words | Let the panel and buttons take their own height above the scene with large text | Guidance |
+
+## Earlier findings
+| ID | State | Evidence |
+|---|---|---|
+| B28 | CLOSED | Arrow keys in L1-084, L1-026 and L1-034: chosen moon in view at 360x640, 320x568, 844x390, and with 200% text at 320x568 and 1280x800 |
+| B29 | CLOSED | 9,864 texts of Lessons 1 to 8 in both languages (questions, choices, explanations, picture texts): no ①, ㉠, >, =, ×, ÷ or minus sign is sent to speech |
+| B30 | CLOSED | 320 px, 200%: the ring stays round the number; "숫자로 쓰기" is free |
+| B31 | CLOSED | L1-062: the tag stands above "7시" |
+| B32 | CLOSED | L1-092 at 320 px, 200%: picture inside its card |
+| B33 | CLOSED | No "[object" text in the page |
+| B34 | CLOSED | L3-001 with wider spacing: row numbers stay apart |
+
+## What passed
+- **Merge room by keyboard:** order is Back, sound, album, merge buttons by family. Focus is never lost: it stays on the button while pairs remain, otherwise goes to a merge button or the new alien. The dialog takes focus on "Skip" and gives it back, also after Escape. Names say what merges and what it makes; an unknown alien is called "a new alien, stage 3". Dragging is never needed. Results are announced once.
+- **Album:** headings, lists, "Not found yet" and what is still needed are in words. Silhouettes differ by outline, stage number and text.
+- **Merge room, album and base** at 320 px, normal, 200% and wider spacing, and 1280 px: no sideways scroll, no cut words, buttons 44 px or larger.
+- **Spoken pictures**, 34 questions in English read in full: door ("shut, dashed lines show a right angle"), clocks (where each hand points), lines (sizes from the right), estimates (minute marks), drawings, straight line and right angle, triangles, quadrilaterals and outside angle give what is needed and not the answer. Each miss gives one announcement, no answer before the second miss, and focus goes to Next at the end.
+- **Colour not alone:** chosen, tried, right and missed have a tick, word, dashes or ring; shards and wedges have their numbers and dark edges; "fits / too much" is in words.
+- **Contrast:** 2,651 text runs in the lessons, and merge room, album and base. Beside B36, the flags were box edges, sparkles or text under a bar, judged by eye.
+- **Forced colours:** 12 questions and the merge room and album read by eye: pictures keep their colours, choice, focus and buttons are visible.
+- **Language marks:** no Korean or English text or label under the wrong language in 15 questions, merge room and album, in all three languages.
+- No time limit was met, and no answer or result depends on sound.
+
+## Tests and limits
+New: `names-4-8.mjs`, `look-4-8.mjs`, `recheck-4-8.mjs`, `merge.mjs`, `flash.mjs`.
+
+Not tested: a real screen reader, voice control, switch device, phone, Safari, Firefox, sound by ear, a child. Korean spoken texts were checked for signs, but the full reading was in English. Most checks used one or two questions of each kind. Flicker was measured from screenshots, not with a certified tool. Criterion numbers were not checked again with W3C.
+
+Next owner: game-developer. B35 must be fixed and rechecked; B36 to B39 should go in the same pass.
+
+---
+
 # Build review: Unit 2 Lessons 1 and 3
 
 **2026-12-25. Stage: BUILD, `40739fa92f197e2193128abb0f3a6a2d80b4e7b1cc11e9521ea286a36b91400e`. Verdict: FAIL.** No Blocker: a whole flight of each lesson was finished by keyboard alone. One Major (A11Y-B28) and four Minor and two Polish findings are open. Not a WCAG conformance claim; no real screen reader was used. Fingerprint matched before and after; build not edited.

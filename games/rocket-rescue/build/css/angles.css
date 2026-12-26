@@ -156,6 +156,7 @@
 /* ---------- large text: the pictures keep their size, the page grows downwards ---------- */
 /* the green line of every lesson: beside the trail star the words broke into single letters */
 [data-big=yes] .lr .rep-line > b { flex: 1 1 calc(100% - 4.5rem); }
+@media (max-width: 400px) { [data-big=yes] .lr .rep-line > b { flex-basis: 100%; } } /* the tick above the words, so that no word breaks (QA-42) */
 [data-big=yes] .lr .rep-line .tick { flex: none; width: 46px; height: 46px; }
 [data-big=yes] .ap-strip { flex-wrap: wrap; }
 [data-big=yes] .ap-n { font-size: 26px; }

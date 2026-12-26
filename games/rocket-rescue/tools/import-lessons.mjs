@@ -7,10 +7,12 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { revealFor } from './lesson-reveals.mjs';
 import { sceneFor } from './sling-scenes.mjs';
+import { crystalFor } from './crystal-scenes.mjs';
+import { castleFor, isCastle } from './castle-scenes.mjs';
 import { anglesFor, doorFor, drawingFor, describeAngles, describeClock, strongerFans } from './angle-scenes.mjs';
 
 // Units that are being built lesson by lesson: the lesson numbers whose questions are in the game
-const READY = { '4-1-U2': [1, 2, 3, 4, 5] };
+const READY = { '4-1-U2': [1, 2, 3, 4, 5, 6, 7, 8], '4-1-U3': [1, 2, 3, 4] };
 
 // Written for the adult panel, not taken from the lesson plan. ask: the question to ask after playing, where the words in the plan
 // only make sense in front of a picture. paper: something to do away from the screen. opening: the skill of the very first question.
@@ -33,14 +35,61 @@ const EXTRAS = {
       ko: '집에서 각을 세 개 찾아 먼저 몇 도쯤인지 어림하고, 진짜 각도기로 재어 얼마나 가까운지 함께 봐 주세요.',
       en: 'Find three angles at home. Let your child estimate each one first, then measure it with a real protractor and see how close it was.'
     }
-  }
+  },
+  '4-1-U2-L6': {
+    paper: {
+      ko: '색종이에 각을 두 개 그려 오려 주세요. 이어 붙여 보고 겹쳐도 보면서, 더하는 식과 빼는 식을 함께 써 봐 주세요.',
+      en: 'Cut two angles out of paper. Put them side by side, then lay one on the other, and write the sum and the difference together.'
+    }
+  },
+  '4-1-U2-L7': {
+    paper: {
+      ko: '종이에 모양과 크기가 다른 삼각형을 세 개 그려 오려 주세요. 세 꼭짓점을 잘라 한 점에 모아 보고, 늘 곧은 선이 되는지 함께 확인해 봐 주세요.',
+      en: 'Cut out three paper triangles of different shapes and sizes. Tear off the corners, bring them together at one point and see whether they always make a straight line.'
+    }
+  },
+  '4-1-U2-L8': {
+    ask: { ko: '사각형의 네 각의 합이 왜 360°일까? 삼각형으로 설명해 볼까?', en: 'Why do the four angles of a quadrilateral add up to 360°? Can you explain it with triangles?' },
+    paper: {
+      ko: '종이로 사각형을 두 개 오려 주세요. 하나는 네 꼭짓점을 잘라 한 점에 모으고, 다른 하나는 마주 보는 꼭짓점을 이어 삼각형 두 개로 잘라 봐 주세요.',
+      en: 'Cut out two paper quadrilaterals. Tear the corners off one and join them around a point. Cut the other from corner to corner into two triangles.'
+    }
+  },
+  '4-1-U3-L1': {
+    paper: {
+      ko: '종이에 324 × 30을 써 주세요. 먼저 324 × 3을 구하고, 왜 0을 하나 붙이면 되는지 말해 보게 해 주세요.',
+      en: 'Write 324 × 30 on paper. Let your child work out 324 × 3 first, then say why one 0 goes on the end.'
+    },
+    boss: 'hugsby'
+  },
+  '4-1-U3-L2': {
+    ask: { ko: '계산하기 전에 어림해 보면 무엇이 좋을까?', en: 'Why does it help to estimate before you multiply?' },
+    paper: {
+      ko: '종이에 214 × 32를 세로로 쓰게 해 주세요. 게임은 답만 받으니, 몇을 곱한 줄과 몇십을 곱한 줄을 함께 살펴봐 주세요.',
+      en: 'Let your child write 214 × 32 in columns on paper. The game only takes the answer, so look at the two rows together: the ones, then the tens.'
+    }
+  },
+  '4-1-U3-L3': {
+    paper: {
+      ko: '종이에 265 ÷ 40을 세로로 쓰게 해 주세요. 게임은 몫과 나머지만 받으니, 곱한 수를 어디에 쓰고 어떻게 빼는지 함께 살펴봐 주세요.',
+      en: 'Let your child write 265 ÷ 40 as a long division on paper. The game only takes the quotient and the remainder, so look together at where the product goes and how it is taken away.'
+    },
+    boss: 'hugsby'
+  },
+  '4-1-U3-L4': {
+    paper: {
+      ko: '종이에 258 ÷ 43을 세로로 쓰게 해 주세요. 처음 어림한 몫을 연필로 쓰고, 맞지 않으면 지우고 고치는 과정을 함께 봐 주세요.',
+      en: 'Let your child write 258 ÷ 43 as a long division on paper. Look at how the first guess for the quotient is written in pencil, tested, and changed if it does not fit.'
+    }
+  },
+  '4-1-U3-L5': { boss: 'hugsby' }
 };
 
 const at = path => new URL('../' + path, import.meta.url);
 
 function loadChecker() {
   const context = vm.createContext({ console });
-  for (const file of ['strings', 'core', 'validator', 'sling-rules', 'angle-rules', 'lessons']) {
+  for (const file of ['strings', 'core', 'validator', 'sling-rules', 'angle-rules', 'crystal-rules', 'castle-rules', 'lessons']) {
     vm.runInContext(readFileSync(at(`build/js/${file}.js`), 'utf8'), context, { filename: file });
   }
   return vm.runInContext('RR', context);
@@ -79,6 +128,26 @@ const biggerLabels = svg => svg
   .replace(/<text x="50" y="92">(?=[^<]{8,}<)/g, '<text x="4" y="92" text-anchor="start">')
   .replace(/<text x="450" y="92">(?=[^<]{8,}<)/g, '<text x="496" y="92" text-anchor="end">');
 
+// The clocks and the lines from one corner have labels of 13 units: about 8 to 11 px on a phone. The numbers of a clock are drawn larger;
+// the sizes between the lines too, each as far from the corner as it needs to stand clear of both lines
+const clearerSizes = svg => {
+  if (!svg.includes('font-size="13"')) return svg;
+  if (svg.includes('<circle')) return svg.replaceAll('font-size="13"', 'font-size="18"').replace(/(<text x="[\d.]+" y=")([\d.]+)(" font-size="18")/g, (_, a, y, b) => a + (Number(y) + 1.5).toFixed(1) + b);
+  const spokes = [...svg.matchAll(/M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)/g)].map(m => m.slice(1).map(Number)), [cx, cy] = spokes[0], px = 20, rad = Math.PI / 180;
+  const ways = spokes.map(([x, y, u, v]) => Math.atan2(y - v, u - x) / rad).sort((a, b) => a - b), box = [0, 0, 320, 180];
+  let k = 0;
+  const out = svg.replace(/<text x="[\d.]+" y="[\d.]+" font-size="13">([^<]*)</g, (_, text) => {
+    const from = ways[k], to = ways[++k], mid = (from + to) / 2, w = text.length * px * .56, ht = px * .74;
+    const half = Math.abs(Math.sin(mid * rad)) * w / 2 + Math.abs(Math.cos(mid * rad)) * ht / 2 + 3, room = half / Math.sin(Math.min(90, (to - from) / 2) * rad);
+    const past = Math.hypot(spokes[0][2] - cx, spokes[0][3] - cy) + Math.abs(Math.cos(mid * rad)) * w / 2 + Math.abs(Math.sin(mid * rad)) * ht / 2 + 4, r = Math.max(82, Math.min(room, past)); // no room between them: just past their ends
+    const x = cx + Math.cos(mid * rad) * r, y = cy - Math.sin(mid * rad) * r;
+    box[0] = Math.min(box[0], x - w / 2 - 4); box[1] = Math.min(box[1], y - ht / 2 - 4); box[2] = Math.max(box[2], x + w / 2 + 4);
+    return `<text x="${x.toFixed(1)}" y="${(y + px * .36).toFixed(1)}" font-size="${px}">${text}<`;
+  });
+  const [l, t, right, bottom] = box.map(Math.round);
+  return out.replace('viewBox="0 0 320 180" width="320" height="180"', `viewBox="${l} ${t} ${right - l} ${bottom - t}" width="${right - l}" height="${bottom - t}"`).replace('<rect width="320" height="180"', `<rect x="${l}" y="${t}" width="${right - l}" height="${bottom - t}"`);
+};
+
 export function importUnit(data, unitId, numbers = READY[unitId]) {
   const unit = data.units.find(u => u.id === unitId);
   if (!unit) throw new Error(`Unit ${unitId} is not in the file. It has: ${data.units.map(u => u.id).join(', ')}`);
@@ -90,24 +159,31 @@ export function importUnit(data, unitId, numbers = READY[unitId]) {
   const open = new Set(lessons.filter(l => !l.coming).map(l => l.id));
   const images = {}, unknown = new Set();
   const questions = data.questions.filter(q => open.has(q.lesson)).map(q => {
+    if (isCastle(q)) { // Unit 3: the numbers of the question are all the game needs. A wrong marked answer stops the import
+      const { castle, nudge } = castleFor(q);
+      return { id: q.id, lesson: q.lesson, level: q.level, skill: q.skill, question: q.question, choices: q.choices, answer: q.answer, explanation: q.explanation, image: null, nudge, castle };
+    }
     const { nudge, reveal, known } = revealFor(q);
     if (!known) unknown.add(q.skill.en);
     const out = {
       id: q.id, lesson: q.lesson, level: q.level, skill: q.skill, question: q.question,
       choices: q.choices, answer: q.answer, explanation: q.explanation, image: q.image, nudge
     };
-    const drawing = reveal || drawingFor(q, data.images);
+    const crystal = crystalFor(q, data.images), drawing = reveal || crystal?.reveal || drawingFor(q, data.images);
     if (drawing) out.reveal = drawing;
     // Played with the sling: the game draws the protractor itself from exact numbers, so the picture is not carried along
     // The same for four angles to compare
-    const scene = sceneFor(q, data.images), angles = scene ? null : anglesFor(q, data.images), door = scene || angles ? null : doorFor(q, data.images);
+    const scene = crystal ? crystal.scene : sceneFor(q, data.images), angles = scene ? null : anglesFor(q, data.images), door = scene || angles ? null : doorFor(q, data.images);
     if (door) out.door = door;
+    if (crystal?.crystal) out.crystal = crystal.crystal;
     if (scene || angles) {
       Object.assign(out, scene ? { scene } : { angles });
       out.image = null;
+    } else if (crystal) {
+      out.image = null; // the figure is drawn by the game too
     } else if (q.image) {
       const fans = drawing?.type === 'fans';
-      for (const name of Object.values(q.image)) images[name] = fans ? strongerFans(data.images[name]) : biggerLabels(data.images[name]);
+      for (const name of Object.values(q.image)) images[name] = fans ? strongerFans(data.images[name]) : clearerSizes(biggerLabels(data.images[name]));
       out.alt = (door && describeClock(door.clock)) || describeAngles(drawing) || { ko: describePicture(data.images[q.image.ko], q.skill).ko, en: describePicture(data.images[q.image.en], q.skill).en };
     }
     return out;
@@ -145,11 +221,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(at(`lessons/${unitId}.json`), text);
   const count = type => file.questions.filter(q => (q.reveal?.type || 'none') === type).length;
   console.log(`lessons/${unitId}.json: ${file.lessons.length} lessons, ${file.questions.length} questions, ${Object.keys(file.images).length} pictures, ${Buffer.byteLength(text)} bytes`);
-  console.log(`reveals: ${['altitude', 'chart', 'digits', 'jumps', 'fans', 'clocks', 'pair', 'count', 'steps', 'sort', 'proof', 'lines', 'sets', 'beside', 'closest', 'range', 'none'].map(t => `${t} ${count(t)}`).join(', ')}`);
+  console.log(`reveals: ${['altitude', 'chart', 'digits', 'jumps', 'fans', 'clocks', 'pair', 'count', 'steps', 'sort', 'proof', 'lines', 'sets', 'beside', 'closest', 'range', 'combine', 'cannot', 'shards', 'fits', 'none'].map(t => `${t} ${count(t)}`).join(', ')}`);
   const scenes = file.questions.filter(q => q.scene).length;
   if (scenes) console.log(`sling scenes: ${scenes}, every one checked against the marked answer`);
   const four = file.questions.filter(q => q.angles).length;
   if (four) console.log(`four angles to compare: ${four}, measured and checked against the marked answer`);
+  const crystals = file.questions.filter(q => q.crystal).length;
+  if (crystals) console.log(`triangles and quadrilaterals: ${crystals}, measured and checked against the marked answer`);
+  const castles = file.questions.filter(q => q.castle);
+  if (castles.length) console.log(`ice castles: ${castles.length}, every answer worked out again: ${castles.filter(q => q.castle.way === 'N').length} with a number, ${castles.filter(q => q.castle.way === 'A').length} with throws, ${castles.filter(q => q.castle.way === 'A4').length} with throws and what is left, ${castles.filter(q => q.castle.way === 'B').length} with four choices`);
   const doors = file.questions.filter(q => q.door).length;
   if (doors) console.log(`space doors: ${doors}, each opens to the marked answer`);
   if (unknown.length) console.log(`New skills with only a general nudge and no reveal: ${unknown.join('; ')}`);

@@ -6,7 +6,8 @@
 
   /* ---------- the number: minus, plus, arrow keys, typing, or the pad ---------- */
   // Works like a spin button. It starts empty: the first press goes from a right angle.
-  function numberControl({ step, label, onChange, onRefuse }) {
+  // typing: the pad is open from the start, because single degrees take too many presses
+  function numberControl({ step, label, typing, onChange, onRefuse }) {
     let value = null, typed = '', locked = false, open = false;
     const number = h('span.sa-value', { 'aria-hidden': 'true' }, '?');
     const spin = h('div.sa-spin', { role: 'spinbutton', tabindex: '0', 'aria-label': t(label), 'aria-valuemin': 0, 'aria-valuemax': S.MAX, 'aria-valuetext': t('angleUnset') }, number);
@@ -97,7 +98,7 @@
       else if (e.key === 'Backspace') { e.preventDefault(); erase(); }
     });
     const el = h('div.sa-control', null, row, pad);
-    function show(on) {
+    function show(on, quiet) {
       if (on === open || (on && locked)) return;
       open = on;
       typed = '';
@@ -106,13 +107,15 @@
       el.classList.toggle('typing', on);
       type.setAttribute('aria-expanded', String(on));
       if (onPad) onPad(on);
+      if (quiet) return;
       if (on) pad.firstChild.focus({ preventScroll: true }); else spin.focus({ preventScroll: true });
     }
     let onPad = null;
+    el.classList.toggle('type-first', !!typing);
     [spin, type].forEach(b => b.addEventListener('click', () => { if (!locked) show(!open); }));
     return {
       el, digit, spin,
-      set, get value() { return value; }, get open() { return open; },
+      set, show, get value() { return value; }, get open() { return open; },
       lock(on) {
         locked = on;
         typed = '';
@@ -188,17 +191,18 @@
 
   /* ---------- the question ---------- */
   RR.slingQuestion = (host, st, flight) => {
-    const game = RR.game, { q } = st, { scene } = q, { run } = flight, i = run.i, boss = i >= flight.bossFrom, who = S.cards(scene), dot = scene.kind === 'dot', more = scene.kind === 'more', guess = scene.kind === 'guess', plain = guess || scene.kind === 'pick', twice = { guess: 'guessTwice', pick: 'pickTwice', off: 'pickTwice', back: 'pickTwice', build: 'pickTwice' }[scene.kind] || 'slingMissTwice', answer = S.answer(scene);
-    const coachKey = { pick: 'slingCoachPick', guess: 'slingCoachGuess', off: 'slingCoachOff' }[scene.kind] || (dot ? 'slingCoachDot' : more ? 'slingCoachMore' : who ? 'slingCoachWho' : scene.kind === 'gap' ? 'slingCoachGap' : scene.hidden ? 'slingCoachCloud' : 'slingCoach');
+    const game = RR.game, { q } = st, { scene } = q, { run } = flight, i = run.i, boss = i >= flight.bossFrom, who = S.cards(scene), dot = scene.kind === 'dot', more = scene.kind === 'more', guess = scene.kind === 'guess', plain = guess || scene.kind === 'pick', twice = { guess: 'guessTwice', pick: 'pickTwice', off: 'pickTwice', back: 'pickTwice', build: 'pickTwice' }[scene.kind] || (scene.bare ? 'pickTwice' : 'slingMissTwice'), answer = S.answer(scene);
+    const coachKey = { pick: 'slingCoachPick', guess: 'slingCoachGuess', off: 'slingCoachOff', fill: 'slingCoachFill', corner: 'slingCoachCorner' }[scene.kind] || (dot ? 'slingCoachDot' : more ? 'slingCoachMore' : who ? 'slingCoachWho' : scene.kind === 'gap' ? 'slingCoachGap' : scene.bare && scene.step === 1 ? 'slingCoachSum' : scene.hidden ? 'slingCoachCloud' : 'slingCoach');
     const spots = dot ? S.dots(scene, q.choices.ko) : [], dotOf = value => (spots.find(d => d.value === value) || { n: '' }).n;
-    // in words what the scene shows of a miss. Of an arm that opened towards a hidden tower it shows nothing
-    const passed = value => (dot ? t('dotWent', { n: dotOf(value) }) : S.secret(scene) ? '' : t(S.passed(scene, value), { value }));
+    // in words what the scene shows of a miss. While the tower is in the clouds that is nothing
+    const passed = value => (dot ? t('dotWent', { n: dotOf(value) }) : S.secret(scene) && st.phase === 'pick' ? '' : t(S.passed(scene, value), { value }));
     flight.keep(); // which question came up is part of what is kept
     let busy = false, readyAt = 0, shown = st.phase, lastShot = st.misses.length ? st.misses[st.misses.length - 1] : null;
     const bar = flight.makeBar({ boss, read: readAloud, coach }), { head, h1, combo, lamps, paintCombo } = bar;
 
     /* question, scene, buttons */
-    const looks = h('p.sr'), question = h('div.lq', { id: 'question' }, h('div.lq-text', null, RR.inLanguages(q.question, 'lines')), looks);
+    const looks = h('p.sr'), question = h('div.lq', { id: 'question' }, h('div.lq-text', null, RR.inLanguages(q.question, 'lines')), looks), crystal = q.crystal ? RR.crystalArt.picture(q) : null;
+    if (crystal) { question.classList.add('with-crystal'); question.append(crystal); }
     const report = h('div.report.lr', { id: 'report' }), stage = h('div.stage.sa-stage');
     const tip = h('p.lever-tip', { id: 'levertip', hidden: true }), fireText = h('span', null, t('launch'));
     const lever = h('button.lever.sa-fire', { type: 'button', 'aria-disabled': 'true', 'aria-describedby': 'levertip' }, RR.icon('sling'), fireText);
@@ -206,11 +210,12 @@
     const hintBtn = h('button.hint-btn', { type: 'button', 'aria-label': t('hint') }, RR.icon('hint'), h('span', null, t('hint')));
     const changed = value => { field.setNumber(value); hideTip(); paintFire(); };
     const control = who ? shotControl({ q, order: st.order, misses: st.misses, onChange: changed })
-      : numberControl({ step: scene.step, label: more ? 'moreLabel' : scene.kind === 'off' ? 'offLabel' : 'angleLabel', onChange: changed, onRefuse: () => showTip(t('slingRange')) });
+      : numberControl({ step: scene.step, typing: scene.step === 1, label: more ? 'moreLabel' : scene.kind === 'off' ? 'offLabel' : 'angleLabel', onChange: changed, onRefuse: () => showTip(t('slingRange')) });
     const foot = h('div.foot', null, control.el, tip, hintBtn, lever, next);
     const grid = h('div.play-grid.t-sling' + (boss ? '.boss' : '') + (scene.kind === 'who' ? '.who' : ''), null, question, report, stage, foot);
     host.append(h('section.screen.play', null, head, grid));
     game.layoutMode();
+    if (crystal) crystal.redraw();
     paintReport();
     fitFoot();
 
@@ -223,6 +228,14 @@
       canFire: () => canFire(), onRelease: full => (full ? fire(true) : fire(false, true))
     });
 
+    // Single degrees take too many presses, so the number pad is open from the start, wherever the screen has room for it
+    function offerPad() {
+      if (who || scene.step !== 1 || st.phase === 'done') return;
+      control.show(true, true);
+      const narrow = root.dataset.layout === 'narrow';
+      if (root.dataset.big === 'yes' || (narrow ? root.scrollHeight > g.innerHeight + 2 : report.getBoundingClientRect().bottom > foot.getBoundingClientRect().top)) control.show(false, true);
+      field.layout();
+    }
     function fitFoot() {
       const now = foot.offsetHeight + 'px';
       if (grid.style.getPropertyValue('--foot') !== now) grid.style.setProperty('--foot', now);
@@ -259,28 +272,29 @@
         parts.push(h('div.lr-resume', null, h('p', null, t('resumeNote')),
           h('button.btn.small', { type: 'button', on: { click: () => { if (!busy) run.restart(); } } }, RR.icon('restart'), h('span', null, t('startOver')))));
       }
-      const why = () => h('div.lr-why', null, h('b.sr', null, t('whyTitle')), h('p', null, RR.inLanguages(q.explanation, 'lines')));
+      // on a phone the line with the tick must be seen until she fires at it, so there the drawing comes at the end
+      const why = () => [h('div.lr-why', null, h('b.sr', null, t('whyTitle')), h('p', null, RR.inLanguages(q.explanation, 'lines'))), st.phase === 'done' || root.dataset.layout !== 'narrow' ? RR.angleArt.after(q) : null];
       if (st.phase === 'done') {
         kind = 'hit';
         const say = st.firstTry ? h('span.combo-say', null, RR.art('star-link'), t('combo' + Math.max(1, Math.min(3, run.combo)))) : null;
         const words = boss ? 'captainHit' + run.freed : st.tries > 2 ? 'slingHitLate' : guess ? 'guessHit' : 'slingHit';
-        parts.push(h('div.rep-line', null, h('span.tick', null, RR.icon('check')), h('b', null, t(words)), say), why());
+        parts.push(h('div.rep-line', null, h('span.tick', null, RR.icon('check')), h('b', null, t(words)), say), ...why());
       } else if (st.phase === 'collect') {
         kind = 'late';
         const { gap } = S.evaluate(scene, lastShot);
-        parts.push(h('p.lr-lead', null, t(twice)), scene.kind === 'pick' ? null : h('p.lr-gap', null, dot ? t('dotNamed', { n: dotOf(lastShot), value: lastShot, right: dotOf(answer), answer }) : t(gap > 0 ? 'slingOver' : 'slingUnder', { gap: Math.abs(gap) })), why());
+        parts.push(h('p.lr-lead', null, t(twice)), scene.kind === 'pick' ? null : h('p.lr-gap', null, dot ? t('dotNamed', { n: dotOf(lastShot), value: lastShot, right: dotOf(answer), answer }) : t(gap > 0 ? 'slingOver' : 'slingUnder', { gap: Math.abs(gap) })), ...why());
       } else if (st.misses.length || st.hint) {
         const missed = st.misses.length > 0;
         kind = missed ? 'miss' : 'idle';
         if (missed) parts.push(h('p.lr-lead', null, RR.icon('close'), dot ? passed(lastShot) : t(guess ? 'guessMiss' : 'slingMiss')));
-        parts.push(h('div.lr-tip', null, RR.icon('hint'), h('p', null, h('b.sr', null, t('tipTitle') + ': '), t(S.tip(q, missed ? st.misses[0] : null)))));
+        parts.push(h('div.lr-tip', null, RR.icon('hint'), h('p', null, h('b.sr', null, t('tipTitle') + ': '), RR.signTied(t(S.tip(q, missed ? st.misses[0] : null))))));
       } else if (!run.welcome || st.coach) {
         parts.push(h('p.lr-coach', null, t(coachKey)));
       }
       report.className = 'report lr ' + kind;
       report.replaceChildren(...parts.filter(Boolean));
       grid.dataset.phase = st.phase;
-      looks.textContent = [RR.pick(S.describe(scene, st.phase !== 'pick', q.choices.ko)), ...st.misses.map(passed).filter(Boolean)].join(' ');
+      looks.textContent = RR.nameSigns([RR.pick(S.describe(scene, st.phase !== 'pick', q.choices.ko)), ...st.misses.map(passed).filter(Boolean)].join(' '));
     }
     function paintButtons() {
       shown = st.phase;
@@ -364,6 +378,7 @@
       paintReport();
       busy = false;
       paintButtons();
+      offerPad();
       if (hadFocus && (document.activeElement === document.body || who)) (who ? (control.el.querySelector('[tabindex="0"]') || lever) : control.spin).focus({ preventScroll: true });
       const lines = st.phase === 'collect' ? [t(twice), (report.querySelector('.lr-gap') || {}).textContent, RR.pick(q.explanation)].filter(Boolean) : [dot ? '' : t(guess ? 'guessMiss' : 'slingMiss'), passed(value), t(S.tip(q, value))].filter(Boolean);
       RR.announce(lines.join(' '));
@@ -394,6 +409,7 @@
       if (RR.speech.active) return RR.speech.stop();
       const lang = flight.readingLanguage(), bits = flight.wordsOf(question, lang);
       if (lang === RR.pageLang()) {
+        if (crystal) bits.push(crystal.getAttribute('aria-label'));
         if (scene.kind !== 'who' || st.phase !== 'pick') bits.push(looks.textContent);
         else bits.push(...st.misses.map(passed));
         report.querySelectorAll('.lr-lead, .lr-gap, .lr-coach, .lr-tip p, .rep-line > b').forEach(e => bits.push(e.textContent));
@@ -412,7 +428,8 @@
     }
     if (who && st.phase === 'collect') control.only(answer);
     paintButtons();
-    const relayout = () => { game.layoutMode(); game.setBars(head, foot); fitFoot(); field.layout(); };
+    offerPad();
+    const relayout = () => { game.layoutMode(); if (crystal) crystal.redraw(); game.setBars(head, foot); fitFoot(); field.layout(); };
     game.setPlay({
       launch: () => fire(false), askHint: hint, handle: { getSetting: () => ({ angle: control.value }), number: who ? n => control.number(n) : null, digit: who ? null : d => { control.spin.focus({ preventScroll: true }); control.digit(d); } },
       read: () => { if (bar.canRead()) readAloud(); }, relayout,

@@ -21,6 +21,8 @@
     const lesson = (s, b, m) => {
       const out = RR.newLessonRecord(), now = flight(s.now, b.now, m.now);
       keys(s.q, b.q, m.q).forEach(id => { const n = lists(s.q[id], b.q[id], m.q[id]); if (n[0]) out.q[id] = n; });
+      const steps = keys(s.steps || {}, b.steps || {}, m.steps || {}).map(id => [id, lists((s.steps || {})[id], (b.steps || {})[id], (m.steps || {})[id])]).filter(([, n]) => n[0]);
+      if (steps.length) out.steps = Object.fromEntries(steps);
       keys(s.review, m.review, b.review).forEach(k => { const from = m.review[k] === b.review[k] ? s : m; if (k in from.review) out.review[k] = from.review[k]; });
       if (same(m.last, b.last)) out.last = s.last;
       else keys(m.last).forEach(k => { const n = reset ? lists([], b.last[k], m.last[k]) : m.last[k]; if (n.some(Boolean)) out.last[k] = n; });

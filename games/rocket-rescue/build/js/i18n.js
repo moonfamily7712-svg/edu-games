@@ -7,6 +7,7 @@
   const DIGIT_ENDS = { 0: 'n', 1: 'l', 2: '', 3: 'n', 4: '', 5: '', 6: 'n', 7: 'l', 8: 'l', 9: '' };
   // '' = ends in a vowel, 'l' = ends in ㄹ, 'n' = ends in another consonant
   function ending(text) {
+    if (/\dcm$|\d cm$/.test(text)) return ''; // read as 센티미터
     const last = text.replace(/[^가-힣0-9]+$/, '').slice(-1);
     if (/\d/.test(last)) return DIGIT_ENDS[last];
     const code = last.charCodeAt(0) - 0xAC00;
@@ -23,17 +24,20 @@
   // a number with its units, such as "2525004", "9억 800만" or "5□5188", and nothing after it
   const NUMBER = '([\\d,□억만조]*[\\d□억만조](?: [\\d□]+[억만조]?)*)';
   const BETWEEN = new RegExp(`${NUMBER} < ${NUMBER} < ${NUMBER}`, 'g'), LESS = new RegExp(`${NUMBER} < ${NUMBER}`, 'g'), MORE = new RegExp(`${NUMBER} > ${NUMBER}`, 'g');
-  RR.spokenKorean = s => String(s)
+  // the signs of unknown angles are named, because voices leave them out
+  const SIGNS = { ko: ['기역', '니은', '디귿', '리을'], en: ['angle A', 'angle B', 'angle C', 'angle D'] };
+  RR.nameSigns = (s, lang = RR.korean() ? 'ko' : 'en') => String(s).replace(/[㉠-㉣]/g, c => SIGNS[lang]['㉠㉡㉢㉣'.indexOf(c)]);
+  RR.spokenKorean = s => RR.nameSigns(s, 'ko')
     .replace(/([①-④]) > (?=[①-④])/g, '$1, 그다음 ').replace(/([①-④])예요/g, '$1이에요').replace(/[①-④]/g, c => '①②③④'.indexOf(c) + 1 + '번')
     .replace(/\((−?\d+), (−?\d+)\)/g, '점 $1, $2')
     .replace(/(\d+) (\d+)\/(\d+)/g, '$1과 $3분의 $2')
     .replace(/(\d+)\/(\d+)/g, '$2분의 $1')
-    .replace(/ − /g, ' 빼기 ').replace(/−\s?/g, '마이너스 ').replace(/([\d만억조]) - (\d)/g, '$1 빼기 $2')
+    .replace(/ − /g, ' 빼기 ').replace(/−\s?/g, '마이너스 ').replace(/([\d만억조]°?) - (\d)/g, '$1 빼기 $2')
     .replace(BETWEEN, (m, a, b, c) => RR.josa(`${b}[은/는] ${a}보다 크고 ${c}보다 작다`))
     .replace(LESS, (m, a, b) => RR.josa(`${a}[은/는] ${b}보다 작다`))
     .replace(MORE, (m, a, b) => RR.josa(`${a}[은/는] ${b}보다 크다`))
     .replace(/크다이에요|크다예요/g, '커요').replace(/작다이에요|작다예요/g, '작아요').replace(/(크다|작다)[가이] 맞아요/g, '$1가 맞아요')
-    .replace(/ \+ /g, ' 더하기 ').replace(/ × /g, ' 곱하기 ').replace(/(\S+) = /g, (m, a) => RR.josa(`${a}[은/는] `))
+    .replace(/ \+ /g, ' 더하기 ').replace(/ × /g, ' 곱하기 ').replace(/ ÷ /g, ' 나누기 ').replace(/(\S+) = /g, (m, a) => RR.josa(`${a}[은/는] `))
     .replace(/□/g, '빈칸').replace(/ → /g, ', ');
   const spokenEnglish = RR.spoken;
   // the English form can also be asked for while the page is Korean ("Both" on a device with only an English voice)
@@ -43,8 +47,8 @@
     try { return RR.spoken(s); } finally { RR.lang = was; }
   };
   RR.spoken = s => {
-    const text = spokenEnglish(s);
-    return RR.korean() ? text : text.replace(/([①-④]) > (?=[①-④])/g, '$1, then ').replace(/[①-④]/g, c => '①②③④'.indexOf(c) + 1).replace(/(\d) - (\d)/g, '$1 minus $2').replace(/ < /g, ' is less than ').replace(/ > /g, ' is greater than ').replace(/□/g, 'box').replace(/ → /g, ', ');
+    const text = spokenEnglish(RR.korean() ? s : RR.nameSigns(s, 'en'));
+    return RR.korean() ? text : text.replace(/([①-④]) > (?=[①-④])/g, '$1, then ').replace(/[①-④]/g, c => '①②③④'.indexOf(c) + 1).replace(/(\d(?:°| degrees)?) - (\d)/g, '$1 minus $2').replace(/ ÷ /g, ' divided by ').replace(/ < /g, ' is less than ').replace(/ > /g, ' is greater than ').replace(/□/g, 'box').replace(/ → /g, ', ');
   };
 
   /* ---------- language ---------- */
@@ -85,6 +89,8 @@
     text.split(/([가-힣]+)/).forEach((part, i) => { if (part) out.append(i % 2 && lang === 'en' ? h('span', { lang: 'ko' }, part) : part); });
     return out;
   };
+  // The sign of an unknown angle stays with its ending, such as "㉠은"
+  RR.signTied = text => { const out = document.createDocumentFragment(); String(text).split(/([㉠-㉭][가-힣]+)/).forEach((part, i) => { if (part) out.append(i % 2 ? h('span.tie', null, part) : RR.marked(part)); }); return out; };
   // Long numbers may only break between groups: after a comma, or every four digits from the right
   const softNumber = (text, lang) => {
     const out = document.createDocumentFragment();
@@ -97,11 +103,11 @@
   };
   // Items of a list such as "29043, 29052" or "10만 → 20만" stay in one piece when the line wraps
   // together with the comma after them
-  // and so does a short comparison such as "4 > 1"
+  // and so does a short comparison such as "4 > 1", a short sum such as "180 - 85 = 95", and a size or a sign with its ending, such as "130°예요"
   const line = (text, lang) => {
     const whole = part => {
       const some = document.createDocumentFragment();
-      part.split(/(\b\d{1,2} [<>] \d{1,2}(?!\d))/).forEach((piece, i) => { if (piece) some.append(i % 2 ? h('span.keep', null, piece) : RR.marked(piece, lang)); });
+      part.split(/(\b\d{1,2} [<>] \d{1,2}(?!\d)|\b\d{1,3}(?: [-+] \d{1,3}){1,2} = \d{1,3}(?![\d,]*\d)(?:[가-힣]+)?[.,]?|(?:\d+°|[㉠-㉭])[가-힣]+[.,?]*)/).forEach((piece, i, all) => { if (piece) some.append(i % 2 && !/[\d,.]$/.test(all[i - 1]) ? h(/^\S+[가-힣]/.test(piece) ? 'span.tie' : 'span.keep', null, piece) : RR.marked(piece, lang)); });
       return some;
     };
     const out = document.createDocumentFragment();
@@ -113,7 +119,9 @@
         kept = null;
         return;
       }
-      kept = /\d/.test(part) && part.length <= 24 ? h('span.keep', null, RR.marked(part, lang)) : null;
+      // a comma stays with the sum or the size before it, so that no line begins with one
+      if (part === ', ' && out.lastChild && out.lastChild.nodeType === 1 && /^(keep|tie)$/.test(out.lastChild.className)) { out.lastChild.append(','); out.append(' '); return; }
+      kept = /\d/.test(part) && part.length <= 24 ? h('span.keep', null, whole(part)) : null;
       out.append(kept || whole(part));
     });
     return out;

@@ -175,7 +175,7 @@ test('a tip never tells the answer', () => {
     }
   }
   for (const q of kind('off')) for (let v = 5; v <= 180; v += 5) if (q.scene.from + v > 180) { assert.equal(S.tip(q, v), 'offPast', q.id); assert.equal(S.angle(q.scene, v), 180); }
-  for (const q of scenes) assert.equal(S.secret(q.scene), ['pick', 'off'].includes(q.scene.kind), q.id);
+  for (const q of scenes) assert.equal(S.secret(q.scene), q.scene.kind !== 'guess', q.id); // QA-33: every tower in the clouds
 });
 
 test('new words are there in both languages with the same values, and have no long dash', () => {

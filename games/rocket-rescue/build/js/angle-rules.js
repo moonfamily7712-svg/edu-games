@@ -104,7 +104,13 @@
        sort: which name is counted, the angles of the list; proof: the sentence that is shown to be true or false;
        lines: which name is counted, the angles between neighbouring lines from the right and where the first line points;
        sets: the set squares (three angles each) and the angle that is asked for; beside: an angle next to the ones it is compared with;
+       combine: a corner of each set square and the sign between them; cannot: which of the four choices the set squares cannot make;
        closest: the measured angle and the four estimates; range: the angle and the four ranges. Both in the order of the choices */
+    // Every angle made with one corner of each set square: { parts: the bigger one first, op, size }, smallest first
+    MADE: [30, 60, 90].flatMap(a => [45, 90].flatMap(b => {
+      const parts = [Math.max(a, b), Math.min(a, b)];
+      return [{ parts, op: '+', size: a + b }].concat(a === b ? [] : { parts, op: '-', size: parts[0] - parts[1] });
+    })).sort((p, q) => p.size - q.size),
     HOUR_STEPS: hour => Math.min(hour % 12, 12 - hour % 12),
     REVEALS: {
       fans: r => Array.isArray(r.pieces) && r.pieces.length === 2 && r.pieces.every(v => whole(v, 1, 11)),
@@ -117,6 +123,8 @@
       lines: r => COUNTED.includes(r.want) && list(r.parts, 5, 170) && r.parts.length > 1 && r.parts.length < 8 && whole(r.from * 2, 0, 360) && r.from + r.parts.reduce((a, b) => a + b) <= 180,
       sets: r => Array.isArray(r.sets) && r.sets.length > 0 && r.sets.length < 3 && r.sets.every(v => list(v, 1, 90) && ['30,60,90', '45,45,90'].includes(v.join())) && r.sets.every(v => v.includes(r.mark)),
       beside: r => whole(r.size, 1, 179) && list(r.near, 1, 180) && [1, 2].includes(r.near.length) && !r.near.includes(r.size),
+      combine: r => list(r.parts, 30, 90) && r.parts.length === 2 && ['+', '-'].includes(r.op) && A.MADE.some(m => m.op === r.op && (String(m.parts) === String(r.parts) || String(m.parts.slice().reverse()) === String(r.parts))),
+      cannot: () => true,
       closest: r => whole(r.size, 1, 179) && list(r.said, 1, 179) && r.said.length === 4,
       range: r => whole(r.size, 1, 179) && Array.isArray(r.ranges) && r.ranges.length === 4 && r.ranges.every(v => list(v, 0, 180) && v.length === 2 && v[0] < v[1])
     },
@@ -158,6 +166,8 @@
       if (r.type === 'pair') { const [a, b] = [r.a[1], r.b[1]]; return find(c => c === (a === b ? bigger(a, b) : `${bigger(a, b)}가 더 큰 각이에요`)); }
       if (r.type === 'sort') return find(c => c === `${r.sizes.filter(v => A.name(v) === r.want).length}개`);
       if (r.type === 'lines') return find(c => c === `${A.allAngles(r.parts, r.from).filter(v => A.name(v.size) === r.want).length}개`);
+      if (r.type === 'combine') return /만들 수 있는/.test(q.question.ko) ? find(c => c === `${r.op === '+' ? r.parts[0] + r.parts[1] : r.parts[0] - r.parts[1]}°`) : -1;
+      if (r.type === 'cannot') return /만들 수 없는/.test(q.question.ko) ? find(c => /^\d+°$/.test(c) && !A.MADE.some(m => `${m.size}°` === c)) : -1;
       if (r.type === 'sets') return find(c => c === `${r.mark}°`);
       if (r.type === 'beside') { // half of it, between the two, or the nearest one on the side the question names
         const v = ko.map(c => parseInt(c, 10)), [a, b] = r.near, ask = q.question.ko;

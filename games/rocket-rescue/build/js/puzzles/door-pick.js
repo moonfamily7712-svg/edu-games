@@ -50,7 +50,7 @@
   }
 
   function render(stage, q, opts) {
-    const { size, parts, kind } = q.door, answer = q.answer, clock = RR.makeClock();
+    const { size, parts, kind } = q.door, big = document.documentElement.dataset.big === 'yes', answer = q.answer, clock = RR.makeClock();
     let aimed = -1, locked = false, open = false, out = false;
 
     /* ---------- parts ---------- */
@@ -126,7 +126,8 @@
         parts && v > parts[0] ? line(`M0 0L${at(parts[0], LONG - 14).join(' ')}`, CREAM, 2.6, { 'stroke-dasharray': '6 5' }) : null, line(arc(0, v, R), INK, 2.6), line(`M0 0H${LONG}`, INK, 3.4)].filter(Boolean)));
       if (v > 90) corner.querySelector('.dp-corner').classList.add('over');
     }
-    const pill = (x, y, text, px, fill) => {
+    const pill = (x, y, text, size, fill) => {
+      const px = size * (big ? { 13: 1.3, 17: parts ? 1.2 : 1.4 }[size] || 1 : 1); // large text: the small labels grow too (QA-39)
       const w = [...text].reduce((sum, c) => sum + (c > '\u3000' ? 1 : .6), 0) * px + 16;
       const cx = Math.max(w / 2 + 3, Math.min(W - w / 2 - 3, x));
       return s('g', { transform: `translate(${n1(cx)} ${n1(Math.max(px * .78 + 3, y))})` }, s('rect', { x: n1(-w / 2), y: n1(-px * .78), width: n1(w), height: n1(px * 1.56), rx: n1(px * .78), fill, stroke: INK, 'stroke-width': 2.4 }), word(0, 0, text, px));
@@ -135,9 +136,9 @@
     const sizeAt = (a, b, text, fill) => { const m = (a + b) / 2, [x, y] = at(m, b - a >= 34 ? 88 : LONG + 21); return pill(HX + x, HY + y, text, 17, fill); };
     const tag = name => t({ acute: 'acuteAngle', right: 'rightAngle', obtuse: 'obtuseAngle' }[name]);
     function name() {
-      const what = A.name(size), [x, y] = what === 'acute' ? [92, 104] : [290, what === 'right' ? 56 : 50];
+      const what = A.name(size), [x, y] = what === 'acute' ? [92, 104] : [290, what === 'right' ? 56 : big ? 40 : 50];
       const list = parts ? [sizeAt(0, parts[0], `${parts[0]}°`, '#FFE3A0'), sizeAt(parts[0], size, `${parts[1]}°`, '#BDEBEE')] : kind === 'size' ? [sizeAt(0, size, `${size}°`, '#fff')] : [];
-      labels.replaceChildren(...list, what === 'right' ? null : pill(HX, HY - LONG - 17, tag('right'), 13, CREAM), s('g', { class: 'dp-plate' }, pill(x, y, tag(what), [...tag(what)].length > 8 ? 21 : 26, LIME)));
+      labels.replaceChildren(...list, what === 'right' ? null : pill(HX, HY - LONG - 17, tag('right'), 13, CREAM), s('g', { class: 'dp-plate' }, pill(x, y, tag(what), [...tag(what)].length > 8 ? 21 : big && what === 'obtuse' && !RR.korean() ? 22 : 26, LIME)));
       [...labels.childNodes].forEach(e => { if (e.nodeType === 3) e.remove(); });
       const say = t({ acute: 'doorAcute', right: 'doorRight', obtuse: 'doorObtuse' }[what], { name: RR.pick(A.NAMES[what]) });
       caption.textContent = say;

@@ -201,9 +201,18 @@ test('QA-26 a reset stays a reset: the other tab adds only what comes after it, 
   // reset while saving is off; the other tab switches saving on again with its old progress
   const [x, y] = twoTabs({ ...OLD, rescues: 16 });
   x.store.data.settings.save = false; x.store.save(); x.store.reset(); y.store.sync();
-  assert.deepEqual(y.saved(), { v: 1, settings: { save: false } });
-  y.store.data.settings.save = true; y.store.save(); assert.equal(y.saved().rescues, 16);
+  assert.deepEqual(y.saved(), { v: 1, settings: { save: false }, resets: 1 });
+  y.store.data.settings.save = true; y.store.save(); assert.equal(y.saved().rescues, 0);
   x.store.sync(); assert.equal(x.saved().rescues, 0); y.store.save(); assert.equal(y.saved().rescues, 0);
+});
+test('S-12 progress cleared while saving is off stays cleared, though the tab that cleared it is gone', () => {
+  const [a, b] = twoTabs({ ...OLD, settings: { ...OLD.settings, sound: false, lang: 'en' }, rescues: 16 });
+  a.store.data.settings.save = false; a.store.save(); a.store.reset(); b.store.sync(); // and a is closed
+  b.store.data.settings.save = true; b.store.save();
+  const d = b.saved();
+  assert.deepEqual([d.rescues, d.resets, d.launched.length, d.settings.sound, d.settings.lang, d.settings.save], [0, 1, 0, false, 'en', true]);
+  answer(b, 'q1', true);
+  assert.equal(b.saved().rescues, 1);
 });
 test('QA-26 saving off in one tab: the other writes nothing either, and loses nothing when it is on again', () => {
   const [a, b] = twoTabs({ ...OLD, rescues: 16 });

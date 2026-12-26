@@ -136,6 +136,12 @@ export function drawingFor(q, images) {
       if (!words) return null;
       return typeof found === 'function' ? { type: 'beside', size: numbers(q.choices.ko[q.answer])[0], near: found(ko.match(words)) } : found;
     }
+    case 'Making angles with set squares': { // one corner of each set square, side by side or one on the other
+      if (!/^두 직각 삼각자\(30°, 60°, 90°와 45°, 45°, 90°\)를 한 개씩 써서 이어 붙이거나 겹쳐서 만들 수 (있|없)는 각도는/.test(ko)) return null;
+      if (/만들 수 없는/.test(ko)) return { type: 'cannot' };
+      const m = q.explanation.ko.match(/^(\d+) ([+-]) (\d+) = \d+[으]?로 만들 수 있어요/);
+      return m ? { type: 'combine', parts: [Number(m[1]), Number(m[3])], op: m[2] } : null;
+    }
     case 'The closest estimate': {
       const said = lang => { const all = Object.fromEntries([...q.question[lang].matchAll(/([가-힣]+|[A-Z][a-z]+): (\d+)°/g)].map(m => [m[1], Number(m[2])])); return q.choices[lang].map(c => all[c] ?? null); };
       const a = said('ko');

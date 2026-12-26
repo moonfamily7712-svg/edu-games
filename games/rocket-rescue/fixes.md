@@ -3,6 +3,139 @@ Status: FIXED after the first review round, waiting for rechecks. Closing an iss
 Inputs: hashes are in `build/FINGERPRINT.json`. Fingerprint: see the same file.
 
 
+## 2026-12-26, QA-43 to QA-52, and Unit 3 Lessons 3 and 4 (dividing)
+Status: FIXED and BUILT, waiting for recheck and review. Inputs: `reviews/qa.md` (newest review), `design-castle.md` (ways A and A4), `learning-unit3.md` sections 3 to 7, C1 to C14 in `reviews/accessibility.md`. Fingerprint: see `build/FINGERPRINT.json`. Tests: `castle.test.mjs`, `castle-play.mjs`, new `divide-play.mjs`.
+
+| ID | Change |
+|---|---|
+| QA-43 | `engine.js`, `castle-flight.js`: Backspace and Enter work from the first question on, also when nothing has the focus |
+| QA-44 | One-digit questions say "Write only the digit that goes in the box" from the start. A right number written out whole (60 for 6, 229 for 9) gets the new tip M30 |
+| QA-45 | 320x568: the scene is lower while a tip or the welcome line shows, and the page moves the last 4 to 6 px by itself, so Throw is seen whole in all questions of `castle-size.mjs` |
+| QA-46 | 844x390: number, hint and Throw share one row. The question is no longer under the bar. With "welcome back" in Both the last 7 to 12 px of that line are still under it |
+| QA-47 | A held Enter or space never presses Next |
+| QA-48 | Backspace behind a comma and Delete before one take the digit beside it |
+| QA-49, QA-50 | `castle-rules.js`, `speak`: "A 곱하기 B는 C이고, D보다 작아요"; the ending after a box follows the word 빈칸 |
+| QA-51 | With large text the unit on the board gives way to the number |
+| QA-52 | Tip M8 (carrying) only if something is carried in that question |
+
+| Lessons 3 and 4 | What was built |
+|---|---|
+| Two dials (114 questions) | Tens and ones, both empty at first, + and - of 48 px or more, end stops, never carrying over. "Type it" opens one pad for the same number. Arrow and digit keys work on each dial |
+| The castle | Shows its number of blocks, and one throw shows its number. In "undoing" a cloud with "?" hides it, and after a miss no amount is said |
+| Too few, too many | One closed bar and the ice that is left beside one throw; or one bar that sticks out, with the whole amount. Never single throws |
+| What is left | A second step with the same dials, two tries of its own. The ice that is left has "?" and no number on screen, in the page or in speech. A closer look shows it beside one throw |
+| Written (54) and four answers (32) | Boxes, buses, greatest remainder, the number divided, estimates; checking, "cannot be a remainder", comparing quotients |
+| The throw | Up to six one by one, seven to nine by threes, tens in a basket |
+| Bosses | Lesson 3 Hugsby, Lesson 4 Captain Grumpy on three floors |
+| Marked answers | The importer works out all 400 and stops at a wrong one. The 200 questions of Lessons 1 and 2 are the same, byte for byte |
+
+Decisions: in Lessons 3 and 4 a hint costs the star, with the words "You used a hint"; the question goes on the review list as in other lessons. Where only the remainder is asked, one corrected quotient is help: no star, not on the list. 0 throws and an unfinished number are refused and cost no try. The closer look always shows in the second step, so its presence tells nothing. After too few throws the castle freezes whole again when she changes her number. Twelve of the owner's wrong choices have a remainder of three digits (117); it cannot be set on the dials.
+
+Found by the tests and mended: a reload or a language change in the second step stopped the game; reading aloud did nothing with the dials; the words after a second wrong remainder were missing; typing after a 0 on the tens dial was refused; with 200% text the ice that is left was cut off the picture.
+
+New saved fields, both counts or her own numbers only: in an unfinished flight a list of wrong remainders beside the wrong numbers of throws (it is there from the moment the quotient is settled); in a lesson `steps`: per question how often it was begun, and how often the quotient and the remainder were right at once. Older saves open as before.
+
+Known: at 320x568 the page still scrolls, and with 200% text the question, tip and dials do not fit one screen on any phone. Flicker: single spots turn light and dark often when something passes; the area that turns at one time was at most 8,379 px of the 21,824 allowed (1280x800, the captain). `castle-leak.mjs` reports four finds in Lesson 1; they are colour codes such as `#2B7F80`, not numbers she can see.
+
+Not tested: a real phone, Safari, Firefox, a screen reader, sound by ear, a child. The new Korean text has not been read by a Korean speaker. Of the older browser suites only a sample was run.
+
+## 2026-12-26, Unit 3 Lessons 1 and 2, the ice castle
+Status: BUILT, waiting for review. Built from `design-castle.md`, `learning-unit3.md` and the design review (C1 to C14) in `reviews/accessibility.md`. Fingerprint: see `build/FINGERPRINT.json`. Tests: `castle.test.mjs`, `castle-play.mjs`. Lessons 3 to 6 say "coming soon".
+| Part | What was built |
+|---|---|
+| Written answers (155) | Number box and pad, keys of 48 px or more, commas set themselves, six digits at most. After a miss her number stays and the next digit starts a new one |
+| Four answers (45) | The owner's four choices, for estimating, equal products, comparing and "which one" |
+| The throw | Tens fly in baskets and melt first, then the ones; the board counts the melted ice. At most seven hits, 0.35 s apart, 3 s in all. Any key or tap ends the show and does nothing else. With less motion the last picture stands at once |
+| Misses | The fruit bounces off and the ice stays. Tips M1 to M29 as written in the learning spec, never "too big" or "too small". Where two mistakes fit her number, the general tip |
+| After the answer | Bars for tens and ones, the wrong and right way for "find the mistake", estimate beside exact value, steps for change, bags and undo |
+| Bosses | Lesson 1: Hugsby looks over the wall. Lesson 2: Captain Grumpy on a castle of three floors, one floor for each alien |
+| Marked answers | The importer works out all 200 from the words and stops at a wrong one |
+| Map | A third lesson planet. On wide screens the planets are a little smaller and the rocket flies above Planet Murmble; on phones Planet Bobbin lies below the three |
+
+Decisions: the second miss ends the question, shows the answer and melts the ice (C5); no star, and the skill goes on the review list. Only plain products are counted in tens and ones; elsewhere the castle melts in one throw, because its blocks would stand for nothing in the question. Story questions show only "?" on the board, and tip M5 is not used for them. The game's own numbers have commas in both languages; the owner's Korean text is unchanged. The caption under a picture is left out where the owner's explanation already has every number. The adult record lists picked and written answers apart.
+
+Found by the tests and mended before this build: a question with a miss could not be opened again after a reload or a language change; the bar made the page 2 px too wide on phones; with 200% text the unit did not fit beside the number; on wide screens the map cut off the last planet.
+
+Flicker: a fruit or alien passing makes single spots turn light and dark often. The area that turns at one time stayed under the 21,824 px of WCAG 2.3.1, counted over the whole scene (highest 15,579 at 1280x800 with the captain). The number varies between runs with the speed of the machine.
+
+New optional question field: `castle` (`way`, `kind`, numbers, `unit`, `story`). In an unfinished flight the missed numbers are saved in the place of missed angles; no other new saved data. The lesson files of Units 1 and 2 are the same, byte for byte. In `play.mjs` one expectation follows the new page description.
+
+Known: at 320x568 the Throw button is partly below the edge after a miss or with the "welcome back" line, and at 844x390 in Both a long question goes under the button bar; the page scrolls. In Lesson 2 "always the second smallest" would win about 2.2 of 10 stars, all in four-answer questions.
+
+Not tested: a real phone, Safari, a screen reader, sound by ear, a child. The new Korean text has not been read by a Korean speaker. Of the older browser suites only a sample was run.
+
+## 2026-12-26, A11Y-B35 to B41 and S-12
+Status: FIXED, waiting for recheck. Input: `reviews/accessibility.md`, `reviews/safety-privacy.md`. Fingerprint: see `build/FINGERPRINT.json`.
+| ID | Change |
+|---|---|
+| B35 | `sling.css`: scroll margins for the angle cards with large text; tried at 1280x800, 1024x768, 390x844 and 320x568 with 200% text |
+| B36 | `sling-angle.js`: the sky does not fade over a label |
+| B37 | Importer `clearerSizes`: clock numbers 13 to 18 units, sizes between lines 13 to 20, each placed clear of both lines or just past their ends. 26 pictures; nothing else in the lesson file changed |
+| B38 | `doors.css`: two columns at 340 px and below |
+| B39 | `merge-room.js`: the light ring turns 120 degrees instead of 420 |
+| B40 | Closing the show early still says the new alien's name |
+| B41 | In English speech the signs are "angle A" and "angle B" |
+| S-12 | `core.js`: the count of resets is also kept while saving is off, so a second tab cannot bring cleared progress back |
+| B42 | OPEN, polish: the moon base panel over the buildings with very large text |
+
+## 2026-12-26, QA-40 to QA-42
+Status: FIXED, waiting for recheck. Input: `reviews/qa.md`, review 7. Fingerprint: see `build/FINGERPRINT.json`.
+| ID | Change |
+|---|---|
+| QA-40 | `crystal-art.js`: the signs are placed first and stay inside, a little smaller if need be. In the few thin corners without room (at most ten questions at 320 px, none at 1280 px) a line joins the sign to its corner. Signs and sizes inside a figure always stand nearest to their own corner. `crystals-play.mjs` checks all figures at five screen sizes |
+| QA-41 | `sling-angle.js`: labels keep clear of the whole foot of the sling |
+| QA-42 | A sign keeps its ending in tips; with very large text on a narrow phone the tick stands above the words, so no word breaks; caption reworded as proposed |
+
+## 2026-12-25, Unit 2 Lessons 7 and 8
+Status: BUILT, waiting for review. Built from `design-angles-6-8.md`. Fingerprint: see `build/FINGERPRINT.json`. Tests: `crystals.test.mjs`, `crystals-play.mjs`. Unit 2 is complete: nothing in it says "coming soon".
+| Part | What was built |
+|---|---|
+| Star shards | After the answer the corners break off the figure and slide together: three to a straight line, four to a full turn. Each shard has its true angle and its number. The browser test measures them on the screen: one point, one radius, each starts where the last one ends |
+| Figures in the question (88) | Drawn by the game from the corners of the original picture, with right-angle signs and the longer side. Read aloud as "a triangle, written at its corners ..." |
+| Missing angle (146 shots) | The tower is in the clouds and no scale shows until the hit or the second miss. Then the angle, and for triangles and outside angles the others beside it, up to the straight line |
+| Sum of the angles, sum of ㉠ and ㉡ in Lesson 8 (54 questions with "can" and "cannot") | Moons. Small and big triangle, one cut off, a quadrilateral as two triangles each have their own drawing |
+| Can or cannot | The four sets as four small pictures: fits, too little (a gap), too much (laid over) |
+| Tips after a miss | Own tip for each planned mistake (stopped at the known sum, 180 for 360, one corner or the right angle left out, inside for outside, not shared out, the bigger one and others). No tip holds a number. 13 wrong choices fit no such mistake and get the general nudge |
+| Marked answers | The importer works out all 200 again and stops at a wrong one, and at a picture whose number is not the angle drawn |
+
+Decisions: the whole picture of the corners coming together stands in the answer card; at the sling the shards of a triangle fill the straight line, but a full turn does not fit on a half-circle, so for quadrilaterals it is only in the card. As in Lesson 6, on a phone the drawing after a shot comes at the end, not after the second miss. Two unknown corners in Lesson 8 make more than 180 degrees, so those ten questions have moons. Where only a sum is known, an arc shows the sum and no made-up single sizes are printed.
+
+Also changed, in older lessons too: a comma no longer starts a line after a sum, "÷" is read aloud as a word, and the page description names the new topics. Questions, choices and pictures of Lessons 1 to 6 are unchanged. In `sling.test.mjs` and `play.mjs` three expectations follow the finished unit and the new description.
+
+New optional fields: `crystal`; scene kind `corner` (`whole`, `way`, `by`, `other`, `said`); `reveal` types `shards` and `fits`. No new saved data.
+
+Not tested: a real phone, Safari, a screen reader, sound by ear, a child. The new Korean text has not been read by a Korean speaker.
+
+## 2026-12-25, QA-33 to QA-39, and Unit 2 Lesson 6
+Status: FIXED and BUILT, waiting for review. Input: `reviews/qa.md` and `design-angles-6-8.md`. Fingerprint: see `build/FINGERPRINT.json`. Tests: `sums.test.mjs`, `sums-play.mjs`; the QA scripts `naming-mist.mjs` and `naming-look.mjs` were run again.
+| ID | Change |
+|---|---|
+| QA-33 | `sling-rules.js`, `sling-angle.js`: the thin mist is gone. Clouds stay shut until the hit or the second miss, in every lesson. Until then the tower is not drawn at all, and neither the page nor a screen reader says which side the shot passed. In "how much more" and "difference" questions the clouds used to stay shut after the second miss too; now they open there as everywhere |
+| QA-34 | With the mist went the hidden numbers: after a hit all are there |
+| QA-35 | `angle-figures.js`: the drawing takes its size from its labels, so none leaves the card or meets the caption |
+| QA-36 | The Korean sentence is the one QA proposed |
+| QA-37 | "90" and "acute" moved clear of the line and the side |
+| QA-38 | Dashed lines end below the numbers, in Lessons 3 and 5 as well as 6 |
+| QA-39 | `door-pick.js`: door labels grow with large text and do not touch, all 36 doors. `i18n.js`: a size keeps its ending ("130°예요") |
+
+| Lesson 6 | What was built |
+|---|---|
+| Sums and differences (001 to 028, 061 to 080) | The tower is in the clouds and no scale shows. After the hit the two angles lie side by side, or one is taken off the other. The picture before the lever is the same for every answer |
+| Missing angle ㉠ (029 to 060) | On a straight line, in a right angle, three on a line. The known sizes stand in the angles, the sling fires from the edge of ㉠ |
+| Biggest and smallest; book, box lid, scissors, ladder | As the sums; after the answer a drawing of the four angles, or of the thing with what was opened or closed |
+| Two set squares (081 to 090) | Moons. Afterwards the two set squares, or the list of every angle they can make |
+| Overlap (091 to 100) | Afterwards both angles with the shared part |
+| Tips after a miss | The planned mistakes have their own tip (added instead of taken away, the known angle, one of two left out, 180 for 90 and others). No tip holds a number. In 12 questions the mistake would be past 180° and cannot be fired |
+| Marked answers | The importer works out all 100 again and stops at a wrong one |
+
+Also changed: a short sum in an explanation stays on one line. ㉠ is read aloud as "기역" or "the marked angle", and a minus as a word. In the moon questions at the end the captain now speaks his own lines; he had Hugsby's, in Lessons 3 and 5 too.
+
+Decisions: on a phone the drawing after a slingshot answer comes at the end, not already after the second miss, so that the last shot can still be aimed without scrolling. For whole numbers the number pad is open from the start where it fits above the lever; at 320x568 and with 200% text it is a button. Lessons 1 to 5: questions and pictures are unchanged. Lessons 7 and 8 can use the scene parts (`bare`, `list`, `thing`, `fill`), the tips and the drawings.
+
+New optional scene fields: `bare`, `list`, `thing`; new kinds `fill` and `overlap`; new `reveal` types `combine` and `cannot`. No new saved data.
+
+Not tested: a real phone, Safari, a screen reader, sound by ear, a child. The new Korean text has not been read by a Korean speaker.
+
 ## 2026-12-25, Unit 2 Lessons 4 and 5
 Status: BUILT, waiting for review. Built from `design-angles-4-5.md`. Fingerprint: see `build/FINGERPRINT.json`. Tests: `naming.test.mjs`, `naming-play.mjs`.
 | Part | What was built |

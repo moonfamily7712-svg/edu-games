@@ -9,6 +9,7 @@
   overflow-wrap: break-word;
 }
 .keep { display: inline-block; max-width: 100%; }
+.tie { white-space: nowrap; } /* a size and its ending stay together at every text size (QA-39) */
 
 /* ---------- language switch ---------- */
 .lang-switch {

@@ -104,6 +104,28 @@
 .af-off { white-space: nowrap; }
 @media (max-width: 599px) and (max-height: 700px) { .aa.closest li { padding-block: 0; } }
 
+/* ---------- sums and differences ---------- */
+.aa.ends ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.aa.ends li { display: grid; justify-items: center; align-content: start; padding: 4px 2px; border: 2.5px solid #D9CDB2; border-radius: 12px; background: #fff; color: var(--muted); }
+.aa.ends li.on { border-color: var(--hit-ink); background: #F3F9DF; color: var(--ink); }
+.aa.ends li { min-width: 0; overflow: hidden; }
+.aa.ends .af-one { width: 100%; }
+.aa.ends .af-mini { max-width: 78px; }
+@media (max-width: 340px) { .aa.ends ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.aa.ends em { font-style: normal; font-size: .84rem; line-height: 1.15; text-align: center; text-wrap: balance; }
+.af-swing { transform: var(--last); }
+[data-motion=full] .af-swing { animation: af-swing 2.4s .25s both ease-in-out; }
+@keyframes af-swing { from { transform: var(--rest); } 45%, 60% { transform: var(--first); } to { transform: var(--last); } }
+.af-made { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.af-made > div { border: 2.5px solid #D9CDB2; border-radius: 12px; background: #fff; overflow: hidden; }
+.af-made > div > b { display: block; padding: 3px 4px; background: #F1E8D2; text-align: center; }
+.af-made ul { display: grid; gap: 2px; padding: 5px 4px; }
+.af-made li { justify-self: center; padding: 0 .5rem; border: 2px solid transparent; border-radius: 99px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.af-made li.on { border-color: var(--hit-ink); background: #E6F4CB; }
+
+/* ---------- single degrees: typing is the first way, also where there is no room to open the pad at once ---------- */
+.type-first .sa-type { color: var(--ink); font-size: .95rem; font-weight: 800; }
+
 /* ---------- four angles to fire, without names ---------- */
 .sa-cards.sa-plain .sa-card { justify-content: center; }
 .sa-cards.sa-plain .sa-card b { font-size: 1.6rem; }
@@ -127,6 +149,9 @@
 [data-big=yes] .af-one { width: 92px; }
 [data-big=yes] .aa.lines ol { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
 [data-big=yes] .aa.closest li { grid-template-columns: 1.6rem minmax(0, 1fr); }
+[data-big=yes] .aa.ends ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-big=yes] .af-made { grid-template-columns: minmax(0, 1fr); }
+[data-big=yes] .af-made li { padding: 0; font-size: min(1rem, 8vw); letter-spacing: -.03em; }
 [data-big=yes] .af-bar { grid-column: 1 / -1; }
 [data-big=yes] .af-off { grid-column: 2; }
 @media (forced-colors: active) {

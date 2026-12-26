@@ -43,7 +43,7 @@
       run.freed = Math.max(0, done.length - BOSS_FROM);
       run.stars = run.combo = done.filter(st => st.firstTry).length;
       run.bossSeen = run.items.length > BOSS_FROM;
-      run.items.filter(st => st.tries && !st.firstTry).forEach(st => run.missed.set(st.q.skill.en, st.q.skill));
+      run.items.filter(st => st.tries && !st.firstTry && RR.countsAsMiss(st)).forEach(st => run.missed.set(st.q.skill.en, st.q.skill));
       run.welcome = true;
     } else if (record().now) {
       delete record().now;
@@ -70,9 +70,9 @@
         run.bossSeen = true;
         return moment('intro', showQuestion);
       }
-      const st = item(run.i), sling = !!st.q.scene; // the layout goes by moon-pick or sling-angle; Munchers and drawings are laid out like moons
+      const st = item(run.i), sling = !!(st.q.scene || st.q.castle); // the layout goes by moon-pick or sling-angle; Munchers and drawings are laid out like moons, the ice castle like the sling
       run.T = { type: sling ? 'sling-angle' : 'moon-pick' };
-      return game.show('play', host => (sling ? RR.slingQuestion(host, st, shared) : buildQuestion(host, st)));
+      return game.show('play', host => (st.q.castle ? RR.castleQuestion(host, st, shared) : sling ? RR.slingQuestion(host, st, shared) : buildQuestion(host, st)));
     }
     // The family of the alien at question i. The families come in turn over all her rescues, so the base holds exactly the aliens she saw.
     function alienOf(i) { return run.rescued[i] || RR.evolve.familyOf(saved().rescues - run.rescued.length + i); }
@@ -131,11 +131,16 @@
     const wordsOf = (el, lang) => [...el.querySelectorAll('.tx')].filter(e => e.lang === lang || !e.parentNode.querySelector(`.tx[lang=${lang}]`)).map(e => e.innerText.replace(/\n/g, '. '));
     const say = (bits, lang) => RR.speech.say(bits.join('. ').replace(/([.!?])\. /g, '$1 '), lang);
     // Only the first launch at a question counts for the record
-    function firstLaunch(st, right) {
-      st.firstTry = right;
+    // helped: got there after something that does not count as a miss (castle-rules.js, counts). No star, but nothing to practise either
+    function firstLaunch(st, right, helped = false) {
+      st.firstTry = right && !helped;
       if (!right) run.missed.set(st.q.skill.en, st.q.skill);
-      RR.recordFirstLaunch(record(), flight, st.q, right && !st.hint, right && st.hint > 0);
+      const alone = right && !helped && !st.hint;
+      RR.recordFirstLaunch(record(), flight, st.q, alone, right && !alone, !alone && !(right && helped && !st.hint));
     }
+    // no question with the throw dials was counted yet in this lesson, and none before this one in the flight: then she is told what throws and ice stand for
+    const newToDials = q => { const all = questions.filter(z => z.castle && RR.castle.dials(z.castle)).map(z => z.id); return !all.some(id => id !== q.id && (id in record().q || run.items.some(st => st.q.id === id))); };
+    const step = (st, n, right) => RR.recordStep(record(), st.q, n, right && !st.hint);
     function found(st) {
       st.phase = 'done';
       run.rescued.push(alienOf(run.i));
@@ -152,7 +157,7 @@
       keep();
       return showQuestion();
     }
-    const shared = { run, lesson, keep, alienOf, makeBar, firstLaunch, found, nextQuestion, showQuestion, exampleDialog, readingLanguage, wordsOf, say, bossFrom: BOSS_FROM };
+    const shared = { run, lesson, keep, alienOf, makeBar, firstLaunch, step, newToDials, found, nextQuestion, showQuestion, exampleDialog, readingLanguage, wordsOf, say, bossFrom: BOSS_FROM, bossName, bossTrio };
 
     /* ---------- one question with four moons ---------- */
     function buildQuestion(host, st) {
@@ -168,6 +173,8 @@
         const [a, b] = RR.pick(q.alt).match(/[^.]+\./g);
         question.append(h('div.lq-fans', null, [[a, '0 0 260 160'], [b, '260 0 260 160']].map(([alt, view]) => h('img', { src: RR.pictureURI(unitId, RR.pick(q.image), view), alt: alt.trim() }))));
       } else if (q.image) question.append(h('img.lq-pic' + (door ? '.lq-clock' : ''), { src: RR.pictureURI(unitId, RR.pick(q.image)), alt: RR.pick(q.alt) }));
+      const crystal = q.crystal ? RR.crystalArt.picture(q) : null;
+      if (crystal) { question.classList.add('with-crystal'); question.append(crystal); }
       if (q.angles) question.append(four ? h('p.sr', null, t('clockIntro')) : RR.angleArt.board(q.angles.items));
       const report = h('div.report.lr', { id: 'report' }), stage = h('div.stage.mp-stage');
       const tip = h('p.lever-tip', { id: 'levertip', hidden: true }), leverArt = says === MUNCHERS ? RR.angleArt.fruit() : RR.art('lever'), leverText = h('span', null, t(says.go));
@@ -179,6 +186,7 @@
       const grid = h('div.play-grid.t-moon-pick' + (four ? '.t-angle-pick' : '') + (door ? '.t-door' : '') + (boss ? '.boss' : ''), null, question, report, stage, foot);
       host.append(h('section.screen.play', null, head, grid));
       game.layoutMode();
+      if (crystal) crystal.redraw();
       const hugsby = boss ? RR.boss.strip(run.freed, bossName, bossTrio()) : null;
 
       const field = RR.types[says.type].render(stage, q, {
@@ -214,7 +222,7 @@
         leverText.textContent = t(shown === 'collect' ? says.goLate : says.go);
       }
       /* ---------- report ---------- */
-      const tipBox = () => h('div.lr-tip', null, RR.icon('hint'), h('p', null, h('b.sr', null, t('tipTitle') + ': '), RR.marked(t(q.nudge))));
+      const tipBox = () => h('div.lr-tip', null, RR.icon('hint'), h('p', null, h('b.sr', null, t('tipTitle') + ': '), RR.signTied(t(q.nudge))));
       const why = () => {
         const drawn = RR.reveals.after(q), decision = RR.reveals.decisionText(q.reveal);
         return [decision && h('p.lr-decide', null, RR.inLanguages(decision, 'lines')), h('div.lr-why', null, h('b.sr', null, t('whyTitle')), h('p', null, RR.inLanguages(q.explanation, 'lines'))), drawn];
@@ -234,7 +242,7 @@
           kind = 'hit';
           const say = st.firstTry ? h('span.combo-say', null, RR.art('star-link'), t('combo' + Math.max(1, Math.min(3, run.combo)))) : null;
           parts.push(h('div.rep-line', null, h('span.tick', null, RR.icon('check')), h('b', null, t(st.tries > 2 ? says.late : says.hit)), say), ...why());
-          if (boss) parts.push(h('p.boss-line', null, t((bossName === 'hungry' ? 'hungryHit' : 'bossHit') + run.freed)));
+          if (boss) parts.push(h('p.boss-line', null, t(({ hungry: 'hungryHit', captain: 'captainHit' }[bossName] || 'bossHit') + run.freed)));
         } else if (st.phase === 'collect') {
           kind = 'late';
           parts.push(h('p.lr-lead', null, t(says.twice)), ...why());
@@ -389,6 +397,7 @@
         if (four && lang === RR.pageLang()) bits.push(...field.texts());
         if (four && !door) { /* the pictures are described already */ } else if (st.phase === 'pick') {
           if (q.angles && lang === RR.pageLang()) bits.push(question.querySelector('.aa-board').getAttribute('aria-label'));
+          if (crystal && lang === RR.pageLang()) bits.push(crystal.getAttribute('aria-label'));
           st.order.forEach((c, i) => bits.push(`${i + 1}. ${q.choices[lang][c]}`));
         }
         if (lang === RR.pageLang()) report.querySelectorAll('.lr-lead, .lr-tip p, .rep-line > b, .boss-line').forEach(e => bits.push(e.textContent));
@@ -413,7 +422,7 @@
       if (st.phase === 'collect') field.aimAtRight();
       game.setPlay({
         launch, askHint: hint, handle: field, read: () => { if (bar.canRead()) readAloud(); },
-        relayout() { game.layoutMode(); game.setBars(head, foot); fitFoot(); if (!flying) field.layout(); paintBelow(); },
+        relayout() { game.layoutMode(); if (crystal) crystal.redraw(); game.setBars(head, foot); fitFoot(); if (!flying) field.layout(); paintBelow(); },
         get flying() { return flying; }, get done() { return st.phase === 'done' && !flying; }, get attempt() { return st.tries; },
         test: () => ({ id: q.id, type: says.type, level: q.level, isBoss: boss, phase: st.phase, question: q, order: st.order.slice(), answer: { moon: st.order.indexOf(q.answer) } })
       });

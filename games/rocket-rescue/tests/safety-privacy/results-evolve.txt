@@ -1,0 +1,25 @@
+build questions solved per lesson: {"L1":3,"L2":3,"L3":3,"L4":3,"L5-001":"shown only","L5":2,"L6":3,"L7":3,"L8":3}
+build who in saved flights: {"4-1-U2-L1":"2341234123","4-1-U2-L2":"1234123412","4-1-U2-L3":"4123412341","4-1-U2-L4":"3412341234","4-1-U2-L5":"1234123412","4-1-U2-L6":"4123412341","4-1-U2-L7":"3412341234","4-1-U2-L8":"2341234123"}
+build top-level fields: ["v","settings","lessons","rescues","hugsby","setsPlayed","launched","checks","session","seen","built","merges"]
+build after a merge: {"merges":[[1,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],"rescues":39}
+build requests: {"count":86,"notOwn":[]}
+build other: {"calls":[],"keys":["rocketRescue.v1"],"session":0,"cookie":"","idb":0,"caches":0,"workers":0,"inputs":0}
+build errors: []
+preview questions solved per lesson: {"L1":3,"L2":3,"L3":3,"L4":3,"L5-001":"shown only","L5":2,"L6":3,"L7":3,"L8":3}
+preview who in saved flights: {"4-1-U2-L1":"2341234123","4-1-U2-L2":"1234123412","4-1-U2-L3":"4123412341","4-1-U2-L4":"3412341234","4-1-U2-L5":"1234123412","4-1-U2-L6":"4123412341","4-1-U2-L7":"3412341234","4-1-U2-L8":"2341234123"}
+preview top-level fields: ["v","settings","lessons","rescues","hugsby","setsPlayed","launched","checks","session","seen","built","merges"]
+preview after a merge: {"merges":[[1,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],"rescues":39}
+preview requests: {"count":2,"notOwn":[]}
+preview other: {"calls":[],"keys":["rocketRescue.v1"],"session":0,"cookie":"","idb":0,"caches":0,"workers":0,"inputs":0}
+preview errors: []
+before reset: {"rescues":16,"merges":"[[1,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]]","lessons":0,"save":true,"seen":{},"built":4}
+reset in tab A, whole save: "{\"v\":1,\"settings\":{\"sound\":true,\"motion\":null,\"shortcuts\":true,\"save\":true,\"lang\":\"en\"},\"lessons\":{},\"rescues\":0,\"hugsby\":0,\"setsPlayed\":{},\"launched\":[],\"checks\":[],\"session\":2,\"seen\":{},\"built\":0,\"merges\":[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],\"resets\":1}"
+then tab B saves: {"rescues":0,"merges":"[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]]","lessons":0,"resets":1,"save":true,"seen":{},"built":0}
+then tab B reloads: {"rescues":0,"merges":"[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]]","lessons":0,"resets":1,"save":true,"seen":{},"built":0}
+saving off in A, stored: "{\"v\":1,\"settings\":{\"save\":false}}"
+B saves, stored: "{\"v\":1,\"settings\":{\"save\":false}}"
+A resets while saving is off: "{\"v\":1,\"settings\":{\"save\":false}}"
+B turns saving on again: {"rescues":0,"merges":"[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]]","lessons":0,"resets":1,"save":true,"seen":{},"built":0}
+A reset and closed, B turns saving on: {"rescues":16,"merges":"[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]]","lessons":0,"save":true,"seen":{},"built":3}
+altered save: {"ran":0,"kept":false,"errs":[]}
+connections attempted to outside hosts: []

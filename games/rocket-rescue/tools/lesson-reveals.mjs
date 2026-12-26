@@ -243,7 +243,33 @@ const SKILLS = {
   'Finding an angle of about that size': ['nudgeAbout', null],
   'Choosing a sensible range': ['nudgeRange', null],
   'Working back to the measured angle': ['nudgeBack', null],
-  'Estimating by splitting': ['nudgeSplit', null]
+  'Estimating by splitting': ['nudgeSplit', null],
+  // Unit 2, Lesson 6
+  'Adding angles': ['nudgeAddAngles', null],
+  'Subtracting angles': ['nudgeTakeAngles', null],
+  'Angles on a straight line': ['nudgeStraight', null],
+  'What is left of a right angle': ['nudgeSquareLeft', null],
+  'Three angles on a straight line': ['nudgeThreeLine', null],
+  'Biggest and smallest': ['nudgeEnds', null],
+  'Angles in real life': ['nudgeThings', null],
+  'Making angles with set squares': ['nudgeMake', null],
+  'Overlapping angles': ['nudgeOverlap', null],
+  // Unit 2, Lessons 7 and 8. Their figures are read in crystal-scenes.mjs. Two names stand in both lessons
+  'Missing angle in a picture': ['nudgeCornerLeft', null],
+  'When two angles are known': ['nudgeTwoKnown', null],
+  'The sum of the three angles': ['nudgeCornersLine', null],
+  'Triangles with a right angle': ['nudgeSquareMark', null],
+  'Angles that can make a triangle': ['nudgeFitsLine', null],
+  'Finding a measuring mistake': ['nudgeMistake', null],
+  'Sum of two unknown angles': ['nudgePair', null],
+  'The angle outside a triangle': ['nudgeOutside', null],
+  'Finding angles from clues': ['nudgeClues', null],
+  'When three angles are known': ['nudgeThreeKnown', null],
+  'The sum of the four angles': ['nudgeCornersTurn', null],
+  'Quadrilaterals with two right angles': ['nudgeSquareMarks', null],
+  'Angles that can make a quadrilateral': ['nudgeFitsTurn', null],
+  'Triangles and quadrilaterals': ['nudgeBothShapes', null],
+  'The angle outside a quadrilateral': ['nudgeOutside', null]
 };
 
 function landsOn(result, answer) {
@@ -284,6 +310,10 @@ function protractorNudge(x) {
   return /^직각은 몇 도|직각을 똑같이 \d개로/.test(q) ? 'nudgeRight' : 'nudgeTool';
 }
 
+// What to think of first differs between a triangle and a quadrilateral, where two skills share a name
+const FOUR = { nudgeCornerLeft: 'nudgeCornerLeftFour', nudgePair: 'nudgePairFour' };
+const partsNudge = x => { const ko = x.question.ko, n = x.lesson.endsWith('7'); return /모두 같은 (삼각형|사각형)의 한 각/.test(ko) ? 'nudgeEqual' : /나머지/.test(ko) ? (n ? 'nudgeRestLine' : 'nudgeRestTurn') : null; };
+
 // "A little bigger than ..." is not about knowing the set squares by heart
 const setsNudge = x => (/조금|반쯤|가운데|사이/.test(x.question.ko) ? 'nudgeNear' : 'nudgeSets');
 
@@ -296,5 +326,7 @@ export function revealFor(x) {
   } catch {
     reveal = null; // the text did not match what this skill expects: show the written explanation only
   }
+  const four = x.lesson === '4-1-U2-L8' && FOUR[entry[0]], rest = /^The sum of the (three|four) angles$/.test(x.skill.en) && partsNudge(x);
+  if (four || rest) return { nudge: four || rest, reveal, known: true };
   return { nudge: x.skill.en === 'How to use a protractor' ? protractorNudge(x) : x.skill.en === 'Angles of set squares' ? setsNudge(x) : entry[0], reveal, known: true };
 }

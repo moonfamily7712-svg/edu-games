@@ -1,5 +1,6 @@
 /* Which question comes next, and what is remembered about each lesson. Pure rules: no drawing, no storage.
    A lesson record is { q: { questionId: [seen, right alone, right with a hint, unknown] }, review: { skill: streak }, flights, best,
+   steps: { questionId: [begun, quotient right at once, remainder right at once] } for dividing in two steps, only when there are any,
    last: { skill: [right alone, right with a hint, missed] } of the latest flight, now: a flight that is not finished }.
    "unknown" is only for records saved before hints were counted: not right alone, but it was not written down why. */
 (function (g) {
@@ -75,7 +76,8 @@
 
   // Called once for each question, at its first launch
   // right: without a hint. hinted: right, but after a hint
-  RR.recordFirstLaunch = (record, flight, q, right, hinted = false) => {
+  // review: does the skill go on the list to practise? Every question that was not right alone does, but see castle-rules.js, counts
+  RR.recordFirstLaunch = (record, flight, q, right, hinted = false, review = !right) => {
     const skill = skillOf(q), [seen, good, helped = 0, ...unknown] = record.q[q.id] || [0, 0, 0];
     record.q[q.id] = [seen + 1, good + (right ? 1 : 0), helped + (hinted ? 1 : 0), ...unknown];
     if (!flight.counted) {
@@ -84,13 +86,20 @@
     }
     const last = record.last[skill] = record.last[skill] || [0, 0, 0];
     last[right ? 0 : hinted ? 1 : 2]++;
-    if (!right) {
+    if (review) {
       record.review[skill] = 0;
       flight.missed.push({ skill, level: q.level });
-    } else if (skill in record.review) {
+    } else if (right && skill in record.review) {
       record.review[skill]++;
       if (record.review[skill] >= 2) delete record.review[skill];
     }
+  };
+
+  // Dividing with what is left: how often the question was begun, and how often the quotient and the remainder were right at the first throw without a hint
+  RR.recordStep = (record, q, step, right) => {
+    const all = record.steps = record.steps || {}, row = all[q.id] = all[q.id] || [0, 0, 0];
+    if (step === 1) row[0]++;
+    if (right) row[step]++;
   };
 
   // Shuffled positions of the four choices. ①②③④ are labels in a picture, so they always stand in counting order. The words beside a door keep the order of the file.
@@ -110,6 +119,8 @@
       row.hinted += hinted;
       row.unknown += unknown;
       row.missed = row.seen - row.right - row.hinted - row.unknown;
+      const steps = record.steps && record.steps[q.id];
+      if (steps) row.steps = (row.steps || [0, 0, 0]).map((v, i) => v + steps[i]);
       row.last = (record.last || {})[skillOf(q)] || null;
       rows.set(skillOf(q), row);
     });
@@ -117,10 +128,15 @@
   };
 
   /* ---------- a flight that was interrupted ---------- */
-  // items: { q, order, visited, phase, tries, hint, firstTry }, and for the sling misses: the angles that went wrong. Everything else (stars, aliens, lamps) follows from them.
+  const written = q => !!q.castle && !RR.castle.picked(q.castle), two = q => !!q.castle && q.castle.way === 'A4'; // the castle, when she makes the number herself; and when what is left is a second number
+  // no star: a miss anywhere, and in the lessons on dividing a hint too
+  RR.cleanRun = st => !st.visited.length && !st.misses.length && !(st.rests || []).length && !(st.hint && st.q.castle && RR.castle.divides(st.q.castle));
+  RR.countsAsMiss = st => (two(st.q) ? RR.castle.counts(st.q.castle, st.misses.length, (st.rests || []).length) : st.visited.length + st.misses.length > 0);
+  // items: { q, order, visited, phase, tries, hint, firstTry }, and for the sling and the number pad misses: the angles or numbers that went wrong. Everything else (stars, aliens, lamps) follows from them.
+  // For throws and then what is left, `rests` holds the wrong remainders. It is there from the moment the quotient is settled, also when it is empty
   // who: the families of the aliens freed so far, as she saw them
   RR.packFlight = (index, items, flight, who = []) => ({
-    i: index, items: items.map(st => [st.q.id, st.order.join(''), st.visited.join(''), st.phase, st.hint, ...(st.q.scene ? [st.misses.slice()] : [])]),
+    i: index, items: items.map(st => [st.q.id, st.order.join(''), st.visited.join(''), st.phase, st.hint, ...(st.q.scene || written(st.q) ? [st.misses.slice()] : []), ...(st.rests ? [st.rests.slice()] : [])]),
     missed: flight.missed.map(m => [m.skill, m.level]), plan: flight.plan ? flight.plan.map(p => [p.skill, p.level]) : null,
     review: flight.review.slice(), left: flight.reviewLeft, counted: flight.counted, ...(who.length ? { who: who.join('') } : {})
   });
@@ -128,15 +144,22 @@
   RR.unpackFlight = (questions, now) => {
     if (!now) return null;
     const byId = new Map(questions.map(q => [q.id, q])), last = now.items.length - 1;
-    const items = now.items.map(([id, order, visited, phase, hint, misses = []]) => {
-      const missed = visited.length + misses.length;
-      return {
+    const items = now.items.map(([id, order, visited, phase, hint, misses = [], rests]) => {
+      const missed = visited.length + misses.length + (rests ? rests.length + (misses.length < 2 ? 1 : 0) : 0), st = {
         q: byId.get(id), order: [...order].map(Number), visited: [...visited].map(Number), phase, hint, misses: misses.slice(),
-        tries: missed + (phase === 'done' ? 1 : 0), firstTry: phase === 'done' && !missed
+        tries: missed + (phase === 'done' ? 1 : 0), ...(rests ? { rests: rests.slice() } : {})
       };
+      return { ...st, firstTry: phase === 'done' && !!st.q && RR.cleanRun(st) };
     });
-    // the sling keeps angles, the moons keep places: never both, and never the right one
-    const kept = st => (st.q.scene ? !st.visited.length && !st.misses.includes(RR.sling.answer(st.q.scene)) : !st.misses.length);
+    // with the dials the two steps have their own numbers, and what is left comes only after the quotient
+    const fits = st => {
+      const c = st.q.castle, goals = RR.castle.dials(c) ? RR.castle.goals(c) : [RR.castle.answer(c)];
+      return !st.misses.includes(goals[0]) && (!RR.castle.dials(c) || st.misses.concat(st.rests || []).every(v => v <= 99))
+        && (two(st.q) ? (st.rests ? !st.rests.includes(goals[1]) && (st.phase === 'done' || st.rests.length < 2) : st.phase === 'pick' && st.misses.length < 2) : !st.rests && (st.phase === 'done' || st.misses.length < 2));
+    };
+    // the sling keeps angles, the number pad numbers, the moons places: never two of them, and never the right one
+    const kept = st => (st.q.scene ? !st.visited.length && !st.misses.includes(RR.sling.answer(st.q.scene)) && st.misses.every(a => a <= 180)
+      : written(st.q) ? !st.visited.length && fits(st) : !st.misses.length) && !(st.q.castle && st.phase === 'collect'); // at the castle the second miss ends the question
     const fine = items.every((st, k) => st.q && kept(st) && st.q.level === RR.FLIGHT_LEVELS[k] && (st.phase === 'done' || k === last)
       && !st.visited.some(v => st.order[v] === st.q.answer)) && new Set(items.map(st => st.q.id)).size === items.length;
     const between = now.i === items.length && (last < 0 || items[last].phase === 'done'); // on the way to the next question
@@ -151,14 +174,15 @@
   const cleanFlight = now => {
     const word = v => typeof v === 'string' && v.length <= 200, list = (v, test) => Array.isArray(v) && v.length <= 60 && v.every(test);
     const pair = p => Array.isArray(p) && word(p[0]) && [1, 2, 3].includes(p[1]);
-    const misses = v => v[2].length + (v[5] ? v[5].length : 0);
+    const misses = v => (v[6] ? v[6].length : v[2].length + (v[5] ? v[5].length : 0));
+    const some = v => Array.isArray(v) && v.length <= 2 && new Set(v).size === v.length && v.every(a => Number.isInteger(a) && a >= 0 && a <= 999999);
     const item = v => Array.isArray(v) && typeof v[0] === 'string' && /^[\w-]{1,40}$/.test(v[0]) && typeof v[1] === 'string' && [...v[1]].sort().join('') === '0123'
       && typeof v[2] === 'string' && /^[0-3]{0,2}$/.test(v[2]) && new Set(v[2]).size === v[2].length
-      && (v[5] === undefined || (Array.isArray(v[5]) && v[5].length <= 2 && new Set(v[5]).size === v[5].length && v[5].every(a => Number.isInteger(a) && a >= 0 && a <= 180)))
+      && (v[5] === undefined || some(v[5])) && (v[6] === undefined || some(v[6]))
       && (v[3] === 'done' || (v[3] === 'pick' && misses(v) < 2) || (v[3] === 'collect' && misses(v) === 2)) && [0, 1, 2].includes(v[4]);
     const fine = now && typeof now === 'object' && Number.isInteger(now.i) && now.i >= 0 && list(now.items, item) && list(now.missed, pair)
       && (now.plan === null || list(now.plan, pair)) && list(now.review, word) && [0, 1, 2].includes(now.left);
-    return fine ? { i: now.i, items: now.items.map(v => v.slice(0, 6)), missed: now.missed, plan: now.plan, review: now.review, left: now.left, counted: now.counted === true, ...(/^[1-4]{1,10}$/.test(typeof now.who === 'string' ? now.who : '') ? { who: now.who } : {}) } : null;
+    return fine ? { i: now.i, items: now.items.map(v => v.slice(0, 7)), missed: now.missed, plan: now.plan, review: now.review, left: now.left, counted: now.counted === true, ...(/^[1-4]{1,10}$/.test(typeof now.who === 'string' ? now.who : '') ? { who: now.who } : {}) } : null;
   };
 
   // Saved data may have been altered: keep only values of the right kind
@@ -178,6 +202,8 @@
       });
       Object.entries(group(from.review)).forEach(([skill, v]) => { if (skill !== '__proto__' && (v === 0 || v === 1)) record.review[skill] = v; });
       Object.entries(group(from.last)).slice(0, 10).forEach(([skill, v]) => { if (skill !== '__proto__' && Array.isArray(v)) record.last[skill] = [count(v[0]), count(v[1]), count(v[2])]; });
+      const steps = Object.entries(group(from.steps)).filter(([qid, v]) => /^[\w-]{1,40}$/.test(qid) && qid !== '__proto__' && Array.isArray(v) && count(v[0]));
+      if (steps.length) record.steps = Object.fromEntries(steps.map(([qid, v]) => [qid, [count(v[0]), Math.min(count(v[1]), count(v[0])), Math.min(count(v[2]), count(v[0]))]]));
       const now = cleanFlight(from.now);
       if (now) record.now = now;
       record.flights = count(from.flights);

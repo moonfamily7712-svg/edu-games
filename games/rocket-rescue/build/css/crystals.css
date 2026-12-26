@@ -1,0 +1,42 @@
+/* Star crystals: the figure in the question, and its corners laid together after the answer (Unit 2, Lessons 7 and 8). */
+
+/* ---------- in the question: beside the words on phones, below them where there is room ---------- */
+.cr-pic { flex: none; max-width: 100%; }
+.cr-figure { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.lq.with-crystal { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.with-crystal .lq-text { flex: 1 1 0; min-width: 0; text-align: left; word-break: keep-all; }
+[data-layout*=wide][data-short=no] .lq.with-crystal { display: block; }
+[data-layout*=wide][data-short=no] .with-crystal .cr-pic { margin-top: .7rem; }
+
+/* ---------- after the answer ---------- */
+.cr-gather { width: min(100%, 420px); height: auto; margin: 0 auto; }
+.cr-line { display: block; text-wrap: balance; }
+.aa.shards .keep { letter-spacing: -.01em; }
+.cr-shard { transform: var(--c); transform-origin: 0 0; }
+[data-motion=full] .cr-shard { animation: cr-join 1.25s both; animation-delay: calc(.45s + var(--k) * .34s); }
+@keyframes cr-join {
+  0% { transform: var(--a); animation-timing-function: cubic-bezier(.2, 1.6, .5, 1); }
+  24% { transform: var(--b); animation-timing-function: cubic-bezier(.5, 0, .2, 1); }
+  100% { transform: var(--c); }
+}
+[data-motion=full] .cr-late { animation: aa-in .35s backwards; animation-delay: calc(1.5s + var(--k) * .34s); }
+/* less motion: they only fade over */
+[data-motion=reduced] .cr-shard, [data-motion=reduced] .cr-late { transition: opacity .45s; }
+@starting-style { [data-motion=reduced] :is(.cr-shard, .cr-late) { opacity: 0; } }
+
+/* ---------- which angles fit ---------- */
+.aa.fits ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.aa.fits li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; align-content: end; gap: 0 .4rem; padding: 5px 4px 4px; border: 2.5px solid #D9CDB2; border-radius: 12px; background: #fff; line-height: 1.2; text-align: center; }
+.aa.fits li.right { border-color: var(--hit-ink); background: #F3F9DF; }
+.cr-mini { flex: 0 0 100%; width: 100%; max-height: 150px; margin-bottom: 3px; }
+.aa.fits li b { font-size: 1.1rem; }
+.aa.fits li b { display: inline-flex; align-items: center; gap: .15rem; }
+.cr-say { font-weight: 700; font-size: .95rem; }
+.aa.fits li .ic { width: 1.05rem; height: 1.05rem; color: var(--hit-ink); }
+
+/* ---------- large text ---------- */
+[data-big=yes] .lq.with-crystal { display: block; }
+[data-big=yes] .with-crystal .cr-pic { margin-top: .4rem; }
+[data-big=yes] .aa.fits ul { grid-template-columns: minmax(0, 1fr); }
+[data-big=yes] .aa.fits .cr-mini { max-height: 190px; }
+@media (forced-colors: active) { .cr-pic, .aa.shards, .aa.fits li { forced-color-adjust: none; } }

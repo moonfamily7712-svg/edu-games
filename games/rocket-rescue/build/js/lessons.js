@@ -55,9 +55,10 @@
         && ['+', '-', '×'].includes(r.op) && whole(r.hole, -1, r.points.length - 1);
     }
   };
-  Object.assign(REVEALS, RR.angles.REVEALS);
+  Object.assign(REVEALS, RR.angles.REVEALS, RR.crystals.REVEALS);
   // The right answer according to the picture of the maths, or null when the reveal does not name one
   RR.revealAnswer = (r, q) => {
+    if (r.type in RR.crystals.REVEALS) return RR.crystals.revealAnswer(r, q);
     if (r.type in RR.angles.REVEALS) return RR.angles.revealAnswer(r, q);
     if (r.type !== 'altitude') return null;
     const inside = row => !row.bad && (!r.rails || (BigInt(row.v) > BigInt(r.rails[0]) && BigInt(row.v) < BigInt(r.rails[1])));
@@ -128,6 +129,7 @@
       if (q.scene !== undefined && out.length === 0 && RR.sling.problem(q)) say('errLessonScene', { id });
       if (q.angles !== undefined && out.length === 0 && (q.scene !== undefined || q.image !== null || RR.angles.problem(q))) say('errLessonAngles', { id });
       if (q.door !== undefined && out.length === 0 && (q.scene !== undefined || q.angles !== undefined || (q.door && (q.door.kind === 'clock') !== (q.image !== null)) || RR.angles.doorProblem(q))) say('errLessonDoor', { id });
+      if (q.castle !== undefined && out.length === 0 && (q.image !== null || ['scene', 'angles', 'door', 'crystal', 'reveal'].some(key => q[key] !== undefined) || RR.castle.problem(q))) say('errLessonCastle', { id });
       if (!hasText(q.nudge)) say('errLessonPart', { key: `${id}: nudge` });
       if (q.reveal !== undefined) {
         const check = isGroup(q.reveal) && Object.prototype.hasOwnProperty.call(REVEALS, q.reveal.type) ? REVEALS[q.reveal.type] : null;
@@ -137,6 +139,7 @@
         } catch (e) { /* not the right shape */ }
         if (!fine) say('errLessonReveal', { id });
       }
+      if (q.crystal !== undefined && out.length === 0 && (q.image !== null || RR.crystals.problem(q))) say('errLessonAngles', { id });
     });
     if (out.length) return out;
     if (file.lessons.every(l => l.coming)) say('errLessonPart', { key: 'lessons' });

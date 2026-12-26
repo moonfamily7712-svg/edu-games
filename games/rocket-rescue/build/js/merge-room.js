@@ -37,7 +37,7 @@
           const side = i ? 1 : -1;
           put(e, burst ? 0 : 1 - part(spin, .75, 1), side * radius * Math.cos(angle), 4 - 13 * jump * (1 - spin) + side * radius * .4 * Math.sin(angle), landed * (1 - .45 * spin), side * 14 * spin * Math.sin(angle));
         });
-        put(ring, burst ? 1 - .55 * after : Math.min(1, spin * 2.5), 0, 0, burst ? 1.05 + .15 * RR.ease.out(after) : .35 + .7 * RR.ease.out(Math.max(spin, grow)), p * 420);
+        put(ring, burst ? 1 - .55 * after : Math.min(1, spin * 2.5), 0, 0, burst ? 1.05 + .15 * RR.ease.out(after) : .35 + .7 * RR.ease.out(Math.max(spin, grow)), p * 120);
         put(disc, burst ? 1 - part(after, 0, .7) : Math.min(1, part(p, .42, .6)), 0, 0, burst ? 1 + .5 * after : .3 + .7 * RR.ease.out(part(p, .42, BURST)));
         put(shape, burst ? 0 : Math.min(1, grow * 4), Math.sin(p * 190) * 1.1 * grow, 0, .3 + .62 * RR.ease.out(grow), Math.sin(p * 150) * 4 * grow);
         put(made, burst ? 1 : 0, 0, -9 * Math.abs(Math.sin(part(after, .3, 1) * Math.PI * 2)) * (1 - after), .55 + .45 * RR.ease.back(part(after, 0, .4)), 9 * Math.sin(part(after, .25, 1) * Math.PI * 4) * (1 - after));
@@ -213,7 +213,7 @@
         if (d.dataset.gone) return; // on to the album
         d.dataset.gone = 1; // focus is placed here, not by the dialog
         card.go.focus({ preventScroll: true });
-        settle(card, made, '');
+        settle(card, made, running ? t('newAlien', { name: nameOf(made.family, made.stage) }) : ''); // closed early: the name is still heard
       }, 'mr-dlg');
       text.style.visibility = 'hidden'; // keeps its room, so nothing moves when the name appears
       const sky = RR.makeFx(body, own), title = d.querySelector('h2');
